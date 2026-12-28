@@ -25,12 +25,21 @@
     "en_us": "Gain +10 Integrity if the cards played include a Flush.",
     "zh_cn": "打出的传闻包含同族类型+10可信度"
   },
-  "aliases": ["Family Crown", "同族之冠"],
-  "patterns": ["family\\s*crown", "同族之冠"],
+  "aliases": [
+    "Family Crown",
+    "同族之冠"
+  ],
+  "patterns": [
+    "family\\s*crown",
+    "同族之冠"
+  ],
   "rarity": "common",
   "base_cost": 4,
   "shop_base_power": 52.0,
-  "tags": ["integrity", "flush"],
+  "tags": [
+    "integrity",
+    "flush"
+  ],
   "verified": true,
   "effects": [
     {
@@ -46,6 +55,7 @@
 ```
 
 常用声明式 `effects[]` 写法速查：
+
 - **计分牌触发（人物牌 / 指定花色）**：`"trigger": "on_scored_card"` + `"rank_filter": ["face"]` 或 `"suit_filter": ["rose"]`。
 - **永久成长词条**：在 `effect` 中配置 `"scaling": {"stat": "integrity", "delta": 8, "initial": 0, "scope": "run", "reset_on": "never"}`。
 - **非计分弃牌加成**：`"trigger": "per_non_scoring_card"`, `"chips": 20`。
@@ -86,12 +96,12 @@ go run ./cmd/maasp minigame scarlet-gambit --difficulty 1 --runs 1 --dry-run --j
 
 全部红藤秘弈规则数据与 UI 几何均外置在 `data/scarlet_gambit/` 并由 `schemas/*.schema.json` 校验：
 
-| 目标改动 | 修改文件 | 关联 Schema |
-| :--- | :--- | :--- |
-| 新增/调整牌型倍率或拉格升级量 | `data/scarlet_gambit/hand_types.json`、`drinks.json` | `hand_types.schema.json`、`drinks.schema.json` |
-| 新增知情者、火漆或印记效果 | `data/scarlet_gambit/informants/*.json`、`wax_seals.json`、`insignias.json` | 对应同名 `.schema.json` |
-| 新增角色卡组被动与 OCR 容错正则 | `data/scarlet_gambit/characters.json` | `characters.schema.json` |
-| 新增难度等级或议室效果 | `data/scarlet_gambit/chamber_effects.json` | `chamber_effects.schema.json` |
-| 调整 1280×720 ROI、按钮坐标或双语锚点 | `data/scarlet_gambit/ui_layout/*.json` | `ui_layout.schema.json` |
+| 目标改动                              | 修改文件                                                                    | 关联 Schema                                    |
+| :------------------------------------ | :-------------------------------------------------------------------------- | :--------------------------------------------- |
+| 新增/调整牌型倍率或拉格升级量         | `data/scarlet_gambit/hand_types.json`、`drinks.json`                        | `hand_types.schema.json`、`drinks.schema.json` |
+| 新增知情者、火漆或印记效果            | `data/scarlet_gambit/informants/*.json`、`wax_seals.json`、`insignias.json` | 对应同名 `.schema.json`                        |
+| 新增角色卡组被动与 OCR 容错正则       | `data/scarlet_gambit/characters.json`                                       | `characters.schema.json`                       |
+| 新增难度等级或议室效果                | `data/scarlet_gambit/chamber_effects.json`                                  | `chamber_effects.schema.json`                  |
+| 调整 1280×720 ROI、按钮坐标或双语锚点 | `data/scarlet_gambit/ui_layout/*.json`                                      | `ui_layout.schema.json`                        |
 
 修改后统一运行 `uv run python scripts/verify_repo.py schemas tests`（确认 Schema 与全量离线回归通过）。

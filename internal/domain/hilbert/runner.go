@@ -43,15 +43,20 @@ func (rt *RuntimeTracker) Reset(maxRooms int) {
 	rt.nav.Reset()
 }
 
-func (rt *RuntimeTracker) RecordCombatVictory() (cleared, maxRooms int) {
+func (rt *RuntimeTracker) RecordRoomCleared(roomType string) (cleared, maxRooms int) {
 	if rt == nil {
 		return 0, 0
 	}
 	rt.mu.Lock()
 	defer rt.mu.Unlock()
+	_ = roomType
 	rt.roomsCleared++
 	rt.nav.Reset()
 	return rt.roomsCleared, rt.maxRooms
+}
+
+func (rt *RuntimeTracker) RecordCombatVictory() (cleared, maxRooms int) {
+	return rt.RecordRoomCleared("combat")
 }
 
 func (rt *RuntimeTracker) QuotaReached() (reached bool, cleared, maxRooms int) {
@@ -282,6 +287,36 @@ func matchKWAt(eng *vision.Engine, img *image.RGBA, roi [4]int, anchor contract.
 	return hit
 }
 
+// IsCardConfirmActive clones the card confirm button ROI and checks whether the button
+// is lit/enabled (mean luma >= 145) rather than disabled gray.
+func IsCardConfirmActive(img *image.RGBA, lay Layout) bool {
+	if img == nil {
+		return false
+	}
+	cloned := vision.CloneRGBA(img)
+	xy, ok := lay.ClickPoints["card_confirm"]
+	if !ok {
+		return false
+	}
+	b := cloned.Bounds()
+	x0, y0 := max(xy[0]-36, b.Min.X), max(xy[1]-14, b.Min.Y)
+	x1, y1 := min(xy[0]+36, b.Max.X), min(xy[1]+14, b.Max.Y)
+	if x1 <= x0 || y1 <= y0 {
+		return false
+	}
+	var sumLuma, count int
+	for y := y0; y < y1; y++ {
+		off := y * cloned.Stride
+		for x := x0; x < x1; x++ {
+			p := off + x*4
+			luma := (299*int(cloned.Pix[p]) + 587*int(cloned.Pix[p+1]) + 114*int(cloned.Pix[p+2])) / 1000
+			sumLuma += luma
+			count++
+		}
+	}
+	return count > 0 && sumLuma/count >= 145
+}
+
 func handleSmartCardPick(sess *platform.Session, bus *platform.InputBus, eng *vision.Engine, img *image.RGBA, lay Layout, p RunParams, carry CharacterSynergy, isCatalyst bool) {
 	evals := EvaluateCards(eng, img, lay, carry, isCatalyst)
 	best := BestCard(evals, p.PreferredCardIndex)
@@ -300,11 +335,22 @@ func handleSmartCardPick(sess *platform.Session, bus *platform.InputBus, eng *vi
 		idx := min(max(best.Index, 0), len(lay.CardPositions)-1)
 		cardXY := lay.CardPositions[idx]
 		_ = bus.ClickRef(sess, cardXY[0], cardXY[1], contract.AnchorCenter, false)
-		_ = sess.SleepInterruptible(350 * time.Millisecond)
+		_ = sess.SleepInterruptible(120 * time.Millisecond)
 	}
-	confirmXY := lay.ClickPoints["card_confirm"]
-	_ = bus.ClickRef(sess, confirmXY[0], confirmXY[1], contract.AnchorRight, false)
-	_ = sess.SleepInterruptible(1600 * time.Millisecond)
+	// Poll confirm button highlight state (gray -> lit) instead of blind fixed sleep & re-click.
+	confirmActive := false
+	for range 5 {
+		if fresh, err := sess.Capture(); err == nil && IsCardConfirmActive(fresh, lay) {
+			confirmActive = true
+			break
+		}
+		_ = sess.SleepInterruptible(100 * time.Millisecond)
+	}
+	if confirmActive {
+		confirmXY := lay.ClickPoints["card_confirm"]
+		_ = bus.ClickRef(sess, confirmXY[0], confirmXY[1], contract.AnchorRight, false)
+		_ = sess.SleepInterruptible(800 * time.Millisecond)
+	}
 }
 
 func handleShopModal(sess *platform.Session, bus *platform.InputBus, eng *vision.Engine, lay Layout, carry CharacterSynergy) {
@@ -373,7 +419,7 @@ func (a *RoomNavAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 			a.tracker.SyncRoomNumber(cur)
 		}
 	}
-	c3Lay := c3.DefaultLayout()
+	c3Lay := c3.ResolveLayout(sess)
 	act := c3.NewActuators(a.bus, sess.Config().C3, c3Lay)
 	servo := c3.NewCameraServo(act, c3.NewCompassSensor(c3Lay), sess.Config().C3.Camera, sess.Paths().UserDataDir)
 
@@ -441,7 +487,7 @@ func (a *SelectCardAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool 
 	eng := vision.NewEngine(sess, a.paths.ActiveLocale())
 	syns := LoadCharacterSynergies(a.paths.DataPath())
 	avatarMatcher, _ := vision.LoadAvatarMatcher(filepath.Join(a.paths.ResourceRoot(), "base", "image", "avatars"))
-	_, carry := DetectCarrySynergy(img, avatarMatcher, syns, c3.DefaultLayout())
+	_, carry := DetectCarrySynergy(img, avatarMatcher, syns, c3.ResolveLayout(sess))
 
 	switch {
 	case matchKW(eng, img, lay.ROIs["modal_title"], lay.OCRKeywords["shop_screen"]):
@@ -495,7 +541,7 @@ func (a *CombatKernelAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) boo
 		return false
 	}
 	eng := vision.NewEngine(sess, a.paths.ActiveLocale())
-	c3Lay := c3.DefaultLayout()
+	c3Lay := c3.ResolveLayout(sess)
 	act := c3.NewActuators(a.bus, sess.Config().C3, c3Lay)
 	servo := c3.NewCameraServo(act, c3.NewCompassSensor(c3Lay), sess.Config().C3.Camera, sess.Paths().UserDataDir)
 	kernel := c3.NewCombatKernel(act, c3.NewQTESensor(eng, c3Lay), c3.NewRadarSensor(c3Lay), servo, sess.Config().C3.Combat)
@@ -511,14 +557,9 @@ func (a *CombatKernelAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) boo
 	if slot >= 1 && slot <= 4 && matches[slot-1].Hit {
 		mainCharID = matches[slot-1].CharID
 	}
-	var audioTap c3.AudioTapReader
-	if ch, ok := sess.Config().ChannelByID(""); ok {
-		if pid, found := platform.FindWindowPID(ch.WindowClassRegex, ch.WindowTitleRegex); found {
-			if tap, tErr := platform.StartProcessAudioTap(pid); tErr == nil {
-				defer tap.Close()
-				audioTap = tap
-			}
-		}
+	cue := c3.StartLiveSilverCueSensor(sess)
+	if cue != nil {
+		defer cue.Close()
 	}
 	out, kErr := kernel.Run(sess, c3.CombatKernelConfig{
 		Timeout:         time.Duration(max(p.CombatTimeoutS, 20.0) * float64(time.Second)),
@@ -530,7 +571,7 @@ func (a *CombatKernelAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) boo
 		AvatarMatcher:   avatarMatcher,
 		IncludeSkill:    true,
 		IncludeUltimate: true,
-		AudioTap:        audioTap,
+		SilverCue:       cue,
 		CheckTerminal: func(f *image.RGBA, _ int) (c3.CombatOutcome, bool) {
 			if !matchKWAt(eng, f, lay.ROIs["combat_objective"], contract.AnchorLeft, lay.OCRKeywords["combat_active"]) {
 				return c3.CombatVictory, true

@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 
@@ -144,9 +145,7 @@ func runDailyNoun(args []string, stdout, stderr io.Writer) int {
 			return contract.ExitUsage
 		}
 		payload := map[string]any{
-			"daily_tasks":      dailies.BuiltinTasks,
-			"catalog_tasks":    catalog.BuiltinTasks,
-			"redline_defaults": catalog.RedlineOptionDefaults,
+			"daily_tasks": dailies.BuiltinTasks,
 		}
 		return emitResult(stdout, *asJSON, "daily.inspect", payload, nil)
 
@@ -199,21 +198,48 @@ func runDailyNoun(args []string, stdout, stderr io.Writer) int {
 		if err != nil {
 			return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "daily."+verb, nil, err)
 		}
-		if verb == "plan" || *dryRun {
-			rep, execErr := dailies.ExecutePlan(nil, steps, true)
-			return emitResult(stdout, *asJSON, "daily."+verb, rep, execErr)
-		}
 		rt, err := host.NewRuntime("", "")
 		if err != nil {
-			return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "daily.run", nil, err)
+			return emitResult(stdout, *asJSON, "daily."+verb, nil, err)
 		}
 		defer rt.Close()
-		info, lErr := platform.LaunchOrAttach(rt.Cfg, contract.ChannelOfficialCN, platform.LaunchAttachExisting, "", false)
-		if lErr != nil {
-			return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "daily.run", info, lErr)
+		rep := dailies.ExecutionReport{Planned: steps, DryRun: verb == "plan" || *dryRun}
+		requests := make([]host.LiveTaskRequest, 0, len(steps))
+		for i, step := range steps {
+			patch := map[string]any{}
+			for k, v := range step.PipelineOverride {
+				patch[k] = v
+			}
+			req, e := projectTask(rt, step.TaskName, step.Options, patch)
+			if e != nil {
+				return emitResult(stdout, *asJSON, "daily."+verb, rep, e)
+			}
+			rep.Planned[i].Entry = req.Entry
+			if e := json.Unmarshal([]byte(req.OverrideJSON), &rep.Planned[i].PipelineOverride); e != nil {
+				return emitResult(stdout, *asJSON, "daily."+verb, rep, e)
+			}
+			requests = append(requests, req)
 		}
-		rep, execErr := dailies.ExecutePlan(nil, steps, false)
-		return emitResult(stdout, *asJSON, "daily.run", rep, execErr)
+		if rep.DryRun {
+			return emitResult(stdout, *asJSON, "daily."+verb, rep, nil)
+		}
+		for i, req := range requests {
+			step := steps[i]
+			if _, e := rt.RunLiveTask(req); e != nil {
+				if contract.CodeOf(e) == contract.ErrCancelled {
+					rep.Stopped = true
+					return emitResult(stdout, *asJSON, "daily.run", rep, e)
+				}
+				rep.Failed = append(rep.Failed, step.TaskName)
+			} else {
+				rep.Completed = append(rep.Completed, step.TaskName)
+			}
+		}
+
+		if len(rep.Failed) > 0 {
+			return emitResult(stdout, *asJSON, "daily.run", rep, contract.NewFault(contract.ErrInternal, "部分任务未完成"))
+		}
+		return emitResult(stdout, *asJSON, "daily.run", rep, nil)
 
 	default:
 		return emitResult(stderr, false, "daily."+verb, nil, contract.NewFault(contract.ErrConfigInvalid, fmt.Sprintf("unknown daily subcommand %q", verb)))
@@ -252,9 +278,18 @@ func runGameNoun(args []string, stdout, stderr io.Writer) int {
 			return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "game.goto", nil, pErr)
 		}
 		if !*dryRun {
-			if _, lErr := platform.LaunchOrAttach(rt.Cfg, contract.ChannelOfficialCN, platform.LaunchAttachExisting, "", false); lErr != nil {
-				return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "game.goto", nil, lErr)
+			entry := map[ariadne.StateURI]string{ariadne.URIWorldIdle: "SP_EnsureMainWorld", ariadne.URIMinigameSG: "SP_Goto_ScarletGambit", ariadne.URIMinigameCoffee: "SP_Goto_Coffeehouse"}[target]
+			var raw []byte
+			if entry == "" {
+				entry = "SP_AriadneGoto"
+				var overrideErr error
+				raw, overrideErr = json.Marshal(map[string]any{entry: map[string]any{"action": map[string]any{"type": "Custom", "param": map[string]any{"custom_action": "SP_AriadneGoto", "custom_action_param": map[string]any{"target": target}}}}})
+				if overrideErr != nil {
+					return emitResult(stdout, *asJSON, "game.goto", nil, overrideErr)
+				}
 			}
+			result, e := rt.RunLiveTask(host.LiveTaskRequest{Entry: entry, Foreground: true, OverrideJSON: string(raw)})
+			return emitResult(stdout, *asJSON, "game.goto", result, e)
 		}
 		return emitResult(stdout, *asJSON, "game.goto", map[string]any{
 			"from":    *fromURI,
@@ -338,6 +373,19 @@ func runMinigameNoun(args []string, stdout, stderr io.Writer) int {
 		if cErr != nil {
 			return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "minigame.scarlet-gambit", nil, cErr)
 		}
+		if !*dryRun {
+			diffCase := strconv.Itoa(*diff)
+			if *diff == 0 {
+				diffCase = "auto_max"
+			}
+			choices := map[string]any{"SG_Difficulty": diffCase, "SG_Runs": strconv.Itoa(*runs), "SG_ProgressionMode": scarletgambit.NormalizeProgressionMode(*progMode), "SG_SkipCleared": yesNo(*skipCleared), "SG_RetryOnDefeat": strconv.Itoa(max(*maxRetries, 0)), "SG_ClaimRewards": yesNo(*claim)}
+			req, e := projectTask(rt, "ScarletGambit", choices, nil)
+			if e != nil {
+				return emitResult(stdout, *asJSON, "minigame.scarlet-gambit", nil, e)
+			}
+			result, e := rt.RunLiveTask(req)
+			return emitResult(stdout, *asJSON, "minigame.scarlet-gambit", result, e)
+		}
 		return emitResult(stdout, *asJSON, "minigame.scarlet-gambit", map[string]any{
 			"difficulty":            *diff,
 			"auto_max_difficulty":   *diff <= 0,
@@ -353,6 +401,8 @@ func runMinigameNoun(args []string, stdout, stderr io.Writer) int {
 
 	case "coffeehouse", "coffee":
 		fs := flag.NewFlagSet("minigame coffeehouse", flag.ContinueOnError)
+		mode := fs.String("mode", "daily", "daily or peak")
+		drain := fs.Bool("spend-remaining", false, "run the selected mode until Free Time runs out")
 		stage := fs.Int("stage", 0, "stage 0 (auto max unlocked) or 1..7")
 		runs := fs.Int("runs", 1, "number of runs")
 		claim := fs.Bool("claim-rewards", false, "claim rewards (consumes Free Time)")
@@ -362,7 +412,7 @@ func runMinigameNoun(args []string, stdout, stderr io.Writer) int {
 		if err := fs.Parse(rest); err != nil {
 			return contract.ExitUsage
 		}
-		if *claim && !*allowFT && !*dryRun {
+		if (*claim || *drain) && !*allowFT && !*dryRun {
 			return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "minigame.coffeehouse", nil,
 				contract.NewFault(contract.ErrSafetyRedlineBlocked, "claiming Coffeehouse rewards spends Free Time; pass --allow-free-time"))
 		}
@@ -370,13 +420,31 @@ func runMinigameNoun(args []string, stdout, stderr io.Writer) int {
 		if lErr != nil {
 			return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "minigame.coffeehouse", nil, lErr)
 		}
+		if !*dryRun {
+			stageCase := strconv.Itoa(*stage)
+			if *stage == 0 {
+				stageCase = "auto_max"
+			}
+			choices := map[string]any{"Coffee_Stage": stageCase, "Coffee_Mode": *mode, "Coffee_Runs": strconv.Itoa(*runs), "Coffee_ClaimRewards": yesNo(*claim)}
+			if *drain {
+				choices["Coffee_Runs"] = "spend_remaining"
+			}
+			req, e := projectTask(rt, "Coffeehouse", choices, nil)
+			if e != nil {
+				return emitResult(stdout, *asJSON, "minigame.coffeehouse", nil, e)
+			}
+			result, e := rt.RunLiveTask(req)
+			return emitResult(stdout, *asJSON, "minigame.coffeehouse", result, e)
+		}
 		return emitResult(stdout, *asJSON, "minigame.coffeehouse", map[string]any{
-			"stage":          *stage,
-			"auto_max_stage": *stage <= 0,
-			"stage_count":    lay.Lobby.StageCount,
-			"runs":           *runs,
-			"claim_rewards":  *claim,
-			"dry_run":        *dryRun,
+			"stage":           *stage,
+			"auto_max_stage":  *stage <= 0,
+			"stage_count":     lay.Lobby.StageCount,
+			"runs":            *runs,
+			"claim_rewards":   *claim || *drain,
+			"mode":            *mode,
+			"spend_remaining": *drain,
+			"dry_run":         *dryRun,
 		}, nil)
 
 	default:
@@ -442,6 +510,16 @@ func runCombatNoun(args []string, stdout, stderr io.Writer) int {
 		p.RewardMultiplier = *mult
 		p.MainDPSSlot = *mainDPS
 		p.DryRun = *dryRun
+		if !*dryRun {
+			choices := map[string]any{"Stamina_Category": *category, "Stamina_Stage": *stage, "Stamina_RewardMultiplier": map[int]string{1: "x1_30", 2: "x2_60"}[*mult]}
+			patch := map[string]any{"SP_Arena_CombatNode": map[string]any{"attach": map[string]any{"max_runs": *maxRuns, "min_stamina_reserve": *minReserve, "main_dps_slot": *mainDPS}}, "SP_Arena_Retry": map[string]any{"enabled": *maxRuns > 1, "max_hit": max(0, *maxRuns-1)}}
+			req, e := projectTask(rt, "CombatStamina", choices, patch)
+			if e != nil {
+				return emitResult(stdout, *asJSON, "combat.run", nil, e)
+			}
+			result, e := rt.RunLiveTask(req)
+			return emitResult(stdout, *asJSON, "combat.run", result, e)
+		}
 		res, rErr := combat.RunBoundedArena(nil, rt.Bus, cat, p)
 		return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "combat.run", res, rErr)
 
@@ -460,6 +538,15 @@ func runCombatNoun(args []string, stdout, stderr io.Writer) int {
 		scope := "all"
 		if *smallOnly {
 			scope = "small_only"
+		}
+		if !*dryRun {
+			choices := map[string]any{"Bounty_Scope": scope}
+			req, e := projectTask(rt, "RunBounties", choices, map[string]any{"SP_Bounty_Run": map[string]any{"attach": map[string]any{"max_bounties": *maxBounties}}})
+			if e != nil {
+				return emitResult(stdout, *asJSON, "combat.bounties", nil, e)
+			}
+			result, e := rt.RunLiveTask(req)
+			return emitResult(stdout, *asJSON, "combat.bounties", result, e)
 		}
 		stopReason := "dry_run"
 		if !*dryRun {
@@ -486,6 +573,15 @@ func runCombatNoun(args []string, stdout, stderr io.Writer) int {
 		}
 		if lErr := validatePipelineAndLayout(rt, filepath.Join("hilbert", "layout.json"), "domains/hilbert/hilbert_flow.json"); lErr != nil {
 			return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "combat.hilbert", nil, lErr)
+		}
+		if !*dryRun {
+			choices := map[string]any{"Hilbert_Tier": strconv.Itoa(*tier), "Hilbert_Difficulty": strconv.Itoa(*diff), "Hilbert_MaxRooms": strconv.Itoa(*maxRooms)}
+			req, e := projectTask(rt, "RunHilbert", choices, nil)
+			if e != nil {
+				return emitResult(stdout, *asJSON, "combat.hilbert", nil, e)
+			}
+			result, e := rt.RunLiveTask(req)
+			return emitResult(stdout, *asJSON, "combat.hilbert", result, e)
 		}
 		stopReason := "dry_run"
 		if !*dryRun {
@@ -530,8 +626,8 @@ func runDevNoun(args []string, stdout, stderr io.Writer) int {
 		if err := fs.Parse(rest); err != nil {
 			return contract.ExitUsage
 		}
-		err := catalog.CompileOrCheck(*srcPath, *outPath, *release, *check, "")
-		return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "dev.compile-interface", map[string]any{"path": *srcPath, "checked": *check}, err)
+		_, err := catalog.LoadProject(*srcPath)
+		return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "dev.compile-interface", map[string]any{"path": *srcPath, "checked": *check, "release": *release, "output": *outPath}, err)
 
 	case "diag":
 		fs := flag.NewFlagSet("dev diag", flag.ContinueOnError)
@@ -685,4 +781,11 @@ Exit Codes:
   2  Configuration / usage error
   4  Safety redline or UIPI elevation block
 `, contract.Build)
+}
+
+func yesNo(v bool) string {
+	if v {
+		return "Yes"
+	}
+	return "No"
 }

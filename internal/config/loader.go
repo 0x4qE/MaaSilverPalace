@@ -10,21 +10,18 @@ import (
 	toml "github.com/pelletier/go-toml/v2"
 )
 
-// Load returns the Default() configuration snapshot overlaid with config/registry.toml
-// (when present under installDir) and optional local.toml under userDataDir or installDir.
+// Load returns the pure-Go Default() configuration snapshot overlaid with optional
+// local.toml user overrides under installDir or userDataDir (e.g. [diag] and [input.keymap]).
 func Load(installDir, userDataDir string) (Snapshot, error) {
 	snap := Default()
-	if installDir != "" {
-		regPath := filepath.Join(installDir, "config", "registry.toml")
-		if err := overlayTOMLFile(regPath, &snap, true); err != nil {
-			return snap, err
-		}
-	}
 	for _, dir := range uniqueDirs(installDir, userDataDir) {
 		localPath := filepath.Join(dir, "local.toml")
 		if err := overlayTOMLFile(localPath, &snap, false); err != nil {
 			return snap, err
 		}
+	}
+	if snap.Input.Keymap == nil {
+		snap.Input.Keymap = map[string]string{}
 	}
 	return snap, nil
 }

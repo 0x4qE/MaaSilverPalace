@@ -1,0 +1,121 @@
+{
+  "__AutoFightActionSkill": {
+    "desc": "Keymap target: Skill (default E)",
+    "pre_delay": 0,
+    "action": "ClickKey",
+    "key": 69,
+    "post_delay": 0
+  },
+  "__AutoFightActionUlt": {
+    "desc": "Keymap target: Ultimate (default Q)",
+    "pre_delay": 0,
+    "action": "ClickKey",
+    "key": 81,
+    "post_delay": 0
+  },
+  "__AutoFightActionInteract": {
+    "desc": "Keymap target: Combat Interact (default F)",
+    "pre_delay": 0,
+    "action": "ClickKey",
+    "key": 70,
+    "post_delay": 0
+  },
+  "__AutoFightActionSwitch1": {
+    "desc": "Keymap target: Switch Slot 1 (default 1)",
+    "pre_delay": 0,
+    "action": "ClickKey",
+    "key": 49,
+    "post_delay": 0
+  },
+  "__AutoFightActionSwitch2": {
+    "desc": "Keymap target: Switch Slot 2 (default 2)",
+    "pre_delay": 0,
+    "action": "ClickKey",
+    "key": 50,
+    "post_delay": 0
+  },
+  "__AutoFightActionSwitch3": {
+    "desc": "Keymap target: Switch Slot 3 (default 3)",
+    "pre_delay": 0,
+    "action": "ClickKey",
+    "key": 51,
+    "post_delay": 0
+  },
+  "__AutoFightActionSwitch4": {
+    "desc": "Keymap target: Switch Slot 4 (default 4)",
+    "pre_delay": 0,
+    "action": "ClickKey",
+    "key": 52,
+    "post_delay": 0
+  },
+  "__NavActionInteract": {
+    "desc": "Keymap target: Navigation Interact (default F)",
+    "pre_delay": 0,
+    "action": "ClickKey",
+    "key": 70,
+    "post_delay": 0
+  },
+  "__NavActionMount": {
+    "desc": "Keymap target: Mount / Track (default V)",
+    "pre_delay": 0,
+    "action": "ClickKey",
+    "key": 86,
+    "post_delay": 0
+  },
+  "__NavActionMap": {
+    "desc": "Keymap target: Map (default M)",
+    "pre_delay": 0,
+    "action": "ClickKey",
+    "key": 77,
+    "post_delay": 0
+  },
+  "__NavActionMoveForward": {
+    "desc": "Keymap target: Move Forward (default W)",
+    "pre_delay": 0,
+    "action": "ClickKey",
+    "key": 87,
+    "post_delay": 0
+  },
+  "__NavActionMoveBackward": {
+    "desc": "Keymap target: Move Backward (default S)",
+    "pre_delay": 0,
+    "action": "ClickKey",
+    "key": 83,
+    "post_delay": 0
+  },
+  "__NavActionMoveLeft": {
+    "desc": "Keymap target: Move Left (default A)",
+    "pre_delay": 0,
+    "action": "ClickKey",
+    "key": 65,
+    "post_delay": 0
+  },
+  "__NavActionMoveRight": {
+    "desc": "Keymap target: Move Right (default D)",
+    "pre_delay": 0,
+    "action": "ClickKey",
+    "key": 68,
+    "post_delay": 0
+  },
+  "__NavActionJump": {
+    "desc": "Keymap target: Jump (default Space)",
+    "pre_delay": 0,
+    "action": "ClickKey",
+    "key": 32,
+    "post_delay": 0
+  },
+  "__AutoFightActionDodge": {
+    "desc": "Keymap target: Combat Dodge (default Shift)",
+    "pre_delay": 0,
+    "action": "ClickKey",
+    "key": 16,
+    "post_delay": 0
+  },
+  "__NavActionSprint": {
+    "desc": "Keymap target: Navigation Sprint (default Shift)",
+    "pre_delay": 0,
+    "action": "ClickKey",
+    "key": 16,
+    "post_delay": 0
+  }
+}

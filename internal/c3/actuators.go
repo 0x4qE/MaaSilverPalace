@@ -35,19 +35,16 @@ func (a *Actuators) Layout() Layout             { return a.layout }
 func (a *Actuators) SetCombatMode(m CombatMode) { a.combatMode = m }
 func (a *Actuators) SetForceKBM(v bool)         { a.forceKBM = v }
 func (a *Actuators) UsingGamepad() bool {
-	return !a.forceKBM && a.bus != nil && a.bus.GamepadAvailable()
+	return false
 }
 
-// WithKBMLease 为战斗与纯键鼠 3C 阶段强制申请键鼠前台租约，绝不经过虚拟手柄路径。
+// WithKBMLease 为战斗与纯键鼠 3C 阶段强制申请键鼠前台租约。
 func (a *Actuators) WithKBMLease(sess *platform.Session, fn func() error) error {
 	return a.bus.WithKBMLease(sess, fn)
 }
 
 func (a *Actuators) WithLease(sess *platform.Session, fn func() error) error {
-	if a.forceKBM {
-		return a.bus.WithKBMLease(sess, fn)
-	}
-	return a.bus.With3DLease(sess, fn)
+	return a.bus.WithForegroundLease(sess, fn)
 }
 
 func (a *Actuators) tapKBM(sess *platform.Session, vk, holdMs int) error {
@@ -60,10 +57,7 @@ func (a *Actuators) clickKBM(sess *platform.Session, mouseBtn string, holdMs int
 	})
 }
 
-func (a *Actuators) tapKeyOrPad(sess *platform.Session, padBtn string, vk, holdMs int) error {
-	if a.UsingGamepad() && padBtn != "" && a.bus.GamepadTap(padBtn, holdMs) {
-		return nil
-	}
+func (a *Actuators) tapKeyOrPad(sess *platform.Session, _ string, vk, holdMs int) error {
 	return a.tapKBM(sess, vk, holdMs)
 }
 
@@ -85,42 +79,15 @@ func (a *Actuators) StepMove(sess *platform.Session, dir MoveDir, holdMs int) er
 	if holdMs <= 0 {
 		holdMs = a.cfg.Locomotion.StepHoldMs
 	}
-	if a.UsingGamepad() {
-		var sx, sy int32
-		switch dir {
-		case MoveBackward:
-			sy = -32767
-		case MoveLeft:
-			sx = -32767
-		case MoveRight:
-			sx = 32767
-		default:
-			sy = 32767
-		}
-		if a.bus.GamepadHoldStick(platform.GamepadStickLeft, sx, sy, time.Duration(holdMs)*time.Millisecond, sess) {
-			return nil
-		}
-	}
-	return a.bus.WithForegroundLease(sess, func() error { return a.bus.HoldKey(sess, a.vkForDir(dir), time.Duration(holdMs)*time.Millisecond) })
+	return a.bus.WithForegroundLease(sess, func() error {
+		return a.bus.HoldKeyDuration(sess, a.vkForDir(dir), time.Duration(holdMs)*time.Millisecond)
+	})
 }
 
-// MoveAngle drives 360-degree locomotion relative to camera heading (0=forward, +90=right):
-// Tier 1: Xbox LeftStick with XInput radial anti-deadzone (dz=7849/32767=0.2395) when enabled;
-// Tier 2/3: KBM 8-chord WASD (including diagonals W+D, W+A, S+D, S+A) with zero PWM jitter.
-func (a *Actuators) MoveAngle(sess *platform.Session, relDeg, speedFrac float64, holdMs int) error {
+// MoveAngle drives 360-degree locomotion relative to camera heading using KBM 8-chord WASD.
+func (a *Actuators) MoveAngle(sess *platform.Session, relDeg, _ float64, holdMs int) error {
 	if holdMs <= 0 {
 		holdMs = a.cfg.Locomotion.StepHoldMs
-	}
-	if a.UsingGamepad() {
-		const xinputDeadzone = 7849.0 / 32767.0
-		sp := clampFloat(speedFrac, 0.15, 1.0)
-		rOut := xinputDeadzone + (1.0-xinputDeadzone)*sp
-		rad := relDeg * math.Pi / 180.0
-		sx := int32(math.Round(math.Sin(rad) * 32767.0 * rOut))
-		sy := int32(math.Round(math.Cos(rad) * 32767.0 * rOut))
-		if a.bus.GamepadHoldStick(platform.GamepadStickLeft, sx, sy, time.Duration(holdMs)*time.Millisecond, sess) {
-			return nil
-		}
 	}
 	dirs := ChordForRelAngle(relDeg)
 	return a.StepChord(sess, dirs, holdMs)
@@ -226,12 +193,6 @@ func (a *Actuators) SprintForward(sess *platform.Session, holdMs int) error {
 	if holdMs <= 0 {
 		holdMs = a.cfg.Locomotion.StepHoldMs
 	}
-	if a.UsingGamepad() && a.bus.GamepadHoldStickWithButton(
-		platform.GamepadStickLeft, 0, 32767, a.layout.GamepadKeymap.Overworld.Sprint,
-		time.Duration(holdMs)*time.Millisecond, 0, false, sess,
-	) {
-		return nil
-	}
 	return a.bus.WithForegroundLease(sess, func() error {
 		return a.bus.HoldChord(sess, a.layout.Keymap.Forward, a.layout.Keymap.Sprint, time.Duration(holdMs)*time.Millisecond)
 	})
@@ -239,12 +200,6 @@ func (a *Actuators) SprintForward(sess *platform.Session, holdMs int) error {
 
 func (a *Actuators) Vault(sess *platform.Session) error {
 	hold, jumpDelay := time.Duration(a.cfg.Locomotion.VaultHoldMs)*time.Millisecond, time.Duration(a.layout.Timing.VaultJumpDelayMs)*time.Millisecond
-	if a.UsingGamepad() && a.bus.GamepadHoldStickWithButton(
-		platform.GamepadStickLeft, 0, 32767, a.layout.GamepadKeymap.Overworld.Jump,
-		hold, jumpDelay, true, sess,
-	) {
-		return nil
-	}
 	return a.bus.WithForegroundLease(sess, func() error {
 		if err := sess.KeyDown(a.layout.Keymap.Forward); err != nil {
 			return err
@@ -270,7 +225,11 @@ func (a *Actuators) TapExecute(sess *platform.Session) error {
 	return a.tapKBM(sess, a.layout.Keymap.Interact, a.layout.Timing.InteractHoldMs)
 }
 func (a *Actuators) TapDodge(sess *platform.Session) error {
-	return a.tapKBM(sess, a.layout.Keymap.Sprint, a.layout.Timing.DodgeHoldMs)
+	vk := a.layout.Keymap.Dodge
+	if vk <= 0 {
+		vk = a.layout.Keymap.Sprint
+	}
+	return a.tapKBM(sess, vk, a.layout.Timing.DodgeHoldMs)
 }
 func (a *Actuators) TapSkill(sess *platform.Session) error {
 	return a.tapKBM(sess, a.layout.Keymap.Skill, a.layout.Timing.SkillHoldMs)
@@ -337,53 +296,13 @@ func (a *Actuators) RotateCamera(sess *platform.Session, dx, dy int) error {
 	})
 }
 
-// RotateCameraDeg rotates camera yaw (+right/-left) and pitch (+up/-down) using the live-calibrated
-// Xbox RightStick ramp curve (250ms = 7.0deg, steady-state 206 deg/s) with zero mouse cursor movement.
+// RotateCameraDeg rotates camera yaw (+right/-left) and pitch (+up/-down) using KBM relative mouse deltas.
 func (a *Actuators) RotateCameraDeg(sess *platform.Session, yawDeg, pitchDeg float64) error {
 	if math.Abs(yawDeg) < 0.5 && math.Abs(pitchDeg) < 0.5 {
 		return nil
 	}
-	if !a.UsingGamepad() {
-		rate := max(a.cfg.Calibration.DefaultYawDegPerPx, 0.008)
-		return a.RotateCamera(sess, int(math.Round(yawDeg/rate)), int(math.Round(-pitchDeg/rate)))
-	}
-	rampMs := float64(max(a.cfg.Calibration.GamepadYawRampMs, 100))
-	rampDeg := a.cfg.Calibration.GamepadYawRampDeg
-	if rampDeg <= 0 {
-		rampDeg = 7.0
-	}
-	rateDegS := a.cfg.Calibration.GamepadYawRateDegPerS
-	if rateDegS <= 10 {
-		rateDegS = 206.0
-	}
-	durFor := func(deg float64) time.Duration {
-		absD := math.Abs(deg)
-		var ms float64
-		if absD <= rampDeg {
-			ms = 110.0 + (absD/rampDeg)*(rampMs-110.0)
-		} else {
-			ms = rampMs + ((absD-rampDeg)/rateDegS)*1000.0
-		}
-		return time.Duration(clampFloat(ms, 100, 1150)) * time.Millisecond
-	}
-	if math.Abs(yawDeg) >= 0.5 {
-		sx := int32(32767)
-		if yawDeg < 0 {
-			sx = -32767
-		}
-		_ = a.bus.GamepadHoldStick(platform.GamepadStickRight, sx, 0, durFor(yawDeg), sess)
-	}
-	if math.Abs(pitchDeg) >= 0.5 {
-		sy := int32(24000)
-		if pitchDeg < 0 {
-			sy = -24000
-		}
-		_ = a.bus.GamepadHoldStick(platform.GamepadStickRight, 0, sy, durFor(pitchDeg), sess)
-	}
-	if sess != nil {
-		return sess.SleepInterruptible(time.Duration(a.layout.Timing.TurnSettleS * float64(time.Second)))
-	}
-	return nil
+	rate := max(a.cfg.Calibration.DefaultYawDegPerPx, 0.008)
+	return a.RotateCamera(sess, int(math.Round(yawDeg/rate)), int(math.Round(-pitchDeg/rate)))
 }
 
 func (a *Actuators) vkForDir(dir MoveDir) int {

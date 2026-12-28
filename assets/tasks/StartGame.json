@@ -1,0 +1,84 @@
+{
+  "task": [
+    {
+      "name": "StartGame",
+      "label": "$task.StartGame.label",
+      "entry": "SP_StartGame",
+      "default_check": true,
+      "description": "$task.StartGame.description",
+      "group": [
+        "daily"
+      ],
+      "resource": [
+        "CN",
+        "Global-EN"
+      ],
+      "controller": [
+        "Win32-Background",
+        "Win32-Front",
+        "Linux-Gamescope",
+        "Linux-ScreenCast",
+        "MacOS-Background",
+        "MacOS-Front"
+      ],
+      "pipeline_override": {
+        "SP_Launch_TryDirectClient": {
+          "enabled": false
+        },
+        "SP_Launch_TryLauncher": {
+          "enabled": false
+        }
+      },
+      "option": [
+        "StartGame_LaunchMode",
+        "StartGame_Channel"
+      ]
+    }
+  ],
+  "option": {
+    "StartGame_LaunchMode": {
+      "type": "select",
+      "label": "$option.StartGame_LaunchMode.label",
+      "description": "$option.StartGame_LaunchMode.description",
+      "cases": [
+        {
+          "name": "attach_existing",
+          "label": "$case.StartGame_LaunchMode.attach_existing.label",
+          "pipeline_override": {
+            "SP_Launch_TryDirectClient": {
+              "enabled": false
+            },
+            "SP_Launch_TryLauncher": {
+              "enabled": false
+            }
+          }
+        },
+        {
+          "name": "launch_client",
+          "label": "$case.StartGame_LaunchMode.launch_client.label",
+          "pipeline_override": {
+            "SP_Launch_TryDirectClient": {
+              "enabled": true
+            },
+            "SP_Launch_TryLauncher": {
+              "enabled": false
+            }
+          }
+        },
+        {
+          "name": "launch_launcher",
+          "label": "$case.StartGame_LaunchMode.launch_launcher.label",
+          "pipeline_override": {
+            "SP_Launch_TryDirectClient": {
+              "enabled": false
+            },
+            "SP_Launch_TryLauncher": {
+              "enabled": true
+            }
+          }
+        }
+      ],
+      "default_case": "attach_existing"
+    }
+  }
+}

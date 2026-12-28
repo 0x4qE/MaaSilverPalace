@@ -1,6 +1,6 @@
 # Ariadne 子拓扑：bounties
 
-> 由 `scripts/gen_topology_docs.py` 从 `internal/ariadne/topology/40_bounties.json` 确定性生成，禁止手改。
+> 对应 `internal/ariadne/topology/40_bounties.json` 真相源的拓扑参考文档。
 
 **模块范围**：悬赏缉录子拓扑：悬赏缉录、万事公契栏三海报墙与公契详情卡
 
@@ -28,14 +28,14 @@ flowchart TD
 
 ## 2. 节点契约表（1280×720）
 
-| StateURI | Kind | ChromeClass | ParentURI | 主 ROI | 识别关键词 |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `sp://menu/bounties/poster_wall` | `stack_view` | `class_c_no_home` | `sp://world/idle` | `[20, 15, 220, 60]` | ZH: 万事公契栏 ; EN: Bounty Board |
-| `sp://menu/bounties` | `stack_view` | `class_b_esc_trap` | `sp://menu/root/p2` | `[50, 15, 220, 60]` | ZH: 悬赏缉录 ; EN: Bounty / Bounties |
-| `sp://menu/bounties/card` | `stack_view` | `class_d_back_arrow` | `sp://menu/bounties` | `[520, 250, 160, 45]` | ZH: 悬赏奖励 ; EN: Bounty Reward |
+| StateURI                         | Kind         | ChromeClass          | ParentURI            | 主 ROI                | 识别关键词                           |
+| :------------------------------- | :----------- | :------------------- | :------------------- | :-------------------- | :----------------------------------- |
+| `sp://menu/bounties/poster_wall` | `stack_view` | `class_c_no_home`    | `sp://world/idle`    | `[20, 15, 220, 60]`   | ZH: 万事公契栏 ; EN: Bounty Board    |
+| `sp://menu/bounties`             | `stack_view` | `class_b_esc_trap`   | `sp://menu/root/p2`  | `[50, 15, 220, 60]`   | ZH: 悬赏缉录 ; EN: Bounty / Bounties |
+| `sp://menu/bounties/card`        | `stack_view` | `class_d_back_arrow` | `sp://menu/bounties` | `[520, 250, 160, 45]` | ZH: 悬赏奖励 ; EN: Bounty Reward     |
 
 ## 3. 显式跳转边表
 
-| From | To | Trigger | 参数 | Expected URIs | 栈/点位语义 |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `sp://menu/root/p2` | `sp://menu/bounties` | `click` | xy=[298, 304], settle=1500ms | `sp://menu/bounties` | push |
+| From                | To                   | Trigger | 参数                         | Expected URIs        | 栈/点位语义 |
+| :------------------ | :------------------- | :------ | :--------------------------- | :------------------- | :---------- |
+| `sp://menu/root/p2` | `sp://menu/bounties` | `click` | xy=[298, 304], settle=1500ms | `sp://menu/bounties` | push        |

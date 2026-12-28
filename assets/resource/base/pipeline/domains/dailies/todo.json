@@ -1,13 +1,13 @@
 {
   "SP_ClaimTodo": {
-    "doc": "通过 ESC 主菜单打开待办事项「城中漫游」，领取已完成活跃任务与档位奖励",
+    "desc": "通过 ESC 主菜单打开待办事项「城中漫游」，领取已完成活跃任务与档位奖励",
     "recognition": {
       "type": "DirectHit"
     },
     "action": {
       "type": "DoNothing"
     },
-    "next": ["SP_ClaimTodo_Loop" ],
+    "next": ["SP_ClaimTodo_Loop"],
     "focus": {
       "Node.Action.Starting": "开始检查「城中漫游」日常活跃"
     }
@@ -34,12 +34,17 @@
     ]
   },
   "SP_Todo_OpenEscFromWorld": {
-    "doc": "在 /world/idle 主界面按 ESC (vk=27) 打开主菜单（禁用 F2 等可改快捷键）",
+    "desc": "在 /world/idle 主界面按 ESC (vk=27) 打开主菜单（禁用 F2 等可改快捷键）",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "功能轮盘",
-        "roi": [1120, 665, 155, 45 ]
+        "roi": [
+          1120,
+          665,
+          155,
+          45
+        ],
+        "expected": "功能轮盘"
       }
     },
     "action": {
@@ -51,18 +56,28 @@
     "post_delay": 1000
   },
   "SP_Todo_ClickTodoTile": {
-    "doc": "在 ESC 主菜单第 1 页点击「待办事项」(371,304)",
+    "desc": "在 ESC 主菜单第 1 页点击「待办事项」(371,304)",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "待办事项",
-        "roi": [320, 280, 120, 60 ]
+        "roi": [
+          320,
+          280,
+          120,
+          60
+        ],
+        "expected": "待办事项"
       }
     },
     "action": {
       "type": "Click",
       "param": {
-        "target": [371, 304, 20, 20 ]
+        "target": [
+          371,
+          304,
+          20,
+          20
+        ]
       }
     },
     "post_delay": 1000
@@ -71,8 +86,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "城中漫游",
-        "roi": [140, 130, 800, 60 ]
+        "roi": [
+          140,
+          130,
+          800,
+          60
+        ],
+        "expected": "城中漫游"
       }
     },
     "action": {
@@ -84,8 +104,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "城中漫游",
-        "roi": [55, 35, 130, 35 ]
+        "roi": [
+          55,
+          35,
+          130,
+          35
+        ],
+        "expected": "城中漫游"
       }
     },
     "action": {
@@ -98,56 +123,67 @@
     ]
   },
   "SP_Todo_Tasks_Entry": {
-    "doc": "城中漫游已完成活跃任务领取开关节点（由 interface.json Todo_Actions / Daily Profile 控制 enabled）",
+    "desc": "城中漫游已完成活跃任务领取开关节点（由 interface.json Todo_Actions / Daily Profile 控制 enabled）",
+    "enabled": true,
+    "max_hit": 1,
     "recognition": {
       "type": "DirectHit"
     },
     "action": {
       "type": "DoNothing"
     },
-    "enabled": true,
-    "max_hit": 1,
-    "next": ["[JumpBack]SP_Todo_ClaimTaskRow", "SP_NoOp" ]
+    "next": [
+      "[JumpBack]SP_Todo_ClaimTaskRow",
+      "SP_NoOp"
+    ]
   },
   "SP_Todo_ClaimTaskRow": {
-    "doc": "仅点击右侧任务栏中的「领取」，绝不点击「前往」",
+    "desc": "仅点击右侧任务栏中的「领取」，绝不点击「前往」",
+    "max_hit": 10,
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "^领取$",
-        "roi": [960, 195, 135, 390 ]
+        "roi": [
+          960,
+          195,
+          135,
+          390
+        ],
+        "expected": "^领取$"
       }
     },
     "action": {
       "type": "Click"
     },
-    "next": ["[JumpBack]SP_Overlay_Dismiss", "SP_NoOp" ],
     "post_delay": 900,
-    "max_hit": 10,
+    "next": [
+      "[JumpBack]SP_Overlay_Dismiss",
+      "SP_NoOp"
+    ],
     "focus": {
       "Node.Action.Succeeded": "已领取「城中漫游」活跃任务"
     }
   },
   "SP_Todo_Milestones_Entry": {
-    "doc": "城中漫游 20/40/60/80/100 档位奖励领取开关节点（由 interface.json Todo_Actions / Daily Profile 控制 enabled）",
+    "desc": "城中漫游 20/40/60/80/100 档位奖励领取开关节点（由 interface.json Todo_Actions / Daily Profile 控制 enabled）",
+    "enabled": true,
     "recognition": {
       "type": "DirectHit"
     },
     "action": {
       "type": "DoNothing"
     },
-    "enabled": true,
-    "next": ["SP_Todo_ClaimMilestones" ]
+    "next": ["SP_Todo_ClaimMilestones"]
   },
   "SP_Todo_ClaimMilestones": {
-    "doc": "尝试领取左侧 20/40/60/80/100 活跃度档位奖励（已领档位点击无副作用）",
+    "desc": "尝试领取左侧 20/40/60/80/100 活跃度档位奖励（已领档位点击无副作用）",
     "recognition": {
       "type": "DirectHit"
     },
     "action": {
       "type": "DoNothing"
     },
-    "next": ["SP_Todo_Milestone_20" ]
+    "next": ["SP_Todo_Milestone_20"]
   },
   "SP_Todo_Milestone_20": {
     "recognition": {
@@ -156,11 +192,19 @@
     "action": {
       "type": "Click",
       "param": {
-        "target": [212, 450, 16, 16 ]
+        "target": [
+          212,
+          450,
+          16,
+          16
+        ]
       }
     },
-    "next": ["[JumpBack]SP_Overlay_Dismiss", "SP_Todo_Milestone_40" ],
-    "post_delay": 700
+    "post_delay": 700,
+    "next": [
+      "[JumpBack]SP_Overlay_Dismiss",
+      "SP_Todo_Milestone_40"
+    ]
   },
   "SP_Todo_Milestone_40": {
     "recognition": {
@@ -169,11 +213,19 @@
     "action": {
       "type": "Click",
       "param": {
-        "target": [212, 392, 16, 16 ]
+        "target": [
+          212,
+          392,
+          16,
+          16
+        ]
       }
     },
-    "next": ["[JumpBack]SP_Overlay_Dismiss", "SP_Todo_Milestone_60" ],
-    "post_delay": 700
+    "post_delay": 700,
+    "next": [
+      "[JumpBack]SP_Overlay_Dismiss",
+      "SP_Todo_Milestone_60"
+    ]
   },
   "SP_Todo_Milestone_60": {
     "recognition": {
@@ -182,11 +234,19 @@
     "action": {
       "type": "Click",
       "param": {
-        "target": [212, 334, 16, 16 ]
+        "target": [
+          212,
+          334,
+          16,
+          16
+        ]
       }
     },
-    "next": ["[JumpBack]SP_Overlay_Dismiss", "SP_Todo_Milestone_80" ],
-    "post_delay": 700
+    "post_delay": 700,
+    "next": [
+      "[JumpBack]SP_Overlay_Dismiss",
+      "SP_Todo_Milestone_80"
+    ]
   },
   "SP_Todo_Milestone_80": {
     "recognition": {
@@ -195,11 +255,19 @@
     "action": {
       "type": "Click",
       "param": {
-        "target": [212, 276, 16, 16 ]
+        "target": [
+          212,
+          276,
+          16,
+          16
+        ]
       }
     },
-    "next": ["[JumpBack]SP_Overlay_Dismiss", "SP_Todo_Milestone_100" ],
-    "post_delay": 700
+    "post_delay": 700,
+    "next": [
+      "[JumpBack]SP_Overlay_Dismiss",
+      "SP_Todo_Milestone_100"
+    ]
   },
   "SP_Todo_Milestone_100": {
     "recognition": {
@@ -208,11 +276,19 @@
     "action": {
       "type": "Click",
       "param": {
-        "target": [212, 218, 16, 16 ]
+        "target": [
+          212,
+          218,
+          16,
+          16
+        ]
       }
     },
-    "next": ["[JumpBack]SP_Overlay_Dismiss", "SP_Todo_Exit" ],
-    "post_delay": 800
+    "post_delay": 800,
+    "next": [
+      "[JumpBack]SP_Overlay_Dismiss",
+      "SP_Todo_Exit"
+    ]
   },
   "SP_Todo_Exit": {
     "recognition": {"type": "DirectHit"},
@@ -231,18 +307,30 @@
     "focus": {"Node.PipelineNode.Succeeded": "城中漫游日常活跃检查完成"}
   },
   "SP_Todo_Ariadne_Enter": {
-    "doc": "首选动态路由：调用 AriadneRouter 导航至 sp://menu/todo；未达经 max_hit=1 回退声明式 ESC -> 待办事项路径",
-    "recognition": {"type": "DirectHit"},
+    "desc": "首选动态路由：调用 AriadneRouter 导航至 sp://menu/todo；未达经 max_hit=1 回退声明式 ESC -> 待办事项路径",
     "max_hit": 1,
-    "action": {"type": "Custom", "param": {"custom_action": "SP_AriadneGoto", "custom_action_param": {"target": "sp://menu/todo", "fallback_on_failure": true}}},
+    "recognition": {"type": "DirectHit"},
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "SP_AriadneGoto",
+        "custom_action_param": {"target": "sp://menu/todo", "fallback_on_failure": true}
+      }
+    },
     "next": [],
     "on_error": []
   },
   "SP_Todo_Ariadne_Exit": {
-    "doc": "首选动态路由：调用 AriadneRouter 返回 sp://world/idle；未达经 max_hit=1 回退主页图标/ESC 兜底",
-    "recognition": {"type": "DirectHit"},
+    "desc": "首选动态路由：调用 AriadneRouter 返回 sp://world/idle；未达经 max_hit=1 回退主页图标/ESC 兜底",
     "max_hit": 1,
-    "action": {"type": "Custom", "param": {"custom_action": "SP_AriadneGoto", "custom_action_param": {"target": "sp://world/idle", "fallback_on_failure": true}}},
+    "recognition": {"type": "DirectHit"},
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "SP_AriadneGoto",
+        "custom_action_param": {"target": "sp://world/idle", "fallback_on_failure": true}
+      }
+    },
     "next": [],
     "on_error": []
   }

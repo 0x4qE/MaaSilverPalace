@@ -22,6 +22,8 @@ type StaminaTracker struct {
 	hasPostClaimEst  bool
 	postClaimStamina int
 	updatedAt        time.Time
+	pending          int
+	hasPending       bool
 }
 
 func NewStaminaTracker() *StaminaTracker {
@@ -37,6 +39,7 @@ func (t *StaminaTracker) Reset() {
 	t.hasPostClaimEst = false
 	t.postClaimStamina = 0
 	t.updatedAt = time.Time{}
+	t.hasPending = false
 }
 
 func (t *StaminaTracker) RecordPostClaim(remaining int) {
@@ -229,10 +232,10 @@ func (r *CheckBudgetRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognitio
 	case "allow_2x_claim":
 		cur, ok := readCur()
 		if !ok {
-			return &maa.CustomRecognitionResult{Box: maa.Rect{865, 397, 20, 20}, Detail: "2x_unreadable_default"}, true
+			return nil, false
 		}
 		if ShouldClaimDoubleReward(cur, minCost, p.MinStaminaReserve, p.RefillPolicy) {
-			r.tracker.RecordPostClaim(cur - minCost*2)
+			r.tracker.prepareClaim(cur - minCost*2)
 			r.diag.Emit("combat", "stamina_claim_2x", map[string]any{
 				"current":             cur,
 				"double_cost":         minCost * 2,
@@ -251,24 +254,25 @@ func (r *CheckBudgetRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognitio
 		return nil, false
 
 	case "record_1x_claim":
-		if cur, ok := readCur(); ok {
-			r.tracker.RecordPostClaim(cur - minCost)
+		if cur, ok := readCur(); ok && (isItemOnlyRefill(p.RefillPolicy) || cur-minCost >= max(0, p.MinStaminaReserve)) {
+			r.tracker.prepareClaim(cur - minCost)
 			r.diag.Emit("combat", "stamina_claim_1x", map[string]any{
 				"current":             cur,
 				"single_cost":         minCost,
 				"reserve":             p.MinStaminaReserve,
 				"estimated_remaining": max(cur-minCost, 0),
 			})
+			return &maa.CustomRecognitionResult{Box: maa.Rect{865, 307, 20, 20}, Detail: "1x_ok"}, true
 		}
-		return &maa.CustomRecognitionResult{Box: maa.Rect{865, 307, 20, 20}, Detail: "1x_ok"}, true
+		return nil, false
 
 	case "stop_retry_if_reserve_reached":
 		if isItemOnlyRefill(p.RefillPolicy) {
 			return nil, false
 		}
-		est, ok := r.tracker.Estimate()
+		est, ok := readCur()
 		if !ok {
-			est, ok = readCur()
+			est, ok = r.tracker.Estimate()
 		}
 		if ok && ShouldStopRetryForReserve(est, minCost, p.MinStaminaReserve, p.RefillPolicy) {
 			r.diag.Emit("combat", "stamina_retry_reserve_stop", map[string]any{
@@ -284,4 +288,28 @@ func (r *CheckBudgetRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognitio
 	default:
 		return nil, false
 	}
+}
+
+func (t *StaminaTracker) prepareClaim(remaining int) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	t.pending, t.hasPending = max(remaining, 0), true
+}
+
+// ClaimSettledAction 在胜利结算页确认后更新本次任务的余额估计。
+type ClaimSettledAction struct{ Tracker *StaminaTracker }
+
+var _ maa.CustomActionRunner = (*ClaimSettledAction)(nil)
+
+func (a *ClaimSettledAction) Run(_ *maa.Context, _ *maa.CustomActionArg) bool {
+	t := a.Tracker
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if t.hasPending {
+		t.hasPending = false
+		t.postClaimStamina = t.pending
+		t.hasPostClaimEst = true
+		t.updatedAt = time.Now()
+	}
+	return true
 }

@@ -1,13 +1,13 @@
 {
   "SP_ClaimEstate": {
-    "doc": "进入城市地产，领取普通收益（可选开启协助派遣/阶段计划骨架，默认关闭待实机校准）",
+    "desc": "进入城市地产，领取普通收益（可选开启协助派遣/阶段计划骨架，默认关闭待实机校准）",
     "recognition": {
       "type": "DirectHit"
     },
     "action": {
       "type": "DoNothing"
     },
-    "next": ["SP_ClaimEstate_Loop" ],
+    "next": ["SP_ClaimEstate_Loop"],
     "focus": {
       "Node.Action.Starting": "开始检查「城市地产」收益"
     }
@@ -37,25 +37,35 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "地产",
-        "roi": [860, 345, 90, 80 ]
+        "roi": [
+          860,
+          345,
+          90,
+          80
+        ],
+        "expected": "地产"
       }
     },
     "action": {
       "type": "Click"
     },
+    "post_delay": 3500,
     "next": [
       "SP_Estate_PageReady",
       "[JumpBack]SP_Estate_DismissTutorialConfirm"
-    ],
-    "post_delay": 3500
+    ]
   },
   "SP_Estate_DismissTutorialConfirm": {
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "确定",
-        "roi": [540, 560, 200, 90 ]
+        "roi": [
+          540,
+          560,
+          200,
+          90
+        ],
+        "expected": "确定"
       }
     },
     "action": {
@@ -67,30 +77,35 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "城市地产",
-        "roi": [45, 18, 160, 55 ]
+        "roi": [
+          45,
+          18,
+          160,
+          55
+        ],
+        "expected": "城市地产"
       }
     },
     "action": {
       "type": "DoNothing"
     },
+    "timeout": 8000,
     "next": [
       "SP_Estate_NormalIncome_Entry",
       "SP_Estate_AssistDispatch_Entry",
       "SP_Estate_StagePlan_Entry",
       "SP_Estate_Exit"
-    ],
-    "timeout": 8000
+    ]
   },
   "SP_Estate_NormalIncome_Entry": {
-    "doc": "城市地产普通收益领取开关节点（由 interface.json Estate_Actions / Daily Profile 控制 enabled）",
+    "desc": "城市地产普通收益领取开关节点（由 interface.json Estate_Actions / Daily Profile 控制 enabled）",
+    "enabled": true,
     "recognition": {
       "type": "DirectHit"
     },
     "action": {
       "type": "DoNothing"
     },
-    "enabled": true,
     "next": [
       "SP_Estate_ClickNormalIncome",
       "SP_Estate_AssistDispatch_Entry",
@@ -99,90 +114,126 @@
     ]
   },
   "SP_Estate_ClickNormalIncome": {
-    "doc": "点击左上角当前可领取收益区域，不触碰里程碑/购买按钮",
+    "desc": "点击左上角当前可领取收益区域，不触碰里程碑/购买按钮",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "当前可领取",
-        "roi": [160, 55, 160, 45 ]
+        "roi": [
+          160,
+          55,
+          160,
+          45
+        ],
+        "expected": "当前可领取"
       }
     },
     "action": {
       "type": "Click",
       "param": {
-        "target": [135, 95, 40, 20 ]
+        "target": [
+          135,
+          95,
+          40,
+          20
+        ]
       }
     },
+    "post_delay": 1500,
     "next": [
       "[JumpBack]SP_Overlay_Dismiss",
       "SP_Estate_AssistDispatch_Entry",
       "SP_Estate_StagePlan_Entry",
       "SP_Estate_Exit"
     ],
-    "post_delay": 1500,
     "focus": {
       "Node.Action.Succeeded": "已点击领取城市地产普通收益"
     }
   },
   "SP_Estate_AssistDispatch_Entry": {
-    "doc": "实机已校准：仅当右上角提示「协助完成，可领取奖励」时点击协助徽章 (1228,128) 打开「协助报告」并点击「一键协助」，派遣进行中 (2/2) 不误触召回",
+    "desc": "实机已校准：仅当右上角提示「协助完成，可领取奖励」时点击协助徽章 (1228,128) 打开「协助报告」并点击「一键协助」，派遣进行中 (2/2) 不误触召回",
+    "enabled": false,
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "协助完成|可领取奖励",
-        "roi": [1010, 90, 220, 45 ]
+        "roi": [
+          1010,
+          90,
+          220,
+          45
+        ],
+        "expected": "协助完成|可领取奖励"
       }
     },
     "action": {
       "type": "Click",
       "param": {
-        "target": [1215, 115, 28, 28 ]
+        "target": [
+          1215,
+          115,
+          28,
+          28
+        ]
       }
     },
-    "enabled": false,
+    "post_delay": 1800,
     "next": [
       "[JumpBack]SP_Estate_Assist_OneClick",
       "[JumpBack]SP_Overlay_Dismiss",
       "SP_Estate_Assist_StillOverview",
       "SP_Estate_Assist_Back"
     ],
-    "post_delay": 1800,
     "focus": {
       "Node.Action.Succeeded": "检测到协助完成，打开城市地产「协助报告」"
     }
   },
   "SP_Estate_Assist_OneClick": {
-    "doc": "在「协助报告」弹窗点击右下「一键协助」(782,648) 自动领取并续派（点击后自动返回城市地产总览）",
+    "desc": "在「协助报告」弹窗点击右下「一键协助」(782,648) 自动领取并续派（点击后自动返回城市地产总览）",
+    "max_hit": 2,
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "一键协助|一键领取|再次协助",
-        "roi": [680, 620, 260, 75 ]
+        "roi": [
+          680,
+          620,
+          260,
+          75
+        ],
+        "expected": "一键协助|一键领取|再次协助"
       }
     },
     "action": {
       "type": "Click"
     },
-    "next": ["[JumpBack]SP_Overlay_Dismiss", "SP_NoOp" ],
     "post_delay": 2000,
-    "max_hit": 2,
+    "next": [
+      "[JumpBack]SP_Overlay_Dismiss",
+      "SP_NoOp"
+    ],
     "focus": {
       "Node.Action.Succeeded": "已点击「一键协助」完成领奖并续派"
     }
   },
   "SP_Estate_Assist_StillOverview": {
-    "doc": "一键协助自动关闭「协助报告」回到城市地产总览后跳过多余 ESC",
+    "desc": "一键协助自动关闭「协助报告」回到城市地产总览后跳过多余 ESC",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "当前可领取",
-        "roi": [160, 55, 160, 45 ]
+        "roi": [
+          160,
+          55,
+          160,
+          45
+        ],
+        "expected": "当前可领取"
       }
     },
     "action": {
       "type": "DoNothing"
     },
-    "next": ["SP_Estate_StagePlan_Entry", "SP_Estate_Exit" ]
+    "next": [
+      "SP_Estate_StagePlan_Entry",
+      "SP_Estate_Exit"
+    ]
   },
   "SP_Estate_Assist_Back": {
     "recognition": {
@@ -194,22 +245,31 @@
         "key": 27
       }
     },
-    "next": ["SP_Estate_StagePlan_Entry", "SP_Estate_Exit" ],
-    "post_delay": 1400
+    "post_delay": 1400,
+    "next": [
+      "SP_Estate_StagePlan_Entry",
+      "SP_Estate_Exit"
+    ]
   },
   "SP_Estate_StagePlan_Entry": {
-    "doc": "【待实机校准】城市地产阶段计划领奖骨架（默认关闭；含经验不足 Toast 护栏，避免原地无弹窗时误发 ESC 退出地产）",
+    "desc": "【待实机校准】城市地产阶段计划领奖骨架（默认关闭；含经验不足 Toast 护栏，避免原地无弹窗时误发 ESC 退出地产）",
+    "enabled": false,
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "计划阶段",
-        "roi": [560, 20, 160, 100 ]
+        "roi": [
+          560,
+          20,
+          160,
+          100
+        ],
+        "expected": "计划阶段"
       }
     },
     "action": {
       "type": "Click"
     },
-    "enabled": false,
+    "post_delay": 1600,
     "next": [
       "SP_Estate_StagePlan_ToastGuard",
       "[JumpBack]SP_Estate_StagePlan_Claim",
@@ -217,53 +277,70 @@
       "SP_Estate_StagePlan_StillOverview",
       "SP_Estate_StagePlan_Back"
     ],
-    "post_delay": 1600,
     "focus": {
       "Node.Action.Succeeded": "检查城市地产「计划阶段」"
     }
   },
   "SP_Estate_StagePlan_ToastGuard": {
-    "doc": "若弹出「地产经验不足无法升级」提示则说明未进入子页，直接转至 SP_Estate_Exit 避免多按一次 ESC",
+    "desc": "若弹出「地产经验不足无法升级」提示则说明未进入子页，直接转至 SP_Estate_Exit 避免多按一次 ESC",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "无法升级|地产经验",
-        "roi": [480, 65, 320, 80 ]
+        "roi": [
+          480,
+          65,
+          320,
+          80
+        ],
+        "expected": "无法升级|地产经验"
       }
     },
     "action": {
       "type": "DoNothing"
     },
-    "next": ["SP_Estate_Exit" ]
+    "next": ["SP_Estate_Exit"]
   },
   "SP_Estate_StagePlan_StillOverview": {
-    "doc": "兜底护栏：若仍停留在城市地产总览（可见当前可领取），不发额外 ESC，直接转至 SP_Estate_Exit",
+    "desc": "兜底护栏：若仍停留在城市地产总览（可见当前可领取），不发额外 ESC，直接转至 SP_Estate_Exit",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "当前可领取",
-        "roi": [160, 55, 160, 45 ]
+        "roi": [
+          160,
+          55,
+          160,
+          45
+        ],
+        "expected": "当前可领取"
       }
     },
     "action": {
       "type": "DoNothing"
     },
-    "next": ["SP_Estate_Exit" ]
+    "next": ["SP_Estate_Exit"]
   },
   "SP_Estate_StagePlan_Claim": {
+    "max_hit": 2,
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "一键领取|领取奖励|领取",
-        "roi": [780, 540, 420, 140 ]
+        "roi": [
+          780,
+          540,
+          420,
+          140
+        ],
+        "expected": "一键领取|领取奖励|领取"
       }
     },
     "action": {
       "type": "Click"
     },
-    "next": ["[JumpBack]SP_Overlay_Dismiss", "SP_NoOp" ],
     "post_delay": 1400,
-    "max_hit": 2
+    "next": [
+      "[JumpBack]SP_Overlay_Dismiss",
+      "SP_NoOp"
+    ]
   },
   "SP_Estate_StagePlan_Back": {
     "recognition": {
@@ -275,8 +352,8 @@
         "key": 27
       }
     },
-    "next": ["SP_Estate_Exit" ],
-    "post_delay": 1400
+    "post_delay": 1400,
+    "next": ["SP_Estate_Exit"]
   },
   "SP_Estate_Exit": {
     "recognition": {"type": "DirectHit"},
@@ -295,18 +372,30 @@
     "focus": {"Node.PipelineNode.Succeeded": "城市地产检查完成"}
   },
   "SP_Estate_Ariadne_Enter": {
-    "doc": "首选动态路由：调用 AriadneRouter 导航至 sp://menu/estate；未达经 max_hit=1 回退声明式菜单路径",
-    "recognition": {"type": "DirectHit"},
+    "desc": "首选动态路由：调用 AriadneRouter 导航至 sp://menu/estate；未达经 max_hit=1 回退声明式菜单路径",
     "max_hit": 1,
-    "action": {"type": "Custom", "param": {"custom_action": "SP_AriadneGoto", "custom_action_param": {"target": "sp://menu/estate", "fallback_on_failure": true}}},
+    "recognition": {"type": "DirectHit"},
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "SP_AriadneGoto",
+        "custom_action_param": {"target": "sp://menu/estate", "fallback_on_failure": true}
+      }
+    },
     "next": [],
     "on_error": []
   },
   "SP_Estate_Ariadne_Exit": {
-    "doc": "首选动态路由：调用 AriadneRouter 返回 sp://world/idle；未达经 max_hit=1 回退主页图标/ESC 兜底",
-    "recognition": {"type": "DirectHit"},
+    "desc": "首选动态路由：调用 AriadneRouter 返回 sp://world/idle；未达经 max_hit=1 回退主页图标/ESC 兜底",
     "max_hit": 1,
-    "action": {"type": "Custom", "param": {"custom_action": "SP_AriadneGoto", "custom_action_param": {"target": "sp://world/idle", "fallback_on_failure": true}}},
+    "recognition": {"type": "DirectHit"},
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "SP_AriadneGoto",
+        "custom_action_param": {"target": "sp://world/idle", "fallback_on_failure": true}
+      }
+    },
     "next": [],
     "on_error": []
   }

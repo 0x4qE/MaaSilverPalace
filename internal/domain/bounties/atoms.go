@@ -23,6 +23,7 @@ type RuntimeTracker struct {
 	smallSelections int
 	bigSelections   int
 	triedSmallIdx   map[int]bool
+	pending         bountySelection
 }
 
 func NewRuntimeTracker() *RuntimeTracker {
@@ -35,6 +36,7 @@ func (rt *RuntimeTracker) Reset() {
 	}
 	rt.mu.Lock()
 	defer rt.mu.Unlock()
+	rt.pending = bountySelection{}
 	rt.smallSelections = 0
 	rt.bigSelections = 0
 	rt.triedSmallIdx = map[int]bool{}
@@ -200,6 +202,10 @@ func (r *SelectNodeRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognition
 	if arg != nil {
 		paramJSON = arg.CustomRecognitionParam
 	}
+	var mode struct {
+		Complete bool `json:"complete"`
+	}
+	_ = json.Unmarshal([]byte(paramJSON), &mode)
 	p := DecodeRunParams(sess, paramJSON)
 	if p.DryRun {
 		return nil, false
@@ -241,6 +247,12 @@ func (r *SelectNodeRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognition
 		})
 	}
 	smallUsed, bigUsed, tried := r.tracker.counts()
+	if mode.Complete {
+		if IsSmallOnlyScope(p) && smallUsed >= max(p.MaxSmall, 1) || !IsSmallOnlyScope(p) && bigUsed >= max(p.MaxBounties, 1) {
+			return &maa.CustomRecognitionResult{Box: maa.Rect{20, 15, 220, 60}}, true
+		}
+		return nil, false
+	}
 	kind, idx, pt, ok := chooseDetailTarget(p, lay, cands, smallUsed, bigUsed, tried)
 	if !ok {
 		r.diag.Emit("bounties", "detail_scope_done", map[string]any{
@@ -250,13 +262,7 @@ func (r *SelectNodeRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognition
 		})
 		return nil, false
 	}
-	r.tracker.recordSelection(kind, idx)
-	type nodeSelectDetail struct {
-		Kind  string `json:"kind"`
-		Index int    `json:"index"`
-		Scope string `json:"scope"`
-	}
-	detail, err := json.Marshal(nodeSelectDetail{
+	detail, err := json.Marshal(bountySelection{
 		Kind:  kind,
 		Index: idx,
 		Scope: p.Scope,
@@ -310,7 +316,7 @@ func (a *WalkToBoardAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool
 		return false
 	}
 	eng := vision.NewEngine(sess, a.paths.ActiveLocale())
-	act := c3.NewActuators(a.bus, sess.Config().C3, c3.DefaultLayout())
+	act := c3.NewActuators(a.bus, sess.Config().C3, c3.ResolveLayout(sess))
 
 	for step := range 8 {
 		if sess.Stopping() {
@@ -395,7 +401,7 @@ func (a *WorldHomingAndEngageAction) Run(ctx *maa.Context, arg *maa.CustomAction
 		}
 	}()
 
-	c3Lay := c3.DefaultLayout()
+	c3Lay := c3.ResolveLayout(sess)
 	act := c3.NewActuators(a.bus, sess.Config().C3, c3Lay)
 	servo := c3.NewCameraServo(act, c3.NewCompassSensor(c3Lay), sess.Config().C3.Camera, sess.Paths().UserDataDir)
 	radar := c3.NewRadarSensor(c3Lay)
@@ -413,9 +419,7 @@ func (a *WorldHomingAndEngageAction) Run(ctx *maa.Context, arg *maa.CustomAction
 	mainDPSCharID := ""
 
 	if matchKWAt(eng, img, lay.ROIs["combat_objective"], contract.AnchorLeft, lay.OCRKeywords["combat_active"]) {
-		runBountyCombat(sess, eng, kernel, avatarMatcher, ultRolesByID, c3Lay, lay, img, p, &squadRoles, &mainDPSCharID)
-		a.diag.Emit("bounties", "world_combat_finished", map[string]any{"direct_combat": true})
-		return true
+		return runBountyCombat(sess, eng, kernel, avatarMatcher, ultRolesByID, c3Lay, lay, img, p, &squadRoles, &mainDPSCharID)
 	}
 
 	interacted, _ := homing.Run(sess, c3.HomingOptions{
@@ -445,10 +449,10 @@ func (a *WorldHomingAndEngageAction) Run(ctx *maa.Context, arg *maa.CustomAction
 	}
 	if postImg, cErr := sess.Capture(); cErr == nil &&
 		matchKWAt(eng, postImg, lay.ROIs["combat_objective"], contract.AnchorLeft, lay.OCRKeywords["combat_active"]) {
-		runBountyCombat(sess, eng, kernel, avatarMatcher, ultRolesByID, c3Lay, lay, postImg, p, &squadRoles, &mainDPSCharID)
+		return runBountyCombat(sess, eng, kernel, avatarMatcher, ultRolesByID, c3Lay, lay, postImg, p, &squadRoles, &mainDPSCharID)
 	}
 	a.diag.Emit("bounties", "world_homing_finished", map[string]any{"interacted": interacted})
-	return true
+	return interacted
 }
 
 // ClueObserveAction 实现 SP_Bounty_ClueObserve CustomAction 原子动作：
@@ -484,7 +488,7 @@ func (a *ClueObserveAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool
 		return false
 	}
 	eng := vision.NewEngine(sess, a.paths.ActiveLocale())
-	act := c3.NewActuators(a.bus, sess.Config().C3, c3.DefaultLayout())
+	act := c3.NewActuators(a.bus, sess.Config().C3, c3.ResolveLayout(sess))
 	clueTpl, _ := eng.LoadTemplate(clueEyeTemplateRel, 0)
 
 	for step := range 10 {
@@ -551,7 +555,7 @@ func runBountyCombat(
 	p RunParams,
 	squadRoles *[]c3.SquadSlotRole,
 	mainDPSCharID *string,
-) {
+) bool {
 	mainSlot := p.MainDPSSlot
 	if len(*squadRoles) == 0 && avatarMatcher != nil {
 		matches := c3.ScanSquadWheel(img, avatarMatcher, c3Lay)
@@ -566,7 +570,12 @@ func runBountyCombat(
 	if mainSlot < 1 || mainSlot > 4 {
 		mainSlot = 1
 	}
-	_, _ = kernel.Run(sess, c3.CombatKernelConfig{
+	cue := c3.StartLiveSilverCueSensor(sess)
+	if cue != nil {
+		defer cue.Close()
+	}
+	outcome, err := kernel.Run(sess, c3.CombatKernelConfig{
+		SilverCue:       cue,
 		Timeout:         time.Duration(max(p.CombatTimeoutS, 20.0) * float64(time.Second)),
 		Mode:            c3.CombatModeSimplifiedAssist,
 		ArenaMinimap:    false,
@@ -578,11 +587,80 @@ func runBountyCombat(
 		IncludeSkill:    true,
 		IncludeUltimate: true,
 		CheckTerminal: func(f *image.RGBA, _ int) (c3.CombatOutcome, bool) {
-			if !matchKWAt(eng, f, lay.ROIs["combat_objective"], contract.AnchorLeft, lay.OCRKeywords["combat_active"]) {
+			if matchKW(eng, f, lay.ROIs["banner"], lay.OCRKeywords["victory_banner"]) || matchKW(eng, f, lay.ROIs["settlement_actions"], lay.OCRKeywords["bounty_complete"]) {
 				return c3.CombatVictory, true
 			}
 			return "", false
 		},
 	})
-	_ = sess.SleepInterruptible(900 * time.Millisecond)
+	return err == nil && outcome == c3.CombatVictory
+}
+
+type bountySelection struct {
+	Kind  string `json:"kind"`
+	Index int    `json:"index"`
+	Scope string `json:"scope"`
+}
+
+// BountyNodeAction 负责记录已点击候选，并在出现独立结算证据后更新配额。
+type BountyNodeAction struct {
+	cfg     config.Snapshot
+	paths   platform.Paths
+	diag    *platform.DiagStream
+	tracker *RuntimeTracker
+}
+
+var _ maa.CustomActionRunner = (*BountyNodeAction)(nil)
+
+func NewBountyNodeAction(cfg config.Snapshot, paths platform.Paths, diag *platform.DiagStream, tracker *RuntimeTracker) *BountyNodeAction {
+	return &BountyNodeAction{cfg, paths, diag, tracker}
+}
+
+func (a *BountyNodeAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
+	if arg == nil {
+		return false
+	}
+	sess, err := platform.NewSession(ctx, a.cfg, a.paths, a.diag)
+	if err != nil {
+		return false
+	}
+	var params struct {
+		Kind   string `json:"kind"`
+		Target []int  `json:"target"`
+	}
+	_ = json.Unmarshal([]byte(arg.CustomActionParam), &params)
+	if params.Kind != "" {
+		if len(params.Target) != 2 {
+			return false
+		}
+		if sess.ClickRef(params.Target[0], params.Target[1], contract.AnchorCenter, false) != nil {
+			return false
+		}
+		a.tracker.mu.Lock()
+		selected := a.tracker.pending
+		if selected.Kind == params.Kind {
+			a.tracker.pending = bountySelection{}
+		}
+		a.tracker.mu.Unlock()
+		if selected.Kind == params.Kind {
+			a.tracker.recordSelection(selected.Kind, selected.Index)
+		}
+		return true
+	}
+	d := arg.RecognitionDetail
+	if d == nil || d.Results == nil || d.Results.Best == nil {
+		return false
+	}
+	out, ok := d.Results.Best.AsCustom()
+	var selection bountySelection
+	if !ok || json.Unmarshal([]byte(out.Detail), &selection) != nil {
+		return false
+	}
+	if sess.ClickActual(arg.Box[0]+arg.Box[2]/2, arg.Box[1]+arg.Box[3]/2, false) != nil {
+		return false
+	}
+	a.tracker.mu.Lock()
+	a.tracker.pending = selection
+	a.tracker.mu.Unlock()
+	return true
 }

@@ -84,6 +84,7 @@ MaaFramework 在未命中 `next` 中任意节点时会持续轮询，直到某�
 ### 3.1 职责收敛（核心算法与实时控制）
 
 Agent / 原生代码仅承担 Pipeline 无法胜任的高频实时或算法逻辑：
+
 1. **3C 空间导航与镜头控制**（`internal/c3`、`internal/vision`、`internal/ariadne`）
 2. **高频实时战斗内核**（QTE 化解/闪避/处决、雷达锁敌、切人/双段大招）
 3. **咖啡工坊局内多单配料识别与 QTE**（`internal/domain/coffeehouse`）
@@ -128,7 +129,7 @@ uv run setup-workspace
 uv run setup-workspace
 
 # 4. 提交前按需校验
-uv run python scripts/verify_repo.py contracts archgate resgate schemas pipelines
+uv run python scripts/verify_repo.py contracts archgate validate_schema schemas pipelines
 uv run python scripts/verify_repo.py lint build tests
 ```
 

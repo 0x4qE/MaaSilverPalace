@@ -3,8 +3,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "Function Wheel|Menu",
-        "roi": [1120, 665, 155, 45]
+        "roi": [
+          1120,
+          665,
+          155,
+          45
+        ],
+        "expected": "Function Wheel|Menu"
       }
     }
   },
@@ -12,8 +17,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "Unstuck|Escape",
-        "roi": [980, 420, 130, 50]
+        "roi": [
+          980,
+          420,
+          130,
+          50
+        ],
+        "expected": "Unstuck|Escape"
       }
     }
   },
@@ -21,8 +31,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "Mail|City Events|City Trends|All-Purpose Affairs|Todo|To-Do|City Roam|Trials|Detective Pass|Estate|Stage Plan|Commission|World Map|Settings",
-        "roi": [20, 15, 220, 65]
+        "roi": [
+          20,
+          15,
+          220,
+          65
+        ],
+        "expected": "Mail|City Events|City Trends|All-Purpose Affairs|Todo|To-Do|City Roam|Trials|Detective Pass|Estate|Stage Plan|Commission|World Map|Settings"
       }
     }
   },
@@ -30,8 +45,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "Tap blank space|Tap anywhere|Rewards Obtained|Obtained",
-        "roi": [360, 220, 560, 460]
+        "roi": [
+          360,
+          220,
+          560,
+          460
+        ],
+        "expected": "Tap blank space|Tap anywhere|Rewards Obtained|Obtained"
       }
     }
   },
@@ -39,8 +59,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "City Events|Events",
-        "roi": [240, 295, 110, 45]
+        "roi": [
+          240,
+          295,
+          110,
+          45
+        ],
+        "expected": "City Events|Events"
       }
     }
   },
@@ -48,8 +73,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "Synthesis|Bounty|Detective Alliance|Encyclopedia|Achievements",
-        "roi": [170, 290, 920, 130]
+        "roi": [
+          170,
+          290,
+          920,
+          130
+        ],
+        "expected": "Synthesis|Bounty|Detective Alliance|Encyclopedia|Achievements"
       }
     }
   },
@@ -57,8 +87,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "Function Wheel|Menu",
-        "roi": [1120, 665, 155, 45]
+        "roi": [
+          1120,
+          665,
+          155,
+          45
+        ],
+        "expected": "Function Wheel|Menu"
       }
     }
   }

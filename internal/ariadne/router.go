@@ -523,7 +523,7 @@ func (r *Router) executeApproachEdge(eng *vision.Engine, bus *platform.InputBus,
 	if mode == "straight_walk" {
 		return r.executeStraightWalkApproach(eng, bus, p, skillSpec, terms, stepMs)
 	}
-	lay := c3.DefaultLayout()
+	lay := c3.ResolveLayout(sess)
 	act := c3.NewActuators(bus, sess.Config().C3, lay)
 	homing := c3.NewWorldMarkerHomingSkill(eng, act, c3.NewCameraServo(act, c3.NewCompassSensor(lay), sess.Config().C3.Camera, sess.Paths().UserDataDir), sess.Config().C3)
 	return homing.Run(sess, c3.HomingOptions{
@@ -654,8 +654,9 @@ func (r *Router) executeStraightWalkApproach(eng *vision.Engine, bus *platform.I
 	var act *c3.Actuators
 	var servo *c3.CameraServo
 	if sess != nil {
-		act = c3.NewActuators(bus, sess.Config().C3, c3.DefaultLayout())
-		servo = c3.NewCameraServo(act, c3.NewCompassSensor(c3.DefaultLayout()), sess.Config().C3.Camera, sess.Paths().UserDataDir)
+		lay := c3.ResolveLayout(sess)
+		act = c3.NewActuators(bus, sess.Config().C3, lay)
+		servo = c3.NewCameraServo(act, c3.NewCompassSensor(lay), sess.Config().C3.Camera, sess.Paths().UserDataDir)
 	}
 	worldReady, earlyHit, err := r.waitWorldHUDReady(eng, sess, interactROI, interactAnchor, terms)
 	if err != nil {

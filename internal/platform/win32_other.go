@@ -31,7 +31,7 @@ func defaultOSControllerKind() contract.ControllerKind {
 	return contract.ControllerLinux
 }
 
-func NewWin32GameController(_ uintptr, _ int32) (*maa.Controller, error) {
+func NewWin32GameController(_ uintptr, _ int32, _ ...bool) (*maa.Controller, error) {
 	return nil, contract.NewFault(contract.ErrControllerFailed, "Win32 controller is only available on Windows")
 }
 
@@ -82,3 +82,5 @@ func CheckAutoHDR(_ string) bool { return false }
 func MeasureWindowOcclusion(_ uintptr, _, _ int) float64 { return 0 }
 
 func CloseWindowGracefully(_ uintptr, _ time.Duration) bool { return true }
+
+func isOSWindowForeground(_, _ string) bool { return true }

@@ -4,7 +4,7 @@
 
 ## 一、门禁定位与单态结构
 
-1. **门禁服务于架构，不做形式化束缚**：依靠 Go 编译期类型与可见性约束、`tools/archgate`（分层 DAG、特权收口、句柄与并发安全）及 `scripts/resgate.py` / `scripts/verify_repo.py`（Schema 与 Pipeline 引用完整性），不设机械的行数上限或测试占比上限。
+1. **门禁服务于架构，不做形式化束缚**：依靠 Go 编译期类型与可见性约束、`tools/archgate`（分层 DAG、特权收口、句柄与并发安全）及 `tools/validate_schema.py` / `scripts/verify_repo.py`（Schema 与 Pipeline 引用完整性），不设机械的行数上限或测试占比上限。
 2. **单态结构（零兼容层）**：每个概念在全仓保留唯一实现与唯一真源。已移除旧 Python 运行时（`src/`、`agent/`），避免引入无意义兼容垫片。
 3. **事故即门禁**：来自 MaaEnd 生产运营与实机排查的高危事故（如 `GetController()` 重复调用 UAF、Agent IPC 并发死锁、右上角 `+` 误触、悬空节点引用）固化为自动检查规则。
 
@@ -16,7 +16,7 @@ L0  internal/contract, internal/config, internal/platform
  <- L2  internal/ariadne
  <- L3  internal/domain/*
  <- L4  internal/catalog, internal/host, internal/cli
- <- L5  cmd/maasp, cmd/launcher, tools/{configgen, archgate, ifgen}
+ <- L5  cmd/maasp, cmd/launcher, tools/{internal/config, archgate, validate_schema.py}
 ```
 
 - **单向依赖（`AG-01`）**：下层严禁导入上层；L3 业务域之间零交叉导入，跨域编排只允许出现在 L4 `catalog` / `host` / `cli` 或声明式管线入口。
@@ -29,8 +29,8 @@ L0  internal/contract, internal/config, internal/platform
 
 ## 三、单一真相源与资源契约（`RG-01`..`RG-04`）
 
-1. **配置代码生成**：`config/registry.toml` 经 `tools/configgen` 生成 `internal/config/generated.go`（`--check` 保证零漂移）。
-2. **接口清单确定性编译**：`assets/interface.json` 经 `tools/ifgen` 校验与编译，发布阶段通过 `ifgen --release` 生成扁平化根目录 `interface.json`；多语系资源目录作为可选覆盖层按需配置。
+1. **强类型配置真相源**：运行态配置直接维护在 `internal/config/config.go`，无需离线代码生成步骤。
+2. **接口清单确定性编译**：`assets/interface.json` 经 `tools/validate_schema.py` 校验与编译，发布阶段通过 `validate_schema.py --release` 生成扁平化根目录 `interface.json`；多语系资源目录作为可选覆盖层按需配置。
 3. **资源与管线完整性**：
    - 管线 JSON 按分组子目录放置，遵循节点前缀约定（`RG-02`）；
    - 禁止重复节点 ID、零悬空 `next`/`on_error`/`[Anchor]` 引用，且所有识别模板文件必须存在（`RG-04`）。

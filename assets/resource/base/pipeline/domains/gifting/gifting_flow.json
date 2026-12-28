@@ -1,15 +1,15 @@
 {
   "SP_GiftAccomplices": {
-    "doc": "同谋赠礼自动化入口（零体力）：纯 Pipeline 轮询进入「同谋」页，选定目标后锁定不顺延（targetCommitted）",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 0,
+    "desc": "同谋赠礼自动化入口（零体力）：纯 Pipeline 轮询进入「同谋」页，选定目标后锁定不顺延（targetCommitted）",
     "recognition": {
       "type": "DirectHit"
     },
+    "pre_delay": 0,
     "action": {
       "type": "DoNothing"
     },
+    "post_delay": 0,
+    "rate_limit": 0,
     "next": [
       "SP_Gifting_AccomplicesReady",
       "[JumpBack]SP_Gifting_ClickEscTile",
@@ -23,36 +23,46 @@
     }
   },
   "SP_Gifting_ClickEscTile": {
-    "doc": "在 ESC 第 1 页点击「同谋」瓷砖（实证自 01_esc_p1.png）",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 500,
+    "desc": "在 ESC 第 1 页点击「同谋」瓷砖（实证自 01_esc_p1.png）",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "同谋",
-        "roi": [140, 260, 1020, 300]
+        "roi": [
+          140,
+          260,
+          1020,
+          300
+        ],
+        "expected": "同谋"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Click"
-    }
+    },
+    "post_delay": 500,
+    "rate_limit": 0
   },
   "SP_Gifting_AccomplicesReady": {
-    "doc": "确认已进入「侧写」界面（实证自 06_accomplices.png，左上标题为「侧写」）",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 0,
+    "desc": "确认已进入「侧写」界面（实证自 06_accomplices.png，左上标题为「侧写」）",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "侧写",
-        "roi": [40, 15, 140, 40]
+        "roi": [
+          40,
+          15,
+          140,
+          40
+        ],
+        "expected": "侧写"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "DoNothing"
     },
+    "post_delay": 0,
+    "rate_limit": 0,
     "next": [
       "SP_Gifting_Run"
     ],
@@ -61,37 +71,37 @@
     }
   },
   "SP_Gifting_Run": {
-    "doc": "同谋赠礼参数配置与分发节点（承接 interface.json Gifting_Count / Gifting_Tier / Gifting_Target 覆写）",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 0,
+    "desc": "同谋赠礼参数配置与分发节点（承接 interface.json Gifting_Count / Gifting_Tier / Gifting_Target 覆写）",
     "recognition": {
       "type": "DirectHit"
     },
+    "pre_delay": 0,
     "action": {
       "type": "DoNothing"
     },
+    "post_delay": 0,
+    "rate_limit": 0,
+    "next": [
+      "SP_Gifting_SelectTargetLoop"
+    ],
     "attach": {
       "count": 1,
       "tier": "prefer_liked",
       "target": "any_liked",
       "dry_run": false
-    },
-    "next": [
-      "SP_Gifting_SelectTargetLoop"
-    ]
+    }
   },
   "SP_Gifting_SelectTargetLoop": {
-    "doc": "在同谋列表匹配目标角色（入口与翻角动作待实机取证后启用）",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 0,
+    "desc": "在同谋列表匹配目标角色（入口与翻角动作待实机取证后启用）",
     "recognition": {
       "type": "DirectHit"
     },
+    "pre_delay": 0,
     "action": {
       "type": "DoNothing"
     },
+    "post_delay": 0,
+    "rate_limit": 0,
     "next": [
       "SP_Gifting_点击赠礼入口",
       "SP_Gifting_RosterNextE",
@@ -99,22 +109,27 @@
     ]
   },
   "SP_Gifting_点击赠礼入口": {
-    "doc": "SP_Gifting_MatchChar 命中目标后点击圆形「赠礼」按钮 (544,195)（实证自 06_accomplices.png），进入 targetCommitted 锁定态",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 600,
+    "desc": "SP_Gifting_MatchChar 命中目标后点击圆形「赠礼」按钮 (544,195)（实证自 06_accomplices.png），进入 targetCommitted 锁定态",
     "recognition": {
       "type": "Custom",
       "param": {
         "custom_recognition": "SP_Gifting_MatchChar"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Click",
       "param": {
-        "target": [534, 185, 20, 20]
+        "target": [
+          534,
+          185,
+          20,
+          20
+        ]
       }
     },
+    "post_delay": 600,
+    "rate_limit": 0,
     "next": [
       "SP_Gifting_TargetCommittedWait"
     ],
@@ -123,51 +138,51 @@
     }
   },
   "SP_Gifting_RosterNextE": {
-    "doc": "仅在尚未锁定目标时按 E (vk=69) 切换至下一位角色（实证自 06b_after_E.png）",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 450,
+    "desc": "仅在尚未锁定目标时按 E (vk=69) 切换至下一位角色（实证自 06b_after_E.png）",
     "max_hit": 24,
     "recognition": {
       "type": "DirectHit"
     },
+    "pre_delay": 0,
     "action": {
       "type": "ClickKey",
       "param": {
         "key": 69
       }
     },
+    "post_delay": 450,
+    "rate_limit": 0,
     "next": [
       "SP_Gifting_SelectTargetLoop"
     ]
   },
   "SP_Gifting_未找到目标退出": {
-    "doc": "未找到目标同谋角色或待取证分支时安全退出，不触发无效传送",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 0,
+    "desc": "未找到目标同谋角色或待取证分支时安全退出，不触发无效传送",
     "recognition": {
       "type": "DirectHit"
     },
+    "pre_delay": 0,
     "action": {
       "type": "DoNothing"
     },
+    "post_delay": 0,
+    "rate_limit": 0,
     "next": [
       "SP_Gifting_ReturnWorld"
     ]
   },
   "SP_Gifting_TargetCommittedWait": {
-    "doc": "targetCommitted 锁定阶段：仅等待传送、事务所互动与对话，严禁回退按 E 顺延下一角色",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 0,
+    "desc": "targetCommitted 锁定阶段：仅等待传送、事务所互动与对话，严禁回退按 E 顺延下一角色",
     "recognition": {
       "type": "DirectHit"
     },
+    "pre_delay": 0,
     "action": {
       "type": "DoNothing"
     },
+    "post_delay": 0,
     "timeout": 25000,
+    "rate_limit": 0,
     "next": [
       "SP_Gifting_GiftDrawerReady",
       "SP_Gifting_付费红线拦截",
@@ -184,67 +199,89 @@
     ]
   },
   "SP_Gifting_确认传送": {
-    "doc": "点击「赠礼」后弹出「提示：是否返回事务所，向…赠送礼物?」，点击确认 (754,428)（实证自 06c_gift_modal.png）",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 1000,
+    "desc": "点击「赠礼」后弹出「提示：是否返回事务所，向…赠送礼物?」，点击确认 (754,428)（实证自 06c_gift_modal.png）",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "是否返回事务所|赠送礼物",
-        "roi": [420, 320, 440, 70]
+        "roi": [
+          420,
+          320,
+          440,
+          70
+        ],
+        "expected": "是否返回事务所|赠送礼物"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Click",
       "param": {
-        "target": [744, 418, 20, 20]
+        "target": [
+          744,
+          418,
+          20,
+          20
+        ]
       }
-    }
+    },
+    "post_delay": 1000,
+    "rate_limit": 0
   },
   "SP_Gifting_退出互动动作": {
-    "doc": "若误按 F 打开了「互动动作」面板（13e_dialogue.png），点击右上 X (1231,40) 退出后回到事务所继续切「对话」",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 450,
+    "desc": "若误按 F 打开了「互动动作」面板（13e_dialogue.png），点击右上 X (1231,40) 退出后回到事务所继续切「对话」",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "互动动作",
-        "roi": [930, 140, 160, 50]
+        "roi": [
+          930,
+          140,
+          160,
+          50
+        ],
+        "expected": "互动动作"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Click",
       "param": {
-        "target": [1221, 30, 20, 20]
+        "target": [
+          1221,
+          30,
+          20,
+          20
+        ]
       }
-    }
+    },
+    "post_delay": 450,
+    "rate_limit": 0
   },
   "SP_Gifting_滚轮切到对话": {
-    "doc": "事务所落地时若 [F] 位于上行「互动」（13d_office.png），向下滚轮 dy=-120 切到下行「对话」（13d3_after_scroll.png）",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 350,
+    "desc": "事务所落地时若 [F] 位于上行「互动」（13d_office.png），向下滚轮 dy=-120 切到下行「对话」（13d3_after_scroll.png）",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "互动",
-        "roi": [660, 330, 140, 48]
+        "roi": [
+          660,
+          330,
+          140,
+          48
+        ],
+        "expected": "互动"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Scroll",
       "param": {
         "dy": -120
       }
-    }
+    },
+    "post_delay": 350,
+    "rate_limit": 0
   },
   "SP_Gifting_事务所按F": {
-    "doc": "确认下行「对话」已被金色选中框或 [F] 高亮后按 F (vk=70) 触发角色对话（实证自 06d_office_arrived.png / 13d3_after_scroll.png）",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 700,
+    "desc": "确认下行「对话」已被金色选中框或 [F] 高亮后按 F (vk=70) 触发角色对话（实证自 06d_office_arrived.png / 13d3_after_scroll.png）",
     "recognition": {
       "type": "And",
       "param": {
@@ -254,8 +291,13 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "对话",
-                "roi": [660, 385, 160, 50]
+                "roi": [
+                  660,
+                  385,
+                  160,
+                  50
+                ],
+                "expected": "对话"
               }
             }
           },
@@ -264,73 +306,109 @@
             "recognition": {
               "type": "ColorMatch",
               "param": {
+                "roi": [
+                  625,
+                  388,
+                  245,
+                  42
+                ],
                 "method": 40,
-                "lower": [15, 65, 130],
-                "upper": [35, 255, 255],
-                "count": 60,
-                "roi": [625, 388, 245, 42]
+                "lower": [
+                  15,
+                  65,
+                  130
+                ],
+                "upper": [
+                  35,
+                  255,
+                  255
+                ],
+                "count": 60
               }
             }
           }
         ]
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "ClickKey",
       "param": {
         "key": 70
       }
-    }
+    },
+    "post_delay": 700,
+    "rate_limit": 0
   },
   "SP_Gifting_推进角色台词": {
-    "doc": "处于角色台词阶段（13e2_dialogue.png，功能轮盘已隐且尚未出现对话选项）时点击屏幕中央 (640,360) 推进至「赠送礼物」选项（13f_dialogue_options.png）",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 500,
+    "desc": "处于角色台词阶段（13e2_dialogue.png，功能轮盘已隐且尚未出现对话选项）时点击屏幕中央 (640,360) 推进至「赠送礼物」选项（13f_dialogue_options.png）",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "：",
-        "roi": [330, 570, 320, 55]
+        "roi": [
+          330,
+          570,
+          320,
+          55
+        ],
+        "expected": "："
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Click",
       "param": {
-        "target": [620, 350, 40, 20]
+        "target": [
+          620,
+          350,
+          40,
+          20
+        ]
       }
-    }
+    },
+    "post_delay": 500,
+    "rate_limit": 0
   },
   "SP_Gifting_对话选赠送礼物": {
-    "doc": "对话选项菜单中点击「赠送礼物」(1010,374) 打开赠礼抽屉（实证自 13f_dialogue_options.png）",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 700,
+    "desc": "对话选项菜单中点击「赠送礼物」(1010,374) 打开赠礼抽屉（实证自 13f_dialogue_options.png）",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "赠送礼物",
-        "roi": [920, 350, 220, 55]
+        "roi": [
+          920,
+          350,
+          220,
+          55
+        ],
+        "expected": "赠送礼物"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Click",
       "param": {
-        "target": [1000, 364, 20, 20]
+        "target": [
+          1000,
+          364,
+          20,
+          20
+        ]
       }
-    }
+    },
+    "post_delay": 700,
+    "rate_limit": 0
   },
   "SP_Gifting_CommitTimeoutAbort": {
-    "doc": "传送加载或事务所互动超时时清晰诊断并中止返回大世界，严禁顺延下一角色",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 0,
+    "desc": "传送加载或事务所互动超时时清晰诊断并中止返回大世界，严禁顺延下一角色",
     "recognition": {
       "type": "DirectHit"
     },
+    "pre_delay": 0,
     "action": {
       "type": "DoNothing"
     },
+    "post_delay": 0,
+    "rate_limit": 0,
     "next": [
       "SP_Gifting_ReturnWorld"
     ],
@@ -339,20 +417,25 @@
     }
   },
   "SP_Gifting_GiftDrawerReady": {
-    "doc": "确认已打开「赠送礼物」抽屉界面（实证自 13g_gift_drawer.png 左上标题）",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 0,
+    "desc": "确认已打开「赠送礼物」抽屉界面（实证自 13g_gift_drawer.png 左上标题）",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "赠送礼物",
-        "roi": [40, 15, 160, 52]
+        "roi": [
+          40,
+          15,
+          160,
+          52
+        ],
+        "expected": "赠送礼物"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "DoNothing"
     },
+    "post_delay": 0,
+    "rate_limit": 0,
     "next": [
       "SP_Gifting_DrawerLoop"
     ],
@@ -361,16 +444,16 @@
     }
   },
   "SP_Gifting_DrawerLoop": {
-    "doc": "礼物抽屉循环：先检查付费红线与今日配额，再通过 SP_Gifting_InspectSlot 挑出最佳非忌口礼物点击赠送",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 0,
+    "desc": "礼物抽屉循环：先检查付费红线与今日配额，再通过 SP_Gifting_InspectSlot 挑出最佳非忌口礼物点击赠送",
     "recognition": {
       "type": "DirectHit"
     },
+    "pre_delay": 0,
     "action": {
       "type": "DoNothing"
     },
+    "post_delay": 0,
+    "rate_limit": 0,
     "next": [
       "SP_Gifting_付费红线拦截",
       "SP_Gifting_QuotaExhausted",
@@ -380,23 +463,28 @@
     ]
   },
   "SP_Gifting_付费红线拦截": {
-    "doc": "硬安全红线：检测到购买/商城/哲人石/礼包中心/￥/充值弹窗时立即 ESC 撤离（实证自 04_shop_main.png、04d_shop_topup.png）",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 300,
+    "desc": "硬安全红线：检测到购买/商城/哲人石/礼包中心/￥/充值弹窗时立即 ESC 撤离（实证自 04_shop_main.png、04d_shop_topup.png）",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "购买|前往商城|商城|礼包中心|充值|哲人石|哲石炼取|¥|￥",
-        "roi": [20, 15, 1240, 690]
+        "roi": [
+          20,
+          15,
+          1240,
+          690
+        ],
+        "expected": "购买|前往商城|商城|礼包中心|充值|哲人石|哲石炼取|¥|￥"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "ClickKey",
       "param": {
         "key": 27
       }
     },
+    "post_delay": 300,
+    "rate_limit": 0,
     "next": [
       "SP_Gifting_ReturnWorld"
     ],
@@ -405,20 +493,25 @@
     }
   },
   "SP_Gifting_QuotaExhausted": {
-    "doc": "识别右侧今日可接受次数计数归零「0/3」（实证自 13g_gift_drawer.png [1070,490,145,45]）",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 0,
+    "desc": "识别右侧今日可接受次数计数归零「0/3」（实证自 13g_gift_drawer.png [1070,490,145,45]）",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "0/3",
-        "roi": [1070, 490, 145, 45]
+        "roi": [
+          1070,
+          490,
+          145,
+          45
+        ],
+        "expected": "0/3"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "DoNothing"
     },
+    "post_delay": 0,
+    "rate_limit": 0,
     "next": [
       "SP_Gifting_ReturnWorld"
     ],
@@ -427,19 +520,19 @@
     }
   },
   "SP_Gifting_选中礼物槽位": {
-    "doc": "调用 SP_Gifting_InspectSlot 原语识别最优非忌口礼物槽位并点击选中（实证自 13g_gift_drawer.png / 13h_gift_selected.png）",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 500,
+    "desc": "调用 SP_Gifting_InspectSlot 原语识别最优非忌口礼物槽位并点击选中（实证自 13g_gift_drawer.png / 13h_gift_selected.png）",
     "recognition": {
       "type": "Custom",
       "param": {
         "custom_recognition": "SP_Gifting_InspectSlot"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Click"
     },
+    "post_delay": 500,
+    "rate_limit": 0,
     "next": [
       "SP_Gifting_付费红线拦截",
       "SP_Gifting_点击送出",
@@ -447,41 +540,56 @@
     ]
   },
   "SP_Gifting_左滑礼物栏": {
-    "doc": "当前页未发现可选礼物时向左拖动礼物栏一次再检查（实证自 13g_gift_drawer.png cy=584）",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 350,
+    "desc": "当前页未发现可选礼物时向左拖动礼物栏一次再检查（实证自 13g_gift_drawer.png cy=584）",
     "max_hit": 1,
     "recognition": {
       "type": "DirectHit"
     },
+    "pre_delay": 0,
     "action": {
       "type": "Swipe",
       "param": {
-        "begin": [970, 584, 20, 20],
-        "end": [170, 584, 20, 20],
+        "begin": [
+          970,
+          584,
+          20,
+          20
+        ],
+        "end": [
+          170,
+          584,
+          20,
+          20
+        ],
         "duration": 400
       }
     },
+    "post_delay": 350,
+    "rate_limit": 0,
     "next": [
       "SP_Gifting_DrawerLoop"
     ]
   },
   "SP_Gifting_点击送出": {
-    "doc": "识别右下「赠送」按钮 (1168,666) 并点击送出（实证自 13h_gift_selected.png）",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 900,
+    "desc": "识别右下「赠送」按钮 (1168,666) 并点击送出（实证自 13h_gift_selected.png）",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "^赠送$",
-        "roi": [1085, 645, 165, 42]
+        "roi": [
+          1085,
+          645,
+          165,
+          42
+        ],
+        "expected": "^赠送$"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Click"
     },
+    "post_delay": 900,
+    "rate_limit": 0,
     "next": [
       "SP_Gifting_送出后结算"
     ],
@@ -490,16 +598,16 @@
     }
   },
   "SP_Gifting_送出后结算": {
-    "doc": "处理奖励提示弹窗后按 Gifting_Count 决定继续送礼或退出",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 0,
+    "desc": "处理奖励提示弹窗后按 Gifting_Count 决定继续送礼或退出",
     "recognition": {
       "type": "DirectHit"
     },
+    "pre_delay": 0,
     "action": {
       "type": "DoNothing"
     },
+    "post_delay": 0,
+    "rate_limit": 0,
     "next": [
       "[JumpBack]SP_Overlay_Dismiss",
       "SP_Gifting_AnotherGift",
@@ -507,33 +615,33 @@
     ]
   },
   "SP_Gifting_AnotherGift": {
-    "doc": "多份赠礼次数控制（count=1 时禁用；count=3 时 max_hit=2；count=5 时 max_hit=4，由 interface.json 覆写）",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 0,
+    "desc": "多份赠礼次数控制（count=1 时禁用；count=3 时 max_hit=2；count=5 时 max_hit=4，由 interface.json 覆写）",
     "enabled": false,
     "max_hit": 1,
     "recognition": {
       "type": "DirectHit"
     },
+    "pre_delay": 0,
     "action": {
       "type": "DoNothing"
     },
+    "post_delay": 0,
+    "rate_limit": 0,
     "next": [
       "SP_Gifting_DrawerLoop"
     ]
   },
   "SP_Gifting_NoSelectableGift": {
-    "doc": "当前锁定角色无符合条件的非忌口礼物：立即安全中止并退出，严禁顺延到下一角色",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 0,
+    "desc": "当前锁定角色无符合条件的非忌口礼物：立即安全中止并退出，严禁顺延到下一角色",
     "recognition": {
       "type": "DirectHit"
     },
+    "pre_delay": 0,
     "action": {
       "type": "DoNothing"
     },
+    "post_delay": 0,
+    "rate_limit": 0,
     "next": [
       "SP_Gifting_ReturnWorld"
     ],
@@ -542,17 +650,17 @@
     }
   },
   "SP_Gifting_ReturnWorld": {
-    "doc": "同谋赠礼结束或异常后确定性复位至大世界 /world/idle",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 0,
+    "desc": "同谋赠礼结束或异常后确定性复位至大世界 /world/idle",
     "recognition": {
       "type": "DirectHit"
     },
+    "pre_delay": 0,
     "action": {
       "type": "DoNothing"
     },
+    "post_delay": 0,
     "timeout": 25000,
+    "rate_limit": 0,
     "next": [
       "SP_MainWorld_Reached",
       "[JumpBack]SP_Gifting_Ariadne_ReturnWorld",
@@ -568,30 +676,40 @@
     }
   },
   "SP_Gifting_退出礼物抽屉": {
-    "doc": "处于「赠送礼物」抽屉时点击右上主页图标 (1180,42) 直返大世界（实证自 13g_gift_drawer.png / 13i_after_home.png）",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 600,
+    "desc": "处于「赠送礼物」抽屉时点击右上主页图标 (1180,42) 直返大世界（实证自 13g_gift_drawer.png / 13i_after_home.png）",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "赠送礼物",
-        "roi": [40, 15, 160, 52]
+        "roi": [
+          40,
+          15,
+          160,
+          52
+        ],
+        "expected": "赠送礼物"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Click",
       "param": {
-        "target": [1170, 32, 20, 20]
+        "target": [
+          1170,
+          32,
+          20,
+          20
+        ]
       }
-    }
+    },
+    "post_delay": 600,
+    "rate_limit": 0
   },
   "SP_Gifting_Ariadne_ReturnWorld": {
-    "doc": "首选动态路由返回 sp://world/idle；未达则经 max_hit=1 回退声明式兜底链",
+    "desc": "首选动态路由返回 sp://world/idle；未达则经 max_hit=1 回退声明式兜底链",
+    "max_hit": 1,
     "recognition": {
       "type": "DirectHit"
     },
-    "max_hit": 1,
     "action": {
       "type": "Custom",
       "param": {

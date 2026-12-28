@@ -55,7 +55,7 @@ func (s *CombatHUDSensor) ReadHPPercent(img *image.RGBA, vp viewportMapper) (flo
 	}
 	sMax := max(s.spec.HPFilledSMax, 62)
 	vMin := min(s.spec.HPFilledVMin, 175)
-	var filledCols, validCols int
+	var filledCols, validCols, brightPx, totalPx int
 	rows := y1 - y0
 	for x := x0; x < x1; x++ {
 		if x >= igMin && x <= igMax {
@@ -65,6 +65,10 @@ func (s *CombatHUDSensor) ReadHPPercent(img *image.RGBA, vp viewportMapper) (flo
 		for y := y0; y < y1; y++ {
 			p := y*img.Stride + x*4
 			r, g, bl := img.Pix[p], img.Pix[p+1], img.Pix[p+2]
+			totalPx++
+			if int(r) >= 245 && int(g) >= 245 && int(bl) >= 245 {
+				brightPx++
+			}
 			_, sat, val := vision.RGBToHSV(r, g, bl)
 			isWhiteHP := int(sat) <= sMax && int(val) >= vMin
 			isShield := int(r) >= 180 && int(g) >= 135 && int(val) >= 175 && int(sat) <= 145
@@ -79,6 +83,27 @@ func (s *CombatHUDSensor) ReadHPPercent(img *image.RGBA, vp viewportMapper) (flo
 			validCols++
 		} else if colEmpty*2 >= rows {
 			validCols++
+		}
+	}
+	// White-flash overexposed frame (>95% saturated pure white inside bar AND surrounding HUD margin)
+	// must be treated as Unknown, without misclassifying a legitimate 100%-full white HP bar on dark HUD background.
+	if totalPx > 0 && brightPx*100 > totalPx*95 {
+		var marginWhite, marginTotal int
+		pad := max(rows, 4)
+		for _, my := range []int{y0 - pad, y0 - 2, y1 + 1, y1 + pad - 1} {
+			if my < 0 || my >= b.Dy() {
+				continue
+			}
+			for x := x0; x < x1; x += 2 {
+				p := my*img.Stride + x*4
+				marginTotal++
+				if int(img.Pix[p]) >= 245 && int(img.Pix[p+1]) >= 245 && int(img.Pix[p+2]) >= 245 {
+					marginWhite++
+				}
+			}
+		}
+		if marginTotal > 0 && marginWhite*100 > marginTotal*90 {
+			return 0, false
 		}
 	}
 	if validCols < 20 || filledCols == 0 {

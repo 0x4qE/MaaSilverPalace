@@ -1,0 +1,59 @@
+{
+  "task": [
+    {
+      "name": "RunBounties",
+      "label": "$task.RunBounties.label",
+      "entry": "SP_RunBounties",
+      "default_check": false,
+      "description": "$task.RunBounties.description",
+      "group": [
+        "daily"
+      ],
+      "resource": [
+        "CN",
+        "Global-EN"
+      ],
+      "controller": [
+        "Win32-Front",
+        "Linux-Gamescope",
+        "Linux-ScreenCast",
+        "MacOS-Front"
+      ],
+      "option": [
+        "Bounty_Scope"
+      ]
+    }
+  ],
+  "option": {
+    "Bounty_Scope": {
+      "type": "select",
+      "label": "$option.Bounty_Scope.label",
+      "description": "$option.Bounty_Scope.description",
+      "cases": [
+        {
+          "name": "all",
+          "label": "$case.Bounty_Scope.all.label",
+          "pipeline_override": {
+            "SP_Bounty_Run": {
+              "attach": {
+                "scope": "all"
+              }
+            }
+          }
+        },
+        {
+          "name": "small_only",
+          "label": "$case.Bounty_Scope.small_only.label",
+          "pipeline_override": {
+            "SP_Bounty_Run": {
+              "attach": {
+                "scope": "small_only"
+              }
+            }
+          }
+        }
+      ],
+      "default_case": "all"
+    }
+  }
+}

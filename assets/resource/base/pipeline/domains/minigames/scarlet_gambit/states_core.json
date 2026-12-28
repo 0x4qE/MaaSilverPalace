@@ -9,6 +9,7 @@
         }
       }
     },
+    "pre_delay": 50,
     "action": {
       "type": "Custom",
       "param": {
@@ -18,9 +19,8 @@
         }
       }
     },
-    "pre_delay": 50,
     "post_delay": 350,
-    "next": ["SG_Entry" ]
+    "next": ["SG_Entry"]
   },
   "SG_State_LevelSelect": {
     "recognition": {
@@ -32,6 +32,7 @@
         }
       }
     },
+    "pre_delay": 150,
     "action": {
       "type": "Custom",
       "param": {
@@ -41,13 +42,11 @@
         }
       }
     },
-    "pre_delay": 150,
     "post_delay": 450,
-    "next": ["SG_Entry" ]
+    "next": ["SG_Entry"]
   },
   "SG_State_Loading": {
-    "doc": "纯 Pipeline 加载等待节点",
-    "rate_limit": 0,
+    "desc": "纯 Pipeline 加载等待节点",
     "recognition": {
       "type": "Custom",
       "param": {
@@ -57,12 +56,13 @@
         }
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "DoNothing"
     },
-    "pre_delay": 0,
     "post_delay": 250,
-    "next": ["SG_Entry" ]
+    "rate_limit": 0,
+    "next": ["SG_Entry"]
   },
   "SG_State_RoundStart": {
     "recognition": {
@@ -74,6 +74,7 @@
         }
       }
     },
+    "pre_delay": 50,
     "action": {
       "type": "Custom",
       "param": {
@@ -83,9 +84,8 @@
         }
       }
     },
-    "pre_delay": 50,
     "post_delay": 280,
-    "next": ["SG_Entry" ]
+    "next": ["SG_Entry"]
   },
   "SG_State_MatchBoard": {
     "recognition": {
@@ -98,6 +98,7 @@
         }
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Custom",
       "param": {
@@ -107,9 +108,8 @@
         }
       }
     },
-    "pre_delay": 0,
     "post_delay": 80,
-    "next": ["SG_Entry" ]
+    "next": ["SG_Entry"]
   },
   "SG_State_ScarletFinalePrompt": {
     "recognition": {
@@ -121,6 +121,7 @@
         }
       }
     },
+    "pre_delay": 80,
     "action": {
       "type": "Custom",
       "param": {
@@ -130,13 +131,11 @@
         }
       }
     },
-    "pre_delay": 80,
     "post_delay": 300,
-    "next": ["SG_Entry" ]
+    "next": ["SG_Entry"]
   },
   "SG_State_RoundSuccess": {
-    "doc": "纯 Pipeline 回合胜利结算点击继续 (640,360)",
-    "rate_limit": 0,
+    "desc": "纯 Pipeline 回合胜利结算点击继续 (640,360)",
     "recognition": {
       "type": "Custom",
       "param": {
@@ -146,15 +145,21 @@
         }
       }
     },
+    "pre_delay": 80,
     "action": {
       "type": "Click",
       "param": {
-        "target": [630, 350, 20, 20]
+        "target": [
+          630,
+          350,
+          20,
+          20
+        ]
       }
     },
-    "pre_delay": 80,
     "post_delay": 350,
-    "next": ["SG_Entry" ]
+    "rate_limit": 0,
+    "next": ["SG_Entry"]
   },
   "SG_State_Shop": {
     "recognition": {
@@ -166,6 +171,7 @@
         }
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Custom",
       "param": {
@@ -175,13 +181,11 @@
         }
       }
     },
-    "pre_delay": 0,
     "post_delay": 100,
-    "next": ["SG_Entry" ]
+    "next": ["SG_Entry"]
   },
   "SG_State_VictorySummary": {
-    "doc": "纯 Pipeline 胜利总览点击继续 (640,360)",
-    "rate_limit": 0,
+    "desc": "纯 Pipeline 胜利总览点击继续 (640,360)",
     "recognition": {
       "type": "Custom",
       "param": {
@@ -191,15 +195,21 @@
         }
       }
     },
+    "pre_delay": 80,
     "action": {
       "type": "Click",
       "param": {
-        "target": [630, 350, 20, 20]
+        "target": [
+          630,
+          350,
+          20,
+          20
+        ]
       }
     },
-    "pre_delay": 80,
     "post_delay": 350,
-    "next": ["SG_Entry" ]
+    "rate_limit": 0,
+    "next": ["SG_Entry"]
   },
   "SG_State_RewardClaim": {
     "recognition": {
@@ -211,6 +221,7 @@
         }
       }
     },
+    "pre_delay": 150,
     "action": {
       "type": "Custom",
       "param": {
@@ -220,8 +231,7 @@
         }
       }
     },
-    "pre_delay": 150,
     "post_delay": 650,
-    "next": ["SG_Entry" ]
+    "next": ["SG_Entry"]
   }
 }

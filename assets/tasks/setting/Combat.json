@@ -1,0 +1,305 @@
+{
+  "option": {
+    "Stamina_CombatMode": {
+      "type": "select",
+      "label": "$option.Stamina_CombatMode.label",
+      "description": "$option.Stamina_CombatMode.description",
+      "cases": [
+        {
+          "name": "simplified_assist",
+          "label": "$case.Stamina_CombatMode.simplified_assist.label",
+          "pipeline_override": {
+            "SP_Arena_CombatNode": {
+              "attach": {
+                "combat_mode": "simplified_assist",
+                "simplified_combat": true
+              }
+            }
+          }
+        },
+        {
+          "name": "classic_rotation",
+          "label": "$case.Stamina_CombatMode.classic_rotation.label",
+          "option": [
+            "Combat_SchemeMode"
+          ],
+          "pipeline_override": {
+            "SP_Arena_CombatNode": {
+              "attach": {
+                "combat_mode": "classic_rotation",
+                "simplified_combat": false
+              }
+            }
+          }
+        }
+      ],
+      "default_case": "simplified_assist"
+    },
+    "Combat_SchemeMode": {
+      "type": "select",
+      "label": "$option.Combat_SchemeMode.label",
+      "description": "$option.Combat_SchemeMode.description",
+      "cases": [
+        {
+          "name": "auto",
+          "label": "$case.Combat_SchemeMode.auto.label",
+          "pipeline_override": {
+            "SP_Arena_CombatNode": {
+              "attach": {
+                "combat_scheme_mode": "auto"
+              }
+            }
+          }
+        },
+        {
+          "name": "custom_file",
+          "label": "$case.Combat_SchemeMode.custom_file.label",
+          "option": [
+            "Combat_CustomSchemeFile"
+          ],
+          "pipeline_override": {
+            "SP_Arena_CombatNode": {
+              "attach": {
+                "combat_scheme_mode": "custom_file"
+              }
+            }
+          }
+        }
+      ],
+      "default_case": "auto"
+    },
+    "Combat_CustomSchemeFile": {
+      "type": "input",
+      "label": "$option.Combat_CustomSchemeFile.label",
+      "description": "$option.Combat_CustomSchemeFile.description",
+      "inputs": [
+        {
+          "name": "scheme_file",
+          "label": "$input.Combat_CustomSchemeFile.scheme_file.label",
+          "description": "$input.Combat_CustomSchemeFile.scheme_file.description",
+          "default": "",
+          "input_type": "file",
+          "pipeline_type": "string"
+        }
+      ],
+      "pipeline_override": {
+        "SP_Arena_CombatNode": {
+          "attach": {
+            "combat_scheme_file": "{scheme_file}"
+          }
+        }
+      }
+    },
+    "Stamina_MainDpsSlot": {
+      "type": "select",
+      "label": "$option.Stamina_MainDpsSlot.label",
+      "description": "$option.Stamina_MainDpsSlot.description",
+      "cases": [
+        {
+          "name": "auto",
+          "label": "$case.Stamina_MainDpsSlot.auto.label",
+          "pipeline_override": {
+            "SP_Arena_CombatNode": {
+              "attach": {
+                "main_dps_slot": 0
+              }
+            },
+            "SP_Bounty_Run": {
+              "attach": {
+                "main_dps_slot": 0
+              }
+            },
+            "SP_Hilbert_Run": {
+              "attach": {
+                "main_dps_slot": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "slot_1",
+          "label": "$case.Stamina_MainDpsSlot.slot_1.label",
+          "pipeline_override": {
+            "SP_Arena_CombatNode": {
+              "attach": {
+                "main_dps_slot": 1
+              }
+            },
+            "SP_Bounty_Run": {
+              "attach": {
+                "main_dps_slot": 1
+              }
+            },
+            "SP_Hilbert_Run": {
+              "attach": {
+                "main_dps_slot": 1
+              }
+            }
+          }
+        },
+        {
+          "name": "slot_2",
+          "label": "$case.Stamina_MainDpsSlot.slot_2.label",
+          "pipeline_override": {
+            "SP_Arena_CombatNode": {
+              "attach": {
+                "main_dps_slot": 2
+              }
+            },
+            "SP_Bounty_Run": {
+              "attach": {
+                "main_dps_slot": 2
+              }
+            },
+            "SP_Hilbert_Run": {
+              "attach": {
+                "main_dps_slot": 2
+              }
+            }
+          }
+        },
+        {
+          "name": "slot_3",
+          "label": "$case.Stamina_MainDpsSlot.slot_3.label",
+          "pipeline_override": {
+            "SP_Arena_CombatNode": {
+              "attach": {
+                "main_dps_slot": 3
+              }
+            },
+            "SP_Bounty_Run": {
+              "attach": {
+                "main_dps_slot": 3
+              }
+            },
+            "SP_Hilbert_Run": {
+              "attach": {
+                "main_dps_slot": 3
+              }
+            }
+          }
+        },
+        {
+          "name": "slot_4",
+          "label": "$case.Stamina_MainDpsSlot.slot_4.label",
+          "pipeline_override": {
+            "SP_Arena_CombatNode": {
+              "attach": {
+                "main_dps_slot": 4
+              }
+            },
+            "SP_Bounty_Run": {
+              "attach": {
+                "main_dps_slot": 4
+              }
+            },
+            "SP_Hilbert_Run": {
+              "attach": {
+                "main_dps_slot": 4
+              }
+            }
+          }
+        }
+      ],
+      "default_case": "auto"
+    },
+    "Stamina_SettingsGuard": {
+      "type": "select",
+      "label": "$option.Stamina_SettingsGuard.label",
+      "description": "$option.Stamina_SettingsGuard.description",
+      "cases": [
+        {
+          "name": "auto_restore",
+          "label": "$case.Stamina_SettingsGuard.auto_restore.label",
+          "pipeline_override": {
+            "SP_Arena_CombatNode": {
+              "attach": {
+                "use_settings_guard": true,
+                "restore_settings_on_exit": true
+              }
+            },
+            "SP_Bounty_Run": {
+              "attach": {
+                "use_settings_guard": true,
+                "restore_settings_on_exit": true
+              }
+            },
+            "SP_Hilbert_Run": {
+              "attach": {
+                "use_settings_guard": true,
+                "restore_settings_on_exit": true
+              }
+            }
+          }
+        },
+        {
+          "name": "apply_only",
+          "label": "$case.Stamina_SettingsGuard.apply_only.label",
+          "pipeline_override": {
+            "SP_Arena_CombatNode": {
+              "attach": {
+                "use_settings_guard": true,
+                "restore_settings_on_exit": false
+              }
+            },
+            "SP_Bounty_Run": {
+              "attach": {
+                "use_settings_guard": true,
+                "restore_settings_on_exit": false
+              }
+            },
+            "SP_Hilbert_Run": {
+              "attach": {
+                "use_settings_guard": true,
+                "restore_settings_on_exit": false
+              }
+            }
+          }
+        },
+        {
+          "name": "off",
+          "label": "$case.Stamina_SettingsGuard.off.label",
+          "pipeline_override": {
+            "SP_Arena_CombatNode": {
+              "attach": {
+                "use_settings_guard": false,
+                "restore_settings_on_exit": false
+              }
+            },
+            "SP_Bounty_Run": {
+              "attach": {
+                "use_settings_guard": false,
+                "restore_settings_on_exit": false
+              }
+            },
+            "SP_Hilbert_Run": {
+              "attach": {
+                "use_settings_guard": false,
+                "restore_settings_on_exit": false
+              }
+            }
+          }
+        }
+      ],
+      "default_case": "auto_restore"
+    }
+  },
+  "global_option": [
+    "Stamina_CombatMode",
+    "Stamina_MainDpsSlot",
+    "Stamina_SettingsGuard"
+  ],
+  "setting": [
+    {
+      "name": "setting_combat_global",
+      "label": "$setting.combat_global.label",
+      "description": "$setting.combat_global.description",
+      "option": [
+        "Stamina_CombatMode",
+        "Stamina_MainDpsSlot",
+        "Stamina_SettingsGuard"
+      ],
+      "default_expand": true
+    }
+  ]
+}

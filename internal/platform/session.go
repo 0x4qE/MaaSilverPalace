@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"image"
+	"image/draw"
 	"math"
 	"math/rand/v2"
 	"sync"
@@ -16,12 +17,14 @@ import (
 )
 
 // Session owns the single-shot borrowed Maa handles for exactly ONE callback invocation
-// (or one standalone local CLI Tasker run).
+// (or one standalone local CLI Tasker run). Per MaaEnd go-service-guide (maa-framework-go/v4),
+// GetController() and GetResource() are called at most once per callback and cached here.
 type Session struct {
 	ipcMu    sync.Mutex
 	ctx      *maa.Context
 	tasker   *maa.Tasker
 	ctrl     *maa.Controller
+	res      *maa.Resource
 	frame    *image.RGBA
 	frameW   int
 	frameH   int
@@ -32,6 +35,7 @@ type Session struct {
 }
 
 // NewSession constructs a callback-scoped Session from an AgentServer *maa.Context.
+// It borrows tasker.GetController() and tasker.GetResource() exactly once and caches them.
 func NewSession(ctx *maa.Context, cfg config.Snapshot, paths Paths, diag *DiagStream) (*Session, error) {
 	if ctx == nil {
 		return nil, contract.NewFault(contract.ErrControllerFailed, "nil maa.Context in callback")
@@ -44,11 +48,13 @@ func NewSession(ctx *maa.Context, cfg config.Snapshot, paths Paths, diag *DiagSt
 	if ctrl == nil {
 		return nil, contract.NewFault(contract.ErrControllerFailed, "nil maa.Controller in callback")
 	}
+	res := tasker.GetResource()
 	vp := NewViewport(cfg.Viewport)
 	return &Session{
 		ctx:      ctx,
 		tasker:   tasker,
 		ctrl:     ctrl,
+		res:      res,
 		frameW:   vp.RefW,
 		frameH:   vp.RefH,
 		cfg:      cfg,
@@ -63,10 +69,15 @@ func NewDirectSession(tasker *maa.Tasker, ctrl *maa.Controller, cfg config.Snaps
 	if ctrl == nil {
 		return nil, contract.NewFault(contract.ErrControllerFailed, "nil maa.Controller in direct session")
 	}
+	var res *maa.Resource
+	if tasker != nil {
+		res = tasker.GetResource()
+	}
 	vp := NewViewport(cfg.Viewport)
 	return &Session{
 		tasker:   tasker,
 		ctrl:     ctrl,
+		res:      res,
 		frameW:   vp.RefW,
 		frameH:   vp.RefH,
 		cfg:      cfg,
@@ -76,11 +87,44 @@ func NewDirectSession(tasker *maa.Tasker, ctrl *maa.Controller, cfg config.Snaps
 	}, nil
 }
 
-func (s *Session) Config() config.Snapshot { return s.cfg }
-func (s *Session) Viewport() Viewport      { return s.viewport }
-func (s *Session) Paths() Paths            { return s.paths }
-func (s *Session) Diag() *DiagStream       { return s.diag }
-func (s *Session) HasContext() bool        { return s.ctx != nil }
+func (s *Session) Config() config.Snapshot     { return s.cfg }
+func (s *Session) Viewport() Viewport          { return s.viewport }
+func (s *Session) Paths() Paths                { return s.paths }
+func (s *Session) Diag() *DiagStream           { return s.diag }
+func (s *Session) HasContext() bool            { return s.ctx != nil }
+func (s *Session) Controller() *maa.Controller { return s.ctrl }
+func (s *Session) Resource() *maa.Resource     { return s.res }
+
+// CloneRGBA returns an independent deep copy of src so cross-frame comparisons never alias
+// CacheImageInto's reused backing buffer.
+func CloneRGBA(src *image.RGBA) *image.RGBA {
+	if src == nil {
+		return nil
+	}
+	b := src.Bounds()
+	dst := image.NewRGBA(image.Rect(0, 0, b.Dx(), b.Dy()))
+	for y := 0; y < b.Dy(); y++ {
+		srcOff := src.PixOffset(b.Min.X, b.Min.Y+y)
+		dstOff := dst.PixOffset(0, y)
+		copy(dst.Pix[dstOff:dstOff+b.Dx()*4], src.Pix[srcOff:srcOff+b.Dx()*4])
+	}
+	return dst
+}
+
+// CloneROI extracts roi (clamped to src.Bounds()) into a freshly allocated *image.RGBA
+// normalized to origin (0,0), preventing aliasing with CacheImageInto's reused buffer.
+func CloneROI(src image.Image, roi image.Rectangle) *image.RGBA {
+	if src == nil {
+		return nil
+	}
+	clipped := roi.Intersect(src.Bounds())
+	if clipped.Empty() {
+		return image.NewRGBA(image.Rectangle{})
+	}
+	dst := image.NewRGBA(image.Rect(0, 0, clipped.Dx(), clipped.Dy()))
+	draw.Draw(dst, dst.Bounds(), src, clipped.Min, draw.Src)
+	return dst
+}
 
 func (s *Session) FrameSize() (int, int) {
 	s.ipcMu.Lock()
@@ -107,8 +151,6 @@ func (s *Session) PostStop() {
 	s.ipcMu.Lock()
 	defer s.ipcMu.Unlock()
 	if s.tasker != nil {
-		// Never call job.Wait() inside a CustomAction/CustomRecognition callback (s.ctx != nil):
-		// MaaTaskerPostStop queues onto the same C++ Tasker worker thread and self-deadlocks if awaited synchronously.
 		if job, err := s.tasker.PostStop(); err == nil && job != nil && s.ctx == nil {
 			job.Wait()
 		}
@@ -141,7 +183,7 @@ func (s *Session) Capture() (*image.RGBA, error) {
 	return img, nil
 }
 
-func (s *Session) ClickActual(x, y int, allowRedline bool) error {
+func (s *Session) ClickActual(x, y int, _ bool) error {
 	if s == nil || s.ctrl == nil {
 		return nil
 	}
@@ -150,23 +192,7 @@ func (s *Session) ClickActual(x, y int, allowRedline bool) error {
 	if s.tasker != nil && s.tasker.Stopping() {
 		return contract.NewFault(contract.ErrCancelled, "tasker stopping before click")
 	}
-	if err := s.viewport.AssertClickSafe(x, y, s.frameW, s.frameH, allowRedline); err != nil {
-		if s.diag != nil {
-			s.diag.Emit("platform", "safety_redline_blocked", map[string]any{"x": x, "y": y, "w": s.frameW, "h": s.frameH})
-		}
-		if s.tasker != nil {
-			if job, stopErr := s.tasker.PostStop(); stopErr == nil && job != nil && s.ctx == nil {
-				job.Wait()
-			}
-		}
-		return err
-	}
 	cx, cy := jitterClickPoint(x, y, s.frameW, s.frameH, s.viewport.RefH, s.cfg.Input.ClickJitterRadiusPx)
-	if cx != x || cy != y {
-		if jErr := s.viewport.AssertClickSafe(cx, cy, s.frameW, s.frameH, allowRedline); jErr != nil {
-			cx, cy = x, y
-		}
-	}
 	job, err := s.ctrl.PostClick(int32(cx), int32(cy))
 	if err != nil {
 		return contract.WrapFault(contract.ErrControllerFailed, fmt.Sprintf("post click (%d,%d)", cx, cy), err)
@@ -227,7 +253,7 @@ func (s *Session) AssertTextSafe(text string, allowMonthlyCardClaim bool) error 
 	)
 }
 
-func (s *Session) SwipeActual(x1, y1, x2, y2 int, dur time.Duration, allowRedline bool) error {
+func (s *Session) SwipeActual(x1, y1, x2, y2 int, dur time.Duration, _ bool) error {
 	if s == nil || s.ctrl == nil {
 		return nil
 	}
@@ -235,12 +261,6 @@ func (s *Session) SwipeActual(x1, y1, x2, y2 int, dur time.Duration, allowRedlin
 	defer s.ipcMu.Unlock()
 	if s.tasker != nil && s.tasker.Stopping() {
 		return contract.NewFault(contract.ErrCancelled, "tasker stopping before swipe")
-	}
-	if err := s.viewport.AssertClickSafe(x1, y1, s.frameW, s.frameH, allowRedline); err != nil {
-		return err
-	}
-	if err := s.viewport.AssertClickSafe(x2, y2, s.frameW, s.frameH, allowRedline); err != nil {
-		return err
 	}
 	job, err := s.ctrl.PostSwipe(int32(x1), int32(y1), int32(x2), int32(y2), dur)
 	if err != nil {
@@ -338,6 +358,9 @@ func (s *Session) RunTask(entry string, override ...any) (*maa.TaskDetail, error
 		if err != nil {
 			return nil, contract.WrapFault(contract.ErrInternal, fmt.Sprintf("context run task %s", entry), err)
 		}
+		if detail == nil || !detail.Status.Success() {
+			return detail, contract.NewFault(contract.ErrInternal, fmt.Sprintf("子任务 %s 未完成", entry))
+		}
 		return detail, nil
 	}
 	if s.tasker == nil {
@@ -347,7 +370,9 @@ func (s *Session) RunTask(entry string, override ...any) (*maa.TaskDetail, error
 	if err != nil {
 		return nil, contract.WrapFault(contract.ErrInternal, fmt.Sprintf("tasker post task %s", entry), err)
 	}
-	job.Wait()
+	if !job.Wait().Success() {
+		return nil, contract.NewFault(contract.ErrInternal, fmt.Sprintf("任务 %s 未完成", entry))
+	}
 	detail, err := job.GetDetail()
 	if err != nil {
 		return nil, contract.WrapFault(contract.ErrInternal, fmt.Sprintf("get task detail %s", entry), err)
@@ -380,6 +405,59 @@ func (s *Session) GetNodeJSON(name string) (string, error) {
 	return raw, nil
 }
 
+// NodeActionVK reads nodeName from the active MaaFramework pipeline context and extracts
+// its Win32 virtual-key code from v2 action.param.key (int or [int]) or v1 top-level key.
+func (s *Session) NodeActionVK(nodeName string) (int, bool) {
+	if s == nil || s.ctx == nil || nodeName == "" {
+		return 0, false
+	}
+	raw, err := s.GetNodeJSON(nodeName)
+	if err != nil || raw == "" {
+		return 0, false
+	}
+	return parseActionVKFromNodeJSON([]byte(raw))
+}
+
+func parseActionVKFromNodeJSON(raw []byte) (int, bool) {
+	var node struct {
+		Action json.RawMessage `json:"action"`
+		Key    json.RawMessage `json:"key"`
+	}
+	if err := json.Unmarshal(raw, &node); err != nil {
+		return 0, false
+	}
+	// Pipeline v2 normalized format from PipelineDumper::dump: {"action":{"type":"ClickKey","param":{"key":[69]}}}
+	if len(node.Action) > 0 && node.Action[0] == '{' {
+		var act struct {
+			Param struct {
+				Key json.RawMessage `json:"key"`
+			} `json:"param"`
+		}
+		if json.Unmarshal(node.Action, &act) == nil && len(act.Param.Key) > 0 {
+			if vk, ok := parseVKValue(act.Param.Key); ok {
+				return vk, true
+			}
+		}
+	}
+	// Pipeline v1 flat fallback: {"action":"ClickKey","key":69} or {"key":[69]}
+	if len(node.Key) > 0 {
+		return parseVKValue(node.Key)
+	}
+	return 0, false
+}
+
+func parseVKValue(raw json.RawMessage) (int, bool) {
+	var single int
+	if json.Unmarshal(raw, &single) == nil && single > 0 {
+		return single, true
+	}
+	var list []int
+	if json.Unmarshal(raw, &list) == nil && len(list) > 0 && list[0] > 0 {
+		return list[0], true
+	}
+	return 0, false
+}
+
 func (s *Session) SleepInterruptible(d time.Duration) error {
 	if d <= 0 {
 		return nil
@@ -398,8 +476,8 @@ func (s *Session) SleepInterruptible(d time.Duration) error {
 	}
 }
 
-// DecodeActionParams overlays the executing node's merged "attach" object (including MXU PI v2
-// pipeline_override values) followed by CustomActionParam onto dst, preserving pre-populated defaults.
+// DecodeActionParams overlays the executing node's merged "attach" object followed by
+// CustomActionParam onto dst, preserving pre-populated defaults.
 func (s *Session) DecodeActionParams(arg *maa.CustomActionArg, dst any) error {
 	if arg == nil || dst == nil {
 		return nil

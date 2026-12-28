@@ -761,7 +761,6 @@ func TestCombatHUD_DarkLoadingFrameAndZeroGamepadEnforcement(t *testing.T) {
 	// 2. 即使配置与环境变量试图开启手柄，CombatKernel.Run 期间必须强制纯键鼠（UsingGamepad=false）。
 	t.Setenv("MAASP_ENABLE_GAMEPAD", "1")
 	gpCfg := def.Input
-	gpCfg.Gamepad3DMode = "hybrid"
 	bus := platform.NewInputBus(gpCfg, "^UnrealWindow$", "^SilverPalace\\s*$")
 	act := NewActuators(bus, def.C3, lay)
 	k := NewCombatKernel(act, NewQTESensor(nil, lay), NewRadarSensor(lay), nil, def.C3.Combat)

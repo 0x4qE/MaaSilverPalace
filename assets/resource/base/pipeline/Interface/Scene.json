@@ -1,0 +1,62 @@
+{
+  "Interface_Scene_MainWorld": {
+    "desc": "Public Scene Interface: ensure main world idle (/world/idle).",
+    "recognition": {
+      "type": "DirectHit"
+    },
+    "action": {
+      "type": "DoNothing"
+    },
+    "next": [
+      "SP_Scene_大世界主界面"
+    ],
+    "on_error": [
+      "FalseAction"
+    ]
+  },
+  "Interface_Scene_EscMenuPage1": {
+    "desc": "Public Scene Interface: ensure ESC menu page 1.",
+    "recognition": {
+      "type": "DirectHit"
+    },
+    "action": {
+      "type": "DoNothing"
+    },
+    "next": [
+      "SP_Scene_ESC菜单第一页"
+    ],
+    "on_error": [
+      "FalseAction"
+    ]
+  },
+  "Interface_Scene_EscMenuPage2": {
+    "desc": "Public Scene Interface: ensure ESC menu page 2.",
+    "recognition": {
+      "type": "DirectHit"
+    },
+    "action": {
+      "type": "DoNothing"
+    },
+    "next": [
+      "SP_Scene_ESC菜单第二页"
+    ],
+    "on_error": [
+      "FalseAction"
+    ]
+  },
+  "Interface_Scene_Todo": {
+    "desc": "Public Scene Interface: ensure Todo screen.",
+    "recognition": {
+      "type": "DirectHit"
+    },
+    "action": {
+      "type": "DoNothing"
+    },
+    "next": [
+      "SP_Scene_待办事项"
+    ],
+    "on_error": [
+      "FalseAction"
+    ]
+  }
+}

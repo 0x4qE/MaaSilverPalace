@@ -1,0 +1,260 @@
+{
+  "task": [
+    {
+      "name": "RunHilbert",
+      "label": "$task.RunHilbert.label",
+      "entry": "SP_RunHilbert",
+      "default_check": false,
+      "description": "$task.RunHilbert.description",
+      "group": [
+        "daily"
+      ],
+      "resource": [
+        "CN",
+        "Global-EN"
+      ],
+      "controller": [
+        "Win32-Front",
+        "Linux-Gamescope",
+        "Linux-ScreenCast",
+        "MacOS-Front"
+      ],
+      "option": [
+        "Hilbert_Tier",
+        "Hilbert_Difficulty",
+        "Hilbert_MaxRooms"
+      ]
+    }
+  ],
+  "option": {
+    "Hilbert_Tier": {
+      "type": "select",
+      "label": "$option.Hilbert_Tier.label",
+      "description": "$option.Hilbert_Tier.description",
+      "cases": [
+        {
+          "name": "1",
+          "label": "$case.Hilbert_Tier.1.label",
+          "pipeline_override": {
+            "SP_Hilbert_Run": {
+              "attach": {
+                "tier": 1
+              }
+            },
+            "SP_Hilbert_ZoneLobby": {
+              "action": {
+                "param": {
+                  "target": [
+                    785,
+                    640,
+                    20,
+                    20
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "2",
+          "label": "$case.Hilbert_Tier.2.label",
+          "pipeline_override": {
+            "SP_Hilbert_Run": {
+              "attach": {
+                "tier": 2
+              }
+            },
+            "SP_Hilbert_ZoneLobby": {
+              "action": {
+                "param": {
+                  "target": [
+                    985,
+                    585,
+                    20,
+                    20
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "3",
+          "label": "$case.Hilbert_Tier.3.label",
+          "pipeline_override": {
+            "SP_Hilbert_Run": {
+              "attach": {
+                "tier": 3
+              }
+            },
+            "SP_Hilbert_ZoneLobby": {
+              "action": {
+                "param": {
+                  "target": [
+                    1140,
+                    525,
+                    20,
+                    20
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ],
+      "default_case": "1"
+    },
+    "Hilbert_Difficulty": {
+      "type": "select",
+      "label": "$option.Hilbert_Difficulty.label",
+      "description": "$option.Hilbert_Difficulty.description",
+      "cases": [
+        {
+          "name": "1",
+          "label": "$case.Hilbert_Difficulty.1.label",
+          "pipeline_override": {
+            "SP_Hilbert_Run": {
+              "attach": {
+                "difficulty": 1
+              }
+            },
+            "SP_Hilbert_SelectDifficulty": {
+              "action": {
+                "param": {
+                  "target": [
+                    105,
+                    640,
+                    20,
+                    20
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "2",
+          "label": "$case.Hilbert_Difficulty.2.label",
+          "pipeline_override": {
+            "SP_Hilbert_Run": {
+              "attach": {
+                "difficulty": 2
+              }
+            },
+            "SP_Hilbert_SelectDifficulty": {
+              "action": {
+                "param": {
+                  "target": [
+                    295,
+                    640,
+                    20,
+                    20
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "3",
+          "label": "$case.Hilbert_Difficulty.3.label",
+          "pipeline_override": {
+            "SP_Hilbert_Run": {
+              "attach": {
+                "difficulty": 3
+              }
+            },
+            "SP_Hilbert_SelectDifficulty": {
+              "action": {
+                "param": {
+                  "target": [
+                    485,
+                    640,
+                    20,
+                    20
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "4",
+          "label": "$case.Hilbert_Difficulty.4.label",
+          "pipeline_override": {
+            "SP_Hilbert_Run": {
+              "attach": {
+                "difficulty": 4
+              }
+            },
+            "SP_Hilbert_SelectDifficulty": {
+              "action": {
+                "param": {
+                  "target": [
+                    670,
+                    640,
+                    20,
+                    20
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ],
+      "default_case": "1"
+    },
+    "Hilbert_MaxRooms": {
+      "type": "select",
+      "label": "$option.Hilbert_MaxRooms.label",
+      "description": "$option.Hilbert_MaxRooms.description",
+      "cases": [
+        {
+          "name": "1",
+          "label": "$case.Hilbert_MaxRooms.1.label",
+          "pipeline_override": {
+            "SP_Hilbert_Run": {
+              "attach": {
+                "max_rooms": 1
+              }
+            }
+          }
+        },
+        {
+          "name": "3",
+          "label": "$case.Hilbert_MaxRooms.3.label",
+          "pipeline_override": {
+            "SP_Hilbert_Run": {
+              "attach": {
+                "max_rooms": 3
+              }
+            }
+          }
+        },
+        {
+          "name": "6",
+          "label": "$case.Hilbert_MaxRooms.6.label",
+          "pipeline_override": {
+            "SP_Hilbert_Run": {
+              "attach": {
+                "max_rooms": 6
+              }
+            }
+          }
+        },
+        {
+          "name": "12",
+          "label": "$case.Hilbert_MaxRooms.12.label",
+          "pipeline_override": {
+            "SP_Hilbert_Run": {
+              "attach": {
+                "max_rooms": 12
+              }
+            }
+          }
+        }
+      ],
+      "default_case": "1"
+    }
+  }
+}

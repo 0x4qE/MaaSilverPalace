@@ -1,6 +1,6 @@
 {
   "SP_Run_Coffeehouse": {
-    "doc": "自包含「咖啡工坊」单任务入口：自动检测是否已在大厅，否则导航前往 -> 执行 SP_Coffee_PlayMatch 零 OCR 对局 -> 完成后按 Coffee_AutoNavigate 自动退出返回 /world/idle",
+    "desc": "自包含「咖啡工坊」单任务入口：自动检测是否已在大厅，否则导航前往 -> 执行 SP_Coffee_PlayMatch 零 OCR 对局 -> 完成后按 Coffee_AutoNavigate 自动退出返回 /world/idle",
     "recognition": {
       "type": "DirectHit"
     },
@@ -11,7 +11,6 @@
       "SP_Coffee_RefillGuard",
       "SP_Coffee_RefillUseItem",
       "[JumpBack]SP_RunCoffee_AutoEnter",
-      "[JumpBack]SP_RunCoffee_SelectStage",
       "[JumpBack]SP_RunCoffee_PlayOnce",
       "SP_RunCoffee_PostExit",
       "SP_RunCoffee_Done"
@@ -21,55 +20,44 @@
     }
   },
   "SP_RunCoffee_AutoEnter": {
-    "doc": "自动进入咖啡工坊大厅（由 interface.json Coffee_AutoNavigate 覆写 enabled）",
-    "recognition": {
-      "type": "DirectHit"
-    },
-    "action": {
-      "type": "DoNothing"
-    },
+    "desc": "自动进入咖啡工坊大厅（由 interface.json Coffee_AutoNavigate 覆写 enabled）",
     "enabled": true,
     "max_hit": 1,
-    "next": ["SP_Coffee_LobbyReached", "SP_Goto_Coffeehouse" ]
-  },
-  "SP_RunCoffee_SelectStage": {
-    "doc": "纯 Pipeline 固定关卡选关（默认关闭以走自动最高已解锁关卡；选择固定关卡 1..7 时由 interface.json 启用）",
-    "enabled": false,
     "recognition": {
       "type": "DirectHit"
     },
     "action": {
       "type": "DoNothing"
     },
-    "max_hit": 1,
-    "timeout": 6000,
-    "next": ["SP_Coffee_StageSelect_Entry"],
-    "on_error": ["SP_Coffee_PlayMatch"]
+    "next": [
+      "SP_Coffee_LobbyReached",
+      "SP_Goto_Coffeehouse"
+    ]
   },
   "SP_RunCoffee_PlayOnce": {
-    "doc": "执行一次完整的咖啡工坊零 OCR 局内循环 SP_Coffee_PlayMatch",
+    "desc": "执行一次完整的咖啡工坊零 OCR 局内循环 SP_Coffee_PlayMatch",
+    "max_hit": 1,
     "recognition": {
       "type": "DirectHit"
     },
     "action": {
       "type": "DoNothing"
     },
-    "max_hit": 1,
-    "next": ["SP_Coffee_PlayMatch" ]
+    "next": ["SP_Coffee_PlayMatch"]
   },
   "SP_RunCoffee_PostExit": {
-    "doc": "对局完成后自动退出咖啡工坊返回 /world/idle（由 interface.json Coffee_AutoNavigate 覆写 enabled）",
+    "desc": "对局完成后自动退出咖啡工坊返回 /world/idle（由 interface.json Coffee_AutoNavigate 覆写 enabled）",
+    "enabled": true,
     "recognition": {
       "type": "DirectHit"
     },
     "action": {
       "type": "DoNothing"
     },
-    "enabled": true,
-    "next": ["SP_Exit_Coffeehouse" ]
+    "next": ["SP_Exit_Coffeehouse"]
   },
   "SP_RunCoffee_Done": {
-    "doc": "咖啡工坊自包含任务结束（关闭自动退出时停留在咖啡工坊大厅）",
+    "desc": "咖啡工坊自包含任务结束（关闭自动退出时停留在咖啡工坊大厅）",
     "recognition": {
       "type": "DirectHit"
     },
@@ -82,7 +70,7 @@
     }
   },
   "SP_Coffee_PlayMatch": {
-    "doc": "Layer 2 零 OCR 局内高速循环自定义动作入口（默认 claim_rewards=false 零空闲行程护栏）",
+    "desc": "Layer 2 零 OCR 局内高速循环自定义动作入口（默认 claim_rewards=false 零空闲行程护栏）",
     "recognition": {
       "type": "DirectHit"
     },
@@ -92,6 +80,7 @@
         "custom_action": "SP_Coffee_MatchLoop"
       }
     },
+    "next": [],
     "attach": {
       "mode": "daily",
       "auto_max_stage": true,
@@ -100,27 +89,27 @@
       "claim_rewards": false,
       "free_time_refill": "none",
       "allow_extra_ingredients": true
-    },
-    "next": []
+    }
   },
   "SP_Coffee_RefillGuard": {
-    "doc": "默认零补体护栏（Coffee_FreeTimeRefill=none，实证自 14d_freetime_refill_modal.png）：识别「空闲行程补充 / 选择空闲行程补充方式」后点击「取消」(524,503)",
+    "desc": "默认零补体护栏（Coffee_FreeTimeRefill=none，实证自 14d_freetime_refill_modal.png）：识别「空闲行程补充 / 选择空闲行程补充方式」后点击「取消」(524,503)",
     "enabled": true,
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 500,
     "recognition": {
       "type": "And",
       "param": {
-        "box_index": 2,
         "all_of": [
           {
             "sub_name": "coffee_refill_title",
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "空闲行程补充",
-                "roi": [310, 180, 180, 42]
+                "roi": [
+                  310,
+                  180,
+                  180,
+                  42
+                ],
+                "expected": "空闲行程补充"
               }
             }
           },
@@ -129,8 +118,13 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "选择空闲行程补充方式",
-                "roi": [365, 220, 200, 30]
+                "roi": [
+                  365,
+                  220,
+                  200,
+                  30
+                ],
+                "expected": "选择空闲行程补充方式"
               }
             }
           },
@@ -139,17 +133,26 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "取消",
-                "roi": [419, 483, 210, 40]
+                "roi": [
+                  419,
+                  483,
+                  210,
+                  40
+                ],
+                "expected": "取消"
               }
             }
           }
-        ]
+        ],
+        "box_index": 2
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Click"
     },
+    "post_delay": 500,
+    "rate_limit": 0,
     "next": [
       "SP_RunCoffee_PostExit",
       "SP_RunCoffee_Done"
@@ -159,11 +162,8 @@
     }
   },
   "SP_Coffee_RefillUseItem": {
-    "doc": "空闲行程背包补充（Coffee_FreeTimeRefill=schedule_item，实证自 14d_freetime_refill_modal.png）：点击左卡 (592,300) 后校验说明行命中「行程计划表」，严禁消耗反应釜晶体或哲人石",
+    "desc": "空闲行程背包补充（Coffee_FreeTimeRefill=schedule_item，实证自 14d_freetime_refill_modal.png）：点击左卡 (592,300) 后校验说明行命中「行程计划表」，严禁消耗反应釜晶体或哲人石",
     "enabled": false,
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 300,
     "max_hit": 2,
     "recognition": {
       "type": "And",
@@ -174,8 +174,13 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "空闲行程补充",
-                "roi": [310, 180, 180, 42]
+                "roi": [
+                  310,
+                  180,
+                  180,
+                  42
+                ],
+                "expected": "空闲行程补充"
               }
             }
           },
@@ -184,20 +189,33 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "选择空闲行程补充方式",
-                "roi": [365, 220, 200, 30]
+                "roi": [
+                  365,
+                  220,
+                  200,
+                  30
+                ],
+                "expected": "选择空闲行程补充方式"
               }
             }
           }
         ]
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Click",
       "param": {
-        "target": [572, 280, 40, 40]
+        "target": [
+          572,
+          280,
+          40,
+          40
+        ]
       }
     },
+    "post_delay": 300,
+    "rate_limit": 0,
     "next": [
       "SP_Coffee_RefillCancelIfFull",
       "SP_Coffee_RefillCrystalOrPaidAbort",
@@ -209,46 +227,61 @@
     }
   },
   "SP_Coffee_RefillCancelIfFull": {
-    "doc": "若弹窗提示已满则点击取消 (524,503) 并退出",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 450,
+    "desc": "若弹窗提示已满则点击取消 (524,503) 并退出",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "已满",
-        "roi": [540, 430, 200, 40]
+        "roi": [
+          540,
+          430,
+          200,
+          40
+        ],
+        "expected": "已满"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Click",
       "param": {
-        "target": [514, 493, 20, 20]
+        "target": [
+          514,
+          493,
+          20,
+          20
+        ]
       }
     },
+    "post_delay": 450,
+    "rate_limit": 0,
     "next": [
       "SP_RunCoffee_PostExit",
       "SP_RunCoffee_Done"
     ]
   },
   "SP_Coffee_RefillCrystalOrPaidAbort": {
-    "doc": "安全护栏：若说明行出现反应釜晶体/哲人石/￥而非行程计划表，立即按 ESC 关闭并退出",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 450,
+    "desc": "安全护栏：若说明行出现反应釜晶体/哲人石/￥而非行程计划表，立即按 ESC 关闭并退出",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "反应釜晶体|哲人石|哲石炼取|¥|￥",
-        "roi": [440, 338, 400, 76]
+        "roi": [
+          440,
+          338,
+          400,
+          76
+        ],
+        "expected": "反应釜晶体|哲人石|哲石炼取|¥|￥"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "ClickKey",
       "param": {
         "key": 27
       }
     },
+    "post_delay": 450,
+    "rate_limit": 0,
     "next": [
       "SP_RunCoffee_PostExit",
       "SP_RunCoffee_Done"
@@ -256,28 +289,33 @@
     "focus": {
       "Node.Action.Succeeded": {
         "content": "安全拦截：咖啡工坊空闲行程补充命中晶体/付费词条，已取消并准备退出",
-        "display": ["log", "toast", "notification"]
+        "display": [
+          "log",
+          "toast",
+          "notification"
+        ]
       }
     }
   },
   "SP_Coffee_RefillConfirm": {
-    "doc": "步骤 1：校验说明行包含「行程计划表」且出现「确认」按钮后点击确认，进入步骤 2 兑换次数确认或回到主流程",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 700,
+    "desc": "步骤 1：校验说明行包含「行程计划表」且出现「确认」按钮后点击确认，进入步骤 2 兑换次数确认或回到主流程",
     "max_hit": 2,
     "recognition": {
       "type": "And",
       "param": {
-        "box_index": 1,
         "all_of": [
           {
             "sub_name": "desc_schedule_planner",
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "行程计划表",
-                "roi": [440, 338, 400, 76]
+                "roi": [
+                  440,
+                  338,
+                  400,
+                  76
+                ],
+                "expected": "行程计划表"
               }
             }
           },
@@ -286,8 +324,13 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "确认",
-                "roi": [648, 455, 210, 72]
+                "roi": [
+                  648,
+                  455,
+                  210,
+                  72
+                ],
+                "expected": "确认"
               }
             }
           },
@@ -296,20 +339,29 @@
             "recognition": {
               "type": "ColorMatch",
               "param": {
+                "roi": [
+                  655,
+                  458,
+                  195,
+                  62
+                ],
                 "method": 6,
                 "lower": [150],
                 "upper": [255],
-                "roi": [655, 458, 195, 62],
                 "count": 1000
               }
             }
           }
-        ]
+        ],
+        "box_index": 1
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Click"
     },
+    "post_delay": 700,
+    "rate_limit": 0,
     "next": [
       "SP_Coffee_RefillCrystalOrPaidAbort",
       "SP_Coffee_RefillExchangeConfirm",
@@ -320,23 +372,24 @@
     }
   },
   "SP_Coffee_RefillExchangeConfirm": {
-    "doc": "步骤 2（实证自 02:04:43.492 实机 OCR）：识别「兑换次数」且命中「行程计划表」与亮起确认钮时点击二次确认 (y≈478)",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 750,
+    "desc": "步骤 2（实证自 02:04:43.492 实机 OCR）：识别「兑换次数」且命中「行程计划表」与亮起确认钮时点击二次确认 (y≈478)",
     "max_hit": 2,
     "recognition": {
       "type": "And",
       "param": {
-        "box_index": 2,
         "all_of": [
           {
             "sub_name": "exchange_count_label",
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "兑换次数",
-                "roi": [540, 370, 200, 44]
+                "roi": [
+                  540,
+                  370,
+                  200,
+                  44
+                ],
+                "expected": "兑换次数"
               }
             }
           },
@@ -345,8 +398,13 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "行程计划表",
-                "roi": [440, 338, 400, 76]
+                "roi": [
+                  440,
+                  338,
+                  400,
+                  76
+                ],
+                "expected": "行程计划表"
               }
             }
           },
@@ -355,8 +413,13 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "确认",
-                "roi": [648, 455, 210, 72]
+                "roi": [
+                  648,
+                  455,
+                  210,
+                  72
+                ],
+                "expected": "确认"
               }
             }
           },
@@ -365,20 +428,29 @@
             "recognition": {
               "type": "ColorMatch",
               "param": {
+                "roi": [
+                  655,
+                  458,
+                  195,
+                  62
+                ],
                 "method": 6,
                 "lower": [150],
                 "upper": [255],
-                "roi": [655, 458, 195, 62],
                 "count": 1000
               }
             }
           }
-        ]
+        ],
+        "box_index": 2
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Click"
     },
+    "post_delay": 750,
+    "rate_limit": 0,
     "next": [
       "SP_Run_Coffeehouse"
     ],
@@ -387,22 +459,30 @@
     }
   },
   "SP_Coffee_RefillCancelFallback": {
-    "doc": "未满足行程计划表确认条件时按 ESC 关闭补体弹窗并退出",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 450,
+    "desc": "未满足行程计划表确认条件时按 ESC 关闭补体弹窗并退出",
     "recognition": {
       "type": "DirectHit"
     },
+    "pre_delay": 0,
     "action": {
       "type": "ClickKey",
       "param": {
         "key": 27
       }
     },
+    "post_delay": 450,
+    "rate_limit": 0,
     "next": [
       "SP_RunCoffee_PostExit",
       "SP_RunCoffee_Done"
     ]
+  },
+  "SP_Coffee_SpendingResult": {
+    "desc": "报告本次连续经营的局数和空闲行程。",
+    "recognition": {"type": "DirectHit"},
+    "pre_delay": 0,
+    "action": {"type": "DoNothing"},
+    "post_delay": 0,
+    "rate_limit": 0
   }
 }

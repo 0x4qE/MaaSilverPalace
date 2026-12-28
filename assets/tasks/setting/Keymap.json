@@ -1,0 +1,180 @@
+{
+  "option": {
+    "KeymapGeneral": {
+      "type": "hotkey",
+      "label": "$option.KeymapGeneral.label",
+      "description": "$option.KeymapGeneral.description",
+      "hotkeys": [
+        {
+          "name": "KeymapInteract",
+          "label": "$option.KeymapGeneral.inputs.KeymapInteract.label",
+          "default": "F"
+        },
+        {
+          "name": "KeymapMount",
+          "label": "$option.KeymapGeneral.inputs.KeymapMount.label",
+          "default": "V"
+        },
+        {
+          "name": "KeymapMap",
+          "label": "$option.KeymapGeneral.inputs.KeymapMap.label",
+          "default": "M"
+        }
+      ],
+      "pipeline_override": {
+        "__AutoFightActionInteract": {
+          "key": "{KeymapInteract.primary}"
+        },
+        "__NavActionInteract": {
+          "key": "{KeymapInteract.primary}"
+        },
+        "__NavActionMount": {
+          "key": "{KeymapMount.primary}"
+        },
+        "__NavActionMap": {
+          "key": "{KeymapMap.primary}"
+        }
+      }
+    },
+    "KeymapFight": {
+      "type": "hotkey",
+      "label": "$option.KeymapFight.label",
+      "description": "$option.KeymapFight.description",
+      "hotkeys": [
+        {
+          "name": "KeymapSkill",
+          "label": "$option.KeymapFight.inputs.KeymapSkill.label",
+          "default": "E"
+        },
+        {
+          "name": "KeymapUlt",
+          "label": "$option.KeymapFight.inputs.KeymapUlt.label",
+          "default": "Q"
+        },
+        {
+          "name": "KeymapDodge",
+          "label": "$option.KeymapFight.inputs.KeymapDodge.label",
+          "default": "Shift"
+        },
+        {
+          "name": "KeymapSwitch1",
+          "label": "$option.KeymapFight.inputs.KeymapSwitch1.label",
+          "default": "1"
+        },
+        {
+          "name": "KeymapSwitch2",
+          "label": "$option.KeymapFight.inputs.KeymapSwitch2.label",
+          "default": "2"
+        },
+        {
+          "name": "KeymapSwitch3",
+          "label": "$option.KeymapFight.inputs.KeymapSwitch3.label",
+          "default": "3"
+        },
+        {
+          "name": "KeymapSwitch4",
+          "label": "$option.KeymapFight.inputs.KeymapSwitch4.label",
+          "default": "4"
+        }
+      ],
+      "pipeline_override": {
+        "__AutoFightActionSkill": {
+          "key": "{KeymapSkill.primary}"
+        },
+        "__AutoFightActionUlt": {
+          "key": "{KeymapUlt.primary}"
+        },
+        "__AutoFightActionSwitch1": {
+          "key": "{KeymapSwitch1.primary}"
+        },
+        "__AutoFightActionSwitch2": {
+          "key": "{KeymapSwitch2.primary}"
+        },
+        "__AutoFightActionSwitch3": {
+          "key": "{KeymapSwitch3.primary}"
+        },
+        "__AutoFightActionSwitch4": {
+          "key": "{KeymapSwitch4.primary}"
+        },
+        "__AutoFightActionDodge": {
+          "key": "{KeymapDodge.primary}"
+        }
+      }
+    },
+    "KeymapMove": {
+      "type": "hotkey",
+      "label": "$option.KeymapMove.label",
+      "description": "$option.KeymapMove.description",
+      "hotkeys": [
+        {
+          "name": "KeymapMoveForward",
+          "label": "$option.KeymapMove.inputs.KeymapMoveForward.label",
+          "default": "W"
+        },
+        {
+          "name": "KeymapMoveBackward",
+          "label": "$option.KeymapMove.inputs.KeymapMoveBackward.label",
+          "default": "S"
+        },
+        {
+          "name": "KeymapMoveLeft",
+          "label": "$option.KeymapMove.inputs.KeymapMoveLeft.label",
+          "default": "A"
+        },
+        {
+          "name": "KeymapMoveRight",
+          "label": "$option.KeymapMove.inputs.KeymapMoveRight.label",
+          "default": "D"
+        },
+        {
+          "name": "KeymapSprint",
+          "label": "$option.KeymapMove.inputs.KeymapSprint.label",
+          "default": "Shift"
+        },
+        {
+          "name": "KeymapJump",
+          "label": "$option.KeymapMove.inputs.KeymapJump.label",
+          "default": "Space"
+        }
+      ],
+      "pipeline_override": {
+        "__NavActionMoveForward": {
+          "key": "{KeymapMoveForward.primary}"
+        },
+        "__NavActionMoveBackward": {
+          "key": "{KeymapMoveBackward.primary}"
+        },
+        "__NavActionMoveLeft": {
+          "key": "{KeymapMoveLeft.primary}"
+        },
+        "__NavActionMoveRight": {
+          "key": "{KeymapMoveRight.primary}"
+        },
+        "__NavActionJump": {
+          "key": "{KeymapJump.primary}"
+        },
+        "__NavActionSprint": {
+          "key": "{KeymapSprint.primary}"
+        }
+      }
+    }
+  },
+  "global_option": [
+    "KeymapGeneral",
+    "KeymapFight",
+    "KeymapMove"
+  ],
+  "setting": [
+    {
+      "name": "setting_keymap",
+      "label": "$setting.keymap.label",
+      "description": "$setting.keymap.description",
+      "option": [
+        "KeymapGeneral",
+        "KeymapFight",
+        "KeymapMove"
+      ],
+      "default_expand": false
+    }
+  ]
+}

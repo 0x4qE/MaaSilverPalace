@@ -9,8 +9,13 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "Coffeehouse|Coffee Workshop",
-                "roi": [45, 15, 140, 50 ]
+                "roi": [
+                  45,
+                  15,
+                  140,
+                  50
+                ],
+                "expected": "Coffeehouse|Coffee Workshop"
               }
             }
           },
@@ -19,8 +24,13 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "Daily Business|Peak Business",
-                "roi": [50, 55, 290, 50 ]
+                "roi": [
+                  50,
+                  55,
+                  290,
+                  50
+                ],
+                "expected": "Daily Business|Peak Business"
               }
             }
           }
@@ -32,8 +42,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "Coffeehouse Rules|Rules",
-        "roi": [340, 190, 260, 60 ]
+        "roi": [
+          340,
+          190,
+          260,
+          60
+        ],
+        "expected": "Coffeehouse Rules|Rules"
       }
     }
   },
@@ -47,8 +62,13 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "Function Wheel|Menu",
-                "roi": [1120, 665, 155, 45 ]
+                "roi": [
+                  1120,
+                  665,
+                  155,
+                  45
+                ],
+                "expected": "Function Wheel|Menu"
               }
             }
           },
@@ -57,8 +77,13 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "Coffeehouse|Coffee Workshop",
-                "roi": [660, 345, 140, 55 ]
+                "roi": [
+                  660,
+                  345,
+                  140,
+                  55
+                ],
+                "expected": "Coffeehouse|Coffee Workshop"
               }
             }
           }
@@ -76,8 +101,13 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "Function Wheel|Menu",
-                "roi": [1120, 665, 155, 45 ]
+                "roi": [
+                  1120,
+                  665,
+                  155,
+                  45
+                ],
+                "expected": "Function Wheel|Menu"
               }
             }
           },
@@ -86,8 +116,13 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "(?i)Coffeehouse|Coffee\\s*Workshop",
-                "roi": [380, 160, 300, 200 ]
+                "roi": [
+                  380,
+                  160,
+                  300,
+                  200
+                ],
+                "expected": "(?i)Coffeehouse|Coffee\\s*Workshop"
               }
             }
           }
@@ -99,8 +134,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "City Trends",
-        "roi": [220, 365, 150, 65 ]
+        "roi": [
+          220,
+          365,
+          150,
+          65
+        ],
+        "expected": "City Trends"
       }
     }
   },
@@ -108,8 +148,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "All-Purpose Affairs|Affairs",
-        "roi": [560, 230, 170, 75 ]
+        "roi": [
+          560,
+          230,
+          170,
+          75
+        ],
+        "expected": "All-Purpose Affairs|Affairs"
       }
     }
   },
@@ -117,8 +162,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "Coffeehouse|Coffee Workshop",
-        "roi": [50, 480, 150, 75 ]
+        "roi": [
+          50,
+          480,
+          150,
+          75
+        ],
+        "expected": "Coffeehouse|Coffee Workshop"
       }
     }
   },
@@ -132,8 +182,13 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "Coffeehouse|Coffee Workshop",
-                "roi": [880, 15, 220, 55 ]
+                "roi": [
+                  880,
+                  15,
+                  220,
+                  55
+                ],
+                "expected": "Coffeehouse|Coffee Workshop"
               }
             }
           },
@@ -142,8 +197,13 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "Fast Travel",
-                "roi": [1010, 625, 140, 60 ]
+                "roi": [
+                  1010,
+                  625,
+                  140,
+                  60
+                ],
+                "expected": "Fast Travel"
               }
             }
           }

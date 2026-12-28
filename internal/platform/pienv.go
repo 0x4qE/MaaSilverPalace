@@ -61,7 +61,7 @@ func DiscoverPaths(explicitInstallDir, explicitUserDir string) Paths {
 	if libDir == "" {
 		libDir = filepath.Join(installDir, "maafw")
 		if !isDir(libDir) {
-			if devLib := filepath.Join(installDir, "dist", "gui", "maafw"); isDir(devLib) {
+			if devLib := filepath.Join(installDir, "install", "maafw"); isDir(devLib) {
 				libDir = devLib
 			}
 		}

@@ -35,10 +35,10 @@ Free open-source automation assistant for Silver Palace — unzip and run dailie
 
 Extract to a short path (such as `D:\MaaSilverPalace`) and run:
 
-| Channel | Package | Notes |
-| :--- | :--- | :--- |
-| **[GitHub Releases](https://github.com/ArsvineZhu/MaaSilverPalace/releases)** | Online & Full Offline | Free direct download, no CDK required; ~6 MB online bundle or full offline archive |
-| **[MirrorChyan](https://mirrorchyan.com/en/projects?rid=MaaSilverPalace)** | Win / Linux / macOS Full | **MirrorChyan CDK required**; high-speed mirror with one-click in-app updates |
+| Channel                                                                       | Package                  | Notes                                                                              |
+| :---------------------------------------------------------------------------- | :----------------------- | :--------------------------------------------------------------------------------- |
+| **[GitHub Releases](https://github.com/ArsvineZhu/MaaSilverPalace/releases)** | Online & Full Offline    | Free direct download, no CDK required; ~6 MB online bundle or full offline archive |
+| **[MirrorChyan](https://mirrorchyan.com/en/projects?rid=MaaSilverPalace)**    | Win / Linux / macOS Full | **MirrorChyan CDK required**; high-speed mirror with one-click in-app updates      |
 
 > [!TIP]
 > **Community QQ Group: `1125166753`** — Drop a screenshot or `debug/` log in the group or [GitHub Issues](https://github.com/ArsvineZhu/MaaSilverPalace/issues) for fast help.
@@ -49,16 +49,16 @@ Extract to a short path (such as `D:\MaaSilverPalace`) and run:
 
 Includes 3 ready-to-run presets (**Daily Routine** / **Minigames** / **Prologue Assist**) with individual toggles and reserve limits for stamina, Free Time, and Silver Coins:
 
-| Module | What It Does | Status |
-| :--- | :--- | :---: |
-| **Start & Core Dailies** | Launches or attaches to Official, Bilibili, and Global clients, pauses for Bilibili QR login, claims monthly card, event check-ins, mail, estate, Roam Todo 20–100, free Detective Pass, milestones, and closes the game cleanly | Live Verified |
-| **Newspaper · Gifting · Trade Port** | Fills Daily Newspaper for free Silver, gifts liked items to accomplices, and buys whitelisted Silver items in Trade Port (off by default, with balance floor) | Live Verified |
-| **Scarlet Gambit** | Full card play & shop solver across Difficulties I–VIII, 6 character decks, and Finale; supports **Auto MAX** and **all-character progression**, with optional Skip Rewards | Live Verified |
-| **Coffeehouse** | Supports **Daily Business** (Auto MAX unlocked stage) and **Peak Mode** with automatic serving, Heat/Foam QTE, and optional Skip Rewards | Live Verified |
-| **Trials Combat** | Covers all 24 stamina stages plus Build Target; simplified combat, stamina reserve floor, 2x-to-1x fallback, and restores in-game settings on exit | Live Verified |
-| **Bounties** | Takes notice-board posters, clears combat and clue-observation sub-nodes, defeats the Big Bounty, and claims rewards | Live Verified |
-| **Prologue Assist** | Bilingual CN/EN story skip and tutorial turning (desktop & mobile), plus Windows grapple, F-key interaction, and combat assist | Live Verified |
-| **Hilbert Hotel** | Zero-stamina roguelike: enters directly, clears rooms, drafts catalysts & courtesy cards, and exits via Save Progress after hitting target rooms | Iterating |
+| Module                               | What It Does                                                                                                                                                                                                                     |    Status     |
+| :----------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-----------: |
+| **Start & Core Dailies**             | Launches or attaches to Official, Bilibili, and Global clients, pauses for Bilibili QR login, claims monthly card, event check-ins, mail, estate, Roam Todo 20–100, free Detective Pass, milestones, and closes the game cleanly | Live Verified |
+| **Newspaper · Gifting · Trade Port** | Fills Daily Newspaper for free Silver, gifts liked items to accomplices, and buys whitelisted Silver items in Trade Port (off by default, with balance floor)                                                                    | Live Verified |
+| **Scarlet Gambit**                   | Full card play & shop solver across Difficulties I–VIII, 6 character decks, and Finale; supports **Auto MAX** and **all-character progression**, with optional Skip Rewards                                                      | Live Verified |
+| **Coffeehouse**                      | Supports **Daily Business** (Auto MAX unlocked stage) and **Peak Mode** with automatic serving, Heat/Foam QTE, and optional Skip Rewards                                                                                         | Live Verified |
+| **Trials Combat**                    | Covers all 24 stamina stages plus Build Target; simplified combat, stamina reserve floor, 2x-to-1x fallback, and restores in-game settings on exit                                                                               | Live Verified |
+| **Bounties**                         | Takes notice-board posters, clears combat and clue-observation sub-nodes, defeats the Big Bounty, and claims rewards                                                                                                             | Live Verified |
+| **Prologue Assist**                  | Bilingual CN/EN story skip and tutorial turning (desktop & mobile), plus Windows grapple, F-key interaction, and combat assist                                                                                                   | Live Verified |
+| **Hilbert Hotel**                    | Zero-stamina roguelike: enters directly, clears rooms, drafts catalysts & courtesy cards, and exits via Save Progress after hitting target rooms                                                                                 |   Iterating   |
 
 ---
 
@@ -131,7 +131,7 @@ Each framed badge marks a Silver Palace game phase supported by MaaSilverPalace.
 - **Changelog & Contributing**: [CHANGELOG.md](./CHANGELOG.md) · [CONTRIBUTING.md](./CONTRIBUTING.md)
 - **Modular UI Topology (Ariadne)**: [docs/game/topology/README.md](./docs/game/topology/README.md)
 - **Tooling, MSE & CLI**: [docs/architecture/tooling.md](./docs/architecture/tooling.md) · [docs/cli-and-agent.md](./docs/cli-and-agent.md)
-- **Playbook & Architecture**: [docs/playbook/PLAYBOOK.md](./docs/playbook/PLAYBOOK.md) · [docs/INDEX.md](./docs/INDEX.md) · [ARCHITECTURE_MAP.md](./ARCHITECTURE_MAP.md)
+- **Playbook & Architecture**: [docs/playbook/PLAYBOOK.md](./docs/playbook/PLAYBOOK.md) · [docs/INDEX.md](./docs/INDEX.md)
 - **Rules & Notices**: [AGENTS.md](./AGENTS.md) · [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)
 
 </details>

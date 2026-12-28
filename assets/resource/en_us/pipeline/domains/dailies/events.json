@@ -3,8 +3,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)City\\s*Events|Events",
-        "roi": [200, 260, 160, 90 ]
+        "roi": [
+          200,
+          260,
+          160,
+          90
+        ],
+        "expected": "(?i)City\\s*Events|Events"
       }
     }
   },
@@ -12,8 +17,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)City\\s*Events|Events",
-        "roi": [40, 15, 160, 55 ]
+        "roi": [
+          40,
+          15,
+          160,
+          55
+        ],
+        "expected": "(?i)City\\s*Events|Events"
       }
     }
   },
@@ -21,8 +31,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)14.?Day\\s*Deduction",
-        "roi": [1020, 120, 220, 80 ]
+        "roi": [
+          1020,
+          120,
+          220,
+          80
+        ],
+        "expected": "(?i)14.?Day\\s*Deduction"
       }
     }
   },
@@ -30,8 +45,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)14.?Day\\s*Deduction|14.?Day",
-        "roi": [30, 80, 210, 580 ]
+        "roi": [
+          30,
+          80,
+          210,
+          580
+        ],
+        "expected": "(?i)14.?Day\\s*Deduction|14.?Day"
       }
     }
   },
@@ -39,8 +59,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)^(Claimable|Claim|Check\\s*In|Tap\\s*to\\s*Claim)$",
-        "roi": [620, 200, 620, 440 ]
+        "roi": [
+          620,
+          200,
+          620,
+          440
+        ],
+        "expected": "(?i)^(Claimable|Claim|Check\\s*In|Tap\\s*to\\s*Claim)$"
       }
     }
   },
@@ -48,8 +73,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Opening\\s*Check.?In|Opening\\s*Sign.?In",
-        "roi": [30, 80, 210, 580 ]
+        "roi": [
+          30,
+          80,
+          210,
+          580
+        ],
+        "expected": "(?i)Opening\\s*Check.?In|Opening\\s*Sign.?In"
       }
     }
   },
@@ -57,8 +87,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)^(Claimable|Claim|Check\\s*In|Tap\\s*to\\s*Claim)$",
-        "roi": [340, 340, 900, 330 ]
+        "roi": [
+          340,
+          340,
+          900,
+          330
+        ],
+        "expected": "(?i)^(Claimable|Claim|Check\\s*In|Tap\\s*to\\s*Claim)$"
       }
     }
   }

@@ -1,6 +1,7 @@
 package coffeehouse
 
 import (
+	"fmt"
 	"image"
 	"math"
 	"regexp"
@@ -549,6 +550,10 @@ func (a *MatchAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 	if params.FreeTimeRefill == "" {
 		params.FreeTimeRefill = "none"
 	}
+	if params.SpendRemaining {
+		params.ClaimRewards = true
+		params.FreeTimeRefill = "none"
+	}
 	runsTarget := max(params.Runs, 1)
 	a.diag.Emit("coffeehouse", "match_started", map[string]any{
 		"mode":             params.Mode,
@@ -558,6 +563,8 @@ func (a *MatchAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 		"free_time_refill": params.FreeTimeRefill,
 	})
 	completed := 0
+	settlementPending := false
+	lastBalance := -1
 	enteredMatch := false
 	refillExhausted := false
 	refillCancels := 0
@@ -571,7 +578,7 @@ func (a *MatchAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 	nextWaitStreak := 0
 	emptyWaitStreak := 0
 	ord := &matchOrderState{beanSlot: 0, cupSlot: -1}
-	deadline := time.Now().Add(time.Duration(runsTarget*220) * time.Second)
+	deadline := time.Now().Add(220 * time.Second)
 	var prevFoamY float64
 	var hasPrevFoam bool
 
@@ -606,6 +613,19 @@ func (a *MatchAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 		}
 		switch st {
 		case StateLobbyDaily, StateLobbyPeak:
+			if settlementPending {
+				completed++
+				settlementPending = false
+				deadline = time.Now().Add(220 * time.Second)
+				if params.SpendRemaining {
+					balance, known, _, _ := a.readLobbyFreeTimeAndCost(sess, img, lay, st == StateLobbyPeak)
+					if !known || (lastBalance >= 0 && balance >= lastBalance) {
+						a.diag.Emit("coffeehouse", "settlement_unconfirmed", map[string]any{"remaining": balance, "previous": lastBalance})
+						frameSpan.End("settlement_unconfirmed")
+						return false
+					}
+				}
+			}
 			hasPrevFoam = false
 			prevStep = StateUnknown
 			unknownStreak = 0
@@ -615,7 +635,7 @@ func (a *MatchAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 				frameSpan.End("lobby_stopped_freetime")
 				return true
 			}
-			if done, ok := a.handleLobbyState(sess, img, lay, st, params, completed, runsTarget, refillExhausted, &lobbyRetries); done {
+			if done, ok := a.handleLobbyState(sess, img, lay, st, params, completed, runsTarget, refillExhausted, &lobbyRetries, &lastBalance); done {
 				frameSpan.End("lobby_done")
 				return ok
 			}
@@ -660,7 +680,7 @@ func (a *MatchAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 			frameSpan.End("qte_foam")
 
 		case StateSettlementReward:
-			a.handleSettlementReward(sess, img, lay, params, ord, &prevStep, &unknownStreak, &completed, &refillExhausted, frameSpan)
+			a.handleSettlementReward(sess, img, lay, params, ord, &prevStep, &unknownStreak, &settlementPending, &refillExhausted, frameSpan)
 
 		case StateRefillGuard:
 			prevStep = StateUnknown
@@ -686,7 +706,7 @@ func (a *MatchAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 
 		default:
 			prevStep = StateUnknown
-			if a.handleUnknownState(sess, img, lay, enteredMatch, params, &completed, &refillExhausted, &unknownStreak) {
+			if a.handleUnknownState(sess, img, lay, enteredMatch, params, &settlementPending, &refillExhausted, &unknownStreak) {
 				refillExhausted = true
 				refillCancels++
 				frameSpan.End("refill_cancelled")
@@ -699,7 +719,7 @@ func (a *MatchAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 		}
 	}
 	a.diag.Emit("coffeehouse", "runs_finished", map[string]any{"completed": completed, "target": runsTarget})
-	return completed > 0
+	return false
 }
 
 func (a *MatchAction) handleSettlementReward(
@@ -709,7 +729,8 @@ func (a *MatchAction) handleSettlementReward(
 	params SessionParams,
 	ord *matchOrderState,
 	prevStep *State,
-	unknownStreak, completed *int,
+	unknownStreak *int,
+	pending *bool,
 	refillExhausted *bool,
 	frameSpan *platform.PerfSpan,
 ) {
@@ -720,6 +741,11 @@ func (a *MatchAction) handleSettlementReward(
 	*ord = matchOrderState{beanSlot: 0, cupSlot: -1}
 	*prevStep = StateUnknown
 	*unknownStreak = 0
+	if *pending {
+		frameSpan.End("await_settlement")
+		_ = sess.SleepInterruptible(150 * time.Millisecond)
+		return
+	}
 	redCost := hasRedSettlementCost(img, lay)
 	threeBtn := IsThreeButtonSettlement(img, lay)
 	claimKey, skipKey := "settlement_single_claim", "settlement_single_skip"
@@ -733,7 +759,6 @@ func (a *MatchAction) handleSettlementReward(
 		"three_button":     threeBtn,
 		"can_try_refill":   canTryRefill,
 		"refill_exhausted": *refillExhausted,
-		"completed":        *completed + 1,
 	})
 	if canTryRefill {
 		if pt, ok := buttonPoint(lay.Match.Buttons, claimKey); ok {
@@ -743,18 +768,16 @@ func (a *MatchAction) handleSettlementReward(
 		frameSpan.End("settlement_trigger_refill")
 		return
 	}
+	button := skipKey
 	if params.ClaimRewards && !redCost {
-		if pt, ok := buttonPoint(lay.Match.Buttons, claimKey); ok {
-			_ = a.bus.ClickRef(sess, pt.X, pt.Y, contract.AnchorCenter, false)
-			_ = sess.SleepInterruptible(1400 * time.Millisecond)
-		}
-	} else if pt, ok := buttonPoint(lay.Match.Buttons, skipKey); ok {
-		_ = a.bus.ClickRef(sess, pt.X, pt.Y, contract.AnchorCenter, false)
+		button = claimKey
+	}
+	if pt, ok := buttonPoint(lay.Match.Buttons, button); ok {
+		*pending = a.bus.ClickRef(sess, pt.X, pt.Y, contract.AnchorCenter, false) == nil && (!params.ClaimRewards || !redCost)
 	}
 	if redCost && params.ClaimRewards {
 		*refillExhausted = true
 	}
-	*completed++
 	frameSpan.End("settlement")
 	_ = sess.SleepInterruptible(1600 * time.Millisecond)
 }
@@ -1139,6 +1162,7 @@ func ParseStageCostPill(raw string) (int, bool) {
 }
 
 // ShouldSkipCoffeeEntry 依据领奖策略、补体策略与当前空闲行程余量决定是否在开局前直接跳过咖啡工坊。
+// 在 spend_remaining（清光行程）模式下强制禁用补体道具（allowRefill = false），只要 balance >= cost 就允许开局。
 func ShouldSkipCoffeeEntry(params SessionParams, freeTime, stageCost int, hasFreeTime, hasCost, refillExhausted bool) (bool, string) {
 	if !params.ClaimRewards {
 		return false, ""
@@ -1146,7 +1170,8 @@ func ShouldSkipCoffeeEntry(params SessionParams, freeTime, stageCost int, hasFre
 	if refillExhausted {
 		return true, "refill_exhausted"
 	}
-	if isScheduleItemPolicy(params.FreeTimeRefill) {
+	allowRefill := !params.SpendRemaining && isScheduleItemPolicy(params.FreeTimeRefill)
+	if allowRefill {
 		return false, ""
 	}
 	if hasFreeTime && hasCost && freeTime < stageCost {
@@ -1189,14 +1214,15 @@ func (a *MatchAction) handleLobbyState(
 	completed, runsTarget int,
 	refillExhausted bool,
 	lobbyRetries *int,
+	lastBalance *int,
 ) (bool, bool) {
-	if completed >= runsTarget {
+	if !params.SpendRemaining && completed >= runsTarget {
 		a.diag.Emit("coffeehouse", "runs_finished", map[string]any{"completed": completed, "target": runsTarget})
 		return true, true
 	}
 	if *lobbyRetries >= 4 {
 		a.diag.Emit("coffeehouse", "lobby_start_retries_exhausted", map[string]any{"completed": completed})
-		return true, completed > 0
+		return true, false
 	}
 	if params.Mode == ModePeak {
 		if st != StateLobbyPeak {
@@ -1206,11 +1232,36 @@ func (a *MatchAction) handleLobbyState(
 			}
 			return false, false
 		}
+		start, hasStart := lay.Lobby.Points["peak_start"]
+		var exact *contract.Point
 		if !IsPeakStartUnlocked(img, lay) {
-			a.diag.Emit("coffeehouse", "peak_mode_locked", map[string]any{"completed": completed})
-			return true, true
+			eng := vision.NewEngine(sess, a.paths.ActiveLocale())
+			roi := contract.Rect{X: 950, Y: 600, W: 315, H: 91}
+			if button, _, found := eng.MatchKeywords(img, roi, contract.AnchorRight, map[string][]string{"zh_cn": {"开始制作"}, "en_us": {"Start Making"}}); found {
+				target := button.Box.Center()
+				exact = &target
+			}
+			if exact == nil {
+				if _, _, locked := eng.MatchKeywords(img, roi, contract.AnchorRight, map[string][]string{"zh_cn": {"需要通关经典模式"}}); locked && !params.SpendRemaining {
+					a.diag.Emit("coffeehouse", "peak_mode_locked", map[string]any{"completed": completed})
+					return true, true
+				}
+				a.diag.Emit("coffeehouse", "peak_start_unavailable", map[string]any{"completed": completed})
+				return true, false
+			}
 		}
 		freeTime, hasFT, stageCost, hasCost := a.readLobbyFreeTimeAndCost(sess, img, lay, true)
+		if params.SpendRemaining {
+			if !hasFT || !hasCost {
+				a.diag.Emit("coffeehouse", "budget_unreadable", map[string]any{"balance_known": hasFT, "cost_known": hasCost})
+				return true, false
+			}
+			*lastBalance = freeTime
+			if freeTime < stageCost {
+				a.finishSpending(sess, completed, freeTime, stageCost)
+				return true, true
+			}
+		}
 		if skip, reason := ShouldSkipCoffeeEntry(params, freeTime, stageCost, hasFT, hasCost, refillExhausted); skip {
 			a.diag.Emit("coffeehouse", "precheck_skip_insufficient_freetime", map[string]any{
 				"mode":             params.Mode,
@@ -1224,10 +1275,19 @@ func (a *MatchAction) handleLobbyState(
 			return true, true
 		}
 		*lobbyRetries++
-		if pt, ok := lay.Lobby.Points["peak_start"]; ok {
-			_ = a.bus.ClickRef(sess, pt[0], pt[1], contract.AnchorRight, false)
-			_ = sess.SleepInterruptible(2200 * time.Millisecond)
+		var clickErr error
+		switch {
+		case exact != nil:
+			clickErr = sess.ClickActual(exact.X, exact.Y, false)
+		case hasStart:
+			clickErr = a.bus.ClickRef(sess, start[0], start[1], contract.AnchorRight, false)
+		default:
+			return true, false
 		}
+		if clickErr != nil {
+			return true, false
+		}
+		_ = sess.SleepInterruptible(550 * time.Millisecond)
 		return false, false
 	}
 
@@ -1252,6 +1312,17 @@ func (a *MatchAction) handleLobbyState(
 		return false, false
 	}
 	freeTime, hasFT, stageCost, hasCost := a.readLobbyFreeTimeAndCost(sess, img, lay, false)
+	if params.SpendRemaining {
+		if !hasFT || !hasCost {
+			a.diag.Emit("coffeehouse", "budget_unreadable", map[string]any{"balance_known": hasFT, "cost_known": hasCost})
+			return true, false
+		}
+		*lastBalance = freeTime
+		if freeTime < stageCost {
+			a.finishSpending(sess, completed, freeTime, stageCost)
+			return true, true
+		}
+	}
 	if skip, reason := ShouldSkipCoffeeEntry(params, freeTime, stageCost, hasFT, hasCost, refillExhausted); skip {
 		a.diag.Emit("coffeehouse", "precheck_skip_insufficient_freetime", map[string]any{
 			"mode":             params.Mode,
@@ -1386,7 +1457,7 @@ func (a *MatchAction) handleRefillGuard(sess *platform.Session, img *image.RGBA,
 	return true
 }
 
-func (a *MatchAction) handleUnknownState(sess *platform.Session, img *image.RGBA, lay UILayout, enteredMatch bool, params SessionParams, completed *int, refillExhausted *bool, unknownStreak *int) bool {
+func (a *MatchAction) handleUnknownState(sess *platform.Session, img *image.RGBA, lay UILayout, enteredMatch bool, params SessionParams, pending *bool, refillExhausted *bool, unknownStreak *int) bool {
 	if enteredMatch || *unknownStreak >= 4 {
 		*unknownStreak++
 		if *unknownStreak >= 4 {
@@ -1426,23 +1497,21 @@ func (a *MatchAction) handleUnknownState(sess *platform.Session, img *image.RGBA
 					*unknownStreak = 0
 					return false
 				}
-				if (redCost || !params.ClaimRewards) && hasSkip {
+				if !*pending && (redCost || !params.ClaimRewards) && hasSkip {
 					c := skipLine.Box.Center()
 					a.diag.Emit("coffeehouse", "unknown_recovery", map[string]any{"action": "ocr_settlement_skip", "red_cost": redCost, "x": c.X, "y": c.Y})
-					_ = sess.ClickActual(c.X, c.Y, false)
+					*pending = sess.ClickActual(c.X, c.Y, false) == nil && !params.ClaimRewards
 					if redCost && params.ClaimRewards {
 						*refillExhausted = true
 					}
-					*completed++
 					_ = sess.SleepInterruptible(2500 * time.Millisecond)
 					*unknownStreak = 0
 					return false
 				}
-				if params.ClaimRewards && !redCost && hasClaim {
+				if !*pending && params.ClaimRewards && !redCost && hasClaim {
 					c := claimLine.Box.Center()
 					a.diag.Emit("coffeehouse", "unknown_recovery", map[string]any{"action": "ocr_settlement_claim", "x": c.X, "y": c.Y})
-					_ = sess.ClickActual(c.X, c.Y, false)
-					*completed++
+					*pending = sess.ClickActual(c.X, c.Y, false) == nil
 					_ = sess.SleepInterruptible(1400 * time.Millisecond)
 					*unknownStreak = 0
 					return false
@@ -1487,4 +1556,12 @@ func buttonPoint(m map[string]any, key string) (contract.Point, bool) {
 		return contract.Point{}, false
 	}
 	return contract.Point{X: int(math.Round(x)), Y: int(math.Round(y))}, true
+}
+
+// finishSpending 把玩家需要的结算摘要同时交给框架节点通知和诊断记录。
+func (a *MatchAction) finishSpending(sess *platform.Session, completed, remaining, cost int) {
+	a.diag.Emit("coffeehouse", "runs_finished", map[string]any{"completed": completed, "remaining": remaining, "next_cost": cost, "reason": "insufficient_freetime"})
+	const node = "SP_Coffee_SpendingResult"
+	msg := fmt.Sprintf("咖啡工坊完成 %d 局，剩余 %d 点空闲行程，下一局需 %d 点。", completed, remaining, cost)
+	_, _ = sess.RunTask(node, map[string]any{node: map[string]any{"focus": map[string]any{"Node.Action.Succeeded": msg}}})
 }

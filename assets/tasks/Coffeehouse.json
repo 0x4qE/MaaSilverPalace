@@ -1,0 +1,397 @@
+{
+  "task": [
+    {
+      "name": "Coffeehouse",
+      "label": "$task.Coffeehouse.label",
+      "entry": "SP_Run_Coffeehouse",
+      "default_check": false,
+      "description": "$task.Coffeehouse.description",
+      "group": [
+        "daily"
+      ],
+      "resource": [
+        "CN",
+        "Global-EN"
+      ],
+      "controller": [
+        "Win32-Front",
+        "Linux-Gamescope",
+        "Linux-ScreenCast",
+        "MacOS-Front"
+      ],
+      "option": [
+        "Coffee_Mode",
+        "Coffee_Runs",
+        "Coffee_ClaimRewards",
+        "Coffee_Advanced"
+      ]
+    }
+  ],
+  "option": {
+    "Coffee_AutoNavigate": {
+      "type": "select",
+      "label": "$option.Coffee_AutoNavigate.label",
+      "description": "$option.Coffee_AutoNavigate.description",
+      "cases": [
+        {
+          "name": "auto_enter_exit",
+          "label": "$case.Coffee_AutoNavigate.auto_enter_exit.label",
+          "pipeline_override": {
+            "SP_RunCoffee_AutoEnter": {
+              "enabled": true
+            },
+            "SP_RunCoffee_PostExit": {
+              "enabled": true
+            }
+          }
+        },
+        {
+          "name": "auto_enter_stay",
+          "label": "$case.Coffee_AutoNavigate.auto_enter_stay.label",
+          "pipeline_override": {
+            "SP_RunCoffee_AutoEnter": {
+              "enabled": true
+            },
+            "SP_RunCoffee_PostExit": {
+              "enabled": false
+            }
+          }
+        },
+        {
+          "name": "lobby_only",
+          "label": "$case.Coffee_AutoNavigate.lobby_only.label",
+          "pipeline_override": {
+            "SP_RunCoffee_AutoEnter": {
+              "enabled": false
+            },
+            "SP_RunCoffee_PostExit": {
+              "enabled": false
+            }
+          }
+        }
+      ],
+      "default_case": "auto_enter_exit"
+    },
+    "Coffee_Mode": {
+      "type": "select",
+      "label": "$option.Coffee_Mode.label",
+      "description": "$option.Coffee_Mode.description",
+      "cases": [
+        {
+          "name": "daily",
+          "label": "$case.Coffee_Mode.daily.label",
+          "option": [
+            "Coffee_Stage"
+          ],
+          "pipeline_override": {
+            "SP_Coffee_PlayMatch": {
+              "attach": {
+                "mode": "daily"
+              }
+            },
+            "SP_Coffee_Tab_Peak": {
+              "enabled": false
+            }
+          }
+        },
+        {
+          "name": "peak",
+          "label": "$case.Coffee_Mode.peak.label",
+          "option": [
+            "Coffee_Stage"
+          ],
+          "pipeline_override": {
+            "SP_Coffee_PlayMatch": {
+              "attach": {
+                "mode": "peak"
+              }
+            },
+            "SP_Coffee_Tab_Peak": {
+              "enabled": true
+            }
+          }
+        }
+      ],
+      "default_case": "daily"
+    },
+    "Coffee_Stage": {
+      "type": "select",
+      "label": "$option.Coffee_Stage.label",
+      "description": "$option.Coffee_Stage.description",
+      "cases": [
+        {
+          "name": "auto_max",
+          "label": "$case.Coffee_Stage.auto_max.label",
+          "pipeline_override": {
+            "SP_Coffee_PlayMatch": {
+              "attach": {
+                "auto_max_stage": true,
+                "stage_index": -1
+              }
+            }
+          }
+        },
+        {
+          "name": "1",
+          "label": "$case.Coffee_Stage.1.label",
+          "pipeline_override": {
+            "SP_Coffee_PlayMatch": {
+              "attach": {
+                "auto_max_stage": false,
+                "stage_index": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "2",
+          "label": "$case.Coffee_Stage.2.label",
+          "pipeline_override": {
+            "SP_Coffee_PlayMatch": {
+              "attach": {
+                "auto_max_stage": false,
+                "stage_index": 1
+              }
+            }
+          }
+        },
+        {
+          "name": "3",
+          "label": "$case.Coffee_Stage.3.label",
+          "pipeline_override": {
+            "SP_Coffee_PlayMatch": {
+              "attach": {
+                "auto_max_stage": false,
+                "stage_index": 2
+              }
+            }
+          }
+        },
+        {
+          "name": "4",
+          "label": "$case.Coffee_Stage.4.label",
+          "pipeline_override": {
+            "SP_Coffee_PlayMatch": {
+              "attach": {
+                "auto_max_stage": false,
+                "stage_index": 3
+              }
+            }
+          }
+        },
+        {
+          "name": "5",
+          "label": "$case.Coffee_Stage.5.label",
+          "pipeline_override": {
+            "SP_Coffee_PlayMatch": {
+              "attach": {
+                "auto_max_stage": false,
+                "stage_index": 4
+              }
+            }
+          }
+        },
+        {
+          "name": "6",
+          "label": "$case.Coffee_Stage.6.label",
+          "pipeline_override": {
+            "SP_Coffee_PlayMatch": {
+              "attach": {
+                "auto_max_stage": false,
+                "stage_index": 5
+              }
+            }
+          }
+        },
+        {
+          "name": "7",
+          "label": "$case.Coffee_Stage.7.label",
+          "pipeline_override": {
+            "SP_Coffee_PlayMatch": {
+              "attach": {
+                "auto_max_stage": false,
+                "stage_index": 6
+              }
+            }
+          }
+        }
+      ],
+      "default_case": "auto_max"
+    },
+    "Coffee_Runs": {
+      "type": "select",
+      "label": "$option.Coffee_Runs.label",
+      "description": "$option.Coffee_Runs.description",
+      "cases": [
+        {
+          "name": "1",
+          "label": "$case.Coffee_Runs.1.label",
+          "pipeline_override": {
+            "SP_Coffee_PlayMatch": {
+              "attach": {
+                "runs": 1
+              }
+            }
+          }
+        },
+        {
+          "name": "2",
+          "label": "$case.Coffee_Runs.2.label",
+          "pipeline_override": {
+            "SP_Coffee_PlayMatch": {
+              "attach": {
+                "runs": 2
+              }
+            }
+          }
+        },
+        {
+          "name": "3",
+          "label": "$case.Coffee_Runs.3.label",
+          "pipeline_override": {
+            "SP_Coffee_PlayMatch": {
+              "attach": {
+                "runs": 3
+              }
+            }
+          }
+        },
+        {
+          "name": "4",
+          "label": "$case.Coffee_Runs.4.label",
+          "pipeline_override": {
+            "SP_Coffee_PlayMatch": {
+              "attach": {
+                "runs": 4
+              }
+            }
+          }
+        },
+        {
+          "name": "5",
+          "label": "$case.Coffee_Runs.5.label",
+          "pipeline_override": {
+            "SP_Coffee_PlayMatch": {
+              "attach": {
+                "runs": 5
+              }
+            }
+          }
+        },
+        {
+          "name": "spend_remaining",
+          "label": "$case.Coffee_Runs.spend_remaining.label",
+          "pipeline_override": {
+            "SP_Coffee_PlayMatch": {
+              "attach": {
+                "spend_remaining": true,
+                "free_time_refill": "none"
+              }
+            },
+            "SP_Coffee_RefillGuard": {
+              "enabled": true
+            },
+            "SP_Coffee_RefillUseItem": {
+              "enabled": false
+            }
+          }
+        }
+      ],
+      "default_case": "1"
+    },
+    "Coffee_ClaimRewards": {
+      "type": "switch",
+      "label": "$option.Coffee_ClaimRewards.label",
+      "description": "$option.Coffee_ClaimRewards.description",
+      "cases": [
+        {
+          "name": "No",
+          "label": "$case.Coffee_ClaimRewards.No.label",
+          "pipeline_override": {
+            "SP_Coffee_PlayMatch": {
+              "attach": {
+                "claim_rewards": false
+              }
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "$case.Coffee_ClaimRewards.Yes.label",
+          "option": [
+            "Coffee_FreeTimeRefill"
+          ],
+          "pipeline_override": {
+            "SP_Coffee_PlayMatch": {
+              "attach": {
+                "claim_rewards": true
+              }
+            }
+          }
+        }
+      ],
+      "default_case": "Yes"
+    },
+    "Coffee_FreeTimeRefill": {
+      "type": "switch",
+      "label": "$option.Coffee_FreeTimeRefill.label",
+      "description": "$option.Coffee_FreeTimeRefill.description",
+      "cases": [
+        {
+          "name": "No",
+          "label": "$case.Coffee_FreeTimeRefill.No.label",
+          "pipeline_override": {
+            "SP_Coffee_PlayMatch": {
+              "attach": {
+                "free_time_refill": "none"
+              }
+            },
+            "SP_Coffee_RefillGuard": {
+              "enabled": true
+            },
+            "SP_Coffee_RefillUseItem": {
+              "enabled": false
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "$case.Coffee_FreeTimeRefill.Yes.label",
+          "pipeline_override": {
+            "SP_Coffee_PlayMatch": {
+              "attach": {
+                "free_time_refill": "schedule_item"
+              }
+            },
+            "SP_Coffee_RefillGuard": {
+              "enabled": false
+            },
+            "SP_Coffee_RefillUseItem": {
+              "enabled": true
+            }
+          }
+        }
+      ],
+      "default_case": "No"
+    },
+    "Coffee_Advanced": {
+      "type": "switch",
+      "label": "$option.Coffee_Advanced.label",
+      "description": "$option.Coffee_Advanced.description",
+      "cases": [
+        {
+          "name": "No",
+          "label": "$case.Coffee_Advanced.No.label"
+        },
+        {
+          "name": "Yes",
+          "label": "$case.Coffee_Advanced.Yes.label",
+          "option": [
+            "Coffee_AutoNavigate"
+          ]
+        }
+      ],
+      "default_case": "No"
+    }
+  }
+}

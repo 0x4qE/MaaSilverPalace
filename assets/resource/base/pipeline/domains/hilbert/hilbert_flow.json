@@ -1,15 +1,15 @@
 {
   "SP_RunHilbert": {
-    "doc": "希尔伯特旅馆自动化入口（零体力）：按 4 个清晰阶段运行——入馆入住 -> 局内推进 -> 配额达标按「保留进度」安全离店 -> 返回大世界",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 0,
+    "desc": "希尔伯特旅馆自动化入口（零体力）：按 4 个清晰阶段运行——入馆入住 -> 局内推进 -> 配额达标按「保留进度」安全离店 -> 返回大世界",
     "recognition": {
       "type": "DirectHit"
     },
+    "pre_delay": 0,
     "action": {
       "type": "DoNothing"
     },
+    "post_delay": 0,
+    "rate_limit": 0,
     "next": [
       "SP_Hilbert_Run"
     ],
@@ -18,16 +18,19 @@
     }
   },
   "SP_Hilbert_Run": {
-    "doc": "希尔伯特旅馆参数承载节点（由 interface.json Hilbert_Tier / Hilbert_Difficulty / Hilbert_MaxRooms 覆写 attach）",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 0,
+    "desc": "希尔伯特旅馆参数承载节点（由 interface.json Hilbert_Tier / Hilbert_Difficulty / Hilbert_MaxRooms 覆写 attach）",
     "recognition": {
       "type": "DirectHit"
     },
+    "pre_delay": 0,
     "action": {
       "type": "DoNothing"
     },
+    "post_delay": 0,
+    "rate_limit": 0,
+    "next": [
+      "SP_Hilbert_Init"
+    ],
     "attach": {
       "tier": 1,
       "difficulty": 1,
@@ -39,40 +42,37 @@
       "use_settings_guard": true,
       "restore_settings_on_exit": true,
       "dry_run": false
-    },
-    "next": [
-      "SP_Hilbert_Init"
-    ]
+    }
   },
   "SP_Hilbert_Init": {
-    "doc": "重置本次旅馆会话的已通房间计数与室内寻路游标，并记录目标 max_rooms 配额",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 0,
+    "desc": "重置本次旅馆会话的已通房间计数与室内寻路游标，并记录目标 max_rooms 配额",
     "recognition": {
       "type": "DirectHit"
     },
+    "pre_delay": 0,
     "action": {
       "type": "Custom",
       "param": {
         "custom_action": "SP_Hilbert_Init"
       }
     },
+    "post_delay": 0,
+    "rate_limit": 0,
     "next": [
       "SP_Hilbert_阶段分流"
     ]
   },
   "SP_Hilbert_阶段分流": {
-    "doc": "入口分流：若已在旅馆房间/选卡/战斗/结算中则直接接管局内推进，否则进入阶段 1 入馆与登记入住",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 0,
+    "desc": "入口分流：若已在旅馆房间/选卡/战斗/结算中则直接接管局内推进，否则进入阶段 1 入馆与登记入住",
     "recognition": {
       "type": "DirectHit"
     },
+    "pre_delay": 0,
     "action": {
       "type": "DoNothing"
     },
+    "post_delay": 0,
+    "rate_limit": 0,
     "next": [
       "[JumpBack]SP_StartGame_WaitLoading",
       "SP_Hilbert_局内入口检测",
@@ -80,10 +80,7 @@
     ]
   },
   "SP_Hilbert_局内入口检测": {
-    "doc": "识别是否已身处希尔伯特旅馆房间内（开战前、战斗中、选卡/商店、选门过房或结算页），是则切入阶段 2 局内推进",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 0,
+    "desc": "识别是否已身处希尔伯特旅馆房间内（开战前、战斗中、选卡/商店、选门过房或结算页），是则切入阶段 2 局内推进",
     "recognition": {
       "type": "Or",
       "param": {
@@ -93,8 +90,13 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "与目标交互后开启战斗|开启战斗|选择一扇门|下一房间|进入下一|进行随机事件|结算本局|补给商店|恢复生命值",
-                "roi": [20, 180, 300, 65]
+                "roi": [
+                  20,
+                  180,
+                  300,
+                  65
+                ],
+                "expected": "与目标交互后开启战斗|开启战斗|选择一扇门|下一房间|进入下一|进行随机事件|结算本局|补给商店|恢复生命值"
               }
             }
           },
@@ -103,8 +105,13 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "击败所有敌人|击败|简化模式",
-                "roi": [20, 150, 260, 60]
+                "roi": [
+                  20,
+                  150,
+                  260,
+                  60
+                ],
+                "expected": "击败所有敌人|击败|简化模式"
               }
             }
           },
@@ -113,8 +120,13 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "催化剂选择|礼宾卡选择|纪念品选择|商店",
-                "roi": [40, 15, 260, 60]
+                "roi": [
+                  40,
+                  15,
+                  260,
+                  60
+                ],
+                "expected": "催化剂选择|礼宾卡选择|纪念品选择|商店"
               }
             }
           },
@@ -123,33 +135,41 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "住宿中止|住宿完成|探索结算|探索完成",
-                "roi": [420, 15, 440, 80]
+                "roi": [
+                  420,
+                  15,
+                  440,
+                  80
+                ],
+                "expected": "住宿中止|住宿完成|探索结算|探索完成"
               }
             }
           }
         ]
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "DoNothing"
     },
+    "post_delay": 0,
+    "rate_limit": 0,
     "next": [
       "SP_Hilbert_局内主循环"
     ]
   },
   "SP_Hilbert_入馆导航": {
-    "doc": "阶段 1（入馆与登记入住）：大世界/待办/快速移动/马车前按 F 入馆 -> 选层级 -> 续订客房或选难度登记入住；不混入任何局内战斗或退出逻辑",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 0,
+    "desc": "阶段 1（入馆与登记入住）：大世界/待办/快速移动/马车前按 F 入馆 -> 选层级 -> 续订客房或选难度登记入住；不混入任何局内战斗或退出逻辑",
     "recognition": {
       "type": "DirectHit"
     },
+    "pre_delay": 0,
     "action": {
       "type": "DoNothing"
     },
+    "post_delay": 0,
     "timeout": 90000,
+    "rate_limit": 0,
     "next": [
       "[JumpBack]SP_StartGame_WaitLoading",
       "SP_Hilbert_行程补充护栏",
@@ -163,16 +183,10 @@
       "SP_Hilbert_切到待办页签",
       "SP_Hilbert_ESC进待办",
       "SP_Hilbert_大世界按ESC"
-    ],
-    "on_error": [
-      "SP_Hilbert_ReturnWorld"
     ]
   },
   "SP_Hilbert_大世界按F入馆": {
-    "doc": "希尔伯特旅馆传送落地后已在马车交互范围内，无需移动；识别大世界 HUD + [F] 希尔伯特旅馆（实证自 hilbert/04_hilbert_loaded.png [560,320,340,100]）后直接按 F (vk=70) 入馆",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 1500,
+    "desc": "希尔伯特旅馆传送落地后已在马车交互范围内，无需移动；识别大世界 HUD + [F] 希尔伯特旅馆（实证自 hilbert/04_hilbert_loaded.png [560,320,340,100]）后直接按 F (vk=70) 入馆",
     "max_hit": 3,
     "recognition": {
       "type": "And",
@@ -183,8 +197,13 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "功能轮盘",
-                "roi": [1100, 650, 180, 70]
+                "roi": [
+                  1100,
+                  650,
+                  180,
+                  70
+                ],
+                "expected": "功能轮盘"
               }
             }
           },
@@ -193,20 +212,28 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "希尔伯特旅馆",
-                "roi": [560, 320, 340, 100]
+                "roi": [
+                  560,
+                  320,
+                  340,
+                  100
+                ],
+                "expected": "希尔伯特旅馆"
               }
             }
           }
         ]
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "ClickKey",
       "param": {
         "key": 70
       }
     },
+    "post_delay": 1500,
+    "rate_limit": 0,
     "next": [
       "SP_Hilbert_入馆导航"
     ],
@@ -215,102 +242,127 @@
     }
   },
   "SP_Hilbert_ESC进待办": {
-    "doc": "在 ESC 主菜单第 1 页点击「待办事项」(371,304)（替代 F2 热键，免疫用户改键）",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 800,
+    "desc": "在 ESC 主菜单第 1 页点击「待办事项」(371,304)（替代 F2 热键，免疫用户改键）",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "待办事项",
-        "roi": [320, 280, 120, 60]
+        "roi": [
+          320,
+          280,
+          120,
+          60
+        ],
+        "expected": "待办事项"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Click",
       "param": {
-        "target": [371, 304, 20, 20]
+        "target": [
+          371,
+          304,
+          20,
+          20
+        ]
       }
     },
+    "post_delay": 800,
+    "rate_limit": 0,
     "next": [
       "SP_Hilbert_入馆导航"
     ]
   },
   "SP_Hilbert_大世界按ESC": {
-    "doc": "在大世界且不在旅馆马车旁时按 ESC (vk=27) 打开主菜单",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 800,
+    "desc": "在大世界且不在旅馆马车旁时按 ESC (vk=27) 打开主菜单",
     "max_hit": 2,
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "功能轮盘",
-        "roi": [1100, 650, 180, 70]
+        "roi": [
+          1100,
+          650,
+          180,
+          70
+        ],
+        "expected": "功能轮盘"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "ClickKey",
       "param": {
         "key": 27
       }
     },
+    "post_delay": 800,
+    "rate_limit": 0,
     "next": [
       "SP_Hilbert_入馆导航"
     ]
   },
   "SP_Hilbert_切到待办页签": {
-    "doc": "在待办事项顶栏直接 OCR 识别并点击「希尔伯特旅馆」页签",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 600,
+    "desc": "在待办事项顶栏直接 OCR 识别并点击「希尔伯特旅馆」页签",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "希尔伯特旅馆",
-        "roi": [140, 130, 1000, 65]
+        "roi": [
+          140,
+          130,
+          1000,
+          65
+        ],
+        "expected": "希尔伯特旅馆"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Click",
       "param": {
         "target": true
       }
     },
+    "post_delay": 600,
+    "rate_limit": 0,
     "next": [
       "SP_Hilbert_点击旅馆卡片"
     ]
   },
   "SP_Hilbert_点击旅馆卡片": {
-    "doc": "点击希尔伯特旅馆待办卡片 (372,380) 传送前往（实证自 hilbert/02_hilbert_tab.png）",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 800,
+    "desc": "点击希尔伯特旅馆待办卡片 (372,380) 传送前往（实证自 hilbert/02_hilbert_tab.png）",
     "recognition": {
       "type": "DirectHit"
     },
+    "pre_delay": 0,
     "action": {
       "type": "Click",
       "param": {
-        "target": [362, 370, 20, 20]
+        "target": [
+          362,
+          370,
+          20,
+          20
+        ]
       }
     },
+    "post_delay": 800,
+    "rate_limit": 0,
     "next": [
       "SP_Hilbert_等待入馆响应"
     ]
   },
   "SP_Hilbert_等待入馆响应": {
-    "doc": "点击旅馆卡片后等待地图快速移动、旅馆马车 [F] 或楼层大厅加载完成（落地无需移动，直接按 F 入馆）",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 0,
+    "desc": "点击旅馆卡片后等待地图快速移动、旅馆马车 [F] 或楼层大厅加载完成（落地无需移动，直接按 F 入馆）",
     "recognition": {
       "type": "DirectHit"
     },
+    "pre_delay": 0,
     "action": {
       "type": "DoNothing"
     },
+    "post_delay": 0,
     "timeout": 15000,
+    "rate_limit": 0,
     "next": [
       "[JumpBack]SP_StartGame_WaitLoading",
       "SP_Hilbert_ZoneLobby",
@@ -322,39 +374,49 @@
     ]
   },
   "SP_Hilbert_地图快速移动": {
-    "doc": "地图标点页点击「快速移动」前往希尔伯特旅馆入口",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 900,
+    "desc": "地图标点页点击「快速移动」前往希尔伯特旅馆入口",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "快速移动",
-        "roi": [950, 620, 260, 70]
+        "roi": [
+          950,
+          620,
+          260,
+          70
+        ],
+        "expected": "快速移动"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Click",
       "param": {
-        "target": [1073, 648, 20, 20]
+        "target": [
+          1073,
+          648,
+          20,
+          20
+        ]
       }
     },
+    "post_delay": 900,
+    "rate_limit": 0,
     "next": [
       "SP_Hilbert_等待传送落地"
     ]
   },
   "SP_Hilbert_等待传送落地": {
-    "doc": "快速移动后等待加载完成并出现旅馆马车 [F] 或大厅界面",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 0,
+    "desc": "快速移动后等待加载完成并出现旅馆马车 [F] 或大厅界面",
     "recognition": {
       "type": "DirectHit"
     },
+    "pre_delay": 0,
     "action": {
       "type": "DoNothing"
     },
+    "post_delay": 0,
     "timeout": 15000,
+    "rate_limit": 0,
     "next": [
       "[JumpBack]SP_StartGame_WaitLoading",
       "SP_Hilbert_ZoneLobby",
@@ -365,45 +427,65 @@
     ]
   },
   "SP_Hilbert_ZoneLobby": {
-    "doc": "在旅馆楼层大厅选择目标层级（默认第 1 层 [795,650]，实证自 hilbert/06_hilbert_zones.png，由 Hilbert_Tier 覆写）",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 700,
+    "desc": "在旅馆楼层大厅选择目标层级（默认第 1 层 [795,650]，实证自 hilbert/06_hilbert_zones.png，由 Hilbert_Tier 覆写）",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "会员特权|每周报酬",
-        "roi": [20, 110, 180, 210]
+        "roi": [
+          20,
+          110,
+          180,
+          210
+        ],
+        "expected": "会员特权|每周报酬"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Click",
       "param": {
-        "target": [785, 640, 20, 20]
+        "target": [
+          785,
+          640,
+          20,
+          20
+        ]
       }
     },
+    "post_delay": 700,
+    "rate_limit": 0,
     "next": [
       "SP_Hilbert_入馆导航"
     ]
   },
   "SP_Hilbert_续订客房": {
-    "doc": "希尔伯特旅馆存在未完成残局时优先点击右下金色「续订客房」(1160,658) 续打当前进度",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 1500,
+    "desc": "希尔伯特旅馆存在未完成残局时优先点击右下金色「续订客房」(1160,658) 续打当前进度",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "续订客房",
-        "roi": [1080, 630, 170, 55]
+        "roi": [
+          1080,
+          630,
+          170,
+          55
+        ],
+        "expected": "续订客房"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Click",
       "param": {
-        "target": [1150, 648, 20, 20]
+        "target": [
+          1150,
+          648,
+          20,
+          20
+        ]
       }
     },
+    "post_delay": 1500,
+    "rate_limit": 0,
     "next": [
       "SP_Hilbert_等待进房"
     ],
@@ -412,33 +494,40 @@
     }
   },
   "SP_Hilbert_SelectDifficulty": {
-    "doc": "在登记入住页点击目标难度按钮（默认难度 1，实证自 hilbert/07_tier1_select.png，由 Hilbert_Difficulty 覆写）",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 350,
+    "desc": "在登记入住页点击目标难度按钮（默认难度 1，实证自 hilbert/07_tier1_select.png，由 Hilbert_Difficulty 覆写）",
     "max_hit": 1,
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "登记入住",
-        "roi": [980, 620, 240, 80]
+        "roi": [
+          980,
+          620,
+          240,
+          80
+        ],
+        "expected": "登记入住"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Click",
       "param": {
-        "target": [105, 640, 20, 20]
+        "target": [
+          105,
+          640,
+          20,
+          20
+        ]
       }
     },
+    "post_delay": 350,
+    "rate_limit": 0,
     "next": [
       "SP_Hilbert_点击登记入住"
     ]
   },
   "SP_Hilbert_点击登记入住": {
-    "doc": "点击右下「登记入住」按钮进入旅馆房间（实证自 hilbert/07_tier1_select.png）",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 1500,
+    "desc": "点击右下「登记入住」按钮进入旅馆房间（实证自 hilbert/07_tier1_select.png）",
     "recognition": {
       "type": "Or",
       "param": {
@@ -448,8 +537,13 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "登记入住",
-                "roi": [980, 620, 240, 80]
+                "roi": [
+                  980,
+                  620,
+                  240,
+                  80
+                ],
+                "expected": "登记入住"
               }
             }
           },
@@ -458,20 +552,33 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "推荐队伍等级",
-                "roi": [860, 170, 200, 50]
+                "roi": [
+                  860,
+                  170,
+                  200,
+                  50
+                ],
+                "expected": "推荐队伍等级"
               }
             }
           }
         ]
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Click",
       "param": {
-        "target": [1082, 648, 20, 20]
+        "target": [
+          1082,
+          648,
+          20,
+          20
+        ]
       }
     },
+    "post_delay": 1500,
+    "rate_limit": 0,
     "next": [
       "SP_Hilbert_等待进房"
     ],
@@ -480,17 +587,17 @@
     }
   },
   "SP_Hilbert_等待进房": {
-    "doc": "等待登记入住/续订客房加载完成并进入房间，随即切入阶段 2 局内主循环",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 0,
+    "desc": "等待登记入住/续订客房加载完成并进入房间，随即切入阶段 2 局内主循环",
     "recognition": {
       "type": "DirectHit"
     },
+    "pre_delay": 0,
     "action": {
       "type": "DoNothing"
     },
+    "post_delay": 0,
     "timeout": 25000,
+    "rate_limit": 0,
     "next": [
       "[JumpBack]SP_StartGame_WaitLoading",
       "SP_Hilbert_行程补充护栏",
@@ -501,17 +608,17 @@
     ]
   },
   "SP_Hilbert_局内主循环": {
-    "doc": "阶段 2（旅馆局内推进）：严格只处理房间内状态（选卡 -> 战斗 -> 达标配额保存退出 -> 室内趋近/穿门 -> 战败/结算），绝不混入大世界或退订逻辑",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 0,
+    "desc": "阶段 2（旅馆局内推进）：严格只处理房间内状态（选卡 -> 战斗 -> 达标配额保存退出 -> 室内趋近/穿门 -> 战败/结算），绝不混入大世界或退订逻辑",
     "recognition": {
       "type": "DirectHit"
     },
+    "pre_delay": 0,
     "action": {
       "type": "DoNothing"
     },
+    "post_delay": 0,
     "timeout": 900000,
+    "rate_limit": 0,
     "next": [
       "[JumpBack]SP_StartGame_WaitLoading",
       "SP_Hilbert_行程补充护栏",
@@ -524,88 +631,100 @@
       "SP_Hilbert_配额达标按ESC",
       "SP_Hilbert_室内寻路穿门",
       "SP_Hilbert_大世界已离店"
-    ],
-    "on_error": [
-      "SP_Hilbert_ReturnWorld"
     ]
   },
   "SP_Hilbert_行程补充护栏": {
-    "doc": "检测到空闲行程补充弹窗时按 ESC 取消并安全离店（严禁付费）",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 400,
+    "desc": "检测到空闲行程补充弹窗时按 ESC 取消并安全离店（严禁付费）",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "空闲行程补充|选择空闲行程补充方式|补充空闲行程",
-        "roi": [320, 160, 640, 390]
+        "roi": [
+          320,
+          160,
+          640,
+          390
+        ],
+        "expected": "空闲行程补充|选择空闲行程补充方式|补充空闲行程"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "ClickKey",
       "param": {
         "key": 27
       }
     },
+    "post_delay": 400,
+    "rate_limit": 0,
     "next": [
       "SP_Hilbert_ReturnWorld"
     ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "检测到空闲行程补充弹窗，已按 ESC 安全中止",
-        "display": ["log", "toast"]
+        "display": [
+          "log",
+          "toast"
+        ]
       }
     }
   },
   "SP_Hilbert_选卡或商店": {
-    "doc": "催化剂选择 / 礼宾卡选择 / 纪念品选择 / 补给商店界面委派高内聚 SP_Hilbert_SelectCard（优先在保存离店前领完战后奖励）",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 250,
+    "desc": "催化剂选择 / 礼宾卡选择 / 纪念品选择 / 补给商店界面委派高内聚 SP_Hilbert_SelectCard（优先在保存离店前领完战后奖励）",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "催化剂选择|礼宾卡选择|纪念品选择|商店",
-        "roi": [40, 15, 260, 60]
+        "roi": [
+          40,
+          15,
+          260,
+          60
+        ],
+        "expected": "催化剂选择|礼宾卡选择|纪念品选择|商店"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Custom",
       "param": {
         "custom_action": "SP_Hilbert_SelectCard"
       }
     },
+    "post_delay": 250,
+    "rate_limit": 0,
     "next": [
       "SP_Hilbert_局内主循环"
     ]
   },
   "SP_Hilbert_CombatNode": {
-    "doc": "旅馆房间战斗触发后委派 SP_Hilbert_CombatKernel（不设 max_hit 阻断战斗；房间配额由 SP_Hilbert_CheckQuota 在战后安全脱战态控制）",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 500,
+    "desc": "旅馆房间战斗触发后委派 SP_Hilbert_CombatKernel（不设 max_hit 阻断战斗；房间配额由 SP_Hilbert_CheckQuota 在战后安全脱战态控制）",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "击败所有敌人|击败|简化模式",
-        "roi": [20, 150, 260, 60]
+        "roi": [
+          20,
+          150,
+          260,
+          60
+        ],
+        "expected": "击败所有敌人|击败|简化模式"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Custom",
       "param": {
         "custom_action": "SP_Hilbert_CombatKernel"
       }
     },
+    "post_delay": 500,
+    "rate_limit": 0,
     "next": [
       "SP_Hilbert_局内主循环"
     ]
   },
   "SP_Hilbert_配额达标按ESC": {
-    "doc": "达到本次 Hilbert_MaxRooms 配额且已完成战后选卡、处于脱战室内态时，按 ESC (vk=27) 唤起暂停菜单进入阶段 3 保留进度离店",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 700,
+    "desc": "达到本次 Hilbert_MaxRooms 配额且已完成战后选卡、处于脱战室内态时，按 ESC (vk=27) 唤起暂停菜单进入阶段 3 保留进度离店",
     "max_hit": 3,
     "recognition": {
       "type": "Custom",
@@ -613,75 +732,91 @@
         "custom_recognition": "SP_Hilbert_CheckQuota"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "ClickKey",
       "param": {
         "key": 27
       }
     },
+    "post_delay": 700,
+    "rate_limit": 0,
     "next": [
       "SP_Hilbert_保存退出"
     ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "已达成目标推进房间数，正在按 ESC 保留进度并安全离店",
-        "display": ["log", "toast"]
+        "display": [
+          "log",
+          "toast"
+        ]
       }
     }
   },
   "SP_Hilbert_室内寻路穿门": {
-    "doc": "无小地图室内 3D 趋近开战/事件/退房/补给目标与寻门穿门统一委派 SP_Hilbert_RoomNav",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 100,
+    "desc": "无小地图室内 3D 趋近开战/事件/退房/补给目标与寻门穿门统一委派 SP_Hilbert_RoomNav",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "选择一扇门|下一房间|进入下一|与目标交互后开启战斗|开启战斗|进行随机事件|结算本局|补给商店|恢复生命值",
-        "roi": [20, 180, 300, 65]
+        "roi": [
+          20,
+          180,
+          300,
+          65
+        ],
+        "expected": "选择一扇门|下一房间|进入下一|与目标交互后开启战斗|开启战斗|进行随机事件|结算本局|补给商店|恢复生命值"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Custom",
       "param": {
         "custom_action": "SP_Hilbert_RoomNav"
       }
     },
+    "post_delay": 100,
+    "rate_limit": 0,
     "next": [
       "SP_Hilbert_局内主循环"
     ]
   },
   "SP_Hilbert_大世界已离店": {
-    "doc": "若局内已返回大世界（右下角出现「功能轮盘」），直接结束局内推进并进入返回收尾",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 0,
+    "desc": "若局内已返回大世界（右下角出现「功能轮盘」），直接结束局内推进并进入返回收尾",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "功能轮盘",
-        "roi": [1100, 650, 180, 70]
+        "roi": [
+          1100,
+          650,
+          180,
+          70
+        ],
+        "expected": "功能轮盘"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "DoNothing"
     },
+    "post_delay": 0,
+    "rate_limit": 0,
     "next": [
       "SP_Hilbert_ReturnWorld"
     ]
   },
   "SP_Hilbert_保存退出": {
-    "doc": "阶段 3（配额达标保存退出）：在暂停菜单点击「保留进度」安全离店，不破坏玩家楼层进度",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 0,
+    "desc": "阶段 3（配额达标保存退出）：在暂停菜单点击「保留进度」安全离店，不破坏玩家楼层进度",
     "recognition": {
       "type": "DirectHit"
     },
+    "pre_delay": 0,
     "action": {
       "type": "DoNothing"
     },
+    "post_delay": 0,
     "timeout": 20000,
+    "rate_limit": 0,
     "next": [
       "[JumpBack]SP_StartGame_WaitLoading",
       "SP_MainWorld_Reached",
@@ -691,25 +826,30 @@
       "SP_Hilbert_大厅关闭返回"
     ],
     "on_error": [
-      "SP_Hilbert_ReturnWorld"
+      "FalseAction"
     ]
   },
   "SP_Hilbert_暂停保留进度": {
-    "doc": "在旅馆暂停菜单点击「保留进度」(118,598)（实证自 hilbert/14_hilbert_esc.png，严禁误点下方「退出战斗」放弃进度）",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 1000,
+    "desc": "在旅馆暂停菜单点击「保留进度」(118,598)（实证自 hilbert/14_hilbert_esc.png，严禁误点下方「退出战斗」放弃进度）",
     "max_hit": 3,
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "保留进度",
-        "roi": [40, 560, 200, 75]
+        "roi": [
+          40,
+          560,
+          200,
+          75
+        ],
+        "expected": "保留进度"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Click"
     },
+    "post_delay": 1000,
+    "rate_limit": 0,
     "next": [
       "SP_Hilbert_保存退出"
     ],
@@ -718,132 +858,168 @@
     }
   },
   "SP_Hilbert_保存确认": {
-    "doc": "点击「保留进度」若弹出二次确认弹窗时点击「确认」按钮",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 1000,
+    "desc": "点击「保留进度」若弹出二次确认弹窗时点击「确认」按钮",
     "max_hit": 2,
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "确认",
-        "roi": [640, 390, 240, 150]
+        "roi": [
+          640,
+          390,
+          240,
+          150
+        ],
+        "expected": "确认"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Click"
     },
+    "post_delay": 1000,
+    "rate_limit": 0,
     "next": [
       "SP_Hilbert_ReturnWorld"
     ]
   },
   "SP_Hilbert_大厅关闭返回": {
-    "doc": "若保留进度后退回旅馆大厅（会员特权/每周报酬），点击右上角 X (1230,42) 返回大世界",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 1200,
+    "desc": "若保留进度后退回旅馆大厅（会员特权/每周报酬），点击右上角 X (1230,42) 返回大世界",
     "max_hit": 2,
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "会员特权|每周报酬",
-        "roi": [20, 110, 180, 210]
+        "roi": [
+          20,
+          110,
+          180,
+          210
+        ],
+        "expected": "会员特权|每周报酬"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Click",
       "param": {
-        "target": [1220, 32, 20, 20]
+        "target": [
+          1220,
+          32,
+          20,
+          20
+        ]
       }
     },
+    "post_delay": 1200,
+    "rate_limit": 0,
     "next": [
       "SP_Hilbert_ReturnWorld"
     ]
   },
   "SP_Hilbert_确认退出结算": {
-    "doc": "「客房寻珍」确认结算弹窗点击「确认」(753,511)，随后等待「住宿中止」结算页（不可跳过结算页直接进 ReturnWorld）",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 1000,
+    "desc": "「客房寻珍」确认结算弹窗点击「确认」(753,511)，随后等待「住宿中止」结算页（不可跳过结算页直接进 ReturnWorld）",
     "max_hit": 3,
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "客房寻珍",
-        "roi": [280, 175, 220, 60]
+        "roi": [
+          280,
+          175,
+          220,
+          60
+        ],
+        "expected": "客房寻珍"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Click",
       "param": {
-        "target": [743, 501, 20, 20]
+        "target": [
+          743,
+          501,
+          20,
+          20
+        ]
       }
     },
+    "post_delay": 1000,
+    "rate_limit": 0,
     "next": [
       "SP_Hilbert_等待结算页"
     ]
   },
   "SP_Hilbert_战败终止结算": {
-    "doc": "战斗失败点击「终止并结算」(470,658)，随后等待结算页完成离店",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 1000,
+    "desc": "战斗失败点击「终止并结算」(470,658)，随后等待结算页完成离店",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "终止并结算",
-        "roi": [320, 610, 640, 90]
+        "roi": [
+          320,
+          610,
+          640,
+          90
+        ],
+        "expected": "终止并结算"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Click",
       "param": {
-        "target": [460, 648, 20, 20]
+        "target": [
+          460,
+          648,
+          20,
+          20
+        ]
       }
     },
+    "post_delay": 1000,
+    "rate_limit": 0,
     "next": [
       "SP_Hilbert_等待结算页"
     ]
   },
   "SP_Hilbert_等待结算页": {
-    "doc": "战败/确认结算后等待「住宿中止 / 住宿完成」结算页出现并点击「退出」，再返回大世界",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 0,
+    "desc": "战败/确认结算后等待「住宿中止 / 住宿完成」结算页出现并点击「退出」，再返回大世界",
     "recognition": {
       "type": "DirectHit"
     },
+    "pre_delay": 0,
     "action": {
       "type": "DoNothing"
     },
+    "post_delay": 0,
     "timeout": 15000,
+    "rate_limit": 0,
     "next": [
       "[JumpBack]SP_StartGame_WaitLoading",
       "SP_Hilbert_结算页面离店",
       "SP_MainWorld_Reached"
     ],
     "on_error": [
-      "SP_Hilbert_ReturnWorld"
+      "FalseAction"
     ]
   },
   "SP_Hilbert_结算页面离店": {
-    "doc": "旅馆「住宿中止 / 住宿完成 / 探索结算」页（实证自实机截图）点击左下「退出」(527,657) 离店返回大世界",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 1500,
+    "desc": "旅馆「住宿中止 / 住宿完成 / 探索结算」页（实证自实机截图）点击左下「退出」(527,657) 离店返回大世界",
     "max_hit": 3,
     "recognition": {
       "type": "And",
       "param": {
-        "box_index": 1,
         "all_of": [
           {
             "sub_name": "settlement_top_header",
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "住宿中止|住宿完成|探索结算|探索完成",
-                "roi": [420, 15, 440, 80]
+                "roi": [
+                  420,
+                  15,
+                  440,
+                  80
+                ],
+                "expected": "住宿中止|住宿完成|探索结算|探索完成"
               }
             }
           },
@@ -852,17 +1028,26 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "退出|退房离店",
-                "roi": [320, 610, 320, 90]
+                "roi": [
+                  320,
+                  610,
+                  320,
+                  90
+                ],
+                "expected": "退出|退房离店"
               }
             }
           }
-        ]
+        ],
+        "box_index": 1
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Click"
     },
+    "post_delay": 1500,
+    "rate_limit": 0,
     "next": [
       "SP_Hilbert_ReturnWorld"
     ],
@@ -871,17 +1056,17 @@
     }
   },
   "SP_Hilbert_ReturnWorld": {
-    "doc": "阶段 4（返回大世界）：完整覆盖结算页、暂停保留进度、大厅 X、Ariadne 动态拓扑与通用兜底链，确定性复位至 /world/idle",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 0,
+    "desc": "阶段 4（返回大世界）：完整覆盖结算页、暂停保留进度、大厅 X、Ariadne 动态拓扑与通用兜底链，确定性复位至 /world/idle",
     "recognition": {
       "type": "DirectHit"
     },
+    "pre_delay": 0,
     "action": {
       "type": "DoNothing"
     },
+    "post_delay": 0,
     "timeout": 30000,
+    "rate_limit": 0,
     "next": [
       "SP_MainWorld_Reached",
       "SP_Hilbert_结算页面离店",
@@ -900,11 +1085,11 @@
     }
   },
   "SP_Hilbert_Ariadne_ReturnWorld": {
-    "doc": "首选动态路由返回 sp://world/idle（已完整接入 hilbert 子拓扑）；未达则经 max_hit=1 回退声明式兜底链",
+    "desc": "首选动态路由返回 sp://world/idle（已完整接入 hilbert 子拓扑）；未达则经 max_hit=1 回退声明式兜底链",
+    "max_hit": 1,
     "recognition": {
       "type": "DirectHit"
     },
-    "max_hit": 1,
     "action": {
       "type": "Custom",
       "param": {

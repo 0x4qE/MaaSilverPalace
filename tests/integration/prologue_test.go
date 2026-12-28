@@ -2,6 +2,7 @@ package integration_test
 
 import (
 	"encoding/json"
+	"github.com/ArsvineZhu/MaaSilverPalace/internal/catalog"
 	"image"
 	"image/draw"
 	"os"
@@ -274,14 +275,18 @@ func prologuePreset(t *testing.T, root string) (string, []map[string]any, []map[
 			}
 		}
 	}
-	raw, err := os.ReadFile(filepath.Join(root, "assets", "interface.json"))
+	project, err := catalog.LoadProject(filepath.Join(root, "assets", "interface.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := json.Marshal(project)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if err := json.Unmarshal(raw, &pi); err != nil {
 		t.Fatal(err)
 	}
-	winOnly := []string{"Win32-Background", "Win32-Front"}
+	winOnly := []string{"Win32-Front"}
 	for _, preset := range pi.Preset {
 		if preset.Name != "Prologue" {
 			continue

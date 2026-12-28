@@ -73,16 +73,16 @@ stateDiagram-v2
 
 ### 关键预期后置状态契约表
 
-| 起点状态 | 动作 | 预期后置状态 `expected_states[]` | `[JumpBack]` 中断 | 回退锚点 |
-| :--- | :--- | :--- | :--- | :--- |
-| `/menu/city_trends/universal_affairs` | Click `咖啡工坊 (121, 400)` | `["/menu/map_pin"]` | `SP_Overlay_Dismiss` | `/menu/root/page1` |
-| `/menu/map_pin` | Click `快速移动 (1077, 658)` | `["counter_interact", "counter_approach"]` | `SP_StartGame_WaitLoading` | `/world/idle` |
-| `counter_approach` | `LongPressKey W (900ms)` | `["counter_interact", "counter_approach"]` | — | `/world/idle` |
-| `counter_interact` | `ClickKey F (vk=70)` | `["/minigames/coffeehouse/lobby"]` | `SP_Coffee_DismissRulesModal`, `SP_StartGame_WaitLoading` | `/world/idle` |
-| `lobby_daily` | Click 关卡卡 + `开始制作 (1111, 621)` | `["match_step_beans"]` | `SP_Coffee_DismissRulesModal` | `/minigames/coffeehouse/lobby` |
-| `settlement_reward`（默认 `claim_rewards=False`） | Click `跳过并退出 (470, 660)` | `["lobby_daily", "lobby_peak"]` | `SP_Overlay_Dismiss` | `/minigames/coffeehouse/lobby` |
-| `refill_guard`（`空闲行程补充`） | Click `取消 (525, 509)` | 立即安全中止任务 | — | `/minigames/coffeehouse/lobby` |
-| `/minigames/coffeehouse/lobby` | Click `X (1230, 40)` | `["/world/idle"]` | `SP_StartGame_WaitLoading` | `/world/idle` |
+| 起点状态                                          | 动作                                  | 预期后置状态 `expected_states[]`           | `[JumpBack]` 中断                                         | 回退锚点                       |
+| :------------------------------------------------ | :------------------------------------ | :----------------------------------------- | :-------------------------------------------------------- | :----------------------------- |
+| `/menu/city_trends/universal_affairs`             | Click `咖啡工坊 (121, 400)`           | `["/menu/map_pin"]`                        | `SP_Overlay_Dismiss`                                      | `/menu/root/page1`             |
+| `/menu/map_pin`                                   | Click `快速移动 (1077, 658)`          | `["counter_interact", "counter_approach"]` | `SP_StartGame_WaitLoading`                                | `/world/idle`                  |
+| `counter_approach`                                | `LongPressKey W (900ms)`              | `["counter_interact", "counter_approach"]` | —                                                         | `/world/idle`                  |
+| `counter_interact`                                | `ClickKey F (vk=70)`                  | `["/minigames/coffeehouse/lobby"]`         | `SP_Coffee_DismissRulesModal`, `SP_StartGame_WaitLoading` | `/world/idle`                  |
+| `lobby_daily`                                     | Click 关卡卡 + `开始制作 (1111, 621)` | `["match_step_beans"]`                     | `SP_Coffee_DismissRulesModal`                             | `/minigames/coffeehouse/lobby` |
+| `settlement_reward`（默认 `claim_rewards=False`） | Click `跳过并退出 (470, 660)`         | `["lobby_daily", "lobby_peak"]`            | `SP_Overlay_Dismiss`                                      | `/minigames/coffeehouse/lobby` |
+| `refill_guard`（`空闲行程补充`）                  | Click `取消 (525, 509)`               | 立即安全中止任务                           | —                                                         | `/minigames/coffeehouse/lobby` |
+| `/minigames/coffeehouse/lobby`                    | Click `X (1230, 40)`                  | `["/world/idle"]`                          | `SP_StartGame_WaitLoading`                                | `/world/idle`                  |
 
 ---
 
@@ -96,17 +96,18 @@ stateDiagram-v2
 
 ### 3.2 日常营业 7 关清单与 720p 卡片几何（实机 `12_coffeehouse_lobby.png` / `13b_coffeehouse_stage1.png` 验证）
 
-| 序号 | 规范 ID (`stage_id`) | 简体中文名 (`zh_cn`) | 卡片点击中心 | 叶片/星级 Y 中心 | 实机备注 |
-| :---: | :--- | :--- | :---: | :---: | :--- |
-| 1 | `stage_01_intro` | `入门指南` | `(153, 165)` | `180` | 3 目标：`达到250营收` / `35秒内达成250营收` / `连续订单>2次`；4 客单 |
-| 2 | `stage_02_cup_sizes` | `小杯、中杯、大杯？` | `(153, 236)` | `251` | 顺序解锁，加入杯型选择 |
-| 3 | `stage_03_milk_and_coffee` | `奶与咖的交织` | `(153, 308)` | `322` | 3 目标：`达到450营收` / `35秒内达成450营收` / `连续订单>3次`；6 客单 |
-| 4 | `stage_04_bittersweet` | `苦中亦有甜` | `(153, 379)` | `393` | 顺序解锁（需通关前置关卡） |
-| 5 | `stage_05_bold_attempt` | `大胆的新尝试` | `(153, 450)` | `464` | 顺序解锁 |
-| 6 | `stage_06_small_challenge` | `一点小小的挑战` | `(153, 521)` | `536` | 顺序解锁 |
-| 7 | `stage_07_theory_practice` | `理论与实践` | `(153, 592)` | `607` | 经典模式最终关；适合 5 杯速刷 1 星 |
+| 序号 | 规范 ID (`stage_id`)       | 简体中文名 (`zh_cn`) | 卡片点击中心 | 叶片/星级 Y 中心 | 实机备注                                                             |
+| :--: | :------------------------- | :------------------- | :----------: | :--------------: | :------------------------------------------------------------------- |
+|  1   | `stage_01_intro`           | `入门指南`           | `(153, 165)` |      `180`       | 3 目标：`达到250营收` / `35秒内达成250营收` / `连续订单>2次`；4 客单 |
+|  2   | `stage_02_cup_sizes`       | `小杯、中杯、大杯？` | `(153, 236)` |      `251`       | 顺序解锁，加入杯型选择                                               |
+|  3   | `stage_03_milk_and_coffee` | `奶与咖的交织`       | `(153, 308)` |      `322`       | 3 目标：`达到450营收` / `35秒内达成450营收` / `连续订单>3次`；6 客单 |
+|  4   | `stage_04_bittersweet`     | `苦中亦有甜`         | `(153, 379)` |      `393`       | 顺序解锁（需通关前置关卡）                                           |
+|  5   | `stage_05_bold_attempt`    | `大胆的新尝试`       | `(153, 450)` |      `464`       | 顺序解锁                                                             |
+|  6   | `stage_06_small_challenge` | `一点小小的挑战`     | `(153, 521)` |      `536`       | 顺序解锁                                                             |
+|  7   | `stage_07_theory_practice` | `理论与实践`         | `(153, 592)` |      `607`       | 经典模式最终关；适合 5 杯速刷 1 星                                   |
 
 **零 OCR 大厅卡片解码（实测 `< 0.5ms`，已在 `12` / `13b` 截图全像素验证）**：
+
 - **解锁判定**：卡片右侧淡米色区域 `img[y_star - 25 : y_star + 4, 187 : 225].mean() >= 155.0`（实测已解锁 `207–211`，未解锁锁态 `104.9`）。
 - **选中高亮边判定**：卡片左边缘 `img[y_center - 13 : y_center + 13, 33 : 39, 1].max() >= 230`（实测选中卡 `237`，未选中解锁卡 `217–220`）。
 - **星级/叶片数判定**：对已解锁关卡，在 `x ∈ (65, 88, 112)`、`y = y_star` 的 `16×18` 块内统计暗色像素 `(patch[:, :, 1] < 100).sum() > 40`（实测满星每枚 `102–107px`，空星 `0px`）。
@@ -161,34 +162,34 @@ stateDiagram-v2
 
 ### 5.1 已实机 720p 验证坐标（`docs/captures/coffeehouse/09c..13c` & `live_match_01..07`）
 
-| 界面 / 控件 | 1280×720 ROI / 坐标 | 验证来源截图 |
-| :--- | :--- | :--- |
-| 万能事务 `咖啡工坊` 横幅 | OCR `[50, 480, 150, 75]`，点击 `(121, 400)` | `world/07c_universal_affairs.png` |
-| 地图标点 `咖啡工坊` + `快速移动` | 标题 `[880, 15, 220, 55]`，按钮 `[1010, 625, 140, 60]`，点击 `(1077, 658)` | `09c_affairs_coffeehouse_pin.png` |
-| 柜台 3D 悬浮标识 `咖啡工坊` | `[400, 170, 260, 170]`（实测 `[516, 276]` / `[429, 221]`） | `10_world_at_coffeehouse.png` |
-| 柜台交互 `[F] 咖啡工坊` | `[660, 345, 140, 55]`（实测 `F [622, 369]`，文本 `[700, 366]`） | `11_coffeehouse_interact.png` |
-| 大厅左上标题 `咖啡工坊` | `[45, 15, 140, 50]`（实测 `[72, 33, 68, 21]`） | `12_coffeehouse_lobby.png` |
-| 页签 `日常营业` / `峰值营业` | `[50, 55, 130, 50]` / `[210, 55, 130, 50]` | `12_coffeehouse_lobby.png` |
-| 空闲行程计数 `146/300` | `[1070, 22, 110, 36]`（实测 `[1084, 29, 84, 22]`） | `12_coffeehouse_lobby.png` |
-| `开始制作` 按钮 | `[1000, 585, 220, 70]`，点击 `(1111, 621)` | `12_coffeehouse_lobby.png` |
-| 大厅右上关闭 `X` & 退出确认 `退出` | 大厅 `X (1230, 40)`；弹窗 `结束经营` `[520, 240, 240, 140]` + `退出 (752, 425)` | `12_coffeehouse_lobby.png`, `live_match_07_exit_confirm.png` |
-| 规则说明标题 & 关闭 `X` | 标题 `[340, 190, 260, 60]`，关闭 `[893, 214, 22, 22]` 中心 `(903, 224)` | `13a_coffeehouse_rules.png` |
-| 峰值锁定按钮 `需要通关经典模式` | `[980, 595, 220, 60]` | `13c_coffeehouse_peak.png` |
-| 左侧订单图标带（4 槽） | `[97, 140, 281, 80]`，槽步长 `67.33px`（实测自模板得分 `0.94–0.98`） | `live_match_01_step0_beans.png`, `live_match_03_step1_mix.png` |
-| 右侧配料格（3 列 × 2/3 行） & 角标 | `x = 1003.3 + 96.67*(j%3)`，`y = 178.7 + 150.67*(j//3)`，选中角标偏移 `(+29, -29)` | `live_match_02_step0_selected.png`, `live_match_04_step1_selected.png` |
-| 零 OCR Step0/Step1 分类特征 | Row0 白签 `[975, 222, 57, 12]` (`>=120`) + 底暗区 `[970, 570, 250, 45]` (`<=45`) + Row2 `雪顶` `[975, 523, 57, 12]` (`>=55` 为 MIX) | `live_match_01..04.png` |
-| 右下 `[Space] 下一步` 按钮 | 点击 `(1073, 659)`，高亮检测 `[1100, 651, 47, 16]`（亮态 `G=242`） | `live_match_02_step0_selected.png` |
-| 结算三按钮与红字护栏 | `跳过并退出 (413, 658)`；`重新挑战 (640, 658)`；`领取奖励 (865, 658)`（金底均值 BGR `[157, 197, 212]`）；红字消耗 `[825, 610, 82, 26]` | `live_match_06_settlement.png` |
+| 界面 / 控件                        | 1280×720 ROI / 坐标                                                                                                                    | 验证来源截图                                                           |
+| :--------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------- |
+| 万能事务 `咖啡工坊` 横幅           | OCR `[50, 480, 150, 75]`，点击 `(121, 400)`                                                                                            | `world/07c_universal_affairs.png`                                      |
+| 地图标点 `咖啡工坊` + `快速移动`   | 标题 `[880, 15, 220, 55]`，按钮 `[1010, 625, 140, 60]`，点击 `(1077, 658)`                                                             | `09c_affairs_coffeehouse_pin.png`                                      |
+| 柜台 3D 悬浮标识 `咖啡工坊`        | `[400, 170, 260, 170]`（实测 `[516, 276]` / `[429, 221]`）                                                                             | `10_world_at_coffeehouse.png`                                          |
+| 柜台交互 `[F] 咖啡工坊`            | `[660, 345, 140, 55]`（实测 `F [622, 369]`，文本 `[700, 366]`）                                                                        | `11_coffeehouse_interact.png`                                          |
+| 大厅左上标题 `咖啡工坊`            | `[45, 15, 140, 50]`（实测 `[72, 33, 68, 21]`）                                                                                         | `12_coffeehouse_lobby.png`                                             |
+| 页签 `日常营业` / `峰值营业`       | `[50, 55, 130, 50]` / `[210, 55, 130, 50]`                                                                                             | `12_coffeehouse_lobby.png`                                             |
+| 空闲行程计数 `146/300`             | `[1070, 22, 110, 36]`（实测 `[1084, 29, 84, 22]`）                                                                                     | `12_coffeehouse_lobby.png`                                             |
+| `开始制作` 按钮                    | `[1000, 585, 220, 70]`，点击 `(1111, 621)`                                                                                             | `12_coffeehouse_lobby.png`                                             |
+| 大厅右上关闭 `X` & 退出确认 `退出` | 大厅 `X (1230, 40)`；弹窗 `结束经营` `[520, 240, 240, 140]` + `退出 (752, 425)`                                                        | `12_coffeehouse_lobby.png`, `live_match_07_exit_confirm.png`           |
+| 规则说明标题 & 关闭 `X`            | 标题 `[340, 190, 260, 60]`，关闭 `[893, 214, 22, 22]` 中心 `(903, 224)`                                                                | `13a_coffeehouse_rules.png`                                            |
+| 峰值锁定按钮 `需要通关经典模式`    | `[980, 595, 220, 60]`                                                                                                                  | `13c_coffeehouse_peak.png`                                             |
+| 左侧订单图标带（4 槽）             | `[97, 140, 281, 80]`，槽步长 `67.33px`（实测自模板得分 `0.94–0.98`）                                                                   | `live_match_01_step0_beans.png`, `live_match_03_step1_mix.png`         |
+| 右侧配料格（3 列 × 2/3 行） & 角标 | `x = 1003.3 + 96.67*(j%3)`，`y = 178.7 + 150.67*(j//3)`，选中角标偏移 `(+29, -29)`                                                     | `live_match_02_step0_selected.png`, `live_match_04_step1_selected.png` |
+| 零 OCR Step0/Step1 分类特征        | Row0 白签 `[975, 222, 57, 12]` (`>=120`) + 底暗区 `[970, 570, 250, 45]` (`<=45`) + Row2 `雪顶` `[975, 523, 57, 12]` (`>=55` 为 MIX)    | `live_match_01..04.png`                                                |
+| 右下 `[Space] 下一步` 按钮         | 点击 `(1073, 659)`，高亮检测 `[1100, 651, 47, 16]`（亮态 `G=242`）                                                                     | `live_match_02_step0_selected.png`                                     |
+| 结算三按钮与红字护栏               | `跳过并退出 (413, 658)`；`重新挑战 (640, 658)`；`领取奖励 (865, 658)`（金底均值 BGR `[157, 197, 212]`）；红字消耗 `[825, 610, 82, 26]` | `live_match_06_settlement.png`                                         |
 
 ### 5.2 剩余由 1080p 等比换算（`× 2/3`）待中高阶实机微调坐标
 
 以下中高阶关卡专属控件仍沿用 MIT 上游 `2/3` 精确换算，待后续推进至 Stage 3+ 实机时微调：
 
-| 局内控件 / 区域 | 1280×720 换算坐标 / ROI | 实机 QA 校准检查项 |
-| :--- | :--- | :--- |
-| 左下重置按钮（2/3/4 格布局） | `x ∈ (231, 319, 407)`，`y = 645` | 核对不同关卡底栏按钮数对应的重置坐标 |
-| 控火条 / 打发奶泡条 | 控火标 `[880, 183, 93, 354]`；奶泡金区 `[853, 187, 8, 340]`；箭头 `[803, 160, 44, 393]` | 截取 Stage 3+ 实机控火/奶泡帧，裁剪 `heat_mark` 与 `foam_arrow` 720p 模板 |
-| `空闲行程补充` 取消按钮 | `(525, 509)` | 保持只点 `取消` 立即停止 |
+| 局内控件 / 区域              | 1280×720 换算坐标 / ROI                                                                 | 实机 QA 校准检查项                                                        |
+| :--------------------------- | :-------------------------------------------------------------------------------------- | :------------------------------------------------------------------------ |
+| 左下重置按钮（2/3/4 格布局） | `x ∈ (231, 319, 407)`，`y = 645`                                                        | 核对不同关卡底栏按钮数对应的重置坐标                                      |
+| 控火条 / 打发奶泡条          | 控火标 `[880, 183, 93, 354]`；奶泡金区 `[853, 187, 8, 340]`；箭头 `[803, 160, 44, 393]` | 截取 Stage 3+ 实机控火/奶泡帧，裁剪 `heat_mark` 与 `foam_arrow` 720p 模板 |
+| `空闲行程补充` 取消按钮      | `(525, 509)`                                                                            | 保持只点 `取消` 立即停止                                                  |
 
 ### 5.3 实机闭环验收记录（Stage 1，零空闲行程消耗）
 

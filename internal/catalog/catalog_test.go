@@ -2,169 +2,247 @@ package catalog
 
 import (
 	"encoding/json"
+	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 )
 
-func TestCompileOrCheckZeroDriftAndFlattenedReleaseMode(t *testing.T) {
+func TestStripJSONCAndResolveCascadingHotkeys(t *testing.T) {
+	jsonc := []byte(`{
+		// single-line comment with "quoted" text
+		"url": "https://example.com//not-a-comment/*keep*/",
+		/* multi-line
+		   comment */
+		"arr": [1, 2, 3,],
+		"nested": {
+			"key": "val",
+		},
+	}`)
+	clean := StripJSONC(jsonc)
+	var parsed map[string]any
+	if err := json.Unmarshal(clean, &parsed); err != nil {
+		t.Fatalf("StripJSONC produced invalid JSON: %v\nclean=%s", err, string(clean))
+	}
+	if parsed["url"] != "https://example.com//not-a-comment/*keep*/" {
+		t.Fatalf("StripJSONC corrupted URL string: %v", parsed["url"])
+	}
+
+	// Build a temporary PI project with JSONC fragments, global_option, controller/resource filter,
+	// cascading cases[].option, input pipeline_type coercion, and hotkey VK substitution.
+	dir := t.TempDir()
+	rootJSON := `{
+		"interface_version": 2,
+		"import": ["tasks/demo.json",],
+		"global_option": ["Global_Mode",],
+		"option": {
+			"Global_Mode": {
+				"type": "select",
+				"default_case": "normal",
+				"cases": [
+					{
+						"name": "normal",
+						"pipeline_override": {
+							"DemoEntry": { "attach": { "global_flag": true, "mode": "global" } }
+						}
+					}
+				]
+			}
+		}
+	}`
+	fragJSON := `{
+		// fragment with JSONC
+		"task": [
+			{
+				"name": "DemoTask",
+				"entry": "DemoEntry",
+				"controller": ["Win32-Foreground"],
+				"option": ["Opt_CtrlOnly", "Opt_Cascade", "Opt_Input", "Opt_Hotkey", "Opt_ResFiltered"],
+				"pipeline_override": {
+					"DemoEntry": { "attach": { "mode": "task" } }
+				}
+			}
+		],
+		"option": {
+			"Opt_CtrlOnly": {
+				"type": "select",
+				"controller": ["Win32-Foreground"],
+				"default_case": "on",
+				"cases": [
+					{
+						"name": "on",
+						"option": ["Opt_CtrlChild"],
+						"pipeline_override": { "DemoEntry": { "attach": { "ctrl_only": true } } }
+					}
+				]
+			},
+			"Opt_CtrlChild": {
+				"type": "select",
+				"default_case": "yes",
+				"cases": [
+					{
+						"name": "yes",
+						"pipeline_override": { "DemoEntry": { "attach": { "ctrl_child": true } } }
+					}
+				]
+			},
+			"Opt_ResFiltered": {
+				"type": "select",
+				"resource": ["Global-EN"],
+				"default_case": "en",
+				"cases": [
+					{
+						"name": "en",
+						"pipeline_override": { "DemoEntry": { "attach": { "en_only": true } } }
+					}
+				]
+			},
+			"Opt_Cascade": {
+				"type": "switch",
+				"default_case": "custom",
+				"cases": [
+					{
+						"name": "custom",
+						"option": ["Opt_Leaf"],
+						"pipeline_override": { "DemoEntry": { "attach": { "cascaded": true } } }
+					}
+				]
+			},
+			"Opt_Leaf": {
+				"type": "checkbox",
+				"default_case": ["a"],
+				"cases": [
+					{
+						"name": "a",
+						"pipeline_override": { "DemoEntry": { "attach": { "leaf_a": true } } }
+					}
+				]
+			},
+			"Opt_Input": {
+				"type": "input",
+				"inputs": [
+					{ "name": "runs", "pipeline_type": "int", "default": "3" },
+					{ "name": "dry", "pipeline_type": "bool", "default": "true" },
+					{ "name": "label", "pipeline_type": "string", "default": "hi" }
+				],
+				"pipeline_override": {
+					"DemoEntry": {
+						"attach": {
+							"runs": "{runs}",
+							"dry": "{dry}",
+							"label": "{label}"
+						}
+					}
+				}
+			},
+			"Opt_Hotkey": {
+				"type": "hotkey",
+				"default": "F",
+				"pipeline_override": {
+					"DemoEntry": {
+						"attach": {
+							"interact_vk": "{Opt_Hotkey}",
+							"primary_vk": "{Opt_Hotkey.primary}"
+						}
+					}
+				}
+			}
+		}
+	}`
+	if err := os.MkdirAll(filepath.Join(dir, "tasks"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	ifacePath := filepath.Join(dir, "interface.json")
+	if err := os.WriteFile(ifacePath, []byte(rootJSON), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "tasks", "demo.json"), []byte(fragJSON), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	doc, err := LoadProject(ifacePath)
+	if err != nil {
+		t.Fatalf("LoadProject failed: %v", err)
+	}
+
+	// Verify hotkey mappings requested by spec.
+	for name, want := range map[string]int{"F": 70, "W": 87, "Space": 32, "1": 49, "F1": 112} {
+		got, ok := ResolveHotkeyVK(name)
+		if !ok || got != want {
+			t.Fatalf("ResolveHotkeyVK(%q) = (%d, %v), want (%d, true)", name, got, ok, want)
+		}
+	}
+
+	// 1. Matching controller ("Win32-Foreground") and non-matching resource ("CN").
+	entry, okCtrl, overrides, err := doc.ResolveTask("DemoTask", "Win32-Foreground", "CN", map[string]any{
+		"Opt_Input":  map[string]any{"runs": "5", "dry": "true", "label": "ok"},
+		"Opt_Hotkey": "Space",
+	})
+	if err != nil {
+		t.Fatalf("ResolveTask failed: %v", err)
+	}
+	if entry != "DemoEntry" || !okCtrl {
+		t.Fatalf("entry=%q okCtrl=%v, want DemoEntry/true", entry, okCtrl)
+	}
+	attach := overrides["DemoEntry"].(map[string]any)["attach"].(map[string]any)
+	if attach["global_flag"] != true || attach["mode"] != "task" {
+		t.Fatalf("global_option/task override precedence wrong: %+v", attach)
+	}
+	if attach["ctrl_only"] != true || attach["ctrl_child"] != true {
+		t.Fatalf("controller option/child should apply: %+v", attach)
+	}
+	if _, leaked := attach["en_only"]; leaked {
+		t.Fatalf("resource-filtered option should be skipped for CN: %+v", attach)
+	}
+	if attach["cascaded"] != true || attach["leaf_a"] != true {
+		t.Fatalf("cascading options missing: %+v", attach)
+	}
+	if attach["runs"] != 5 || attach["dry"] != true || attach["label"] != "ok" {
+		t.Fatalf("input coercion mismatch: %+v", attach)
+	}
+	if attach["interact_vk"] != 32 || attach["primary_vk"] != 32 {
+		t.Fatalf("hotkey VK substitution mismatch: %+v", attach)
+	}
+
+	// 2. Non-matching controller ("Win32-Background") skips Opt_CtrlOnly and Opt_CtrlChild.
+	_, okCtrl2, overrides2, err := doc.ResolveTask("DemoTask", "Win32-Background", "Global-EN", nil)
+	if err != nil {
+		t.Fatalf("ResolveTask(bg) failed: %v", err)
+	}
+	if okCtrl2 {
+		t.Fatalf("expected supportsController=false for Win32-Background")
+	}
+	attach2 := overrides2["DemoEntry"].(map[string]any)["attach"].(map[string]any)
+	if _, leaked := attach2["ctrl_only"]; leaked {
+		t.Fatalf("ctrl_only should be skipped on Win32-Background: %+v", attach2)
+	}
+	if _, leaked := attach2["ctrl_child"]; leaked {
+		t.Fatalf("ctrl_child should be skipped when parent option skipped: %+v", attach2)
+	}
+	if attach2["en_only"] != true {
+		t.Fatalf("en_only should apply for Global-EN resource: %+v", attach2)
+	}
+	if attach2["interact_vk"] != 70 || attach2["primary_vk"] != 70 {
+		t.Fatalf("default hotkey F (70) not applied: %+v", attach2)
+	}
+}
+
+func TestLoadRepoInterfaceJSON(t *testing.T) {
 	ifacePath := filepath.Clean(filepath.Join("..", "..", "assets", "interface.json"))
-	if err := CompileOrCheck(ifacePath, "", false, true, ""); err != nil {
-		t.Fatalf("CompileOrCheck(assets/interface.json, --check) detected drift: %v", err)
-	}
-
-	releaseOut := filepath.Join(t.TempDir(), "interface.json")
-	const wantVersion = "dev-20261222.2359-abcdef0"
-	if err := CompileOrCheck(ifacePath, releaseOut, true, false, wantVersion); err != nil {
-		t.Fatalf("CompileOrCheck(--release) failed: %v", err)
-	}
-
-	rendered, err := UpgradeAndRender(releaseOut, true, wantVersion)
+	doc, err := LoadProject(ifacePath)
 	if err != nil {
-		t.Fatalf("UpgradeAndRender(releaseOut) failed: %v", err)
+		t.Fatalf("LoadProject(assets/interface.json) failed: %v", err)
 	}
-	rawStr := string(rendered)
-	if strings.Contains(rawStr, "{PROJECT_DIR}") {
-		t.Fatalf("flattened release interface.json must not contain {PROJECT_DIR}: %s", rawStr[:min(len(rawStr), 400)])
+	if len(doc.Task) == 0 {
+		t.Fatal("expected merged tasks from assets/interface.json")
 	}
-	if !strings.Contains(rawStr, `"./resource/base"`) {
-		t.Fatalf("flattened release interface.json missing \"./resource/base\"")
+	entry, okCtrl, overrides, err := doc.ResolveTask("Coffeehouse", "Win32-Front", "CN", map[string]any{
+		"Coffee_Runs": "spend_remaining",
+	})
+	if err != nil || entry != "SP_Run_Coffeehouse" || !okCtrl {
+		t.Fatalf("ResolveTask(Coffeehouse) failed: entry=%q okCtrl=%v err=%v", entry, okCtrl, err)
 	}
-
-	var doc struct {
-		Version    string `json:"version"`
-		Controller []struct {
-			Name string `json:"name"`
-			Type string `json:"type"`
-		} `json:"controller"`
-		Resource []struct {
-			Name string   `json:"name"`
-			Path []string `json:"path"`
-		} `json:"resource"`
-		Agent struct {
-			ChildExec string `json:"child_exec"`
-		} `json:"agent"`
-		Option map[string]any `json:"option"`
-		Task   []struct {
-			Name  string `json:"name"`
-			Entry string `json:"entry"`
-		} `json:"task"`
-	}
-	if err := json.Unmarshal(rendered, &doc); err != nil {
-		t.Fatalf("unmarshal release interface.json: %v", err)
-	}
-	if doc.Version != wantVersion {
-		t.Fatalf("Version = %q, want %q", doc.Version, wantVersion)
-	}
-	if doc.Agent.ChildExec != "agent/maasp" {
-		t.Fatalf("release Agent.ChildExec = %q, want agent/maasp", doc.Agent.ChildExec)
-	}
-	if len(doc.Resource) == 0 {
-		t.Fatal("expected >= 1 resource profile in interface.json")
-	}
-	for _, res := range doc.Resource {
-		if len(res.Path) == 0 || res.Path[0] != "./resource/base" {
-			t.Fatalf("resource %q path = %v, want prefix ./resource/base", res.Name, res.Path)
-		}
-	}
-	if len(doc.Controller) < 6 {
-		t.Fatalf("expected multi-OS controllers (Win32, Linux, MacOS, Adb, PlayCover), got %d", len(doc.Controller))
-	}
-	if _, hasChannelOpt := doc.Option["StartGame_Channel"]; !hasChannelOpt {
-		t.Fatal("expected multi-channel 'StartGame_Channel' option in interface.json")
-	}
-	if _, hasPretaskMode := doc.Option["Pretask_Mode"]; !hasPretaskMode {
-		t.Fatal("expected 'Pretask_Mode' option in interface.json")
-	}
-	if !strings.Contains(rawStr, `"Pretask_Mode"`) || !strings.Contains(rawStr, `"StartGame_Channel"`) || !strings.Contains(rawStr, `"Game_ExecutablePath"`) {
-		t.Fatal("expected LaunchGamePC pretask to declare StartGame_Channel, Pretask_Mode, and Game_ExecutablePath options")
-	}
-	if !strings.Contains(rawStr, `"global_option"`) || !strings.Contains(rawStr, `"setting_combat_global"`) {
-		t.Fatal("expected global_option and setting sections in interface.json")
-	}
-	if len(doc.Task) < len(BuiltinTasks) {
-		t.Fatalf("expected >= %d tasks in interface.json, got %d", len(BuiltinTasks), len(doc.Task))
-	}
-	for _, opt := range []string{
-		"Coffee_Mode", "Coffee_FreeTimeRefill",
-		"SG_FreeTimeRefill",
-		"Stamina_CombatMode", "Stamina_RefillPolicy",
-		"Newspaper_Strategy", "Gifting_Count", "Milestones_Scopes", "TradePort_Items",
-	} {
-		if _, has := doc.Option[opt]; !has {
-			t.Fatalf("expected option %q in interface.json", opt)
-		}
-	}
-	if !strings.Contains(rawStr, `"build_target"`) {
-		t.Fatal("expected build_target case in Stamina_Category")
-	}
-}
-
-func TestValidateSafeDefaultsBlocksResourceSpendDefaultCheck(t *testing.T) {
-	doc := OrderedDoc{
-		Group: []map[string]any{{"name": "daily"}, {"name": "events"}, {"name": "tools"}},
-		Task: []map[string]any{
-			{"name": "GiftAccomplices", "entry": "SP_GiftAccomplices", "default_check": true},
-			{"name": "TradePortBuy", "entry": "SP_TradePortBuy", "default_check": true},
-		},
-	}
-	errs := ValidateSafeDefaults(doc)
-	foundGift, foundTrade := false, false
-	for _, e := range errs {
-		if strings.Contains(e, "GiftAccomplices") && strings.Contains(e, "redline") {
-			foundGift = true
-		}
-		if strings.Contains(e, "TradePortBuy") && strings.Contains(e, "redline") {
-			foundTrade = true
-		}
-	}
-	if !foundGift || !foundTrade {
-		t.Fatalf("expected SpendsResources redline errors for GiftAccomplices and TradePortBuy, got %v", errs)
-	}
-}
-
-func TestValidateSafeDefaultsEnforcesRefillPolicyNone(t *testing.T) {
-	doc := OrderedDoc{
-		Group: []map[string]any{{"name": "daily"}, {"name": "events"}, {"name": "tools"}},
-		Option: map[string]any{
-			"SG_ClaimRewards":       map[string]any{"default_case": "Yes"},
-			"Coffee_ClaimRewards":   map[string]any{"default_case": "Yes"},
-			"Stamina_RefillPolicy":  map[string]any{"default_case": "Yes"},
-			"SG_FreeTimeRefill":     map[string]any{"default_case": "Yes"},
-			"Coffee_FreeTimeRefill": map[string]any{"default_case": "Yes"},
-		},
-	}
-	errs := ValidateSafeDefaults(doc)
-	joined := strings.Join(errs, "\n")
-	for _, want := range []string{"Stamina_RefillPolicy", "SG_FreeTimeRefill", "Coffee_FreeTimeRefill"} {
-		if !strings.Contains(joined, want) {
-			t.Fatalf("expected ValidateSafeDefaults to reject non-none default for %s; errs=%v", want, errs)
-		}
-	}
-}
-
-func TestBuiltinControllersAndChannelOptions(t *testing.T) {
-	ctrls := BuildControllers()
-	if len(ctrls) != len(AllControllerNames) {
-		t.Fatalf("BuildControllers() count = %d, want %d", len(ctrls), len(AllControllerNames))
-	}
-	chOpt := BuildChannelOption()
-	casesRaw, ok := chOpt["cases"].([]map[string]any)
-	if !ok || len(casesRaw) < 3 {
-		t.Fatalf("BuildChannelOption() expected >= 3 channel cases, got %T %+v", chOpt["cases"], chOpt)
-	}
-
-	langs := OrderedLanguages{
-		"ko_kr": "locales/interface/ko_kr.json",
-		"ja_jp": "locales/interface/ja_jp.json",
-		"zh_cn": "locales/interface/zh_cn.json",
-	}
-	raw, err := json.Marshal(langs)
-	if err != nil {
-		t.Fatalf("OrderedLanguages.MarshalJSON() failed: %v", err)
-	}
-	want := `{"zh_cn":"locales/interface/zh_cn.json","ja_jp":"locales/interface/ja_jp.json","ko_kr":"locales/interface/ko_kr.json"}`
-	if string(raw) != want {
-		t.Fatalf("OrderedLanguages.MarshalJSON() = %s, want %s", raw, want)
+	attach := overrides["SP_Coffee_PlayMatch"].(map[string]any)["attach"].(map[string]any)
+	if attach["spend_remaining"] != true {
+		t.Fatal("expected spend_remaining=true override on SP_Coffee_PlayMatch")
 	}
 }

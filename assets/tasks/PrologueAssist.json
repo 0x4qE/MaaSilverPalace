@@ -1,0 +1,103 @@
+{
+  "task": [
+    {
+      "name": "PrologueAssist",
+      "label": "$task.PrologueAssist.label",
+      "entry": "SP_PrologueAssist",
+      "default_check": false,
+      "description": "$task.PrologueAssist.description",
+      "group": [
+        "tools"
+      ],
+      "resource": [
+        "CN",
+        "Global-EN"
+      ],
+      "controller": [
+        "Win32-Front",
+        "ADB",
+        "PlayCover"
+      ],
+      "option": [
+        "Prologue_Features",
+        "Prologue_StoryTutorial"
+      ]
+    }
+  ],
+  "option": {
+    "Prologue_Features": {
+      "type": "checkbox",
+      "controller": [
+        "Win32-Front"
+      ],
+      "label": "$option.Prologue_Features.label",
+      "description": "$option.Prologue_Features.description",
+      "cases": [
+        {
+          "name": "grapple",
+          "label": "$case.Prologue_Features.grapple.label",
+          "pipeline_override": {
+            "SP_PrologueAssist": {
+              "attach": {
+                "grapple": true
+              }
+            }
+          }
+        },
+        {
+          "name": "interact",
+          "label": "$case.Prologue_Features.interact.label",
+          "pipeline_override": {
+            "SP_PrologueAssist": {
+              "attach": {
+                "interact": true
+              }
+            }
+          }
+        },
+        {
+          "name": "combat",
+          "label": "$case.Prologue_Features.combat.label",
+          "pipeline_override": {
+            "SP_PrologueAssist": {
+              "attach": {
+                "combat": true
+              }
+            }
+          }
+        }
+      ],
+      "default_case": []
+    },
+    "Prologue_StoryTutorial": {
+      "type": "checkbox",
+      "label": "$option.Prologue_StoryTutorial.label",
+      "description": "$option.Prologue_StoryTutorial.description",
+      "cases": [
+        {
+          "name": "story",
+          "label": "$case.Prologue_StoryTutorial.story.label",
+          "pipeline_override": {
+            "SP_PrologueAssist": {
+              "attach": {
+                "story": true
+              }
+            }
+          }
+        },
+        {
+          "name": "tutorial",
+          "label": "$case.Prologue_StoryTutorial.tutorial.label",
+          "pipeline_override": {
+            "SP_PrologueAssist": {
+              "attach": {
+                "tutorial": true
+              }
+            }
+          }
+        }
+      ],
+      "default_case": []
+    }
+  }
+}

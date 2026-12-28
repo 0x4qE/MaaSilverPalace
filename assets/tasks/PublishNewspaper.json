@@ -1,0 +1,61 @@
+{
+  "task": [
+    {
+      "name": "PublishNewspaper",
+      "label": "$task.PublishNewspaper.label",
+      "entry": "SP_PublishNewspaper",
+      "default_check": true,
+      "description": "$task.PublishNewspaper.description",
+      "group": [
+        "daily"
+      ],
+      "resource": [
+        "CN",
+        "Global-EN"
+      ],
+      "controller": [
+        "Win32-Background",
+        "Win32-Front",
+        "Linux-Gamescope",
+        "Linux-ScreenCast",
+        "MacOS-Background",
+        "MacOS-Front"
+      ],
+      "option": [
+        "Newspaper_Strategy"
+      ]
+    }
+  ],
+  "option": {
+    "Newspaper_Strategy": {
+      "type": "select",
+      "label": "$option.Newspaper_Strategy.label",
+      "description": "$option.Newspaper_Strategy.description",
+      "cases": [
+        {
+          "name": "auto_synergy",
+          "label": "$case.Newspaper_Strategy.auto_synergy.label",
+          "pipeline_override": {
+            "SP_Newspaper_Run": {
+              "attach": {
+                "strategy": "auto_synergy"
+              }
+            }
+          }
+        },
+        {
+          "name": "quick_fill",
+          "label": "$case.Newspaper_Strategy.quick_fill.label",
+          "pipeline_override": {
+            "SP_Newspaper_Run": {
+              "attach": {
+                "strategy": "quick_fill"
+              }
+            }
+          }
+        }
+      ],
+      "default_case": "auto_synergy"
+    }
+  }
+}

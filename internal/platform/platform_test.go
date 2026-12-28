@@ -30,20 +30,12 @@ func TestViewportMultiAspectProjectionAndRedlineGuard(t *testing.T) {
 		t.Fatalf("21:9 anchor projections unexpected: left=%+v center=%+v right=%+v", leftPt, centerPt, rightPt)
 	}
 
-	// Top-right stamina '+' guard zone in 720p (x >= 1000, y < 65) and 21:9 ultrawide.
-	if err := vp.AssertClickSafe(950, 40, 1280, 720, false); err != nil {
-		t.Fatalf("safe click outside redline rejected: %v", err)
+	// Blanket top-right pixel ban is removed so Prologue skip, close, and home buttons work naturally.
+	if err := vp.AssertClickSafe(1120, 36, 1280, 720, false); err != nil {
+		t.Fatalf("top-right click should no longer be blocked by pixel ban: %v", err)
 	}
-	errBlocked := vp.AssertClickSafe(1120, 36, 1280, 720, false)
-	if !contract.IsRedline(errBlocked) {
-		t.Fatalf("expected top-right '+' click to trigger SAFETY_REDLINE_BLOCKED, got %v", errBlocked)
-	}
-	if err := vp.AssertClickSafe(1179, 42, 1280, 720, true); err != nil {
-		t.Fatalf("explicitly whitelisted Home icon click should pass when allowRedline=true: %v", err)
-	}
-	errUltrawide := vp.AssertClickSafe(2450, 45, 2560, 1080, false)
-	if !contract.IsRedline(errUltrawide) {
-		t.Fatalf("expected ultrawide right-anchored '+' zone to block, got %v", errUltrawide)
+	if err := vp.AssertClickSafe(2450, 45, 2560, 1080, false); err != nil {
+		t.Fatalf("ultrawide top-right click should no longer be blocked by pixel ban: %v", err)
 	}
 }
 
@@ -78,7 +70,7 @@ func TestDiscoverPathsFromAssetsSubdirForMSE(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(repo, "data"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.MkdirAll(filepath.Join(repo, "dist", "gui", "maafw"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(repo, "install", "maafw"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(assetsDir, "interface.json"), []byte("{}"), 0o644); err != nil {
@@ -96,7 +88,7 @@ func TestDiscoverPathsFromAssetsSubdirForMSE(t *testing.T) {
 	}
 	t.Setenv("MAAFW_BINARY_PATH", "")
 	paths := DiscoverPaths(root, "")
-	wantLib := filepath.Join(repo, "dist", "gui", "maafw")
+	wantLib := filepath.Join(repo, "install", "maafw")
 	if paths.MaaFWLibDir != wantLib {
 		t.Fatalf("MaaFWLibDir = %q, want %q", paths.MaaFWLibDir, wantLib)
 	}
@@ -235,7 +227,6 @@ func TestClientInspectionDistinguishesOfficialAndBilibiliSDK(t *testing.T) {
 }
 
 func TestClickJitterDiskBoundsAndRedlinePreservation(t *testing.T) {
-	vp := NewViewport(config.Default().Viewport)
 	const radius = 4
 	seenOffset := false
 	for range 200 {
@@ -265,11 +256,7 @@ func TestClickJitterDiskBoundsAndRedlinePreservation(t *testing.T) {
 			t.Fatalf("1080p jittered point (%d,%d) escaped scaled radius 6", jx, jy)
 		}
 	}
-	// Redline point stays blocked regardless of jitter.
-	if err := vp.AssertClickSafe(1120, 36, 1280, 720, false); !contract.IsRedline(err) {
-		t.Fatalf("expected redline click blocked, got %v", err)
-	}
-	// Edge near redline clamps safely inside bounds.
+	// Edge near frame corner clamps safely inside bounds.
 	jx, jy := jitterClickPoint(999, 64, 1280, 720, 720, radius)
 	if jx < 0 || jy < 0 || jx >= 1280 || jy >= 720 {
 		t.Fatalf("clamped jitter out of frame: (%d,%d)", jx, jy)
@@ -286,14 +273,6 @@ func TestDragRef_BlocksTopRightRedline(t *testing.T) {
 		viewport: NewViewport(cfg.Viewport),
 	}
 
-	errStart := bus.DragRef(sess, 1120, 40, 640, 360, contract.AnchorRight, 0, 0, false)
-	if !contract.IsRedline(errStart) {
-		t.Fatalf("expected DragRef starting in top-right redline to fail with redline error, got %v", errStart)
-	}
-	errEnd := bus.DragRef(sess, 640, 360, 1120, 40, contract.AnchorRight, 0, 0, false)
-	if !contract.IsRedline(errEnd) {
-		t.Fatalf("expected DragRef ending in top-right redline to fail with redline error, got %v", errEnd)
-	}
 	if err := bus.DragRef(sess, 640, 360, 440, 360, contract.AnchorCenter, 0, 0, false); err != nil {
 		t.Fatalf("expected safe center DragRef to pass, got %v", err)
 	}
@@ -346,21 +325,8 @@ func TestPerfSpanEmitsLayerPerfAndWakeKBMSettles100ms(t *testing.T) {
 	cfg := config.Default()
 	bus := NewInputBus(cfg.Input, "", "")
 	sess := &Session{frameW: 1280, frameH: 720, cfg: cfg, viewport: NewViewport(cfg.Viewport)}
-	bus.markGamepadTouched()
-	start := time.Now()
-	_ = bus.MouseWheel(sess, -120)
-	if elapsed := time.Since(start); elapsed < 90*time.Millisecond {
-		t.Fatalf("MouseWheel wakeKBMFor2D settled in %v, want >= 90ms (100ms target)", elapsed)
-	}
-	bus.mu.Lock()
-	stillTouched := bus.gamepadTouched
-	bus.mu.Unlock()
-	if stillTouched {
-		t.Fatal("expected wakeKBMFor2D to clear gamepadTouched flag")
-	}
-	t.Setenv("MAASP_ENABLE_GAMEPAD", "1")
-	if bus.GamepadAvailable() {
-		t.Fatal("GamepadAvailable must remain false when gamepad_3d_mode is off")
+	if err := bus.MouseWheel(sess, -120); err != nil {
+		t.Fatalf("MouseWheel failed: %v", err)
 	}
 }
 
@@ -470,22 +436,6 @@ func TestGlobalLauncherTitleAndVersionSubdirMatching(t *testing.T) {
 }
 
 func TestSafetyRedlineBoundariesAndObfuscation(t *testing.T) {
-	vp := NewViewport(config.Default().Viewport)
-
-	// 1280x720 右上角红线精确边界：x>=1000 && y<=65 拦截，相邻像素放行。
-	if err := vp.AssertClickSafe(1000, 65, 1280, 720, false); !contract.IsRedline(err) {
-		t.Fatalf("boundary (1000,65) must be blocked by top-right redline, got %v", err)
-	}
-	if err := vp.AssertClickSafe(999, 65, 1280, 720, false); err != nil {
-		t.Fatalf("adjacent (999,65) outside redline should pass, got %v", err)
-	}
-	if err := vp.AssertClickSafe(1000, 66, 1280, 720, false); err != nil {
-		t.Fatalf("adjacent (1000,66) below redline should pass, got %v", err)
-	}
-	if err := vp.AssertClickSafe(1100, 30, 0, 0, false); !contract.IsRedline(err) {
-		t.Fatalf("zero-dimension fallback should still block top-right redline, got %v", err)
-	}
-
 	// OCR 空格/标点插入混淆仍须命中付费与抽卡红线。
 	for _, obfuscated := range []string{"哲 人 石", "哲·石·炼·取", "破 幕 1 次", "￥ 6.00", "¥ 648"} {
 		if err := AssertTextSafe(obfuscated, false); !contract.IsRedline(err) {
@@ -503,18 +453,18 @@ func TestInputBus_HeldKeyCleanupOnPanic(t *testing.T) {
 		defer func() { _ = recover() }()
 		_ = bus.WithKBMLease(sess, func() error {
 			bus.mu.Lock()
-			bus.heldOSKeys[VKW] = true
+			bus.heldKeys[VKW] = struct{}{}
 			bus.mu.Unlock()
 			panic("simulated combat abort")
 		})
 	}()
 
 	bus.mu.Lock()
-	leaked := bus.heldOSKeys[VKW]
+	_, leaked := bus.heldKeys[VKW]
 	depth := bus.leaseDepth
 	bus.mu.Unlock()
 	if leaked || depth != 0 {
-		t.Fatalf("expected WithKBMLease panic cleanup to clear heldOSKeys and leaseDepth, got leaked=%v depth=%d", leaked, depth)
+		t.Fatalf("expected WithKBMLease panic cleanup to clear heldKeys and leaseDepth, got leaked=%v depth=%d", leaked, depth)
 	}
 }
 

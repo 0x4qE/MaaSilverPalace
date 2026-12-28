@@ -1,6 +1,6 @@
 # Ariadne 子拓扑：scarlet_gambit
 
-> 由 `scripts/gen_topology_docs.py` 从 `internal/ariadne/topology/60_scarlet_gambit.json` 确定性生成，禁止手改。
+> 对应 `internal/ariadne/topology/60_scarlet_gambit.json` 真相源的拓扑参考文档。
 
 **模块范围**：红藤秘弈子拓扑：万能事务传送、牌桌入馆、角色大厅与关卡选择
 
@@ -29,16 +29,16 @@ flowchart TD
 
 ## 2. 节点契约表（1280×720）
 
-| StateURI | Kind | ChromeClass | ParentURI | 主 ROI | 识别关键词 |
-| :--- | :--- | :--- | :--- | :--- | :--- |
+| StateURI                                    | Kind         | ChromeClass          | ParentURI                      | 主 ROI              | 识别关键词                                     |
+| :------------------------------------------ | :----------- | :------------------- | :----------------------------- | :------------------ | :--------------------------------------------- |
 | `sp://minigame/scarlet_gambit/level_select` | `stack_view` | `class_d_back_arrow` | `sp://minigame/scarlet_gambit` | `[40, 15, 280, 70]` | ZH: 关卡选择 ; EN: Stage Select / Level Select |
-| `sp://minigame/scarlet_gambit` | `anchor` | — | — | `[40, 15, 280, 70]` | ZH: 红藤秘弈 ; EN: Scarlet Gambit |
+| `sp://minigame/scarlet_gambit`              | `anchor`     | —                    | —                              | `[40, 15, 280, 70]` | ZH: 红藤秘弈 ; EN: Scarlet Gambit              |
 
 ## 3. 显式跳转边表
 
-| From | To | Trigger | 参数 | Expected URIs | 栈/点位语义 |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `sp://menu/universal_affairs` | `sp://menu/map_pin@scarlet_gambit` | `click` | xy=[525, 400], spot=scarlet_gambit, OCR=红藤秘弈, settle=1400ms | `sp://menu/map_pin` | push, spot=scarlet_gambit |
-| `sp://menu/map_pin@scarlet_gambit` | `sp://world/idle@scarlet_gambit` | `fast_travel` | xy=[1077, 658], spot=scarlet_gambit, OCR=快速移动, settle=1000ms | `sp://boot/loading`, `sp://world/idle` | reset->world, spot=scarlet_gambit |
-| `sp://world/idle@scarlet_gambit` | `sp://minigame/scarlet_gambit` | `c3_approach` | skill=scarlet_gambit_entry, mode=straight_walk, settle=1200ms | `sp://minigame/scarlet_gambit` | — |
-| `sp://minigame/scarlet_gambit` | `sp://world/idle` | `click` | xy=[1230, 42] | `sp://boot/loading`, `sp://world/idle` | reset->world |
+| From                               | To                                 | Trigger       | 参数                                                             | Expected URIs                          | 栈/点位语义                       |
+| :--------------------------------- | :--------------------------------- | :------------ | :--------------------------------------------------------------- | :------------------------------------- | :-------------------------------- |
+| `sp://menu/universal_affairs`      | `sp://menu/map_pin@scarlet_gambit` | `click`       | xy=[525, 400], spot=scarlet_gambit, OCR=红藤秘弈, settle=1400ms  | `sp://menu/map_pin`                    | push, spot=scarlet_gambit         |
+| `sp://menu/map_pin@scarlet_gambit` | `sp://world/idle@scarlet_gambit`   | `fast_travel` | xy=[1077, 658], spot=scarlet_gambit, OCR=快速移动, settle=1000ms | `sp://boot/loading`, `sp://world/idle` | reset->world, spot=scarlet_gambit |
+| `sp://world/idle@scarlet_gambit`   | `sp://minigame/scarlet_gambit`     | `c3_approach` | skill=scarlet_gambit_entry, mode=straight_walk, settle=1200ms    | `sp://minigame/scarlet_gambit`         | —                                 |
+| `sp://minigame/scarlet_gambit`     | `sp://world/idle`                  | `click`       | xy=[1230, 42]                                                    | `sp://boot/loading`, `sp://world/idle` | reset->world                      |

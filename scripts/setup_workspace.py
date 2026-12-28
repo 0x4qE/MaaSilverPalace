@@ -1,4 +1,4 @@
-"""Prepare a local hot-reload GUI workspace (default: dist/gui/) for MaaSilverPalace."""
+"""Prepare a local hot-reload GUI workspace (default: install/) for MaaSilverPalace."""
 
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ from scripts.bundle_release import (
     _ocr_urls,
 )
 
-DEFAULT_WORKSPACE_DIR = ROOT / "dist" / "gui"
+DEFAULT_WORKSPACE_DIR = ROOT / "install"
 VERSION_FILE_NAME = "version.json"
 MIN_OCR_BYTES = 512 * 1024
 
@@ -295,7 +295,7 @@ def _ensure_maafw(
         print(f"[skip] MaaFramework {MAAFW_TAG} 已就绪。")
         return False
     local_maafw = root.parent / ".toolchains" / f"maafw-{target.platform_id}"
-    dest = workspace / "maafw"
+    dest = root / "deps" / target.platform_id / "bin"
     if local_maafw.is_dir():
         print(f"[maafw] 复用本地工具链 {local_maafw}")
         shutil.copytree(local_maafw, dest, dirs_exist_ok=True)
@@ -308,6 +308,7 @@ def _ensure_maafw(
             _resolve_urls(upstream, no_mirror=no_mirror), cache_dir / target.maafw_asset
         )
         _extract_zip_filtered(archive, dest, strip_prefix="bin/")
+    _link_dir(dest, workspace / "maafw")
     state["maafw_tag"] = MAAFW_TAG
     print(f"[maafw] 已部署至 {dest}")
     return True
@@ -333,6 +334,8 @@ def _ensure_ocr_models(root: Path, cache_dir: Path, *, no_mirror: bool) -> None:
 def _link_source_assets(root: Path, workspace: Path) -> None:
     for src_rel, dst_name in (
         ("assets/resource", "resource"),
+        ("assets/resource_adb", "resource_adb"),
+        ("assets/tasks", "tasks"),
         ("data", "data"),
     ):
         _link_dir(root / src_rel, workspace / dst_name)
@@ -353,9 +356,13 @@ def _link_source_assets(root: Path, workspace: Path) -> None:
     if _is_dir_link(cfg_dir):
         _remove_path(cfg_dir)
     cfg_dir.mkdir(parents=True, exist_ok=True)
-    _link_file(root / "config" / "registry.toml", cfg_dir / "registry.toml")
+    # 实体拷贝 interface.json，避免后续写入 dev-local 版本号时通过硬链接污染源码树 assets/interface.json
+    workspace_iface = workspace / "interface.json"
+    if workspace_iface.is_symlink():
+        workspace_iface.unlink(missing_ok=True)
+    shutil.copy2(root / "assets" / "interface.json", workspace_iface)
     print(
-        "[link] 已挂接 resource / data / locales/interface 目录链接，并同步 logo.png 与 config/registry.toml。"
+        "[link] 已挂接 resource / resource_adb / tasks / data / locales/interface 目录链接，并同步 interface.json 与 logo.png。"
     )
 
 
@@ -368,32 +375,22 @@ def _build_go_runtime(root: Path, target: TargetSpec, version: str, workspace: P
             "编译或写入二进制失败。若提示文件被占用，请先关闭正在运行的 MaaSilverPalace / MXU 窗口后重试。"
         ) from exc
 
-    # 同步一份 maasp(.exe) 至仓库根目录 agent/，使 VS Code Maa Support (MSE) 打开
-    # assets/interface.json 时可直接解析 {PROJECT_DIR}/../agent/maasp 启动 Go Agent。
-    src_agent = workspace / "agent" / f"maasp{target.exe_ext}"
-    if src_agent.is_file():
-        mse_agent = root / "agent" / f"maasp{target.exe_ext}"
-        mse_agent.parent.mkdir(parents=True, exist_ok=True)
-        try:
-            shutil.copy2(src_agent, mse_agent)
-            print(f"[mse] 已同步 Go Agent 至 {mse_agent}（供 VS Code Maa Support 直连）")
-        except PermissionError:
-            print(
-                f"[warn] {mse_agent} 正在被占用（可能正由 MSE 运行），已跳过同步；关闭 MSE Agent 后重试即可。"
-            )
+    if workspace == DEFAULT_WORKSPACE_DIR:
+        _link_dir(workspace / "agent", root / "assets" / "agent")
+        _link_dir(workspace / "maafw", root / "assets" / "maafw")
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="一键装配 MaaSilverPalace 本地热开发 GUI 工作区。")
     parser.add_argument(
-        "--dir", type=Path, default=DEFAULT_WORKSPACE_DIR, help="目标工作区目录（默认 dist/gui）"
+        "--dir", type=Path, default=DEFAULT_WORKSPACE_DIR, help="目标工作区目录（默认 install/）"
     )
     parser.add_argument("--update", action="store_true", help="强制重新安装/刷新 MXU 与 MaaFramework")
     parser.add_argument("--no-mirror", action="store_true", help="跳过国内镜像，直连 GitHub 源站")
     parser.add_argument("--version", default="dev-local", help="本地构建版本号（默认 dev-local）")
     parser.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE_DIR, help="下载缓存目录")
     parser.add_argument("--clean-cache", action="store_true", help="装配前清空下载缓存目录")
-    parser.add_argument("--skip-build", action="store_true", help="跳过 Go 二进制编译与 interface.json 生成")
+    parser.add_argument("--skip-build", action="store_true", help="跳过 Go 与 sp_native 二进制编译")
     parser.add_argument("--launch", action="store_true", help="装配完成后直接启动 MaaSilverPalace")
     args = parser.parse_args(argv)
 

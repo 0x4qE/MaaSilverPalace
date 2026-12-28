@@ -6,7 +6,7 @@
 
 ## 1. 分层定位与隔离边界
 
-`internal/domain/combat/` 严格遵守 [AGENTS.md](../../../AGENTS.md) 与 [ARCHITECTURE_MAP.md](../../../ARCHITECTURE_MAP.md) 的五层单向 DAG（`L0 contract/config/platform <- L1 vision/c3 <- L2 ariadne <- L3 domain/* <- L4 catalog/host/cli`）：
+`internal/domain/combat/` 严格遵守 [AGENTS.md](../../../AGENTS.md) 的五层单向 DAG（`L0 contract/config/platform <- L1 vision/c3 <- L2 ariadne <- L3 domain/* <- L4 catalog/host/cli`）：
 
 - **允许依赖**：`internal/platform`（L0 运行时、配置、遥测与 `InputBus`）、`internal/vision`（L1 视觉引擎）、`internal/c3`（L1 3C 原语与战斗内核）与 `internal/ariadne`（L2 `SettingsGuard` 与标准复位锚点）。
 - **禁止依赖**：严禁导入兄弟域（`internal/domain/scarletgambit`、`coffeehouse`、`bounties`、`hilbert` 等）或 L4（`host/`、`catalog/`、`cli/`）。
@@ -27,11 +27,11 @@
 
 ## 3. 模块结构与状态机流转
 
-| 文件 | 核心职责 |
-| :--- | :--- |
-| `catalog.go` | 加载 `data/combat/` 分片目录，提供按规范 ID、本地化名、别名与掉落标签的无硬编码查询 |
-| `profiles.go` | 加载角色与流派配置（`data/characters/profiles.json`、`data/combat/profiles/archetypes.json`），支持双阶段大招与主 C 槽位策略 |
-| `arena.go` | 编排 `SettingsGuard` -> L1 `c3` `CombatKernel` 简化战斗内核 -> `WorldMarkerHomingSkill` 战后领奖信标追踪与超时/卡死恢复，导出 `SP_Arena_CombatKernel` 与 `SP_Arena_RewardHoming` |
+| 文件          | 核心职责                                                                                                                                                                         |
+| :------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `catalog.go`  | 加载 `data/combat/` 分片目录，提供按规范 ID、本地化名、别名与掉落标签的无硬编码查询                                                                                              |
+| `profiles.go` | 加载角色与流派配置（`data/characters/profiles.json`、`data/combat/profiles/archetypes.json`），支持双阶段大招与主 C 槽位策略                                                     |
+| `arena.go`    | 编排 `SettingsGuard` -> L1 `c3` `CombatKernel` 简化战斗内核 -> `WorldMarkerHomingSkill` 战后领奖信标追踪与超时/卡死恢复，导出 `SP_Arena_CombatKernel` 与 `SP_Arena_RewardHoming` |
 
 ```mermaid
 flowchart TD
@@ -71,13 +71,13 @@ flowchart TD
 
 全部条目由 [data/combat/](../../../data/combat/meta_and_categories.json) 分片声明并由 `scripts/verify_repo.py schemas pipelines` 校验：
 
-| 分类 ID | 中文页签 | 副本数 | 单次精力 | 入口路由 | 副本规范 ID 列表 |
-| :--- | :--- | :---: | :---: | :--- | :--- |
-| `daily_prep` | 日常筹备 | `3` | `30` | 世界地图快速移动 | `combat_training`（实战锻炼）、`motive_analysis`（动机分析）、`fund_raising`（资金筹集） |
-| `potential_explore` | 潜质探索 | `7` | `30` | 世界地图快速移动 | `burn_experiment`、`condense_experiment`、`shock_experiment`、`gravity_experiment`、`radiation_experiment`、`purify_experiment`、`corrupt_experiment` |
-| `equipment_prep` | 行装整顿 | `6` | `30` | 世界地图快速移动 | `wolf_king_hunt`、`inspector_control`、`rebel_unrest`、`rolling_stone_barrage`、`foreign_challenge`、`knights_duel` |
-| `skill_accum` | 手法积累 | `6` | `30` | 世界地图快速移动 | `hero_path`、`guardian_resilience`、`killer_obsession`、`oracle_of_the_dead`、`savior_aid`、`witness_verdict` |
-| `major_case_review` | 重案回顾 | `2` | `60` | 难度页直入历练 | `eternity_and_instant`（永恒与瞬息）、`farewell_and_immolation`（告别与焚毁） |
+| 分类 ID             | 中文页签 | 副本数 | 单次精力 | 入口路由         | 副本规范 ID 列表                                                                                                                                      |
+| :------------------ | :------- | :----: | :------: | :--------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `daily_prep`        | 日常筹备 |  `3`   |   `30`   | 世界地图快速移动 | `combat_training`（实战锻炼）、`motive_analysis`（动机分析）、`fund_raising`（资金筹集）                                                              |
+| `potential_explore` | 潜质探索 |  `7`   |   `30`   | 世界地图快速移动 | `burn_experiment`、`condense_experiment`、`shock_experiment`、`gravity_experiment`、`radiation_experiment`、`purify_experiment`、`corrupt_experiment` |
+| `equipment_prep`    | 行装整顿 |  `6`   |   `30`   | 世界地图快速移动 | `wolf_king_hunt`、`inspector_control`、`rebel_unrest`、`rolling_stone_barrage`、`foreign_challenge`、`knights_duel`                                   |
+| `skill_accum`       | 手法积累 |  `6`   |   `30`   | 世界地图快速移动 | `hero_path`、`guardian_resilience`、`killer_obsession`、`oracle_of_the_dead`、`savior_aid`、`witness_verdict`                                         |
+| `major_case_review` | 重案回顾 |  `2`   |   `60`   | 难度页直入历练   | `eternity_and_instant`（永恒与瞬息）、`farewell_and_immolation`（告别与焚毁）                                                                         |
 
 新增副本只需向 `data/combat/` 对应分片追加条目并运行 `uv run python scripts/verify_repo.py schemas pipelines`，无需修改 Go 代码。
 
@@ -93,14 +93,14 @@ flowchart TD
 
 2026-12-20 实机完整跑通一局 `日常筹备 -> 资金筹集·四阶`（消耗 `30` 精力，双倍掉落获 `153,000` 盎司 + `300` 声望），确认以下 720p 实机机制与精确坐标（已同步至 [data/combat/](../../../data/combat/meta_and_categories.json) 与 [internal/c3/](../../../internal/c3/actuators.go)）：
 
-| 阶段 | 实机发现与精确坐标 (`1280×720`) |
-| :--- | :--- |
-| **传送落地 -> 沙漏交互** | 世界地图 `快速移动` `(1084, 658)` 后落地位于沙漏前方 2 步外；按 `W` `750ms` 并等待 `1.0s` 停稳后稳定触发 `[F] 开启历练` (`[706, 366, 57, 19]`)，按 `F` 打开阶数选择页 |
-| **阶数选择页** | 与周本共用布局，自动选中最高已解锁阶数；右下 `进入历练` 位于 `(1112, 658)`（点击后无缝进入有界战斗） |
-| **战斗中 HUD 与 QTE** | 左上目标 `击败所有敌人: x/10` (`[20, 155, 220, 50]`)、顶部倒计时 (`[585, 100, 120, 38]`)、右侧键位 `简化模式 / 锁定 / 化解 / 闪避` (`[1120, 310, 155, 145]`)；大招动画会短暂隐藏全 HUD；遇敌方慢动作 `[RMB] 化解` QTE 必须发送右键，已在 `internal/c3/combat.go` 内联处理 |
-| **战后大世界领奖信标** | 常规历练清怪后不直接弹结算窗，而是返回大世界并在场地生成白色 `∞` 领奖信标与书本图标（`reward_book_marker.png` 模板匹配 `0.87–0.93`）；需回头走近触发 `[F] 领取奖励` (`[692, 364, 68, 22]`)，约 5 分钟未领会超时恢复为沙漏且不扣精力 |
-| **领取奖励弹窗（1x / 2x）** | 标题 `领取奖励` (`[320, 180, 89, 27]`)，右上精力计数位于 `[1135, 20, 120, 36]`；支持 `x1 消耗30`（单选 `(875, 317)`）与 `x2 消耗60 获取2倍奖励`（单选 `(875, 407)`）；底部 `放弃奖励` `(524, 508)`、`领取奖励` `(754, 508)` |
-| **领奖后结算页** | 标题 `历练成功` (`[594, 145, 88, 29]`)；底部左键 `退出历练` `(470, 658)`、右键 `再来一次` `(808, 658)`（上方标注 `消耗：30`） |
+| 阶段                        | 实机发现与精确坐标 (`1280×720`)                                                                                                                                                                                                                                           |
+| :-------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **传送落地 -> 沙漏交互**    | 世界地图 `快速移动` `(1084, 658)` 后落地位于沙漏前方 2 步外；按 `W` `750ms` 并等待 `1.0s` 停稳后稳定触发 `[F] 开启历练` (`[706, 366, 57, 19]`)，按 `F` 打开阶数选择页                                                                                                     |
+| **阶数选择页**              | 与周本共用布局，自动选中最高已解锁阶数；右下 `进入历练` 位于 `(1112, 658)`（点击后无缝进入有界战斗）                                                                                                                                                                      |
+| **战斗中 HUD 与 QTE**       | 左上目标 `击败所有敌人: x/10` (`[20, 155, 220, 50]`)、顶部倒计时 (`[585, 100, 120, 38]`)、右侧键位 `简化模式 / 锁定 / 化解 / 闪避` (`[1120, 310, 155, 145]`)；大招动画会短暂隐藏全 HUD；遇敌方慢动作 `[RMB] 化解` QTE 必须发送右键，已在 `internal/c3/combat.go` 内联处理 |
+| **战后大世界领奖信标**      | 常规历练清怪后不直接弹结算窗，而是返回大世界并在场地生成白色 `∞` 领奖信标与书本图标（`reward_book_marker.png` 模板匹配 `0.87–0.93`）；需回头走近触发 `[F] 领取奖励` (`[692, 364, 68, 22]`)，约 5 分钟未领会超时恢复为沙漏且不扣精力                                       |
+| **领取奖励弹窗（1x / 2x）** | 标题 `领取奖励` (`[320, 180, 89, 27]`)，右上精力计数位于 `[1135, 20, 120, 36]`；支持 `x1 消耗30`（单选 `(875, 317)`）与 `x2 消耗60 获取2倍奖励`（单选 `(875, 407)`）；底部 `放弃奖励` `(524, 508)`、`领取奖励` `(754, 508)`                                               |
+| **领奖后结算页**            | 标题 `历练成功` (`[594, 145, 88, 29]`)；底部左键 `退出历练` `(470, 658)`、右键 `再来一次` `(808, 658)`（上方标注 `消耗：30`）                                                                                                                                             |
 
 ---
 
@@ -112,14 +112,14 @@ flowchart TD
 
 在游戏窗口失焦（`GetForegroundWindow() != hwnd`）且启用 `set_mouse_lock_follow(True)` 与 `set_background_managed_keys(...)` 的条件下实测 6 种 `Win32Controller` 输入后端：
 
-| 输入后端 | 切人 (`2`) | 普攻 (`LMB`) | 化解 (`RMB`) | 闪避 (`LShift`) | 移动 (`W`) | 相对视角 | 2D `ESC` 菜单 |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `PostMessageWithWindowPos` | 失败 | 失败 | 失败 | 失败 | 失败 | 失败 | — |
-| `SendMessageWithWindowPos` | 失败 | 失败 | 失败 | 失败 | 失败 | 失败 | — |
-| `PostMessageWithCursorPos` + `PostMessage` | 失败 | 失败 | 失败 | 失败 | — | 失败 | — |
-| `PostMessage` | 失败 | — | — | 失败 | 失败 | 失败 | — |
-| `AnchoredTouch` + `PostMessage` | 失败 | 失败 | 失败 | 失败 | — | 不支持 | — |
-| `SendMessageWithCursorPos` | 失败 | — | — | — | 失败 | — | **通过** (`diff=56.67`) |
+| 输入后端                                   | 切人 (`2`) | 普攻 (`LMB`) | 化解 (`RMB`) | 闪避 (`LShift`) | 移动 (`W`) | 相对视角 |      2D `ESC` 菜单      |
+| :----------------------------------------- | :--------: | :----------: | :----------: | :-------------: | :--------: | :------: | :---------------------: |
+| `PostMessageWithWindowPos`                 |    失败    |     失败     |     失败     |      失败       |    失败    |   失败   |            —            |
+| `SendMessageWithWindowPos`                 |    失败    |     失败     |     失败     |      失败       |    失败    |   失败   |            —            |
+| `PostMessageWithCursorPos` + `PostMessage` |    失败    |     失败     |     失败     |      失败       |     —      |   失败   |            —            |
+| `PostMessage`                              |    失败    |      —       |      —       |      失败       |    失败    |   失败   |            —            |
+| `AnchoredTouch` + `PostMessage`            |    失败    |     失败     |     失败     |      失败       |     —      |  不支持  |            —            |
+| `SendMessageWithCursorPos`                 |    失败    |      —       |      —       |        —        |    失败    |    —     | **通过** (`diff=56.67`) |
 
 结论与 `MaaEnd`（`Endfield`）一致：2D 界面（邮件、地产、待办、行令、活动、红藤秘弈、咖啡工坊、ESC 菜单）保持 `SendMessageWithCursorPos` 纯后台零抢焦点；UE5 3D 战斗与寻路必须经 `InputBus.foreground_lease()` 前台 `Seize` + `SendInput` 硬件扫描码（`VK_SHIFT -> VK_LSHIFT`, scan `0x2A`）驱动，并在退出与异常路径通过 `AttachThreadInput` 恢复原前台窗口且显式执行 `SetWindowPos(HWND_NOTOPMOST)` 防止窗口置顶残留。
 

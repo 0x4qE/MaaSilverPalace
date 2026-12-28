@@ -1,0 +1,21 @@
+{
+  "name": "maa-silver-palace",
+  "private": true,
+  "scripts": {
+    "format": "prettier --write \"assets/**/*.{json,jsonc}\"",
+    "format:check": "prettier --check \"assets/**/*.{json,jsonc}\"",
+    "check": "maa-tools check",
+    "check:schema": "uv run python tools/validate_schema.py",
+    "format:docs": "prettier --write \"**/*.md\"",
+    "format:docs:check": "prettier --check \"**/*.md\""
+  },
+  "devDependencies": {
+    "@nekosu/maa-tools": "^1.4.3",
+    "@nekosu/prettier-plugin-maafw-sort": "^1.3.0",
+    "prettier": "^3.8.3",
+    "prettier-plugin-multiline-arrays": "^4.1.4"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,0 +1,175 @@
+{
+  "task": [
+    {
+      "name": "TradePortBuy",
+      "label": "$task.TradePortBuy.label",
+      "entry": "SP_TradePortBuy",
+      "default_check": false,
+      "description": "$task.TradePortBuy.description",
+      "group": [
+        "daily"
+      ],
+      "resource": [
+        "CN",
+        "Global-EN"
+      ],
+      "controller": [
+        "Win32-Background",
+        "Win32-Front",
+        "Linux-Gamescope",
+        "Linux-ScreenCast",
+        "MacOS-Background",
+        "MacOS-Front"
+      ],
+      "option": [
+        "TradePort_Items",
+        "TradePort_MinSilverReserve"
+      ]
+    }
+  ],
+  "option": {
+    "TradePort_Items": {
+      "type": "select",
+      "label": "$option.TradePort_Items.label",
+      "description": "$option.TradePort_Items.description",
+      "cases": [
+        {
+          "name": "recommended",
+          "label": "$case.TradePort_Items.recommended.label",
+          "pipeline_override": {
+            "SP_TradePort_FindMat_Exp": {
+              "enabled": false
+            },
+            "SP_TradePort_Run": {
+              "attach": {
+                "items": [
+                  "reactor_crystals",
+                  "keys"
+                ]
+              }
+            },
+            "SP_TradePort_Tab_Gifts": {
+              "enabled": false
+            },
+            "SP_TradePort_Tab_Materials": {
+              "enabled": true
+            }
+          }
+        },
+        {
+          "name": "all_mats",
+          "label": "$case.TradePort_Items.all_mats.label",
+          "pipeline_override": {
+            "SP_TradePort_FindMat_Exp": {
+              "enabled": true
+            },
+            "SP_TradePort_Run": {
+              "attach": {
+                "items": [
+                  "reactor_crystals",
+                  "keys",
+                  "exp_books"
+                ]
+              }
+            },
+            "SP_TradePort_Tab_Gifts": {
+              "enabled": false
+            },
+            "SP_TradePort_Tab_Materials": {
+              "enabled": true
+            }
+          }
+        },
+        {
+          "name": "all_with_gifts",
+          "label": "$case.TradePort_Items.all_with_gifts.label",
+          "pipeline_override": {
+            "SP_TradePort_FindMat_Exp": {
+              "enabled": true
+            },
+            "SP_TradePort_Run": {
+              "attach": {
+                "items": [
+                  "reactor_crystals",
+                  "keys",
+                  "exp_books",
+                  "gifts"
+                ]
+              }
+            },
+            "SP_TradePort_Tab_Gifts": {
+              "enabled": true
+            },
+            "SP_TradePort_Tab_Materials": {
+              "enabled": true
+            }
+          }
+        },
+        {
+          "name": "gifts_only",
+          "label": "$case.TradePort_Items.gifts_only.label",
+          "pipeline_override": {
+            "SP_TradePort_FindMat_Exp": {
+              "enabled": false
+            },
+            "SP_TradePort_Run": {
+              "attach": {
+                "items": [
+                  "gifts"
+                ]
+              }
+            },
+            "SP_TradePort_Tab_Gifts": {
+              "enabled": true
+            },
+            "SP_TradePort_Tab_Materials": {
+              "enabled": false
+            }
+          }
+        }
+      ],
+      "default_case": "recommended"
+    },
+    "TradePort_MinSilverReserve": {
+      "type": "select",
+      "label": "$option.TradePort_MinSilverReserve.label",
+      "description": "$option.TradePort_MinSilverReserve.description",
+      "cases": [
+        {
+          "name": "0",
+          "label": "$case.TradePort_MinSilverReserve.0.label",
+          "pipeline_override": {
+            "SP_TradePort_Run": {
+              "attach": {
+                "min_silver_reserve": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "100000",
+          "label": "$case.TradePort_MinSilverReserve.100000.label",
+          "pipeline_override": {
+            "SP_TradePort_Run": {
+              "attach": {
+                "min_silver_reserve": 100000
+              }
+            }
+          }
+        },
+        {
+          "name": "250000",
+          "label": "$case.TradePort_MinSilverReserve.250000.label",
+          "pipeline_override": {
+            "SP_TradePort_Run": {
+              "attach": {
+                "min_silver_reserve": 250000
+              }
+            }
+          }
+        }
+      ],
+      "default_case": "100000"
+    }
+  }
+}

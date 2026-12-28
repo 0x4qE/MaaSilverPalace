@@ -1,0 +1,55 @@
+{
+  "task": [
+    {
+      "name": "ClaimMail",
+      "label": "$task.ClaimMail.label",
+      "entry": "SP_ClaimMail",
+      "default_check": true,
+      "description": "$task.ClaimMail.description",
+      "group": [
+        "daily"
+      ],
+      "resource": [
+        "CN",
+        "Global-EN"
+      ],
+      "controller": [
+        "Win32-Background",
+        "Win32-Front",
+        "Linux-Gamescope",
+        "Linux-ScreenCast",
+        "MacOS-Background",
+        "MacOS-Front"
+      ],
+      "pipeline_override": {
+        "SP_Mail_ClaimAll_Entry": {
+          "enabled": false
+        }
+      },
+      "option": [
+        "Mail_Actions"
+      ]
+    }
+  ],
+  "option": {
+    "Mail_Actions": {
+      "type": "checkbox",
+      "label": "$option.Mail_Actions.label",
+      "description": "$option.Mail_Actions.description",
+      "cases": [
+        {
+          "name": "claim_all",
+          "label": "$case.Mail_Actions.claim_all.label",
+          "pipeline_override": {
+            "SP_Mail_ClaimAll_Entry": {
+              "enabled": true
+            }
+          }
+        }
+      ],
+      "default_case": [
+        "claim_all"
+      ]
+    }
+  }
+}

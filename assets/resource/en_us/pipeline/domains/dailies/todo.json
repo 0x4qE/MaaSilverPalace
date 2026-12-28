@@ -3,8 +3,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "Function Wheel|Menu",
-        "roi": [1120, 665, 155, 45 ]
+        "roi": [
+          1120,
+          665,
+          155,
+          45
+        ],
+        "expected": "Function Wheel|Menu"
       }
     }
   },
@@ -12,8 +17,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "City Roam|Roam",
-        "roi": [140, 130, 800, 60 ]
+        "roi": [
+          140,
+          130,
+          800,
+          60
+        ],
+        "expected": "City Roam|Roam"
       }
     }
   },
@@ -21,8 +31,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "City Roam|Roam",
-        "roi": [55, 35, 130, 35 ]
+        "roi": [
+          55,
+          35,
+          130,
+          35
+        ],
+        "expected": "City Roam|Roam"
       }
     }
   },
@@ -30,8 +45,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "^Claim$",
-        "roi": [960, 195, 135, 390 ]
+        "roi": [
+          960,
+          195,
+          135,
+          390
+        ],
+        "expected": "^Claim$"
       }
     }
   }

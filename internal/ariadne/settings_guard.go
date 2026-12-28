@@ -84,10 +84,12 @@ type DropdownSettingSpec struct {
 type SettingsSnapshot struct {
 	HasMinimap     bool
 	WasNorthLocked bool
+	MinimapChanged bool
 	HasCombat      bool
 	WasSimplified  bool
 	AssistsWereOff map[string]bool
 	Captured       bool
+	CombatChanged  bool
 }
 
 // SettingsGuard traverses the 9-tab circular Settings ring to enforce and optionally restore
@@ -102,7 +104,7 @@ func NewSettingsGuard() (*SettingsGuard, error) {
 	return &SettingsGuard{layout: lay}, nil
 }
 
-func (sg *SettingsGuard) Apply(eng *vision.Engine, bus *platform.InputBus, lockNorth, simplified bool) (SettingsSnapshot, error) {
+func (sg *SettingsGuard) Apply(eng *vision.Engine, bus *platform.InputBus, lockNorth, simplified bool, combatMode ...string) (SettingsSnapshot, error) {
 	var snap SettingsSnapshot
 	sess := eng.Session()
 	poll := time.Duration(max(sess.Config().Input.PollIntervalMs, 1)) * time.Millisecond
@@ -120,32 +122,62 @@ func (sg *SettingsGuard) Apply(eng *vision.Engine, bus *platform.InputBus, lockN
 		snap.HasMinimap, snap.WasNorthLocked = isLocked || isView, isLocked
 		if snap.HasMinimap && !snap.WasNorthLocked {
 			sg.selectDropdown(sess, bus, ml.DropdownXY, ml.OptionNorthXY, ml.Anchor, tm.DropdownSettleMs)
+			snap.MinimapChanged = true
 		}
 	}
-	if simplified && sg.navigateToTab(eng, bus, sg.layout.CombatMode.TabIndex, poll) == nil {
+	manageCombat := simplified || len(combatMode) > 0
+	if manageCombat && sg.navigateToTab(eng, bus, sg.layout.CombatMode.TabIndex, poll) == nil {
 		img, _ := sess.Capture()
 		cm := sg.layout.CombatMode
 		_, _, isSimp := eng.MatchKeywords(img, contract.RectFromArray(cm.ValueROI), cm.Anchor, cm.Keywords["simplified"])
 		_, _, isClassic := eng.MatchKeywords(img, contract.RectFromArray(cm.ValueROI), cm.Anchor, cm.Keywords["classic"])
 		snap.HasCombat, snap.WasSimplified = isSimp || isClassic, isSimp
-		if snap.HasCombat && !snap.WasSimplified {
-			sg.selectDropdown(sess, bus, cm.DropdownXY, cm.OptionSimplifiedXY, cm.Anchor, tm.DropdownSettleMs)
+		if snap.HasCombat && snap.WasSimplified != simplified {
+			target := cm.OptionClassicXY
+			if simplified {
+				target = cm.OptionSimplifiedXY
+			}
+			sg.selectDropdown(sess, bus, cm.DropdownXY, target, cm.Anchor, tm.DropdownSettleMs)
+			snap.CombatChanged = true
 		}
-		snap.AssistsWereOff = sg.syncCombatAssists(eng, bus, nil, tm.DropdownSettleMs)
+		if simplified {
+			snap.AssistsWereOff = sg.syncCombatAssists(eng, bus, nil, tm.DropdownSettleMs)
+		}
 	}
 	snap.Captured = true
+	if sess != nil && sess.Paths().UserDataDir != "" {
+		store := platform.NewLocalStateStore(sess.Paths().UserDataDir)
+		_, _ = store.Update(func(st *platform.LocalState) error {
+			if snap.HasMinimap {
+				v := lockNorth
+				st.VerifiedSettings.NorthLocked = &v
+			}
+			if snap.HasCombat {
+				v := simplified
+				st.VerifiedSettings.SimplifiedCombat = &v
+			}
+			return nil
+		})
+	}
 	return snap, nil
 }
 
 func (sg *SettingsGuard) Restore(eng *vision.Engine, bus *platform.InputBus, snap SettingsSnapshot, lockNorth, simplified bool) {
-	needMinimap := lockNorth && snap.HasMinimap && !snap.WasNorthLocked
-	needCombat := simplified && ((snap.HasCombat && !snap.WasSimplified) || len(snap.AssistsWereOff) > 0)
+	needMinimap := lockNorth && snap.MinimapChanged && snap.HasMinimap && !snap.WasNorthLocked
+	needCombat := snap.CombatChanged || (simplified && len(snap.AssistsWereOff) > 0)
 	if !snap.Captured || (!needMinimap && !needCombat) {
 		return
 	}
 	sess := eng.Session()
 	poll := time.Duration(max(sess.Config().Input.PollIntervalMs, 1)) * time.Millisecond
+	var store *platform.LocalStateStore
+	if sess != nil && sess.Paths().UserDataDir != "" {
+		store = platform.NewLocalStateStore(sess.Paths().UserDataDir)
+	}
 	if sg.openSettings(eng, bus) != nil {
+		if store != nil {
+			_ = store.ClearVerifiedSettings()
+		}
 		return
 	}
 	tm := sg.layout.Timings
@@ -159,10 +191,27 @@ func (sg *SettingsGuard) Restore(eng *vision.Engine, bus *platform.InputBus, sna
 		if len(snap.AssistsWereOff) > 0 {
 			_ = sg.syncCombatAssists(eng, bus, snap.AssistsWereOff, tm.DropdownSettleMs)
 		}
-		if snap.HasCombat && !snap.WasSimplified {
+		if snap.CombatChanged {
 			cm := sg.layout.CombatMode
-			sg.selectDropdown(sess, bus, cm.DropdownXY, cm.OptionClassicXY, cm.Anchor, tm.DropdownSettleMs)
+			target := cm.OptionClassicXY
+			if snap.WasSimplified {
+				target = cm.OptionSimplifiedXY
+			}
+			sg.selectDropdown(sess, bus, cm.DropdownXY, target, cm.Anchor, tm.DropdownSettleMs)
 		}
+	}
+	if store != nil {
+		_, _ = store.Update(func(st *platform.LocalState) error {
+			if needMinimap {
+				v := snap.WasNorthLocked
+				st.VerifiedSettings.NorthLocked = &v
+			}
+			if needCombat && snap.CombatChanged {
+				v := snap.WasSimplified
+				st.VerifiedSettings.SimplifiedCombat = &v
+			}
+			return nil
+		})
 	}
 }
 

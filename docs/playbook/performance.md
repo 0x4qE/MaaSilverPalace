@@ -4,14 +4,14 @@
 
 ## 1. 视觉与推理算子延迟画像
 
-| 算子 / 模型 | 执行后端 | 典型耗时 (`1280×720`) | 适用场景与选型结论 |
-| :--- | :--- | ---: | :--- |
-| `Session.Capture` (`CacheImageInto`) | `purego` 原地复用缓冲 | `< 0.4 ms`（拷贝开销） | 复用单个 `*image.RGBA`（`3.69 MB`），消除 25 Hz 循环下 ~90 MB/s GC 抖动 |
-| `vision.ComputeFingerprint` (`32×18`) | 纯 Go 亮度降采样 | `< 0.15 ms` | 静止帧与过场黑屏（`blank_luma_max = 8.0`）快速去重门控 |
-| `vision.CorrelateHSV2D` (`18×8` 直方图) | 纯 Go 零分配直方图 | `< 0.8 ms` | 咖啡工坊订单槽配料色域匹配、小地图与技能槽状态门控 |
-| `vision.MatchTemplateNCC`（积分图 + 掩码） | 纯 Go 积分图 `TM_CCOEFF_NORMED` | `1.2 – 4.5 ms` | 咖啡工坊无 OCR 配料网格、悬赏线索准星、大世界菱形信标追踪 |
-| `ppocr_v6/small`（单局部 ROI） | MaaFramework ONNX (CPU) | `p50 ~70 ms` | 极小碎片 ROI 串行识别（免去 GPU 单次 ~215 ms 派发开销） |
-| `ppocr_v6/small`（全帧 / 合批多行 ROI） | MaaFramework ONNX (DirectML) | `p50 ~400 ms` (`4.4×` 于 CPU) | 红藤秘弈商店多槽词条、大面板多行文本合批识别 |
+| 算子 / 模型                                | 执行后端                        |         典型耗时 (`1280×720`) | 适用场景与选型结论                                                      |
+| :----------------------------------------- | :------------------------------ | ----------------------------: | :---------------------------------------------------------------------- |
+| `Session.Capture` (`CacheImageInto`)       | `purego` 原地复用缓冲           |        `< 0.4 ms`（拷贝开销） | 复用单个 `*image.RGBA`（`3.69 MB`），消除 25 Hz 循环下 ~90 MB/s GC 抖动 |
+| `vision.ComputeFingerprint` (`32×18`)      | 纯 Go 亮度降采样                |                   `< 0.15 ms` | 静止帧与过场黑屏（`blank_luma_max = 8.0`）快速去重门控                  |
+| `vision.CorrelateHSV2D` (`18×8` 直方图)    | 纯 Go 零分配直方图              |                    `< 0.8 ms` | 咖啡工坊订单槽配料色域匹配、小地图与技能槽状态门控                      |
+| `vision.MatchTemplateNCC`（积分图 + 掩码） | 纯 Go 积分图 `TM_CCOEFF_NORMED` |                `1.2 – 4.5 ms` | 咖啡工坊无 OCR 配料网格、悬赏线索准星、大世界菱形信标追踪               |
+| `ppocr_v6/small`（单局部 ROI）             | MaaFramework ONNX (CPU)         |                  `p50 ~70 ms` | 极小碎片 ROI 串行识别（免去 GPU 单次 ~215 ms 派发开销）                 |
+| `ppocr_v6/small`（全帧 / 合批多行 ROI）    | MaaFramework ONNX (DirectML)    | `p50 ~400 ms` (`4.4×` 于 CPU) | 红藤秘弈商店多槽词条、大面板多行文本合批识别                            |
 
 ## 2. 核心性能优化准则
 

@@ -133,6 +133,7 @@ type WorldMarkerHomingSkill struct {
 	unstuck    *UnstuckSkill
 	calibrator *MotionCalibrator
 	estimator  *MovementEstimator
+	nav        *FindNavigator
 	cfg        config.C3Config
 }
 
@@ -148,7 +149,9 @@ func NewWorldMarkerHomingSkill(eng *vision.Engine, act *Actuators, servo *Camera
 	return &WorldMarkerHomingSkill{
 		eng: eng, act: act, servo: servo,
 		unstuck: NewUnstuckSkill(act, cfg.Locomotion), calibrator: cal,
-		estimator: NewMovementEstimator(cal, cfg.Locomotion.StuckStreakLimit), cfg: cfg,
+		estimator: NewMovementEstimator(cal, cfg.Locomotion.StuckStreakLimit),
+		nav:       NewFindNavigator(cfg.Locomotion.StuckStreakLimit),
+		cfg:       cfg,
 	}
 }
 
@@ -161,6 +164,9 @@ func (h *WorldMarkerHomingSkill) SetActiveCharacter(charID string) {
 func (h *WorldMarkerHomingSkill) Run(sess *platform.Session, opts HomingOptions) (bool, error) {
 	h.unstuck.Reset()
 	h.estimator.Reset()
+	if h.nav != nil {
+		h.nav.Reset()
+	}
 	if h.servo != nil {
 		h.servo.ResetTracking()
 	}
@@ -227,6 +233,15 @@ func (h *WorldMarkerHomingSkill) Run(sess *platform.Session, opts HomingOptions)
 				continue
 			}
 			consecutiveMisses = 0
+			if h.nav != nil {
+				offBase := (float64(targetPt.X) - float64(frameW)*0.5) * 1280.0 / float64(max(frameW, 1))
+				_ = h.nav.Step(FindNavObservation{
+					TargetFound:      true,
+					OffsetBasePx:     offBase,
+					HasDistanceDelta: prevDistM >= 0 && distM >= 0,
+					DistanceDeltaM:   float64(prevDistM - distM),
+				})
+			}
 
 			if clampedOrbit {
 				// CLAMPED_ORBIT hard pitch zeroing (dy=0) + 150/120 deg behind-target hysteresis turn.

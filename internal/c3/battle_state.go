@@ -17,6 +17,7 @@ type BattleFrameContext struct {
 	Poll   time.Duration
 	InHUD  bool
 	QTE    QTEKind
+	Silver []platform.SilverCueEvent
 	Alert  BattleAlert
 	Radar  RadarReading
 }
@@ -30,6 +31,14 @@ func (ck *CombatKernel) observeBattleFrame(img *image.RGBA, vp viewportMapper, k
 		cue = ck.qteFn(img)
 	} else if ck.qte != nil {
 		cue = ck.qte.Detect(img)
+	}
+	var silverEvs []platform.SilverCueEvent
+	if len(st.pendingWakeCues) > 0 {
+		silverEvs = append(silverEvs, st.pendingWakeCues...)
+		st.pendingWakeCues = nil
+	}
+	if ck.silverCue != nil && ck.silverCue.Available() && inHUD {
+		silverEvs = append(silverEvs, ck.silverCue.ObserveFrame(img)...)
 	}
 	var alert BattleAlert
 	if ck.alerts != nil {
@@ -48,6 +57,7 @@ func (ck *CombatKernel) observeBattleFrame(img *image.RGBA, vp viewportMapper, k
 		Poll:   poll,
 		InHUD:  inHUD,
 		QTE:    cue,
+		Silver: silverEvs,
 		Alert:  alert,
 		Radar:  rd,
 	}
@@ -74,6 +84,38 @@ func (ck *CombatKernel) dispatchBattleState(sess *platform.Session, fc BattleFra
 }
 
 func (ck *CombatKernel) handleP0Defensive(sess *platform.Session, fc BattleFrameContext, kcfg CombatKernelConfig, diag *platform.DiagStream, st *combatTickState) (bool, string) {
+	// C++20 sp_native SilverCue (48kHz WASAPI + 320x180 cross-line causal fusion) arbitrated via SingleConsumerArbiter.
+	if len(fc.Silver) > 0 {
+		batch := make([]WarningEvent, 0, len(fc.Silver))
+		for _, ev := range fc.Silver {
+			src := WarningSourceSilverCueRed
+			if ev.Color == platform.SilverCueYellow {
+				src = WarningSourceSilverCueYellow
+			}
+			batch = append(batch, WarningEvent{
+				Source:    src,
+				Priority:  PriorityForWarningSource(src),
+				Timestamp: fc.Now,
+				Detail:    ev.Reason.String(),
+			})
+		}
+		if win, ok := ck.arbiter.ConsumeBatch(batch); ok {
+			if ck.executor != nil {
+				ck.executor.Preempt(win.Priority)
+			}
+			if win.Action == "parry" {
+				ck.emitDefensiveAction(sess, diag, fc, st, "silver_cue_parry", func() error {
+					return ck.callOr(ck.parryFn, func() error { return ck.act.TapParry(sess) })
+				})
+				return true, "silver_cue_parry"
+			}
+			ck.emitDefensiveAction(sess, diag, fc, st, "silver_cue_dodge", func() error {
+				return ck.callOr(ck.dodgeFn, func() error { return ck.act.TapDodge(sess) })
+			})
+			return true, "silver_cue_dodge"
+		}
+	}
+
 	switch fc.QTE {
 	case QTEParry:
 		ck.emitDefensiveAction(sess, diag, fc, st, "qte_parry", func() error {
@@ -161,6 +203,9 @@ func (ck *CombatKernel) handleP0Defensive(sess *platform.Session, fc BattleFrame
 func (ck *CombatKernel) emitDefensiveAction(sess *platform.Session, diag *platform.DiagStream, fc BattleFrameContext, st *combatTickState, kind string, exec func() error) {
 	span := platform.StartPerfSpan(diag, "combat.qte_latency")
 	span.AddCapture(fc.CapDur)
+	if ck.executor != nil {
+		ck.executor.Preempt(PriorityParry)
+	}
 	ck.stopAttackHold(sess, st)
 	ck.stopMoveHold(sess, st)
 	if ck.alerts != nil {

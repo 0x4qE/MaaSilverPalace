@@ -27,7 +27,7 @@ func NewPreflightTaskerSink(cfg config.Snapshot, paths platform.Paths, diag *pla
 	return &PreflightTaskerSink{cfg: cfg, paths: paths, diag: diag}
 }
 
-func (s *PreflightTaskerSink) OnTaskerTask(_ *maa.Tasker, event maa.EventStatus, detail maa.TaskerTaskDetail) {
+func (s *PreflightTaskerSink) OnTaskerTask(tasker *maa.Tasker, event maa.EventStatus, detail maa.TaskerTaskDetail) {
 	if detail.Entry == "MaaTaskerPostStop" {
 		s.clearSleepGuard()
 		return
@@ -87,6 +87,10 @@ func (s *PreflightTaskerSink) OnTaskerTask(_ *maa.Tasker, event maa.EventStatus,
 
 	case maa.EventStatusSucceeded, maa.EventStatusFailed:
 		s.clearSleepGuard()
+		if tasker != nil && tasker.Stopping() {
+			s.diag.Emit("host", "task_cancelled", map[string]any{"entry": detail.Entry, "task_id": detail.TaskID})
+			return
+		}
 		if event == maa.EventStatusFailed {
 			s.diag.Emit("host", "task_failed", map[string]any{"entry": detail.Entry, "task_id": detail.TaskID})
 		}
@@ -103,4 +107,23 @@ func (s *PreflightTaskerSink) clearSleepGuard() {
 	if rel != nil {
 		rel()
 	}
+}
+
+// FalseAction is a reusable CustomAction that emits an optional focus/diag reason and returns false.
+type FalseAction struct {
+	diag *platform.DiagStream
+}
+
+func (a *FalseAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
+	reason := ""
+	if arg != nil && arg.CustomActionParam != "" {
+		reason = arg.CustomActionParam
+	}
+	if ctx != nil && reason != "" {
+		platform.EmitFocus(ctx, reason)
+	}
+	if a.diag != nil {
+		a.diag.Emit("host", "false_action", map[string]any{"reason": reason})
+	}
+	return false
 }

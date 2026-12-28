@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Custom Recognition Schema",
+  "description": "Schema for custom recognitions in MaaSilverPalace pipeline",
+  "properties": {
+    "custom_recognition": {
+      "enum": [
+        "SGBoardReader",
+        "SGShopReader",
+        "SGStateClassifier",
+        "SP_Bounty_SelectNode",
+        "SP_Gifting_InspectSlot",
+        "SP_Gifting_MatchChar",
+        "SP_Hilbert_CheckQuota",
+        "SP_Stamina_CheckBudget",
+        "SP_TradePort_CheckBudget"
+      ]
+    },
+    "custom_recognition_param": {},
+    "roi": {},
+    "roi_offset": {}
+  },
+  "required": [
+    "custom_recognition"
+  ],
+  "additionalProperties": true
+}

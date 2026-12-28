@@ -1,0 +1,27 @@
+{
+  "task": [
+    {
+      "name": "ReturnMainWorld",
+      "label": "$task.ReturnMainWorld.label",
+      "entry": "Interface_Scene_MainWorld",
+      "default_check": false,
+      "description": "$task.ReturnMainWorld.description",
+      "group": [
+        "tools"
+      ],
+      "resource": [
+        "CN",
+        "Global-EN"
+      ],
+      "controller": [
+        "Win32-Background",
+        "Win32-Front",
+        "Linux-Gamescope",
+        "Linux-ScreenCast",
+        "MacOS-Background",
+        "MacOS-Front"
+      ]
+    }
+  ],
+  "option": {}
+}

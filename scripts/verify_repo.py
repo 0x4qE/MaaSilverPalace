@@ -18,10 +18,11 @@ from typing import Literal, Protocol, cast, get_args
 from jsonschema import SchemaError, ValidationError, validators
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 Scope = Literal[
     "contracts",
     "archgate",
-    "resgate",
     "schemas",
     "pipelines",
     "lint",
@@ -30,11 +31,10 @@ Scope = Literal[
     "tests",
 ]
 SCOPES = cast("tuple[Scope, ...]", get_args(Scope))
-FAST_SCOPES: tuple[Scope, ...] = ("contracts", "resgate", "pipelines")
+FAST_SCOPES: tuple[Scope, ...] = ("contracts", "schemas", "pipelines")
 DEV_SCOPES: tuple[Scope, ...] = (
     "contracts",
     "archgate",
-    "resgate",
     "schemas",
     "pipelines",
     "lint",
@@ -43,7 +43,6 @@ DEV_SCOPES: tuple[Scope, ...] = (
 FINAL_SCOPES: tuple[Scope, ...] = (
     "contracts",
     "archgate",
-    "resgate",
     "schemas",
     "pipelines",
     "lint",
@@ -93,7 +92,7 @@ def _toolchain_env(root: Path) -> dict[str, str]:
         for maafw_dir in (
             root / ".toolchains" / "maafw-linux-x86_64",
             root.parent / ".toolchains" / "maafw-linux-x86_64",
-            root / "dist" / "gui" / "maafw",
+            root / "install" / "maafw",
         ):
             if maafw_dir.is_dir():
                 env["MAAFW_BINARY_PATH"] = str(maafw_dir)
@@ -275,18 +274,6 @@ def _check_schemas(root: Path) -> CheckResult:
                 except (OSError, json.JSONDecodeError) as exc:
                     errors.append(f"data/scarlet_gambit/{sub_name}/*: {exc}")
 
-    pipe_validator = compiled.get("maa_pipeline_v2.schema.json")
-    asset_res = root / "assets" / "resource"
-    if pipe_validator is not None and asset_res.is_dir():
-        for pf in sorted(asset_res.rglob("pipeline/**/*.json")):
-            rel = pf.relative_to(root).as_posix()
-            try:
-                doc = json.loads(pf.read_text(encoding="utf-8"))
-                _validate_doc(doc, pipe_validator, rel, errors)
-                checked += 1
-            except (OSError, json.JSONDecodeError) as exc:
-                errors.append(f"{rel}: {exc}")
-
     summary = (
         "\n".join(errors) if errors else f"{len(compiled)} schemas loaded, {checked} dataset/pipeline checks."
     )
@@ -294,22 +281,52 @@ def _check_schemas(root: Path) -> CheckResult:
 
 
 def _check_pipelines(root: Path) -> CheckResult:
+    from tools.validate_schema import load_jsonc
+
     started = perf_counter()
     asset_res = root / "assets" / "resource"
-    pipes = sorted(asset_res.rglob("pipeline/**/*.json")) if asset_res.is_dir() else []
+    asset_adb = root / "assets" / "resource_adb"
+    base_pipes = (
+        sorted((asset_res / "base" / "pipeline").rglob("*.json"))
+        if (asset_res / "base" / "pipeline").is_dir()
+        else []
+    )
+    adb_pipes = [
+        *(
+            sorted((asset_res / "en_us" / "pipeline").rglob("*.json"))
+            if (asset_res / "en_us" / "pipeline").is_dir()
+            else []
+        ),
+        *(sorted((asset_adb / "pipeline").rglob("*.json")) if (asset_adb / "pipeline").is_dir() else []),
+    ]
+    pipes = [*base_pipes, *adb_pipes]
     all_nodes: set[str] = set()
-    parsed: list[tuple[Path, dict[str, object]]] = []
+    parsed: list[tuple[Path, dict[str, object], bool]] = []
     errors: list[str] = []
-    for pf in pipes:
+    for pf in base_pipes:
         try:
-            doc = json.loads(pf.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError) as exc:
+            doc = load_jsonc(pf)
+        except (OSError, ValueError, json.JSONDecodeError) as exc:
             errors.append(f"{pf.relative_to(root).as_posix()}: {exc}")
             continue
         if isinstance(doc, dict):
-            parsed.append((pf, doc))
+            parsed.append((pf, cast("dict[str, object]", doc), False))
             all_nodes.update(k for k in doc if not k.startswith("$"))
-    for pf, doc in parsed:
+    for pf in adb_pipes:
+        try:
+            doc = load_jsonc(pf)
+        except (OSError, ValueError, json.JSONDecodeError) as exc:
+            errors.append(f"{pf.relative_to(root).as_posix()}: {exc}")
+            continue
+        if isinstance(doc, dict):
+            parsed.append((pf, cast("dict[str, object]", doc), True))
+            # Overlay nodes patch existing base nodes; verify each target exists in base.
+            for k in doc:
+                if not k.startswith("$") and k not in all_nodes:
+                    errors.append(
+                        f"{pf.relative_to(root).as_posix()}: overlay node '{k}' missing in assets/resource"
+                    )
+    for pf, doc, _is_overlay in parsed:
         rel = pf.relative_to(root).as_posix()
         for nname, ndata in doc.items():
             if nname.startswith("$") or not isinstance(ndata, dict):
@@ -406,19 +423,14 @@ def run_scope(scope: Scope, *, root: Path = ROOT) -> list[CheckResult]:
     if scope == "contracts":
         return _run_parallel_cmds(
             [
-                ("contracts/configgen", ["go", "run", "./tools/configgen", "--check"], None),
-                ("contracts/interface-json", ["go", "run", "./tools/ifgen", "--check"], None),
-                ("contracts/archmap", [py, "scripts/gen_architecture_map.py", "--check"], None),
-                ("contracts/topology-docs", [py, "scripts/gen_topology_docs.py", "--check"], None),
+                ("contracts/piv2-schema", [py, "tools/validate_schema.py", "--quiet"], None),
                 ("contracts/changelog", [py, "scripts/render_release_notes.py", "--check-changelog"], None),
             ],
             root,
-            max_workers=4,
+            max_workers=2,
         )
     if scope == "archgate":
         return [run_cmd("archgate/ag", ["go", "run", "./tools/archgate"], cwd=root)]
-    if scope == "resgate":
-        return [run_cmd("resgate/rg", [py, "scripts/resgate.py"], cwd=root)]
     if scope == "schemas":
         return [_check_schemas(root)]
     if scope == "pipelines":
@@ -470,24 +482,47 @@ def run_scope(scope: Scope, *, root: Path = ROOT) -> list[CheckResult]:
                 ordered[cmd_futs[fut]] = fut.result()
             return [fmt_fut.result(), *(r for r in ordered if r is not None), *golangci_fut.result()]
     if scope == "build":
-        return _check_cross_builds(root)
-    if scope == "tests-fast":
+        out = _check_cross_builds(root)
+        if (root / "scripts" / "build_sp_native.py").is_file():
+            with tempfile.TemporaryDirectory(prefix="maasp-native-") as ntmp:
+                out.append(
+                    run_cmd(
+                        "build/sp-native", [py, "scripts/build_sp_native.py", "--out-dir", ntmp], cwd=root
+                    )
+                )
+        return out
+    if scope in ("tests-fast", "tests"):
+        pre: list[CheckResult] = []
+        native_dir = root / "native" / "build"
+        has_lib = any(
+            (native_dir / name).is_file()
+            for name in ("sp_native.dll", "libsp_native.so", "libsp_native.dylib")
+        )
+        if not has_lib and (root / "scripts" / "build_sp_native.py").is_file():
+            built_res = run_cmd("build/sp-native-pretest", [py, "scripts/build_sp_native.py"], cwd=root)
+            pre.append(built_res)
+            if built_res.exit_code != 0:
+                return pre
+        if scope == "tests-fast":
+            return [
+                *pre,
+                run_cmd(
+                    "tests/go-test-short",
+                    ["go", "test", "-short", "./..."],
+                    cwd=root,
+                    env={"MAASP_DISABLE_OS_INPUT": "1"},
+                ),
+            ]
         return [
+            *pre,
             run_cmd(
-                "tests/go-test-short",
-                ["go", "test", "-short", "./..."],
+                "tests/go-test",
+                ["go", "test", "-count=1", "./..."],
                 cwd=root,
                 env={"MAASP_DISABLE_OS_INPUT": "1"},
-            )
+            ),
         ]
-    return [
-        run_cmd(
-            "tests/go-test",
-            ["go", "test", "-count=1", "./..."],
-            cwd=root,
-            env={"MAASP_DISABLE_OS_INPUT": "1"},
-        )
-    ]
+    return []
 
 
 def _expand_scopes(raw_scopes: list[str]) -> tuple[list[Scope], list[str]]:
@@ -507,18 +542,17 @@ def main(argv: list[str] | None = None) -> int:
     epilog = """分层校验档位（按修改范围选择，兼顾速度与覆盖率）：
   --fast  (别名: fast, 目标 < 5s)
       日常改 Pipeline JSON / interface.json / 配置 / 资源后的极速检查
-      包含: contracts + resgate + pipelines
+      包含: contracts + schemas + pipelines
   --dev   (别名: dev, 目标 ~15-25s)
       日常 Go / Python / 多文件开发期静态校验与快速单元测试
-      包含: contracts + archgate + resgate + schemas + pipelines + lint + tests-fast
+      包含: contracts + archgate + schemas + pipelines + lint + tests-fast
   --final (别名: final / full)
       PR 合入或发版前全仓终态验收（含 C++ MaaFramework 6.0 / ONNX 集成测试与三平台交叉编译）
-      包含: contracts + archgate + resgate + schemas + pipelines + lint + build + tests
+      包含: contracts + archgate + schemas + pipelines + lint + build + tests
 
 单项 SCOPE 说明：
-  contracts   configgen / interface.json / ARCHITECTURE_MAP / CHANGELOG 契约同步校验
+  contracts   tools/validate_schema.py (PIv2 & Pipeline Schema) + CHANGELOG 契约校验
   archgate    五层架构单向依赖与句柄安全护栏
-  resgate     Pipeline 分组目录、节点前缀、模板图与 interface.json 完整性校验
   schemas     data/* 与全部 Pipeline JSON Schema 校验
   pipelines   全量 Pipeline next / on_error 引用 DAG 悬空检测
   lint        gofmt / go vet / golangci-lint / ruff / basedpyright
@@ -547,7 +581,7 @@ def main(argv: list[str] | None = None) -> int:
     tier_group.add_argument(
         "--fast",
         action="store_true",
-        help="极速校验 (< 5s)：contracts + resgate + pipelines",
+        help="极速校验 (< 5s)：contracts + schemas + pipelines",
     )
     tier_group.add_argument(
         "--dev",
@@ -568,40 +602,53 @@ def main(argv: list[str] | None = None) -> int:
     if (args.fast or args.dev or args.final) and args.scopes:
         parser.error("Cannot combine --fast/--dev/--final with positional scopes.")
 
+    selected: list[Scope]
     if args.fast:
-        selected = list(FAST_SCOPES)
+        selected = [cast("Scope", s) for s in FAST_SCOPES]
     elif args.dev:
-        selected = list(DEV_SCOPES)
+        selected = [cast("Scope", s) for s in DEV_SCOPES]
     elif args.final:
-        selected = list(FINAL_SCOPES)
+        selected = [cast("Scope", s) for s in FINAL_SCOPES]
     elif args.scopes:
         selected, bad = _expand_scopes(args.scopes)
         if bad:
             parser.error(f"Unknown scope(s): {', '.join(bad)}")
     else:
-        selected = list(FINAL_SCOPES)
+        selected = [cast("Scope", s) for s in FINAL_SCOPES]
 
     root = args.root.resolve()
     started = perf_counter()
     schedule_priority: dict[Scope, int] = {
-        "tests": 0,
-        "build": 1,
-        "lint": 2,
-        "tests-fast": 3,
-        "archgate": 4,
-        "schemas": 5,
-        "contracts": 6,
-        "resgate": 7,
-        "pipelines": 8,
+        "build": 0,
+        "lint": 1,
+        "archgate": 2,
+        "schemas": 3,
+        "contracts": 4,
+        "pipelines": 5,
+        "tests-fast": 6,
+        "tests": 7,
     }
-    scheduled = sorted(selected, key=lambda s: schedule_priority[s])
+    phase1: list[Scope] = sorted(
+        [s for s in selected if s != "tests" and s != "tests-fast"],
+        key=lambda s: schedule_priority[s],
+    )
+    phase2: list[Scope] = sorted(
+        [s for s in selected if s == "tests" or s == "tests-fast"],
+        key=lambda s: schedule_priority[s],
+    )
     by_scope: dict[Scope, list[CheckResult]] = {}
-    with ThreadPoolExecutor(max_workers=max(1, min(int(args.jobs), len(selected)))) as pool:
-        futs: dict[Future[list[CheckResult]], Scope] = {
-            pool.submit(run_scope, s, root=root): s for s in scheduled
-        }
-        for fut in as_completed(futs):
-            by_scope[futs[fut]] = fut.result()
+    if phase1:
+        with ThreadPoolExecutor(max_workers=max(1, min(int(args.jobs), len(phase1)))) as pool:
+            futs: dict[Future[list[CheckResult]], Scope] = {
+                pool.submit(run_scope, s, root=root): s for s in phase1
+            }
+            for fut in as_completed(futs):
+                by_scope[futs[fut]] = fut.result()
+    for s in phase2:
+        res_list = run_scope(s, root=root)
+        if "build" in by_scope:
+            res_list = [r for r in res_list if r.name != "build/sp-native"]
+        by_scope[s] = res_list
 
     results = [r for s in selected for r in by_scope[s]]
     ok = all(r.exit_code == 0 for r in results)

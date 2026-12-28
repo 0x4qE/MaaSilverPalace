@@ -9,8 +9,13 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "(?i)Coffeehouse|(?i)Coffee\\s*Workshop",
-                "roi": [45, 15, 140, 50 ]
+                "roi": [
+                  45,
+                  15,
+                  140,
+                  50
+                ],
+                "expected": "(?i)Coffeehouse|(?i)Coffee\\s*Workshop"
               }
             }
           },
@@ -19,8 +24,13 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "(?i)Start\\s*Brewing|(?i)Start",
-                "roi": [1000, 585, 220, 70 ]
+                "roi": [
+                  1000,
+                  585,
+                  220,
+                  70
+                ],
+                "expected": "(?i)Start\\s*Brewing|(?i)Start"
               }
             }
           }
@@ -38,8 +48,13 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "Peak Business",
-                "roi": [800, 120, 240, 80 ]
+                "roi": [
+                  800,
+                  120,
+                  240,
+                  80
+                ],
+                "expected": "Peak Business"
               }
             }
           },
@@ -48,8 +63,13 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "Clear Classic Mode",
-                "roi": [980, 595, 220, 60 ]
+                "roi": [
+                  980,
+                  595,
+                  220,
+                  60
+                ],
+                "expected": "Clear Classic Mode"
               }
             }
           }
@@ -61,8 +81,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Daily\\s*Business",
-        "roi": [50, 55, 130, 50 ]
+        "roi": [
+          50,
+          55,
+          130,
+          50
+        ],
+        "expected": "(?i)Daily\\s*Business"
       }
     }
   },
@@ -70,8 +95,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Peak\\s*Business",
-        "roi": [210, 55, 130, 50 ]
+        "roi": [
+          210,
+          55,
+          130,
+          50
+        ],
+        "expected": "(?i)Peak\\s*Business"
       }
     }
   },
@@ -79,8 +109,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Beginner.?s\\s*Guide",
-        "roi": [35, 128, 195, 65 ]
+        "roi": [
+          35,
+          128,
+          195,
+          65
+        ],
+        "expected": "(?i)Beginner.?s\\s*Guide"
       }
     }
   },
@@ -88,8 +123,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "Small|Medium|Large",
-        "roi": [35, 198, 210, 65 ]
+        "roi": [
+          35,
+          198,
+          210,
+          65
+        ],
+        "expected": "Small|Medium|Large"
       }
     }
   },
@@ -97,8 +137,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "Milk and Coffee",
-        "roi": [35, 268, 195, 65 ]
+        "roi": [
+          35,
+          268,
+          195,
+          65
+        ],
+        "expected": "Milk and Coffee"
       }
     }
   },
@@ -106,8 +151,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "Sweetness in Bitterness",
-        "roi": [35, 340, 195, 65 ]
+        "roi": [
+          35,
+          340,
+          195,
+          65
+        ],
+        "expected": "Sweetness in Bitterness"
       }
     }
   },
@@ -115,8 +165,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "Bold New Attempt",
-        "roi": [35, 412, 195, 65 ]
+        "roi": [
+          35,
+          412,
+          195,
+          65
+        ],
+        "expected": "Bold New Attempt"
       }
     }
   },
@@ -124,8 +179,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "A Little Challenge",
-        "roi": [35, 484, 210, 65 ]
+        "roi": [
+          35,
+          484,
+          210,
+          65
+        ],
+        "expected": "A Little Challenge"
       }
     }
   },
@@ -133,8 +193,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "Theory and Practice",
-        "roi": [35, 555, 195, 65 ]
+        "roi": [
+          35,
+          555,
+          195,
+          65
+        ],
+        "expected": "Theory and Practice"
       }
     }
   },
@@ -142,8 +207,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "Start Brewing|Start",
-        "roi": [1000, 585, 220, 70 ]
+        "roi": [
+          1000,
+          585,
+          220,
+          70
+        ],
+        "expected": "Start Brewing|Start"
       }
     }
   }

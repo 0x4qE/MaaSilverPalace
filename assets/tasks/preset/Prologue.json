@@ -1,0 +1,32 @@
+{
+  "option": {},
+  "preset": [
+    {
+      "name": "Prologue",
+      "label": "$preset.Prologue.label",
+      "description": "$preset.Prologue.description",
+      "task": [
+        {
+          "name": "StartGame",
+          "enabled": true,
+          "option": {
+            "StartGame_LaunchMode": "attach_existing"
+          }
+        },
+        {
+          "name": "PrologueAssist",
+          "enabled": true,
+          "option": {
+            "Prologue_Features": [
+              "interact",
+              "combat"
+            ],
+            "Prologue_StoryTutorial": [
+              "tutorial"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

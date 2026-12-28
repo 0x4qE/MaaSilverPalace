@@ -15,8 +15,8 @@
 3. **双端统一挂载（`internal/host/runtime.go`）**：
    - 在 `Runtime.buildComponentRegistry` 中注册动作/识别器名，同时服务于 `Resource`（CLI / 集成测试直连路径）与 `AgentServer`（MXU IPC 路径），保证 GUI 与 CLI 100% 同构。
 4. **声明管线与界面目录**：
-   - 在 `assets/resource/base/pipeline/domains/<newdomain>/` 添加管线，并在 `scripts/resgate.py` 登记节点前缀归属（`RG-02`）。
-   - 在 `assets/interface.json` 与 `assets/locales/interface/{zh_cn,en_us}.json` 补充任务项与多语言标签，运行 `go run ./tools/ifgen` 规范化输出。
+   - 在 `assets/resource/base/pipeline/domains/<newdomain>/` 添加管线，并在 `tools/validate_schema.py` 登记节点前缀归属（`RG-02`）。
+   - 在 `assets/interface.json` 与 `assets/locales/interface/{zh_cn,en_us}.json` 补充任务项与多语言标签，运行 `go run ./tools/validate_schema.py` 规范化输出。
 
 ## 配方 2：配置可选语系覆盖层（`base + zh_cn / en_us`）
 
@@ -39,4 +39,4 @@ MaaFramework 按 `resource[*].path` 顺序叠加目录（如 `["{PROJECT_DIR}/re
 ## 配方 4：联调 `MaaDebugger` 与 `MaaSupport`
 
 - **VS Code `nekosu.maa-support`**：提供管线节点 `Ctrl+Click` 跳转、重命名与 `1280×720` ROI 框选截图工具。
-- **本地验收**：每次提交前运行 `uv run python scripts/verify_repo.py --final`，一次性完成 `configgen`、`ifgen`、`archmap`、`archgate (AG-01..04, AG-06)`、`resgate (RG-01..04)`、JSON Schema、Pipeline DAG 校验、双平台 `golangci-lint`、三系统交叉编译与 Go/C++ 集成测试。
+- **本地验收**：每次提交前运行 `uv run python scripts/verify_repo.py --final`，一次性完成 `internal/config`、`validate_schema.py`、`archmap`、`archgate (AG-01..04, AG-06)`、`validate_schema (RG-01..04)`、JSON Schema、Pipeline DAG 校验、双平台 `golangci-lint`、三系统交叉编译与 Go/C++ 集成测试。

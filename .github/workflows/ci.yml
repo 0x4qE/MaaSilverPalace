@@ -65,6 +65,9 @@ jobs:
           cp -a /tmp/maafw-dl/extracted/bin/* .toolchains/maafw-linux-x86_64/
           rm -rf /tmp/maafw-dl
 
+      - name: Build sp_native C++20 shared library
+        run: python3 scripts/build_sp_native.py
+
       - name: Run Go unit & live C++ pipeline regression suite
         env:
           CGO_ENABLED: "0"
@@ -73,7 +76,7 @@ jobs:
         run: go test -v -count=1 ./...
 
   governance-advisory:
-    name: Guardrails Advisory (Archgate & Resgate)
+    name: Guardrails Advisory (Archgate & Schemas)
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
@@ -94,7 +97,7 @@ jobs:
       - name: Check lightweight architecture and resource guardrails (advisory)
         run: |
           set +e
-          uv run python scripts/verify_repo.py archgate resgate
+          uv run python scripts/verify_repo.py archgate schemas pipelines
           status=$?
           {
             echo "### Guardrails Advisory (Non-blocking)"

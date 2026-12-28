@@ -10,21 +10,18 @@ import (
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/contract"
 )
 
-// Viewport maps 1280x720 reference coordinates onto arbitrary aspect-ratio game frames
-// and enforces the top-right stamina '+' recharge redline guard.
+// Viewport maps 1280x720 reference coordinates onto arbitrary aspect-ratio game frames.
+// Blanket top-right pixel bans have been removed in favor of semantic payment/gacha OCR checks
+// (DetectSafetyRedlineText / AssertTextSafe) so Prologue skip, close, and home buttons work naturally.
 type Viewport struct {
-	RefW          int
-	RefH          int
-	GuardRightRef int
-	GuardTopRef   int
+	RefW int
+	RefH int
 }
 
 func NewViewport(cfg config.ViewportConfig) Viewport {
 	return Viewport{
-		RefW:          max(cfg.ReferenceWidth, 1),
-		RefH:          max(cfg.ReferenceHeight, 1),
-		GuardRightRef: cfg.StaminaPlusGuardRightPx,
-		GuardTopRef:   cfg.StaminaPlusGuardTopPx,
+		RefW: max(cfg.ReferenceWidth, 1),
+		RefH: max(cfg.ReferenceHeight, 1),
 	}
 }
 
@@ -79,46 +76,9 @@ func (v Viewport) MapRect(rc contract.Rect, actualW, actualH int, anchor contrac
 	return contract.Rect{X: tl.X, Y: tl.Y, W: w, H: h}
 }
 
-// RedlineZone returns the forbidden top-right stamina '+' bounding rectangle in actual frame pixels.
-func (v Viewport) RedlineZone(actualW, actualH int) contract.Rect {
-	if actualW <= 0 {
-		actualW = v.RefW
-	}
-	if actualH <= 0 {
-		actualH = v.RefH
-	}
-	scaleY := v.ScaleY(actualH)
-	guardW := int(math.Round(float64(v.GuardRightRef) * scaleY))
-	guardH := int(math.Round(float64(v.GuardTopRef) * scaleY))
-	return contract.Rect{
-		X: max(actualW-guardW, 0),
-		Y: 0,
-		W: guardW,
-		H: guardH,
-	}
-}
-
-// AssertClickSafe fails closed with ErrSafetyRedlineBlocked (exit code 4) if (x, y) enters
-// the top-right stamina '+' recharge zone without explicit allowRedline authorization.
-func (v Viewport) AssertClickSafe(x, y, actualW, actualH int, allowRedline bool) error {
-	if allowRedline {
-		return nil
-	}
-	if actualW <= 0 {
-		actualW = v.RefW
-	}
-	if actualH <= 0 {
-		actualH = v.RefH
-	}
-	scaleY := v.ScaleY(actualH)
-	minForbiddenX := actualW - int(math.Round(float64(v.GuardRightRef)*scaleY))
-	maxForbiddenY := int(math.Round(float64(v.GuardTopRef) * scaleY))
-	if x >= minForbiddenX && y <= maxForbiddenY {
-		return contract.NewFault(
-			contract.ErrSafetyRedlineBlocked,
-			fmt.Sprintf("click (%d, %d) blocked by top-right stamina '+' redline [x>=%d, y<=%d]", x, y, minForbiddenX, maxForbiddenY),
-		)
-	}
+// AssertClickSafe is retained for caller compatibility; blanket top-right pixel bans are removed.
+// Safety is enforced semantically via DetectSafetyRedlineText / AssertTextSafe.
+func (v Viewport) AssertClickSafe(_, _, _, _ int, _ bool) error {
 	return nil
 }
 
@@ -132,13 +92,12 @@ func clampInt(v, lo, hi int) int {
 	return v
 }
 
-// SafetyRedlineCategory 表示「不付费，不抽卡」唯一安全红线的拦截类别。
+// SafetyRedlineCategory 表示「不付费，不抽卡」安全红线的语义拦截类别。
 type SafetyRedlineCategory string
 
 const (
-	RedlineTopRightPlus SafetyRedlineCategory = "top_right_plus"
-	RedlinePayment      SafetyRedlineCategory = "payment"
-	RedlineGacha        SafetyRedlineCategory = "gacha"
+	RedlinePayment SafetyRedlineCategory = "payment"
+	RedlineGacha   SafetyRedlineCategory = "gacha"
 )
 
 type SafetyRedlineMatch struct {
@@ -146,8 +105,19 @@ type SafetyRedlineMatch struct {
 	Keyword  string
 }
 
-// fallbackCurrencySymbols 仅作为数据文件缺失时的最小安全兜底；完整多语系词表由 data/locales/terms.json 维护。
-var fallbackCurrencySymbols = []string{"¥", "￥", "$"}
+var coreGachaKeywords = []string{
+	"破幕1次",
+	"破幕10次",
+}
+
+var corePaymentKeywords = []string{
+	"哲人石",
+	"哲石炼取",
+	"礼包中心",
+	"¥",
+	"￥",
+	"$",
+}
 
 func normalizeRedlineText(s string) string {
 	var b strings.Builder
@@ -161,23 +131,35 @@ func normalizeRedlineText(s string) string {
 	return b.String()
 }
 
-// DetectSafetyRedlineText 检查界面 OCR 文本是否命中 data/locales/terms.json 声明的付费或抽卡红线词。
-// 常规银币兑换与背包道具补充不会误判为付费红线。
+// DetectSafetyRedlineText checks OCR text strictly against payment/gacha keywords
+// (core built-in keywords plus data/locales/terms.json when loaded).
 func DetectSafetyRedlineText(text string, allowMonthlyCardClaim bool) (SafetyRedlineMatch, bool) {
 	norm := normalizeRedlineText(text)
 	if norm == "" {
 		return SafetyRedlineMatch{}, false
+	}
+	for _, kw := range coreGachaKeywords {
+		if nk := normalizeRedlineText(kw); nk != "" && strings.Contains(norm, nk) {
+			return SafetyRedlineMatch{Category: RedlineGacha, Keyword: kw}, true
+		}
 	}
 	for _, kw := range AllLocaleTerms("safety.gacha") {
 		if nk := normalizeRedlineText(kw); nk != "" && strings.Contains(norm, nk) {
 			return SafetyRedlineMatch{Category: RedlineGacha, Keyword: kw}, true
 		}
 	}
-	paymentKWs := AllLocaleTerms("safety.payment")
-	if len(paymentKWs) == 0 {
-		paymentKWs = fallbackCurrencySymbols
+	for _, kw := range corePaymentKeywords {
+		if kw == "¥" || kw == "￥" || kw == "$" {
+			if strings.Contains(text, kw) {
+				return SafetyRedlineMatch{Category: RedlinePayment, Keyword: kw}, true
+			}
+			continue
+		}
+		if nk := normalizeRedlineText(kw); nk != "" && strings.Contains(norm, nk) {
+			return SafetyRedlineMatch{Category: RedlinePayment, Keyword: kw}, true
+		}
 	}
-	for _, kw := range paymentKWs {
+	for _, kw := range AllLocaleTerms("safety.payment") {
 		if nk := normalizeRedlineText(kw); nk != "" && strings.Contains(norm, nk) {
 			return SafetyRedlineMatch{Category: RedlinePayment, Keyword: kw}, true
 		}

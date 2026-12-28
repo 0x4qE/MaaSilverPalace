@@ -1,6 +1,6 @@
 {
   "SP_Goto_ScarletGambit": {
-    "doc": "HSM 子树挂载边：近处可交互优先（已在大厅 / 牌桌前 [F] / 近距走近），远端再走 SP_AriadneGoto 导航至 sp://minigame/scarlet_gambit 与城中动向兜底链",
+    "desc": "HSM 子树挂载边：近处可交互优先（已在大厅 / 牌桌前 [F] / 近距走近），远端再走 SP_AriadneGoto 导航至 sp://minigame/scarlet_gambit 与城中动向兜底链",
     "recognition": {
       "type": "DirectHit"
     },
@@ -28,7 +28,7 @@
     }
   },
   "SP_SG_LobbyReached": {
-    "doc": "已抵达 /minigames/scarlet-gambit/lobby（可在联合任务中通过 pipeline_override 将 next 指向 SG_Init）",
+    "desc": "已抵达 /minigames/scarlet-gambit/lobby（可在联合任务中通过 pipeline_override 将 next 指向 SG_Init）",
     "recognition": {
       "type": "And",
       "param": {
@@ -38,8 +38,13 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "红藤秘弈",
-                "roi": [45, 15, 180, 55]
+                "roi": [
+                  45,
+                  15,
+                  180,
+                  55
+                ],
+                "expected": "红藤秘弈"
               }
             }
           },
@@ -48,8 +53,13 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "挑战|已通关|红藤漫游",
-                "roi": [50, 540, 1210, 160]
+                "roi": [
+                  50,
+                  540,
+                  1210,
+                  160
+                ],
+                "expected": "挑战|已通关|红藤漫游"
               }
             }
           }
@@ -65,10 +75,8 @@
     }
   },
   "SP_SG_InteractPrompt": {
-    "doc": "位于红藤牌桌前识别大世界 HUD + [F] 红藤秘弈，按 F (vk=70) 进入大厅（And 防止 2D 菜单误触发）",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 600,
+    "desc": "位于红藤牌桌前识别大世界 HUD + [F] 红藤秘弈，按 F (vk=70) 进入大厅（And 防止 2D 菜单误触发）",
+    "max_hit": 3,
     "recognition": {
       "type": "And",
       "param": {
@@ -78,8 +86,13 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "功能轮盘",
-                "roi": [1120, 665, 155, 45]
+                "roi": [
+                  1120,
+                  665,
+                  155,
+                  45
+                ],
+                "expected": "功能轮盘"
               }
             }
           },
@@ -88,22 +101,29 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "红藤秘弈",
-                "roi": [580, 320, 260, 90]
+                "roi": [
+                  580,
+                  320,
+                  260,
+                  90
+                ],
+                "expected": "红藤秘弈"
               }
             }
           }
         ]
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "ClickKey",
       "param": {
         "key": 70
       }
     },
-    "max_hit": 3,
+    "post_delay": 600,
     "timeout": 15000,
+    "rate_limit": 0,
     "next": [
       "SP_SG_LobbyReached",
       "[JumpBack]SP_StartGame_WaitLoading",
@@ -114,10 +134,8 @@
     ]
   },
   "SP_SG_WalkToTable": {
-    "doc": "位于大世界靠近红藤牌桌时识别大世界 HUD + 3D 悬浮标识「红藤秘弈」，直走 W (600ms) 逼近 [F] 交互范围",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 150,
+    "desc": "位于大世界靠近红藤牌桌时识别大世界 HUD + 3D 悬浮标识「红藤秘弈」，直走 W (600ms) 逼近 [F] 交互范围",
+    "max_hit": 6,
     "recognition": {
       "type": "And",
       "param": {
@@ -127,8 +145,13 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "功能轮盘",
-                "roi": [1120, 665, 155, 45]
+                "roi": [
+                  1120,
+                  665,
+                  155,
+                  45
+                ],
+                "expected": "功能轮盘"
               }
             }
           },
@@ -137,23 +160,30 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "红藤秘弈",
-                "roi": [360, 70, 560, 260]
+                "roi": [
+                  360,
+                  70,
+                  560,
+                  260
+                ],
+                "expected": "红藤秘弈"
               }
             }
           }
         ]
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "LongPressKey",
       "param": {
-        "key": 87,
-        "duration": 600
+        "duration": 600,
+        "key": 87
       }
     },
-    "max_hit": 6,
+    "post_delay": 150,
     "timeout": 10000,
+    "rate_limit": 0,
     "next": [
       "SP_SG_InteractPrompt",
       "SP_SG_WalkToTable"
@@ -166,21 +196,26 @@
     }
   },
   "SP_SG_PostTeleportWaitWorld": {
-    "doc": "仅在快速移动传送落地后确认大世界 HUD 就绪，随后检查交互提示或直走逼近牌桌",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 0,
+    "desc": "仅在快速移动传送落地后确认大世界 HUD 就绪，随后检查交互提示或直走逼近牌桌",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "功能轮盘",
-        "roi": [1120, 665, 155, 45]
+        "roi": [
+          1120,
+          665,
+          155,
+          45
+        ],
+        "expected": "功能轮盘"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "DoNothing"
     },
+    "post_delay": 0,
     "timeout": 15000,
+    "rate_limit": 0,
     "next": [
       "SP_SG_InteractPrompt",
       "SP_SG_WalkToTable",
@@ -188,26 +223,31 @@
     ]
   },
   "SP_SG_PostTeleportWalk": {
-    "doc": "传送落地后若悬浮标识短暂消失，在牌桌正对通道内按住 W 直走 580ms 逼近 [F] 红藤秘弈（仅限传送链后调用；步长与次数待实机校准）",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 120,
+    "desc": "传送落地后若悬浮标识短暂消失，在牌桌正对通道内按住 W 直走 580ms 逼近 [F] 红藤秘弈（仅限传送链后调用；步长与次数待实机校准）",
+    "max_hit": 6,
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "功能轮盘",
-        "roi": [1120, 665, 155, 45]
+        "roi": [
+          1120,
+          665,
+          155,
+          45
+        ],
+        "expected": "功能轮盘"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "LongPressKey",
       "param": {
-        "key": 87,
-        "duration": 580
+        "duration": 580,
+        "key": 87
       }
     },
-    "max_hit": 6,
+    "post_delay": 120,
     "timeout": 10000,
+    "rate_limit": 0,
     "next": [
       "SP_SG_InteractPrompt",
       "SP_SG_WalkToTable",
@@ -218,87 +258,127 @@
     ]
   },
   "SP_SG_Menu_ClickCityTrends": {
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 800,
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "城中动向",
-        "roi": [220, 365, 150, 65]
+        "roi": [
+          220,
+          365,
+          150,
+          65
+        ],
+        "expected": "城中动向"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Click",
       "param": {
-        "target": [290, 389, 20, 20]
+        "target": [
+          290,
+          389,
+          20,
+          20
+        ]
       }
     },
+    "post_delay": 800,
+    "rate_limit": 0,
     "next": [
       "SP_SG_Trends_ClickAffairs"
     ]
   },
   "SP_SG_Trends_ClickAffairs": {
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 800,
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "万能事务",
-        "roi": [560, 230, 170, 75]
+        "roi": [
+          560,
+          230,
+          170,
+          75
+        ],
+        "expected": "万能事务"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Click",
       "param": {
-        "target": [629, 257, 20, 20]
+        "target": [
+          629,
+          257,
+          20,
+          20
+        ]
       }
     },
+    "post_delay": 800,
+    "rate_limit": 0,
     "next": [
       "SP_SG_Affairs_ClickSG"
     ]
   },
   "SP_SG_Affairs_ClickSG": {
-    "doc": "识别万能事务中「红藤秘弈」标题并点击其上方 -110px 横幅区域",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 600,
+    "desc": "识别万能事务中「红藤秘弈」标题并点击其上方 -110px 横幅区域",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "红藤秘弈",
-        "roi": [440, 470, 180, 90]
+        "roi": [
+          440,
+          470,
+          180,
+          90
+        ],
+        "expected": "红藤秘弈"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Click",
       "param": {
-        "target_offset": [0, -110, 0, 0]
+        "target_offset": [
+          0,
+          -110,
+          0,
+          0
+        ]
       }
     },
+    "post_delay": 600,
+    "rate_limit": 0,
     "next": [
       "SP_SG_MapPin_FastTravel"
     ]
   },
   "SP_SG_MapPin_FastTravel": {
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 500,
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "快速移动",
-        "roi": [1010, 625, 140, 60]
+        "roi": [
+          1010,
+          625,
+          140,
+          60
+        ],
+        "expected": "快速移动"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Click",
       "param": {
-        "target": [1067, 648, 20, 20]
+        "target": [
+          1067,
+          648,
+          20,
+          20
+        ]
       }
     },
+    "post_delay": 500,
     "timeout": 20000,
+    "rate_limit": 0,
     "next": [
       "SP_SG_PostTeleportWaitWorld",
       "SP_SG_InteractPrompt",
@@ -310,7 +390,7 @@
     ]
   },
   "SP_Exit_ScarletGambit": {
-    "doc": "HSM 子树卸载边：从 /minigames/scarlet-gambit/lobby 点击右上 X (1230,42) 返回 /world/idle",
+    "desc": "HSM 子树卸载边：从 /minigames/scarlet-gambit/lobby 点击右上 X (1230,42) 返回 /world/idle",
     "recognition": {
       "type": "DirectHit"
     },
@@ -330,22 +410,32 @@
     }
   },
   "SP_SG_ClickExitX": {
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 600,
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "红藤秘弈",
-        "roi": [45, 15, 180, 55]
+        "roi": [
+          45,
+          15,
+          180,
+          55
+        ],
+        "expected": "红藤秘弈"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Click",
       "param": {
-        "target": [1220, 32, 20, 20]
+        "target": [
+          1220,
+          32,
+          20,
+          20
+        ]
       }
     },
+    "post_delay": 600,
+    "rate_limit": 0,
     "next": [
       "SP_MainWorld_Reached",
       "[JumpBack]SP_StartGame_WaitLoading",
@@ -356,11 +446,11 @@
     }
   },
   "SP_Ariadne_GotoSG": {
-    "doc": "首选动态路由：调用 AriadneRouter 2D 优先最短路导航至 sp://minigame/scarlet_gambit；未达则经 max_hit=1 自动回退声明式兜底链",
+    "desc": "首选动态路由：调用 AriadneRouter 2D 优先最短路导航至 sp://minigame/scarlet_gambit；未达则经 max_hit=1 自动回退声明式兜底链",
+    "max_hit": 1,
     "recognition": {
       "type": "DirectHit"
     },
-    "max_hit": 1,
     "action": {
       "type": "Custom",
       "param": {
@@ -375,10 +465,16 @@
     "on_error": []
   },
   "SP_Ariadne_ExitSG": {
-    "doc": "首选动态路由：调用 AriadneRouter 退出红藤秘弈返回 sp://world/idle；未达经 max_hit=1 回退声明式 X 退出链",
-    "recognition": {"type": "DirectHit"},
+    "desc": "首选动态路由：调用 AriadneRouter 退出红藤秘弈返回 sp://world/idle；未达经 max_hit=1 回退声明式 X 退出链",
     "max_hit": 1,
-    "action": {"type": "Custom", "param": {"custom_action": "SP_AriadneGoto", "custom_action_param": {"target": "sp://world/idle", "fallback_on_failure": true}}},
+    "recognition": {"type": "DirectHit"},
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "SP_AriadneGoto",
+        "custom_action_param": {"target": "sp://world/idle", "fallback_on_failure": true}
+      }
+    },
     "next": [],
     "on_error": []
   }

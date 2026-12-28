@@ -1,0 +1,28 @@
+{
+  "classes": ["red", "yellow"],
+  "audio": {
+    "sample_rate_hz": 48000, "format": "mono float32 [-1,1]", "hop_samples": 240,
+    "window": "symmetric Hann", "fft_size": 960, "fft_window_ms": 20,
+    "log_magnitude_epsilon": 0.00001, "center_bins_inclusive": [10,299],
+    "neighbor_offsets": [-9,-6,6,9], "neighbor_weight": 0.25,
+    "history_hops": 10, "history_weight": 0.45, "l2_epsilon": 0.000001,
+    "bank": "bank.f32", "encoding": "little-endian float32, C order",
+    "shape": [4,16,290], "template_classes": ["red","red","yellow","yellow"],
+    "prefix_gates": [{"rows":5,"threshold":0.27},{"rows":8,"threshold":0.24}],
+    "full_rows":16,"standalone":0.17,"paired":0.145
+  },
+  "vision": {
+    "format":"RGB24", "width":320, "height":180, "flank_pixels":5, "peak_width":3,
+    "flank_difference_strictly_above":32, "peak_color_weight":2,
+    "red_mask":"R>=209 && R-G>52 && B>G+7 && B>66",
+    "yellow_mask":"R>=223 && G>=175 && G>B+24 && R>=G-8",
+    "white_mask":"R>=236 && G>=221 && B>=172",
+    "features":["r","h","rv","rh","rx","ry","g","j","v","w","gx","gy"],
+    "red_strong":"((r>=40 && h>=35 && rv+rh>=120) || (r>=15 && h>=85 && rh>=120) || (r>=42 && rv>=65 && v>=130) || (r>=24 && rv>=160 && rh>=300)) && ((rv>=30 && rh>=145 && rv+rh-r-h>=16) || (v>=180 && rv>=55 && r>=40))",
+    "red_weak":"r>=12 && (h>=12 || rv>=55)",
+    "yellow_strong":"v>=94 && w>=105 && v+w-g-j>=60 && r+h<20 && (g+j>=2 || v+w>=600) && ((v>=100 && w>=180 && v+w-g-j>=160) || (v>=145 && w>=145 && g>=15 && j>=14) || (abs(rx-gx)<=3 && abs(ry-gy)<=3 && rv>=60 && rh>=85 && v+w-g-j>=105 && (g+j>=20 || w>=270)))",
+    "yellow_weak":"g>=14 && j>=24 && r+h<20"
+  },
+  "fusion":{"visual_memory_ms":235,"audio_memory_ms":65,"per_color_refractory_ms":210,"strong_visual_hold_ms":210,"opposite_weak_audio_veto_ms":40,"wait_for_other_channel_ms":0},
+  "evaluation":{"early_tolerance_ms":80,"late_tolerance_ms":240,"trace_score_floor":0.12}
+}

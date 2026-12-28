@@ -147,10 +147,12 @@ func (wm *WorldMap) TeleportTo(sess *platform.Session, target MapTarget) error {
 
 // PanBy drags map terrain and verifies actual shift via vision.EstimateShift2D (detects map boundaries).
 func (wm *WorldMap) PanBy(sess *platform.Session, dx, dy int) (float64, float64, bool) {
-	before, err := wm.capture(sess)
+	rawBefore, err := wm.capture(sess)
 	if err != nil {
 		return 0, 0, false
 	}
+	// Clone pre-drag frame so Capture/CacheImageInto buffer reuse never aliases before & after.
+	before := vision.CloneRGBA(rawBefore)
 	cx, cy := wm.layout.PanCenterXY[0], wm.layout.PanCenterXY[1]
 	if wm.dragFn != nil {
 		err = wm.dragFn(cx, cy, cx+dx, cy+dy)

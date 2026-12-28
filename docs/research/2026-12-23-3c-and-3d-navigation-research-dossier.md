@@ -1,5 +1,7 @@
 # 《白银之城》3C 与 3D 空间导航深度研究资料包（MaaSilverPalace）
 
+> Historical research note (pre-1.1.0): This dossier captures the pre-1.1.0 repository layout and tooling snapshot for research reference. References to deleted code generators (`tools/ifgen`, `tools/configgen`, `config/registry.toml`, `scripts/resgate.py`, etc.) reflect that historical baseline.
+
 > **文档定位**：本文件是一份面向外部深度研究 Agent / 视觉算法 Agent / 架构设计 Agent 的**完整、自包含、刻意保留充分冗余细节**的技术交接资料包。接收本文件的 Agent 无需依赖任何历史对话，即可完整掌握《白银之城》（Silver Palace）的 3C 实机特性、MaaSilverPalace 现有代码实现与全部参数、硬性工程约束、实机踩坑根因、社区同类项目线索以及待攻克的核心研究议题。
 >
 > **基线版本**：`0.1.0-dev.261223.02`（`main` 分支提交 `c7e0a31`，日期 `2026-12-23`）
@@ -12,17 +14,18 @@
 
 这不是静态 HUD UI，而是 3D 游戏中标准的**屏幕空间投影与离屏钳位方位指示器**，在游戏开发（UE / Unity）、3C 设计与游戏 UX 领域有以下对应标准术语：
 
-| 英文标准术语 | 中文对应 | 准确含义与几何特征 |
-| :--- | :--- | :--- |
-| **Off-Screen Waypoint / Objective Indicator** | 离屏目标指示器 / 离屏路径点指示器 | 目标落出相机视锥（含位于角色背后）时，从 3D 投影坐标切换为固定在屏幕边缘或中心椭圆环上的箭头/图标 |
-| **Elliptical / Radial Screen-Clamped Indicator** | 椭圆/圆形钳位方位指示器 | 在屏幕中心周围定义一个不可见椭圆或圆环（常见于第三人称动作/开放世界游戏），图标沿该椭圆轨道滑动以指示 3D 目标的相对方位 |
-| **World-to-Screen (W2S) Projected Marker** | 世界到屏幕投影标点 | 目标在相机视锥内时直接投影到 3D 世界坐标的屏幕位置（常附带 `XXm` 距离文字），近距或背对时行为切换 |
-| **Reticle-Orbiting / Center-Clamped Directional Indicator** | 准心环绕方位指示器 | 专门指轨道半径较小、围绕画面中心准心区域公转的离屏指示器（而非贴在显示器最外四边） |
-| **Diegetic / Spatial Waypoint** | 空间内嵌/半叙事路径点 | 与 3D 场景融合但仍随相机投影移动的提示（如门上悬浮房型文字、`[F] 钩索` 锚点） |
+| 英文标准术语                                                | 中文对应                          | 准确含义与几何特征                                                                                                      |
+| :---------------------------------------------------------- | :-------------------------------- | :---------------------------------------------------------------------------------------------------------------------- |
+| **Off-Screen Waypoint / Objective Indicator**               | 离屏目标指示器 / 离屏路径点指示器 | 目标落出相机视锥（含位于角色背后）时，从 3D 投影坐标切换为固定在屏幕边缘或中心椭圆环上的箭头/图标                       |
+| **Elliptical / Radial Screen-Clamped Indicator**            | 椭圆/圆形钳位方位指示器           | 在屏幕中心周围定义一个不可见椭圆或圆环（常见于第三人称动作/开放世界游戏），图标沿该椭圆轨道滑动以指示 3D 目标的相对方位 |
+| **World-to-Screen (W2S) Projected Marker**                  | 世界到屏幕投影标点                | 目标在相机视锥内时直接投影到 3D 世界坐标的屏幕位置（常附带 `XXm` 距离文字），近距或背对时行为切换                       |
+| **Reticle-Orbiting / Center-Clamped Directional Indicator** | 准心环绕方位指示器                | 专门指轨道半径较小、围绕画面中心准心区域公转的离屏指示器（而非贴在显示器最外四边）                                      |
+| **Diegetic / Spatial Waypoint**                             | 空间内嵌/半叙事路径点             | 与 3D 场景融合但仍随相机投影移动的提示（如门上悬浮房型文字、`[F] 钩索` 锚点）                                           |
 
 #### 关键几何规律（为什么俯仰角 Pitch 会让背面指示器上下乱跑）
 
 设相机视图矩阵为 $V$、透视投影矩阵为 $P$，目标世界坐标为 $p_w$，齐次裁剪坐标为 $p_c = P V p_w = (x_c, y_c, z_c, w_c)$：
+
 - **目标在前方视锥内（$w_c > 0$ 且 $|x_c/w_c| \le 1, |y_c/w_c| \le 1$）**：图标画在 NDC 坐标 $(x_c/w_c, y_c/w_c)$；此时 $x_{ndc}$ 近似正比于水平偏航误差 $\Delta\text{yaw}$。
 - **目标在相机背后（$w_c < 0$）**：直接除以 $w_c$ 会发生**左右上下同时反号**；游戏引擎的 Off-Screen Waypoint 算法通常对 $(x_c, y_c)$ 取反并归一化投影到屏幕中心椭圆轨道上。
 - **Pitch 耦合效应（实机已复现）**：当目标位于角色**背后**时，若相机**俯仰角偏高（抬头看天）**，背后地面目标在相机坐标系中的 $y_{cam}$ 相对关系变化，反投影钳位后指示器会落在**屏幕上方边缘**；若相机**俯仰角偏低（低头看地）**，指示器会落在**屏幕下方边缘**。因此只看 2D 屏幕坐标 $(x, y)$ 而不区分「前方投影 vs 背后钳位」和「当前 Pitch 状态」，必然把背后目标误判成“正上方/正下方”，导致疯狂抬头低头或错误转向。
@@ -40,10 +43,12 @@
 外部研究 Agent 提出的方案最终要落地到 `MaaSilverPalace`，**以下约束为硬红线，违反即不可采纳**：
 
 ### 2.1 反作弊与合规红线
+
 1. **严格纯黑盒视觉 + 标准输入**：仅允许屏幕截图分析与系统级/窗口级键鼠/手柄输入。**绝对禁止**读内存、DLL 注入、Hook 游戏进程、篡改客户端资源或解析网络协议。
 2. **经济/付费安全红线**：`1280×720` 右上角 `280×65` 为 `Session` 级硬性禁点区；严禁触发任何充值、抽卡、消耗付费货币或确认「空闲行程补充」弹窗。
 
 ### 2.2 技术栈、分发与架构门禁
+
 1. **跨平台原生运行时（默认 Go `CGO_ENABLED=0`，按需兼容 C++/ONNX）**：
    - 主程序与 Agent 默认以 Go 编译，经 `maa-framework-go/v4` (`purego` FFI) 调用 C++ `MaaFramework 6.0`，玩家分发包零 Python 依赖；按问题本质需要时可兼容 C++/ONNX 原生能力。
    - 玩家在线轻量包（`*-online.zip`）当前仅约 **6 MB**，离线完整包 Windows 版约 **83 MB**。若引入神经网络模型（如 YOLO ONNX），需评估模型体积（理想 `<= 15 MB`，如 YOLOv8n / YOLO11n INT8/FP16 ONNX）与按需镜像下载策略（支持国内 CDN / gh-proxy）。
@@ -67,15 +72,16 @@
 
 ### 3.1 游戏引擎与输入通道实测矩阵
 
-| 输入通道 | 2D 菜单/UI | 3D 镜头旋转 | 3D 移动/按键 | 抢占前台 | 实机结论 |
-| :--- | :---: | :---: | :---: | :---: | :--- |
-| `SendMessageWithCursorPos`（默认后台） | 稳定生效 | **完全无效**（小地图像素差 `1.06`，零旋转） | 部分生效 | 否 | 仅适用于 2D UI 与 `SettingsGuard` |
-| `SendMessageWithWindowPos`（移窗相对论） | 生效 | **完全无效**（零旋转） | 不适用 | 否 | 会把游戏窗口推离屏幕底边且不复原，已否决 |
-| `Seize` + Win32 `SendInput` (`MOUSEEVENTF_MOVE` + 扫描码) | 生效 | **当前唯一有效方案**（UE5 3D RawInput 严格依赖前台相对增量） | 稳定生效 | 是（借用 `ForegroundLease` 后还原） | 当前全部 3C 移动、镜头、攻击均走此通道 |
+| 输入通道                                                  | 2D 菜单/UI |                         3D 镜头旋转                          | 3D 移动/按键 |              抢占前台               | 实机结论                                 |
+| :-------------------------------------------------------- | :--------: | :----------------------------------------------------------: | :----------: | :---------------------------------: | :--------------------------------------- |
+| `SendMessageWithCursorPos`（默认后台）                    |  稳定生效  |         **完全无效**（小地图像素差 `1.06`，零旋转）          |   部分生效   |                 否                  | 仅适用于 2D UI 与 `SettingsGuard`        |
+| `SendMessageWithWindowPos`（移窗相对论）                  |    生效    |                    **完全无效**（零旋转）                    |    不适用    |                 否                  | 会把游戏窗口推离屏幕底边且不复原，已否决 |
+| `Seize` + Win32 `SendInput` (`MOUSEEVENTF_MOVE` + 扫描码) |    生效    | **当前唯一有效方案**（UE5 3D RawInput 严格依赖前台相对增量） |   稳定生效   | 是（借用 `ForegroundLease` 后还原） | 当前全部 3C 移动、镜头、攻击均走此通道   |
 
 #### 已知输入层实机细节与坑点
+
 1. **UE5 鼠标移动非线性与子步量子化**：单次注入超大 `dx` 会触发 UE5 鼠标速度平滑/迟滞漂移（曾出现 ~10° 误差）。目前 `internal/platform/win32_windows.go` 中的 `sendOSRelativeMouseMove` 按 `mouse_step_quantum_px = 60` 拆分多步发送，每步间短停顿，以降低非线性漂移。
-2. **前台抢鼠标冲突**：只要进入 3D 控制就需要 `ForegroundLease` 置顶/聚焦并居中光标，用户在电脑上并行操作或测试时极易「抢鼠标」。 
+2. **前台抢鼠标冲突**：只要进入 3D 控制就需要 `ForegroundLease` 置顶/聚焦并居中光标，用户在电脑上并行操作或测试时极易「抢鼠标」。
 3. **默认键位映射（`internal/c3/c3_layout.json`）**：
    - 移动：`W (87)` / `S (83)` / `A (65)` / `D (68)`；走跑切换：`Ctrl (17)`；**冲刺与闪避同键：`Shift (16)`**（战斗中按 Shift 冲刺拉近会意外触发闪避！）；跳跃：`Space (32)`；
    - 技能：`E (69)`；绝技：`Q (81)`；**交互/钩索/处决同键：`F (70)`**；任务追踪：`G (71)`；召唤/下马：`V (86)`；释放光标：`Alt (18)`；切人：`1–4 (49–52)`；
@@ -187,24 +193,25 @@
 
 外部 Agent 若在本仓库继续调研或做原型验证，可直接查阅以下文件（全部位于 `C:\Users\Arsvine\.t3\projects\MaaSilverPalace`）：
 
-| 层级 | 文件路径 | 核心职责与当前实现 | 已知局限 / 痛点 |
-| :--- | :--- | :--- | :--- |
-| **L0** | `config/registry.toml` | 全局标定参数与超时单一真相源（`[c3.camera]`, `[c3.locomotion]`, `[c3.combat]`, `[c3.calibration]`） | 静态标定参数无法自适应帧率/FOV 变化 |
-| **L0** | `internal/platform/inputbus.go`<br>`internal/platform/win32_windows.go`<br>`internal/platform/drag_windows.go` | `WithForegroundLease`（抢前台+居中光标+恢复焦点）、`sendOSRelativeMouseMove`（60px 量子分步）、`sendOSScancodeHold`、`HoldChord`、`MouseWheel`、`DragRef` | 强依赖前台焦点（抢鼠标）；`HoldKey` 期间阻塞无法同步截帧检测 QTE/碰撞 |
-| **L1** | `internal/vision/flow.go` | `EstimateShift2D`：2 倍下采样粗搜 + 全分辨率亚像素 ZNCC 平移光流估计；`FingerprintROI` 16×8 亮度哈希 | 仅估计全局刚体平移 $(dx, dy)$，3D 向前走时呈现放射状光流（FOE 发散）而非纯平移，卡墙/空旷地面上 ZNCC 置信度不稳定 |
-| **L1** | `internal/vision/ncc.go`<br>`internal/vision/avatar.go` | 积分图 `MatchTemplateNCC` / `MatchTemplateNCCMasked`；圆形内切掩码 + NCC/HSV 融合的 17 角色多时装 `AvatarMatcher` | 模板匹配不具备尺度不变性与视角不变性（近大远小、斜视门框失效） |
-| **L1** | `internal/c3/c3_layout.json` | 键位、大小地图双圆心、视锥参数、雷达红/黄 HSV 区间、QTE ROI/阈值、战斗 HUD ROI | 纯颜色/固定模板，未接入 ONNX/YOLO 或特征点匹配 |
-| **L1** | `internal/c3/sensors.go` | `CompassSensor`（360° 预计算白色视锥模板匹配）；`RadarSensor`（内/外圈红攻击 vs 黄位置 8-连通域）；`QTESensor`（中心化解/闪避/处决 NCC） | `CompassSensor` 依赖正北小地图（希尔伯特探索态完全不可用）且单帧易受亮底图干扰 |
-| **L1** | `internal/c3/calibration.go` | `MotionCalibrator`：持久化 `yaw_deg_per_px` 与全局/分角色 5 档移速（EWMA 更新）；`DetectWalkAndMount` | 缺少 Pitch 标定与帧率无关标定；无小地图场景无法在线校准 `yaw_deg_per_px` |
-| **L1** | `internal/c3/servo.go` | `CameraServo`：`Calibrate` 对称探针、`TurnByDeg`、`RotateToYaw`、`StepScreenTracking2D`（`|errX| <= 95px` 原地对准，`dy=0` 禁俯仰）、`LevelPitch` | 仍为离散开环「转→停→拍」；无离屏指示器模型；无 Pitch 归零基准 |
-| **L1** | `internal/c3/estimator.go` | `MovementEstimator`：融合 `XXm` OCR、移速推算、罗盘偏航、2D 光流做卡死判定 | 希尔伯特无 `XXm` 也无罗盘，退化为纯 2D 平移光流 |
-| **L1** | `internal/c3/skills.go` | `WorldMarkerHomingSkill`（大世界/副本/悬赏通用追踪）与 `UnstuckSkill`（3 阶段翻越/侧移逃生）；被动 `rotateAndObserveYaw` 在线校准 | 遇近距丢标、背后离屏指示器受 Pitch 影响、复杂障碍物绕行能力弱 |
-| **L1** | `internal/c3/combat.go`<br>`internal/c3/hud_sensor.go`<br>`internal/c3/engage.go` | `CombatKernel`（~15–20 Hz 单击普攻 + QTE 优先 + 红弧防御 + 黄方位 `W` 拉近）；零 OCR `CombatHUDSensor`；`EngageCombatSkill` | `StepMove(160ms)` 与定时 OCR 仍制造短盲区；战斗结束未做视角/位置收尾 |
-| **L2** | `internal/ariadne/settings_guard.go`<br>`internal/ariadne/worldmap.go` | Tab 7/8 设置快照接管与还原；`M` 键世界大地图缩放/光流拖拽/重叠图钉消歧/传送 | 正常稳定，已可用于大世界长距传送替代长距跑图 |
-| **L3** | `internal/domain/hilbert/navigation.go`<br>`internal/domain/hilbert/runner.go`<br>`internal/domain/hilbert/strategy.go`<br>`data/hilbert/layout.json` | 希尔伯特肉鸽：100° 原地扫房 + `[F] 钩索` + OCR 门牌 + `FindGoldenPortals` 金色光雾重心追踪 + 光流卡门扇倒退侧移 + 主 C 选卡与 `[R]` 刷新 | **当前最大短板**：无空间建图、靠颜色团猜门洞、近距被内开门扇卡脚、无标识随机事件房/障碍物极易迷失或反复踱步 |
-| **L3** | `internal/domain/combat/arena.go`<br>`internal/domain/bounties/runner.go` | 历练副本与悬赏大世界对 `WorldMarkerHomingSkill`、`EngageCombatSkill`、`CombatKernel` 的调用方 | 依赖上述 L1 3C 能力 |
+| 层级   | 文件路径                                                                                                                                              | 核心职责与当前实现                                                                                                                                        | 已知局限 / 痛点                                                                                                   |
+| :----- | :---------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------- |
+| **L0** | `config/registry.toml`                                                                                                                                | 全局标定参数与超时单一真相源（`[c3.camera]`, `[c3.locomotion]`, `[c3.combat]`, `[c3.calibration]`）                                                       | 静态标定参数无法自适应帧率/FOV 变化                                                                               |
+| **L0** | `internal/platform/inputbus.go`<br>`internal/platform/win32_windows.go`<br>`internal/platform/drag_windows.go`                                        | `WithForegroundLease`（抢前台+居中光标+恢复焦点）、`sendOSRelativeMouseMove`（60px 量子分步）、`sendOSScancodeHold`、`HoldChord`、`MouseWheel`、`DragRef` | 强依赖前台焦点（抢鼠标）；`HoldKey` 期间阻塞无法同步截帧检测 QTE/碰撞                                             |
+| **L1** | `internal/vision/flow.go`                                                                                                                             | `EstimateShift2D`：2 倍下采样粗搜 + 全分辨率亚像素 ZNCC 平移光流估计；`FingerprintROI` 16×8 亮度哈希                                                      | 仅估计全局刚体平移 $(dx, dy)$，3D 向前走时呈现放射状光流（FOE 发散）而非纯平移，卡墙/空旷地面上 ZNCC 置信度不稳定 |
+| **L1** | `internal/vision/ncc.go`<br>`internal/vision/avatar.go`                                                                                               | 积分图 `MatchTemplateNCC` / `MatchTemplateNCCMasked`；圆形内切掩码 + NCC/HSV 融合的 17 角色多时装 `AvatarMatcher`                                         | 模板匹配不具备尺度不变性与视角不变性（近大远小、斜视门框失效）                                                    |
+| **L1** | `internal/c3/c3_layout.json`                                                                                                                          | 键位、大小地图双圆心、视锥参数、雷达红/黄 HSV 区间、QTE ROI/阈值、战斗 HUD ROI                                                                            | 纯颜色/固定模板，未接入 ONNX/YOLO 或特征点匹配                                                                    |
+| **L1** | `internal/c3/sensors.go`                                                                                                                              | `CompassSensor`（360° 预计算白色视锥模板匹配）；`RadarSensor`（内/外圈红攻击 vs 黄位置 8-连通域）；`QTESensor`（中心化解/闪避/处决 NCC）                  | `CompassSensor` 依赖正北小地图（希尔伯特探索态完全不可用）且单帧易受亮底图干扰                                    |
+| **L1** | `internal/c3/calibration.go`                                                                                                                          | `MotionCalibrator`：持久化 `yaw_deg_per_px` 与全局/分角色 5 档移速（EWMA 更新）；`DetectWalkAndMount`                                                     | 缺少 Pitch 标定与帧率无关标定；无小地图场景无法在线校准 `yaw_deg_per_px`                                          |
+| **L1** | `internal/c3/servo.go`                                                                                                                                | `CameraServo`：`Calibrate` 对称探针、`TurnByDeg`、`RotateToYaw`、`StepScreenTracking2D`（`                                                                | errX                                                                                                              | <= 95px` 原地对准，`dy=0` 禁俯仰）、`LevelPitch` | 仍为离散开环「转→停→拍」；无离屏指示器模型；无 Pitch 归零基准 |
+| **L1** | `internal/c3/estimator.go`                                                                                                                            | `MovementEstimator`：融合 `XXm` OCR、移速推算、罗盘偏航、2D 光流做卡死判定                                                                                | 希尔伯特无 `XXm` 也无罗盘，退化为纯 2D 平移光流                                                                   |
+| **L1** | `internal/c3/skills.go`                                                                                                                               | `WorldMarkerHomingSkill`（大世界/副本/悬赏通用追踪）与 `UnstuckSkill`（3 阶段翻越/侧移逃生）；被动 `rotateAndObserveYaw` 在线校准                         | 遇近距丢标、背后离屏指示器受 Pitch 影响、复杂障碍物绕行能力弱                                                     |
+| **L1** | `internal/c3/combat.go`<br>`internal/c3/hud_sensor.go`<br>`internal/c3/engage.go`                                                                     | `CombatKernel`（~15–20 Hz 单击普攻 + QTE 优先 + 红弧防御 + 黄方位 `W` 拉近）；零 OCR `CombatHUDSensor`；`EngageCombatSkill`                               | `StepMove(160ms)` 与定时 OCR 仍制造短盲区；战斗结束未做视角/位置收尾                                              |
+| **L2** | `internal/ariadne/settings_guard.go`<br>`internal/ariadne/worldmap.go`                                                                                | Tab 7/8 设置快照接管与还原；`M` 键世界大地图缩放/光流拖拽/重叠图钉消歧/传送                                                                               | 正常稳定，已可用于大世界长距传送替代长距跑图                                                                      |
+| **L3** | `internal/domain/hilbert/navigation.go`<br>`internal/domain/hilbert/runner.go`<br>`internal/domain/hilbert/strategy.go`<br>`data/hilbert/layout.json` | 希尔伯特肉鸽：100° 原地扫房 + `[F] 钩索` + OCR 门牌 + `FindGoldenPortals` 金色光雾重心追踪 + 光流卡门扇倒退侧移 + 主 C 选卡与 `[R]` 刷新                  | **当前最大短板**：无空间建图、靠颜色团猜门洞、近距被内开门扇卡脚、无标识随机事件房/障碍物极易迷失或反复踱步       |
+| **L3** | `internal/domain/combat/arena.go`<br>`internal/domain/bounties/runner.go`                                                                             | 历练副本与悬赏大世界对 `WorldMarkerHomingSkill`、`EngageCombatSkill`、`CombatKernel` 的调用方                                                             | 依赖上述 L1 3C 能力                                                                                               |
 
 ### 现有相关规格与实机文档
+
 - [docs/game/3c-and-camera.md](file:///C:/Users/Arsvine/.t3/projects/MaaSilverPalace/docs/game/3c-and-camera.md)：3C、设置保护、小地图差分底图算法与 Win32 输入矩阵实测。
 - [docs/architecture/principles.md](file:///C:/Users/Arsvine/.t3/projects/MaaSilverPalace/docs/architecture/principles.md)：五层单向架构原则与门禁说明。
 
@@ -216,13 +223,13 @@
 
 ### 6.1 重点待调研开源项目清单
 
-| 项目 | 链接 / 标识 | 社区推荐理由 | 建议外部 Agent 调研的具体模块 |
-| :--- | :--- | :--- | :--- |
-| **Maa_bbb (MAB)** | https://github.com/miaojiuqing/Maa_bbb | **崩坏 3 往世乐土**（同样**局内无小地图**、战斗后方向全乱、需要找门/找装置/处理商店房） | 1) 自训练 YOLO 模型识别「门」和「装置/商店」的类别设计、分辨率与模型大小；2) 如何利用识别框的中心与宽高（近大远小！）估算距离与角度并做加减法视角对齐；3) 商店房「先靠近商店定位再往前走找门」的分段锚点流；4) `Alt` + 滑动视角 / 连续移动视角使门居中直走的输入与状态机设计 |
-| **MaaEnd** | https://github.com/MaaEnd/MaaEnd | MaaFramework 生态中体量最大的 3D 游戏（明日方舟：终末地）助手 | 1) 地面 3D 导航如何拆分“可控小循环套大循环”；2) 镜头控制、视角归位与输入封装；3) 是否使用 `FeatureMatch` / `NeuralNetworkDetect` / 路径录制回放 |
-| **M9A / MaaGB** | `MAA1999/M9A`、`MaaGB` | 长时（1 小时级）肉鸽稳定刷取与随机事件策略 | 1) 肉鸽状态机如何设计“大循环套小循环”避免死锁；2) 随机事件与异常态兜底策略 |
-| **白银之城同类脚本** | `Els00Qan/ok-sp`、`Xicheng-Z/ok-sp`、`yiboTvT/ok-spa`、`MurasakiYou/silver-palace-bureau` | 同款游戏《白银之城》的希尔伯特旅馆与 3D 战斗实现（其中部分已实现实验性希尔伯特/自动弹反） | 1) 它们如何解决希尔伯特找门、过门卡脚与事件房；2) 它们对离屏目标指示器、镜头俯仰、战斗 QTE 与 `ChildSession` 的具体处理 |
-| **其他 3D 动作游戏开源导航** | 如 `BetterGI`（原神）、`ok-ww`（鸣潮）、`ZenlessZoneZero-OneDragon`（绝区零） | 业界公认最成熟的开源 3D 动作游戏纯视觉导航方案 | 1) 绝区零空洞/室内无小地图找门与找交互点（OneDragon 如何做 YOLO/模板 + 视觉伺服）；2) 原神/鸣潮的小地图特征点定位、相机 Pitch/Yaw 闭环、卡墙绕障与轻量化 ONNX 分发 |
+| 项目                         | 链接 / 标识                                                                               | 社区推荐理由                                                                              | 建议外部 Agent 调研的具体模块                                                                                                                                                                                                                                                |
+| :--------------------------- | :---------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Maa_bbb (MAB)**            | https://github.com/miaojiuqing/Maa_bbb                                                    | **崩坏 3 往世乐土**（同样**局内无小地图**、战斗后方向全乱、需要找门/找装置/处理商店房）   | 1) 自训练 YOLO 模型识别「门」和「装置/商店」的类别设计、分辨率与模型大小；2) 如何利用识别框的中心与宽高（近大远小！）估算距离与角度并做加减法视角对齐；3) 商店房「先靠近商店定位再往前走找门」的分段锚点流；4) `Alt` + 滑动视角 / 连续移动视角使门居中直走的输入与状态机设计 |
+| **MaaEnd**                   | https://github.com/MaaEnd/MaaEnd                                                          | MaaFramework 生态中体量最大的 3D 游戏（明日方舟：终末地）助手                             | 1) 地面 3D 导航如何拆分“可控小循环套大循环”；2) 镜头控制、视角归位与输入封装；3) 是否使用 `FeatureMatch` / `NeuralNetworkDetect` / 路径录制回放                                                                                                                              |
+| **M9A / MaaGB**              | `MAA1999/M9A`、`MaaGB`                                                                    | 长时（1 小时级）肉鸽稳定刷取与随机事件策略                                                | 1) 肉鸽状态机如何设计“大循环套小循环”避免死锁；2) 随机事件与异常态兜底策略                                                                                                                                                                                                   |
+| **白银之城同类脚本**         | `Els00Qan/ok-sp`、`Xicheng-Z/ok-sp`、`yiboTvT/ok-spa`、`MurasakiYou/silver-palace-bureau` | 同款游戏《白银之城》的希尔伯特旅馆与 3D 战斗实现（其中部分已实现实验性希尔伯特/自动弹反） | 1) 它们如何解决希尔伯特找门、过门卡脚与事件房；2) 它们对离屏目标指示器、镜头俯仰、战斗 QTE 与 `ChildSession` 的具体处理                                                                                                                                                      |
+| **其他 3D 动作游戏开源导航** | 如 `BetterGI`（原神）、`ok-ww`（鸣潮）、`ZenlessZoneZero-OneDragon`（绝区零）             | 业界公认最成熟的开源 3D 动作游戏纯视觉导航方案                                            | 1) 绝区零空洞/室内无小地图找门与找交互点（OneDragon 如何做 YOLO/模板 + 视觉伺服）；2) 原神/鸣潮的小地图特征点定位、相机 Pitch/Yaw 闭环、卡墙绕障与轻量化 ONNX 分发                                                                                                           |
 
 ### 6.2 一手实机讨论摘录（保留原始痛点与社区洞见）
 
@@ -246,6 +253,7 @@
 建议将外部研究拆分为以下 7 个具体子课题（可全部交给一个 Deep Research Agent 做系统性技术路线报告，或拆分给多个专题 Agent 并行深挖）：
 
 ### 议题 1：无小地图 3D 室内导航（希尔伯特旅馆）的感知方案选型
+
 - **核心问题**：仅靠颜色阈值 + OCR 在希尔伯特的门扇遮挡、随机事件房、室内障碍物面前已逼近上限。对比以下三条路线的真实可行性、精度、耗时与维护成本：
   1. **路线 A：MaaFramework 原生 `NeuralNetworkDetect`（自训练轻量 ONNX，如 YOLO11n / YOLOv8n / RT-DETR）**
      - 需要检测哪些类别？（例如：`door_open`、`door_locked`、`door_leaf_obstacle`、`grapple_anchor`、`event_terminal`、`shop_npc`、`shop_cake`、`hourglass`、`checkout_portal`、`pillar_obstacle`）
@@ -258,6 +266,7 @@
      - 如何在 `L1 vision/c3` 中抽象出统一的 `SpatialTarget` / `DoorGeometry` 接口，使经典 CV 与 ONNX 检测可平滑切换/融合？
 
 ### 议题 2：「往室内开的门扇卡脚」与「过肩偏心」的严格几何建模与轨迹规划
+
 - **核心问题**：
   - 给定相机内参近似（HFOV `~75°–90°`）、角色过肩屏幕偏移随距离的透视关系、以及单开/双开门扇向室内伸出的碰撞几何：
   - 如何设计**「先退到安全预备点 → 识别目标门与门扇朝向 → 侧移对齐门洞中轴线（而非直线斜切）→ 垂直穿洞」**的几何控制律？
@@ -265,6 +274,7 @@
   - 如何将 `[F] 钩索` 纳入这套轨迹规划（作为一键到达门墙中垂线的强制锚点）？
 
 ### 议题 3：离屏目标指示器（Off-Screen Waypoint Indicator）的数学模型与 Pitch 解耦
+
 - **核心问题**：
   - 针对大世界 / 历练 / 悬赏中环绕准心或贴屏幕边缘的 3D 投影指示器：
   - 如何精准区分「前方投影标点」与「背后钳位离屏指示器」？
@@ -272,6 +282,7 @@
   - 如何处理 `distance < 5m` 时标记与 `XXm` 消失的“最后 3 米盲区”（如速度积分盲走 + 交互 prompt 抢占 + 视野地面/物体兜底）？
 
 ### 议题 4：相机标定、Pitch 复位与无感控制架构
+
 - **核心问题**：
   - **如何彻底消除“开局摇头标定”又保证跨电脑精准转向？**
     - 方案对比：(a) 读取游戏设置页 Tab 2 灵敏度数值 + 查表先验；(b) 运动中纯视觉里程计（利用水平转头前后背景纹理的纯平移像素位移 $\Delta u$ 与相机 HFOV 直接计算 $\Delta\text{yaw} = 2\arctan(\Delta u / (2f))$，**完全不需要小地图**！）；(c) 小地图视锥融合校准。
@@ -281,18 +292,21 @@
     - 设计连续/准连续视觉伺服控制循环（如基于 `FramePool` 30–60 FPS 流式取帧 + 比例-微分 PD 控制 + 边移动边微调 Yaw，但仅在 `|errYaw| < θ_walk` 时保持 `W` 按下，避免画圆）。
 
 ### 议题 5：无前台抢鼠标的 3D 输入演进评估（仅限非战斗 3D 导航研究；战斗已切回键鼠）
+
 - **核心问题**：对比以下方案在 UE5《白银之城》上的可行性与玩家部署门槛：
   1. `Win32-ChildSession`（MaaFramework 6.0 / PI v2.13 原生支持，隔离虚拟桌面后台运行，完全不抢用户物理鼠标与焦点）；
   2. `MaaGamepadControlUnit` + `ViGEmBus`（虚拟手柄右摇杆控镜头、左摇杆 360° 精准模拟走位——手柄模式下甚至可能不需要鼠标移动、且左摇杆能直接斜走绕门扇！）；
   3. 现有 `ForegroundLease + SendInput` 的最小化抢占优化（例如把 `HoldKey` 改成可中断的帧驱动状态机，按键持续期间不阻塞截帧）。
 
 ### 议题 6：单目障碍物检测与脱困（超越盲目 `S + A/D`）
+
 - **核心问题**：
   - 在纯前进运动中，为什么当前全局平移光流 `EstimateShift2D` 容易误判（向前走产生的是中心发散的径向光流而非平移）？
   - 如何改为**左右分块水平光流散度（Left/Right Flow Divergence）**或**特征点尺度扩张率**来精准检测「角色是否真的在前进」以及「障碍物在左侧还是右侧」（左侧光流停滞/扩张异常 → 障碍在左 → 向右绕行）？
   - 结合局部短期记忆（记住刚撞过的方向角），防止左右反复撞同一根柱子或同一扇门。
 
 ### 议题 7：战斗内核与 3C 寻路的无缝衔接（兼顾 20–30 Hz QTE）
+
 - **核心问题**：
   - 在遵守 `AG-04`（无跨协程并发调用 MaaFramework IPC）的前提下，如何改造 `HoldKey` / `StepMove` 为**非阻塞的 tick 驱动按键状态机**（`KeyDown(W)` 后在主循环里每 `15–20ms` 截一帧同时查 QTE / 查碰撞 / 微调视角，到位再 `KeyUp(W)`），从而彻底消除 `160ms–720ms` 移动盲区？
   - 如何把「战斗结算瞬间」与「战后寻路（找领奖书 / 找希尔伯特门墙）」无缝衔接？

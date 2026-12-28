@@ -59,7 +59,7 @@ func (a *Action) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 		return false
 	}
 	eng := vision.NewEngine(sess, a.paths.ActiveLocale())
-	lay := c3.DefaultLayout()
+	lay := c3.ResolveLayout(sess)
 	lay.QTEIcons.ExecuteTemplate = "prologue/qte_f.png"
 	lay.QTEIcons.ExecuteThreshold = tuning.ExecuteThreshold
 	act := c3.NewActuators(a.bus, a.cfg.C3, lay)

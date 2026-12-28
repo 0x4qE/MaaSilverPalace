@@ -126,7 +126,7 @@ func RunBoundedArena(sess *platform.Session, bus *platform.InputBus, cat *Catalo
 		}
 		sg, _ = ariadne.NewSettingsGuard()
 		if sg != nil {
-			snap, _ = sg.Apply(eng, bus, p.MinimapLockNorth, p.SimplifiedCombat)
+			snap, _ = sg.Apply(eng, bus, p.MinimapLockNorth, p.SimplifiedCombat, p.CombatMode)
 			sgApplied = true
 		}
 	}
@@ -136,7 +136,7 @@ func RunBoundedArena(sess *platform.Session, bus *platform.InputBus, cat *Catalo
 		}
 	}()
 
-	lay := c3.DefaultLayout()
+	lay := c3.ResolveLayout(sess)
 	act := c3.NewActuators(bus, sess.Config().C3, lay)
 	compass := c3.NewCompassSensor(lay)
 	radar := c3.NewRadarSensor(lay)
@@ -446,6 +446,9 @@ func arenaCheckTerminal(eng *vision.Engine, frame *image.RGBA, arenaUI arenaUISp
 	if frame == nil || eng == nil {
 		return "", false
 	}
+	if hasAnyTerm(eng, frame, [4]int{540, 255, 200, 50}, []string{"战斗暂停中"}) {
+		return c3.CombatPaused, true
+	}
 	if hasAnyTerm(eng, frame, arenaUI.ROIs["banner"], arenaUI.OCRKeywords["defeat"]) {
 		return c3.CombatDefeat, true
 	}
@@ -463,24 +466,6 @@ func arenaCheckTerminal(eng *vision.Engine, frame *image.RGBA, arenaUI arenaUISp
 	return "", false
 }
 
-func startGameAudioTap(sess *platform.Session) *platform.ProcessAudioTap {
-	if sess == nil {
-		return nil
-	}
-	ch, _ := sess.Config().ChannelByID("")
-	pid, ok := platform.FindWindowPID(ch.WindowClassRegex, ch.WindowTitleRegex)
-	if !ok {
-		return nil
-	}
-	tap, err := platform.StartProcessAudioTap(pid)
-	if err != nil {
-		sess.Diag().Emit("combat", "audio_tap_unavailable", map[string]any{"pid": pid, "err": err.Error()})
-		return nil
-	}
-	sess.Diag().Emit("combat", "audio_tap_started", map[string]any{"pid": pid, "sample_rate": tap.SampleRate()})
-	return tap
-}
-
 func runArenaCombatKernel(sess *platform.Session, eng *vision.Engine, kernel *c3.CombatKernel, avatarMatcher *vision.AvatarMatcher, squadRoles []c3.SquadSlotRole, mainDPSCharID string, arenaUI arenaUISpec, p RunParams) (c3.CombatOutcome, error) {
 	mode := c3.CombatMode(p.CombatMode)
 	if mode == "" {
@@ -494,10 +479,9 @@ func runArenaCombatKernel(sess *platform.Session, eng *vision.Engine, kernel *c3
 	if sess != nil {
 		diag = sess.Diag()
 	}
-	var audioTap c3.AudioTapReader
-	if tap := startGameAudioTap(sess); tap != nil {
-		defer tap.Close()
-		audioTap = tap
+	cue := c3.StartLiveSilverCueSensor(sess)
+	if cue != nil {
+		defer cue.Close()
 	}
 	span := platform.StartPerfSpan(diag, "combat.arena_kernel")
 	out, err := kernel.Run(sess, c3.CombatKernelConfig{
@@ -513,7 +497,7 @@ func runArenaCombatKernel(sess *platform.Session, eng *vision.Engine, kernel *c3
 		AttackBursts:    p.AttackBursts,
 		IncludeSkill:    p.IncludeSkill,
 		IncludeUltimate: p.IncludeUltimate,
-		AudioTap:        audioTap,
+		SilverCue:       cue,
 		Diag:            diag,
 		CheckTerminal: func(frame *image.RGBA, _ int) (c3.CombatOutcome, bool) {
 			return arenaCheckTerminal(eng, frame, arenaUI)
@@ -638,11 +622,28 @@ func maybeDetectSquad(scanned *bool, eng *vision.Engine, img *image.RGBA, matche
 	} else if plan.MainDPSCharID != "" {
 		*mainDPSCharID = plan.MainDPSCharID
 	}
+	var slots4 [4]string
+	hitCnt := 0
+	for i, m := range matches {
+		if i < 4 && m.Hit && m.CharID != "" {
+			slots4[i] = m.CharID
+			hitCnt++
+		}
+	}
+	if eng != nil && eng.Session() != nil && eng.Session().Paths().UserDataDir != "" {
+		store := platform.NewLocalStateStore(eng.Session().Paths().UserDataDir)
+		if hitCnt == 4 {
+			_ = store.SetConfirmedTeam(slots4, p.MainDPSSlot)
+		} else if st, lErr := store.Load(); lErr == nil && st.ConfirmedTeam.Slots[0] != "" {
+			slots4 = st.ConfirmedTeam.Slots
+			hitCnt = 4
+		}
+	}
 	if len(*squadRoles) == 0 && reg != nil {
 		ids := make([]string, 0, 4)
-		for _, m := range matches {
-			if m.Hit {
-				ids = append(ids, m.CharID)
+		for _, id := range slots4 {
+			if id != "" {
+				ids = append(ids, id)
 			}
 		}
 		if len(ids) > 0 {
@@ -753,7 +754,7 @@ func (a *ArenaCombatKernelAction) Run(ctx *maa.Context, arg *maa.CustomActionArg
 			if hasAnyTermAt(eng, frame, arenaUI.ROIs["world_hud"], contract.AnchorRight, arenaUI.OCRKeywords["world_idle"]) {
 				sg, _ = ariadne.NewSettingsGuard()
 				if sg != nil {
-					snap, _ = sg.Apply(eng, a.bus, params.MinimapLockNorth, params.SimplifiedCombat)
+					snap, _ = sg.Apply(eng, a.bus, params.MinimapLockNorth, params.SimplifiedCombat, params.CombatMode)
 					sgApplied = true
 				}
 			}
@@ -765,7 +766,7 @@ func (a *ArenaCombatKernelAction) Run(ctx *maa.Context, arg *maa.CustomActionArg
 		}
 	}()
 
-	lay := c3.DefaultLayout()
+	lay := c3.ResolveLayout(sess)
 	act := c3.NewActuators(a.bus, sess.Config().C3, lay)
 	compass := c3.NewCompassSensor(lay)
 	radar := c3.NewRadarSensor(lay)
@@ -830,7 +831,7 @@ func (a *ArenaRewardHomingAction) Run(ctx *maa.Context, arg *maa.CustomActionArg
 	arenaUI := cat.UILayout.ArenaUI
 	span := platform.StartPerfSpan(a.diag, "combat.reward_homing")
 
-	lay := c3.DefaultLayout()
+	lay := c3.ResolveLayout(sess)
 	act := c3.NewActuators(a.bus, sess.Config().C3, lay)
 	servo := c3.NewCameraServo(act, c3.NewCompassSensor(lay), sess.Config().C3.Camera, sess.Paths().UserDataDir)
 	homing := c3.NewWorldMarkerHomingSkill(eng, act, servo, sess.Config().C3)

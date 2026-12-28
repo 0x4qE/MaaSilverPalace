@@ -1,0 +1,61 @@
+{
+  "task": [
+    {
+      "name": "CloseGame",
+      "label": "$task.CloseGame.label",
+      "entry": "SP_CloseGame",
+      "default_check": false,
+      "description": "$task.CloseGame.description",
+      "group": [
+        "daily"
+      ],
+      "resource": [
+        "CN",
+        "Global-EN"
+      ],
+      "controller": [
+        "Win32-Background",
+        "Win32-Front",
+        "Linux-Gamescope",
+        "Linux-ScreenCast",
+        "MacOS-Background",
+        "MacOS-Front"
+      ],
+      "option": [
+        "CloseGameCloseLauncher"
+      ]
+    }
+  ],
+  "option": {
+    "CloseGameCloseLauncher": {
+      "type": "switch",
+      "label": "$option.CloseGameCloseLauncher.label",
+      "description": "$option.CloseGameCloseLauncher.description",
+      "cases": [
+        {
+          "name": "No",
+          "label": "$case.CloseGameCloseLauncher.No.label",
+          "pipeline_override": {
+            "SP_CloseGame_Cfg": {
+              "attach": {
+                "close_launcher": false
+              }
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "$case.CloseGameCloseLauncher.Yes.label",
+          "pipeline_override": {
+            "SP_CloseGame_Cfg": {
+              "attach": {
+                "close_launcher": true
+              }
+            }
+          }
+        }
+      ],
+      "default_case": "No"
+    }
+  }
+}

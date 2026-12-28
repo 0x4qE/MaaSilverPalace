@@ -119,9 +119,9 @@ func defaultOSControllerKind() contract.ControllerKind {
 	return contract.ControllerWin32
 }
 
-// NewWin32GameController attaches a MaaFramework Win32 controller (FramePool + SendMessageWithCursorPos)
+// NewWin32GameController attaches a MaaFramework Win32 controller (FramePool + SendMessageWithWindowPos)
 // to an existing game HWND and connects it immediately.
-func NewWin32GameController(hwnd uintptr, shortSide int32) (*maa.Controller, error) {
+func NewWin32GameController(hwnd uintptr, shortSide int32, foreground ...bool) (*maa.Controller, error) {
 	if hwnd == 0 {
 		return nil, contract.NewFault(contract.ErrControllerFailed, "invalid zero hwnd")
 	}
@@ -129,7 +129,11 @@ func NewWin32GameController(hwnd uintptr, shortSide int32) (*maa.Controller, err
 	if err != nil {
 		return nil, contract.WrapFault(contract.ErrControllerFailed, "parse win32 screencap method", err)
 	}
-	inMethod, err := win32.ParseInputMethod("SendMessageWithCursorPos")
+	method := "SendMessageWithWindowPos"
+	if len(foreground) > 0 && foreground[0] {
+		method = "Seize"
+	}
+	inMethod, err := win32.ParseInputMethod(method)
 	if err != nil {
 		return nil, contract.WrapFault(contract.ErrControllerFailed, "parse win32 input method", err)
 	}
@@ -175,6 +179,51 @@ type WindowMatch struct {
 	ExePath   string
 }
 
+var (
+	enumWinOnce    sync.Once
+	enumWinCB      uintptr
+	enumWinMu      sync.Mutex
+	enumWinClassRe *regexp.Regexp
+	enumWinTitleRe *regexp.Regexp
+	enumWinHasCls  bool
+	enumWinHasTtl  bool
+	enumWinActive  []WindowMatch
+)
+
+func enumWindowsCallback(hwnd uintptr, _ uintptr) uintptr {
+	cls := getWindowString(procGetClassNameW, hwnd)
+	if enumWinHasCls && !enumWinClassRe.MatchString(cls) {
+		return 1
+	}
+	title := getWindowString(procGetWindowTextW, hwnd)
+	if enumWinHasTtl && !enumWinTitleRe.MatchString(title) {
+		return 1
+	}
+	vis, _, _ := procIsWindowVisible.Call(hwnd)
+	if vis == 0 {
+		return 1
+	}
+	ico, _, _ := procIsIconic.Call(hwnd)
+	hung, _, _ := procIsHungAppWindow.Call(hwnd)
+	var pid uint32
+	_, _, _ = procGetWindowThreadProcessId.Call(hwnd, uintptr(unsafe.Pointer(&pid)))
+	var rc winRect
+	_, _, _ = procGetClientRect.Call(hwnd, uintptr(unsafe.Pointer(&rc)))
+	enumWinActive = append(enumWinActive, WindowMatch{
+		HWND:      hwnd,
+		PID:       pid,
+		ClassName: cls,
+		Title:     title,
+		Visible:   vis != 0,
+		Iconic:    ico != 0,
+		Hung:      hung != 0,
+		Width:     int(rc.Right - rc.Left),
+		Height:    int(rc.Bottom - rc.Top),
+		ExePath:   queryProcessImagePath(pid),
+	})
+	return 1
+}
+
 func FindAllMatchingWindows(classRegex, titleRegex string) []WindowMatch {
 	ensurePerMonitorDPIAware()
 	classRe, err1 := regexp.Compile(classRegex)
@@ -182,41 +231,21 @@ func FindAllMatchingWindows(classRegex, titleRegex string) []WindowMatch {
 	if err1 != nil || err2 != nil {
 		return nil
 	}
-	var matches []WindowMatch
-	cb := syscall.NewCallback(func(hwnd uintptr, _ uintptr) uintptr {
-		cls := getWindowString(procGetClassNameW, hwnd)
-		if classRegex != "" && !classRe.MatchString(cls) {
-			return 1
-		}
-		title := getWindowString(procGetWindowTextW, hwnd)
-		if titleRegex != "" && !titleRe.MatchString(title) {
-			return 1
-		}
-		vis, _, _ := procIsWindowVisible.Call(hwnd)
-		if vis == 0 {
-			return 1
-		}
-		ico, _, _ := procIsIconic.Call(hwnd)
-		hung, _, _ := procIsHungAppWindow.Call(hwnd)
-		var pid uint32
-		_, _, _ = procGetWindowThreadProcessId.Call(hwnd, uintptr(unsafe.Pointer(&pid)))
-		var rc winRect
-		_, _, _ = procGetClientRect.Call(hwnd, uintptr(unsafe.Pointer(&rc)))
-		matches = append(matches, WindowMatch{
-			HWND:      hwnd,
-			PID:       pid,
-			ClassName: cls,
-			Title:     title,
-			Visible:   vis != 0,
-			Iconic:    ico != 0,
-			Hung:      hung != 0,
-			Width:     int(rc.Right - rc.Left),
-			Height:    int(rc.Bottom - rc.Top),
-			ExePath:   queryProcessImagePath(pid),
-		})
-		return 1
+	enumWinOnce.Do(func() {
+		enumWinCB = syscall.NewCallback(enumWindowsCallback)
 	})
-	_, _, _ = procEnumWindows.Call(cb, 0)
+	enumWinMu.Lock()
+	defer enumWinMu.Unlock()
+	enumWinClassRe = classRe
+	enumWinTitleRe = titleRe
+	enumWinHasCls = classRegex != ""
+	enumWinHasTtl = titleRegex != ""
+	enumWinActive = nil
+	_, _, _ = procEnumWindows.Call(enumWinCB, 0)
+	matches := enumWinActive
+	enumWinActive = nil
+	enumWinClassRe = nil
+	enumWinTitleRe = nil
 	return matches
 }
 
@@ -323,6 +352,32 @@ func RestoreAndMoveToPrimary(hwnd uintptr) {
 		_, _, _ = procShowWindow.Call(hwnd, swRestore)
 	}
 	_, _, _ = procSetWindowPos.Call(hwnd, hwndNoTopMost, 60, 60, 0, 0, swpNoSize|swpNoActivate)
+}
+
+func isOSWindowForeground(classRe, titleRe string) bool {
+	fg, _, _ := procGetForegroundWindow.Call()
+	if fg == 0 {
+		return false
+	}
+	if classRe != "" {
+		re, err := regexp.Compile(classRe)
+		if err != nil {
+			return false
+		}
+		if !re.MatchString(getWindowString(procGetClassNameW, fg)) {
+			return false
+		}
+	}
+	if titleRe != "" {
+		re, err := regexp.Compile(titleRe)
+		if err != nil {
+			return false
+		}
+		if !re.MatchString(getWindowString(procGetWindowTextW, fg)) {
+			return false
+		}
+	}
+	return true
 }
 
 func acquireOSForeground(classRe, titleRe string, settle time.Duration) func() {

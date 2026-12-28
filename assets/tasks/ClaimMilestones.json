@@ -1,0 +1,81 @@
+{
+  "task": [
+    {
+      "name": "ClaimMilestones",
+      "label": "$task.ClaimMilestones.label",
+      "entry": "SP_ClaimMilestones",
+      "default_check": true,
+      "description": "$task.ClaimMilestones.description",
+      "group": [
+        "daily"
+      ],
+      "resource": [
+        "CN",
+        "Global-EN"
+      ],
+      "controller": [
+        "Win32-Background",
+        "Win32-Front",
+        "Linux-Gamescope",
+        "Linux-ScreenCast",
+        "MacOS-Background",
+        "MacOS-Front"
+      ],
+      "pipeline_override": {
+        "SP_Milestones_Achievements_Entry": {
+          "enabled": false
+        },
+        "SP_Milestones_Exploration_Entry": {
+          "enabled": false
+        },
+        "SP_Milestones_StagePlan_Entry": {
+          "enabled": false
+        }
+      },
+      "option": [
+        "Milestones_Scopes"
+      ]
+    }
+  ],
+  "option": {
+    "Milestones_Scopes": {
+      "type": "checkbox",
+      "label": "$option.Milestones_Scopes.label",
+      "description": "$option.Milestones_Scopes.description",
+      "cases": [
+        {
+          "name": "exploration",
+          "label": "$case.Milestones_Scopes.exploration.label",
+          "pipeline_override": {
+            "SP_Milestones_Exploration_Entry": {
+              "enabled": true
+            }
+          }
+        },
+        {
+          "name": "stage_plan",
+          "label": "$case.Milestones_Scopes.stage_plan.label",
+          "pipeline_override": {
+            "SP_Milestones_StagePlan_Entry": {
+              "enabled": true
+            }
+          }
+        },
+        {
+          "name": "achievements",
+          "label": "$case.Milestones_Scopes.achievements.label",
+          "pipeline_override": {
+            "SP_Milestones_Achievements_Entry": {
+              "enabled": true
+            }
+          }
+        }
+      ],
+      "default_case": [
+        "exploration",
+        "stage_plan",
+        "achievements"
+      ]
+    }
+  }
+}

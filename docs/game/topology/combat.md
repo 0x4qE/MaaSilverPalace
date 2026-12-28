@@ -1,6 +1,6 @@
 # Ariadne 子拓扑：combat
 
-> 由 `scripts/gen_topology_docs.py` 从 `internal/ariadne/topology/30_combat.json` 确定性生成，禁止手改。
+> 对应 `internal/ariadne/topology/30_combat.json` 真相源的拓扑参考文档。
 
 **模块范围**：历练与实时战斗子拓扑：副本选单、阶数确认、战局、领奖弹窗、胜利结算与暂停退出
 
@@ -43,26 +43,26 @@ flowchart TD
 
 ## 2. 节点契约表（1280×720）
 
-| StateURI | Kind | ChromeClass | ParentURI | 主 ROI | 识别关键词 |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `sp://combat/trial_menu` | `stack_view` | `class_a_full` | `sp://menu/root/p1` | `[50, 15, 220, 60]` | ZH: 历练 / 作战范式 ; EN: Trials / Combat Paradigm |
-| `sp://combat/tier_select` | `stack_view` | `class_c_no_home` | `sp://world/idle` | `[1020, 635, 180, 42]` | ZH: 进入历练 ; EN: Enter Trial |
-| `sp://combat/victory` | `stack_view` | `class_c_no_home` | `sp://world/idle` | `[360, 635, 220, 48]` | ZH: 退出历练 ; EN: Exit Trial / Leave Trial |
-| `sp://combat/claim_modal` | `stack_view` | `class_c_no_home` | `sp://world/idle` | `[430, 480, 200, 60]` | ZH: 放弃奖励 ; EN: Abandon Rewards / Give Up |
-| `sp://combat/pause` | `stack_view` | `class_c_no_home` | `sp://combat/arena` | `[40, 580, 260, 120]` | ZH: 退出战斗 / 继续 ; EN: Exit Battle / Resume |
+| StateURI                   | Kind         | ChromeClass       | ParentURI           | 主 ROI                 | 识别关键词                                                  |
+| :------------------------- | :----------- | :---------------- | :------------------ | :--------------------- | :---------------------------------------------------------- |
+| `sp://combat/trial_menu`   | `stack_view` | `class_a_full`    | `sp://menu/root/p1` | `[50, 15, 220, 60]`    | ZH: 历练 / 作战范式 ; EN: Trials / Combat Paradigm          |
+| `sp://combat/tier_select`  | `stack_view` | `class_c_no_home` | `sp://world/idle`   | `[1020, 635, 180, 42]` | ZH: 进入历练 ; EN: Enter Trial                              |
+| `sp://combat/victory`      | `stack_view` | `class_c_no_home` | `sp://world/idle`   | `[360, 635, 220, 48]`  | ZH: 退出历练 ; EN: Exit Trial / Leave Trial                 |
+| `sp://combat/claim_modal`  | `stack_view` | `class_c_no_home` | `sp://world/idle`   | `[430, 480, 200, 60]`  | ZH: 放弃奖励 ; EN: Abandon Rewards / Give Up                |
+| `sp://combat/pause`        | `stack_view` | `class_c_no_home` | `sp://combat/arena` | `[40, 580, 260, 120]`  | ZH: 退出战斗 / 继续 ; EN: Exit Battle / Resume              |
 | `sp://combat/exit_confirm` | `stack_view` | `class_c_no_home` | `sp://combat/pause` | `[430, 250, 420, 140]` | ZH: 是否退出当前战斗 / 战斗暂停中 ; EN: Exit Current Battle |
-| `sp://combat/arena` | `anchor` | — | — | `[20, 155, 220, 50]` | ZH: 击败所有敌人 / 击败 ; EN: Defeat |
+| `sp://combat/arena`        | `anchor`     | —                 | —                   | `[20, 155, 220, 50]`   | ZH: 击败所有敌人 / 击败 ; EN: Defeat                        |
 
 ## 3. 显式跳转边表
 
-| From | To | Trigger | 参数 | Expected URIs | 栈/点位语义 |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `sp://menu/todo` | `sp://combat/trial_menu` | `click` | xy=[425, 156] | `sp://combat/trial_menu` | — |
-| `sp://combat/trial_menu` | `sp://menu/todo` | `click` | xy=[250, 157] | `sp://menu/todo` | — |
-| `sp://combat/trial_menu` | `sp://world/idle@trial.fund_raising` | `fast_travel` | xy=[1077, 658], spot=trial.fund_raising, settle=1500ms | `sp://boot/loading`, `sp://world/idle` | reset->world, spot=trial.fund_raising |
-| `sp://world/idle@trial.fund_raising` | `sp://combat/arena` | `c3_approach` | skill=trial_fund_raising_entry, mode=straight_walk, settle=2500ms | `sp://combat/arena` | — |
-| `sp://combat/victory` | `sp://world/idle` | `click` | xy=[470, 658], settle=1500ms | `sp://boot/loading`, `sp://world/idle` | reset->world |
-| `sp://combat/claim_modal` | `sp://world/idle` | `click` | xy=[530, 510], settle=1000ms | `sp://combat/victory`, `sp://world/idle` | — |
-| `sp://combat/arena` | `sp://combat/pause` | `key` | key=ESC, settle=800ms | `sp://combat/pause` | push |
-| `sp://combat/pause` | `sp://combat/exit_confirm` | `click` | xy=[115, 655], settle=800ms | `sp://combat/exit_confirm` | push |
-| `sp://combat/exit_confirm` | `sp://world/idle` | `click` | xy=[750, 435], settle=2500ms | `sp://boot/loading`, `sp://world/idle` | reset->world |
+| From                                 | To                                   | Trigger       | 参数                                                              | Expected URIs                            | 栈/点位语义                           |
+| :----------------------------------- | :----------------------------------- | :------------ | :---------------------------------------------------------------- | :--------------------------------------- | :------------------------------------ |
+| `sp://menu/todo`                     | `sp://combat/trial_menu`             | `click`       | xy=[425, 156]                                                     | `sp://combat/trial_menu`                 | —                                     |
+| `sp://combat/trial_menu`             | `sp://menu/todo`                     | `click`       | xy=[250, 157]                                                     | `sp://menu/todo`                         | —                                     |
+| `sp://combat/trial_menu`             | `sp://world/idle@trial.fund_raising` | `fast_travel` | xy=[1077, 658], spot=trial.fund_raising, settle=1500ms            | `sp://boot/loading`, `sp://world/idle`   | reset->world, spot=trial.fund_raising |
+| `sp://world/idle@trial.fund_raising` | `sp://combat/arena`                  | `c3_approach` | skill=trial_fund_raising_entry, mode=straight_walk, settle=2500ms | `sp://combat/arena`                      | —                                     |
+| `sp://combat/victory`                | `sp://world/idle`                    | `click`       | xy=[470, 658], settle=1500ms                                      | `sp://boot/loading`, `sp://world/idle`   | reset->world                          |
+| `sp://combat/claim_modal`            | `sp://world/idle`                    | `click`       | xy=[530, 510], settle=1000ms                                      | `sp://combat/victory`, `sp://world/idle` | —                                     |
+| `sp://combat/arena`                  | `sp://combat/pause`                  | `key`         | key=ESC, settle=800ms                                             | `sp://combat/pause`                      | push                                  |
+| `sp://combat/pause`                  | `sp://combat/exit_confirm`           | `click`       | xy=[115, 655], settle=800ms                                       | `sp://combat/exit_confirm`               | push                                  |
+| `sp://combat/exit_confirm`           | `sp://world/idle`                    | `click`       | xy=[750, 435], settle=2500ms                                      | `sp://boot/loading`, `sp://world/idle`   | reset->world                          |

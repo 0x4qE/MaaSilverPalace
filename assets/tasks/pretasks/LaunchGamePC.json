@@ -1,0 +1,167 @@
+{
+  "pretask": {
+    "controller": [
+      "Win32-Background",
+      "Win32-Front"
+    ],
+    "exec": "agent/maasp",
+    "args": [
+      "--pretask",
+      "LaunchGamePC"
+    ],
+    "name": "LaunchGamePC",
+    "label": "$pretask.LaunchGamePC.label",
+    "description": "$pretask.LaunchGamePC.description",
+    "option": [
+      "StartGame_Channel",
+      "Pretask_Mode",
+      "Pretask_PathMode"
+    ]
+  },
+  "option": {
+    "StartGame_Channel": {
+      "type": "select",
+      "label": "$option.StartGame_Channel.label",
+      "description": "$option.StartGame_Channel.description",
+      "cases": [
+        {
+          "name": "official_cn",
+          "label": "$case.StartGame_Channel.official_cn.label",
+          "pipeline_override": {
+            "SP_Launch_StartLauncher": {
+              "action": {
+                "param": {
+                  "package": "SilverPalaceLauncherCN.exe"
+                }
+              },
+              "attach": {
+                "channel": "official_cn"
+              }
+            },
+            "SP_Launch_StartClient": {
+              "action": {
+                "param": {
+                  "package": "SilverPalaceClient.exe"
+                }
+              },
+              "attach": {
+                "channel": "official_cn"
+              }
+            }
+          }
+        },
+        {
+          "name": "bilibili_cn",
+          "label": "$case.StartGame_Channel.bilibili_cn.label",
+          "pipeline_override": {
+            "SP_Launch_StartLauncher": {
+              "action": {
+                "param": {
+                  "package": "SilverPalaceBiliLauncher.exe"
+                }
+              },
+              "attach": {
+                "channel": "bilibili_cn"
+              }
+            },
+            "SP_Launch_StartClient": {
+              "action": {
+                "param": {
+                  "package": "SilverPalaceClient.exe"
+                }
+              },
+              "attach": {
+                "channel": "bilibili_cn"
+              }
+            }
+          }
+        },
+        {
+          "name": "global",
+          "label": "$case.StartGame_Channel.global.label",
+          "pipeline_override": {
+            "SP_Launch_StartLauncher": {
+              "action": {
+                "param": {
+                  "package": "SilverPalaceLauncher.exe"
+                }
+              },
+              "attach": {
+                "channel": "global"
+              }
+            },
+            "SP_Launch_StartClient": {
+              "action": {
+                "param": {
+                  "package": "SilverPalaceGlobal.exe"
+                }
+              },
+              "attach": {
+                "channel": "global"
+              }
+            }
+          }
+        }
+      ],
+      "default_case": "official_cn"
+    },
+    "Pretask_Mode": {
+      "type": "select",
+      "label": "$option.Pretask_Mode.label",
+      "description": "$option.Pretask_Mode.description",
+      "cases": [
+        {
+          "name": "launch_launcher",
+          "label": "$case.Pretask_Mode.launch_launcher.label"
+        },
+        {
+          "name": "launch_client",
+          "label": "$case.Pretask_Mode.launch_client.label"
+        },
+        {
+          "name": "check_only",
+          "label": "$case.Pretask_Mode.check_only.label"
+        }
+      ],
+      "default_case": "launch_launcher"
+    },
+    "Pretask_PathMode": {
+      "type": "select",
+      "label": "$option.Pretask_PathMode.label",
+      "description": "$option.Pretask_PathMode.description",
+      "cases": [
+        {
+          "name": "auto",
+          "label": "$case.Pretask_PathMode.auto.label"
+        },
+        {
+          "name": "manual",
+          "label": "$case.Pretask_PathMode.manual.label",
+          "option": [
+            "Game_ExecutablePath"
+          ]
+        }
+      ],
+      "default_case": "auto"
+    },
+    "Game_ExecutablePath": {
+      "type": "input",
+      "controller": [
+        "Win32-Background",
+        "Win32-Front"
+      ],
+      "label": "$option.Game_ExecutablePath.label",
+      "description": "$option.Game_ExecutablePath.description",
+      "inputs": [
+        {
+          "name": "path",
+          "label": "$input.Game_ExecutablePath.path.label",
+          "description": "$input.Game_ExecutablePath.path.description",
+          "default": "",
+          "input_type": "file",
+          "pipeline_type": "string"
+        }
+      ]
+    }
+  }
+}

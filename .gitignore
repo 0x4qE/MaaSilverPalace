@@ -31,3 +31,11 @@ local.toml
 .agents/
 .winc/
 /.vscode/mse_config.json
+
+/install/
+/assets/agent/
+/assets/maafw/
+/deps/
+
+tests/maatools/
+node_modules/

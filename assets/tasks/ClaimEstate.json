@@ -1,0 +1,79 @@
+{
+  "task": [
+    {
+      "name": "ClaimEstate",
+      "label": "$task.ClaimEstate.label",
+      "entry": "SP_ClaimEstate",
+      "default_check": true,
+      "description": "$task.ClaimEstate.description",
+      "group": [
+        "daily"
+      ],
+      "resource": [
+        "CN",
+        "Global-EN"
+      ],
+      "controller": [
+        "Win32-Background",
+        "Win32-Front",
+        "Linux-Gamescope",
+        "Linux-ScreenCast",
+        "MacOS-Background",
+        "MacOS-Front"
+      ],
+      "pipeline_override": {
+        "SP_Estate_AssistDispatch_Entry": {
+          "enabled": false
+        },
+        "SP_Estate_NormalIncome_Entry": {
+          "enabled": false
+        },
+        "SP_Estate_StagePlan_Entry": {
+          "enabled": false
+        }
+      },
+      "option": [
+        "Estate_Actions"
+      ]
+    }
+  ],
+  "option": {
+    "Estate_Actions": {
+      "type": "checkbox",
+      "label": "$option.Estate_Actions.label",
+      "description": "$option.Estate_Actions.description",
+      "cases": [
+        {
+          "name": "normal_income",
+          "label": "$case.Estate_Actions.normal_income.label",
+          "pipeline_override": {
+            "SP_Estate_NormalIncome_Entry": {
+              "enabled": true
+            }
+          }
+        },
+        {
+          "name": "assist_dispatch",
+          "label": "$case.Estate_Actions.assist_dispatch.label",
+          "pipeline_override": {
+            "SP_Estate_AssistDispatch_Entry": {
+              "enabled": true
+            }
+          }
+        },
+        {
+          "name": "stage_plan",
+          "label": "$case.Estate_Actions.stage_plan.label",
+          "pipeline_override": {
+            "SP_Estate_StagePlan_Entry": {
+              "enabled": true
+            }
+          }
+        }
+      ],
+      "default_case": [
+        "normal_income"
+      ]
+    }
+  }
+}

@@ -1,6 +1,6 @@
 {
   "SP_ClaimStamina": {
-    "doc": "历练清体力入口（默认不开启）：ESC -> 待办事项 -> 历练 -> 选分类 -> 目标副本 -> 纯 Pipeline 历练状态机（SP_Arena_CombatKernel + SP_Arena_RewardHoming） -> 复位至大世界",
+    "desc": "历练清体力入口（默认不开启）：ESC -> 待办事项 -> 历练 -> 选分类 -> 目标副本 -> 纯 Pipeline 历练状态机（SP_Arena_CombatKernel + SP_Arena_RewardHoming） -> 复位至大世界",
     "recognition": {
       "type": "DirectHit"
     },
@@ -15,7 +15,7 @@
     }
   },
   "SP_Stamina_EnterTrialsLoop": {
-    "doc": "确保通过不可改键的 ESC 主菜单打开待办事项并切换至「历练」顶层页签：首选 SP_AriadneGoto (sp://combat/trial_menu)，单次未达自动回退至 ESC -> 待办事项声明式兜底链",
+    "desc": "确保通过不可改键的 ESC 主菜单打开待办事项并切换至「历练」顶层页签：首选 SP_AriadneGoto (sp://combat/trial_menu)，单次未达自动回退至 ESC -> 待办事项声明式兜底链",
     "recognition": {
       "type": "DirectHit"
     },
@@ -35,16 +35,21 @@
       "[JumpBack]SP_EscMenu_PressEscFallback"
     ],
     "on_error": [
-      "SP_Stamina_ReturnWorld"
+      "FalseAction"
     ]
   },
   "SP_Stamina_OpenEscFromWorld": {
-    "doc": "在 /world/idle 主界面按 ESC (vk=27) 打开主菜单（禁用 F2 等可改快捷键）",
+    "desc": "在 /world/idle 主界面按 ESC (vk=27) 打开主菜单（禁用 F2 等可改快捷键）",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "功能轮盘",
-        "roi": [1120, 665, 155, 45]
+        "roi": [
+          1120,
+          665,
+          155,
+          45
+        ],
+        "expected": "功能轮盘"
       }
     },
     "action": {
@@ -56,29 +61,44 @@
     "post_delay": 1000
   },
   "SP_Stamina_ClickTodoTile": {
-    "doc": "在 ESC 主菜单第 1 页点击「待办事项」(371,304) 进入待办/历练界面",
+    "desc": "在 ESC 主菜单第 1 页点击「待办事项」(371,304) 进入待办/历练界面",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "待办事项",
-        "roi": [320, 280, 120, 60]
+        "roi": [
+          320,
+          280,
+          120,
+          60
+        ],
+        "expected": "待办事项"
       }
     },
     "action": {
       "type": "Click",
       "param": {
-        "target": [371, 304, 20, 20]
+        "target": [
+          371,
+          304,
+          20,
+          20
+        ]
       }
     },
     "post_delay": 1000
   },
   "SP_Stamina_SwitchToTrialsTab": {
-    "doc": "在待办事项顶栏自适应 OCR 点击「历练」页签",
+    "desc": "在待办事项顶栏自适应 OCR 点击「历练」页签",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "历练",
-        "roi": [140, 130, 800, 60]
+        "roi": [
+          140,
+          130,
+          800,
+          60
+        ],
+        "expected": "历练"
       }
     },
     "action": {
@@ -87,20 +107,25 @@
     "post_delay": 1000
   },
   "SP_Stamina_TrialsReady": {
-    "doc": "确认左上角二级标题已显示「历练」",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 0,
+    "desc": "确认左上角二级标题已显示「历练」",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "历练",
-        "roi": [55, 18, 120, 50]
+        "roi": [
+          55,
+          18,
+          120,
+          50
+        ],
+        "expected": "历练"
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "DoNothing"
     },
+    "post_delay": 0,
+    "rate_limit": 0,
     "next": [
       "SP_Stamina_SkipInsufficient",
       "SP_Stamina_SelectCategory"
@@ -110,10 +135,7 @@
     }
   },
   "SP_Stamina_SkipInsufficient": {
-    "doc": "进本前精力预检：读取右上角自然精力，当补充策略为 none 且扣除单次最低消耗后低于保留下限时直接跳过历练并返回大世界",
-    "rate_limit": 0,
-    "pre_delay": 0,
-    "post_delay": 0,
+    "desc": "进本前精力预检：读取右上角自然精力，当补充策略为 none 且扣除单次最低消耗后低于保留下限时直接跳过历练并返回大世界",
     "recognition": {
       "type": "Custom",
       "param": {
@@ -123,21 +145,27 @@
         }
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "DoNothing"
     },
+    "post_delay": 0,
+    "rate_limit": 0,
     "next": [
       "SP_Stamina_ReturnWorld"
     ],
     "focus": {
       "Node.PipelineNode.Succeeded": {
         "content": "当前精力不足以支付单次消耗或低于保留下限，跳过历练清体力",
-        "display": ["log", "toast"]
+        "display": [
+          "log",
+          "toast"
+        ]
       }
     }
   },
   "SP_Stamina_SelectCategory": {
-    "doc": "按配置激活的左侧历练分类开关节点进入对应副本列表（默认日常筹备，由 interface.json 覆写）",
+    "desc": "按配置激活的左侧历练分类开关节点进入对应副本列表（默认日常筹备，由 interface.json 覆写）",
     "recognition": {
       "type": "DirectHit"
     },
@@ -155,102 +183,132 @@
     ]
   },
   "SP_Stamina_Cat_DailyPrep": {
-    "doc": "左侧分类：日常筹备（3 座副本，30 精力）",
+    "desc": "左侧分类：日常筹备（3 座副本，30 精力）",
+    "enabled": true,
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "日常筹备",
-        "roi": [180, 260, 150, 55]
+        "roi": [
+          180,
+          260,
+          150,
+          55
+        ],
+        "expected": "日常筹备"
       }
     },
     "action": {
       "type": "Click"
     },
-    "enabled": true,
     "post_delay": 900,
     "next": [
       "SP_Stamina_DailyPrep_Ready"
     ]
   },
   "SP_Stamina_Cat_PotentialExplore": {
-    "doc": "左侧分类：潜质探索（7 座副本，30 精力）",
+    "desc": "左侧分类：潜质探索（7 座副本，30 精力）",
+    "enabled": false,
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "潜质探索",
-        "roi": [180, 326, 150, 55]
+        "roi": [
+          180,
+          326,
+          150,
+          55
+        ],
+        "expected": "潜质探索"
       }
     },
     "action": {
       "type": "Click"
     },
-    "enabled": false,
     "post_delay": 900,
     "next": [
       "SP_Stamina_Potential_Ready"
     ]
   },
   "SP_Stamina_Cat_EquipmentPrep": {
-    "doc": "左侧分类：行装整顿（6 座副本，30 精力）",
+    "desc": "左侧分类：行装整顿（6 座副本，30 精力）",
+    "enabled": false,
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "行装整顿",
-        "roi": [180, 390, 150, 55]
+        "roi": [
+          180,
+          390,
+          150,
+          55
+        ],
+        "expected": "行装整顿"
       }
     },
     "action": {
       "type": "Click"
     },
-    "enabled": false,
     "post_delay": 900,
     "next": [
       "SP_Stamina_Equipment_Ready"
     ]
   },
   "SP_Stamina_Cat_SkillAccum": {
-    "doc": "左侧分类：手法积累（6 座副本，30 精力）",
+    "desc": "左侧分类：手法积累（6 座副本，30 精力）",
+    "enabled": false,
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "手法积累",
-        "roi": [180, 456, 150, 55]
+        "roi": [
+          180,
+          456,
+          150,
+          55
+        ],
+        "expected": "手法积累"
       }
     },
     "action": {
       "type": "Click"
     },
-    "enabled": false,
     "post_delay": 900,
     "next": [
       "SP_Stamina_Skill_Ready"
     ]
   },
   "SP_Stamina_Cat_MajorCaseReview": {
-    "doc": "左侧分类：重案回顾（2 座周本，60 精力，每周共享 3 次领奖）",
+    "desc": "左侧分类：重案回顾（2 座周本，60 精力，每周共享 3 次领奖）",
+    "enabled": false,
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "重案回顾",
-        "roi": [180, 520, 150, 55]
+        "roi": [
+          180,
+          520,
+          150,
+          55
+        ],
+        "expected": "重案回顾"
       }
     },
     "action": {
       "type": "Click"
     },
-    "enabled": false,
     "post_delay": 900,
     "next": [
       "SP_Stamina_Weekly_Ready"
     ]
   },
   "SP_Stamina_DailyPrep_Ready": {
-    "doc": "校验日常筹备右侧卡片区已就绪",
+    "desc": "校验日常筹备右侧卡片区已就绪",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "实战锻炼|动机分析|资金筹集",
-        "roi": [490, 195, 620, 135]
+        "roi": [
+          490,
+          195,
+          620,
+          135
+        ],
+        "expected": "实战锻炼|动机分析|资金筹集"
       }
     },
     "action": {
@@ -261,12 +319,17 @@
     ]
   },
   "SP_Stamina_Potential_Ready": {
-    "doc": "校验潜质探索右侧网格区已就绪",
+    "desc": "校验潜质探索右侧网格区已就绪",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "燃烧实验|凝结实验|电激实验|重力实验|辐射实验|纯化实验|腐化实验",
-        "roi": [490, 195, 620, 330]
+        "roi": [
+          490,
+          195,
+          620,
+          330
+        ],
+        "expected": "燃烧实验|凝结实验|电激实验|重力实验|辐射实验|纯化实验|腐化实验"
       }
     },
     "action": {
@@ -277,12 +340,17 @@
     ]
   },
   "SP_Stamina_Equipment_Ready": {
-    "doc": "校验行装整顿横向卡片区已就绪",
+    "desc": "校验行装整顿横向卡片区已就绪",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "狼王的狩猎|督察的管制|乱党的骚动|滚石的炮火|异国的挑战|骑士的决斗",
-        "roi": [355, 192, 760, 45]
+        "roi": [
+          355,
+          192,
+          760,
+          45
+        ],
+        "expected": "狼王的狩猎|督察的管制|乱党的骚动|滚石的炮火|异国的挑战|骑士的决斗"
       }
     },
     "action": {
@@ -293,12 +361,17 @@
     ]
   },
   "SP_Stamina_Skill_Ready": {
-    "doc": "校验手法积累右侧网格区已就绪",
+    "desc": "校验手法积累右侧网格区已就绪",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "英雄的道路|护卫的刚韧|凶手的执意|亡者的谕示|救星的援手|证人的裁决",
-        "roi": [490, 195, 620, 200]
+        "roi": [
+          490,
+          195,
+          620,
+          200
+        ],
+        "expected": "英雄的道路|护卫的刚韧|凶手的执意|亡者的谕示|救星的援手|证人的裁决"
       }
     },
     "action": {
@@ -309,12 +382,17 @@
     ]
   },
   "SP_Stamina_Weekly_Ready": {
-    "doc": "校验重案回顾周本卡片区已就绪",
+    "desc": "校验重案回顾周本卡片区已就绪",
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "永恒与瞬息|告别与焚毁",
-        "roi": [355, 192, 400, 45]
+        "roi": [
+          355,
+          192,
+          400,
+          45
+        ],
+        "expected": "永恒与瞬息|告别与焚毁"
       }
     },
     "action": {
@@ -325,11 +403,11 @@
     ]
   },
   "SP_Stamina_Ariadne_EnterTrials": {
-    "doc": "首选动态路由：调用 AriadneRouter 2D 优先最短路导航至 sp://combat/trial_menu；未达则经 max_hit=1 自动回退声明式兜底链",
+    "desc": "首选动态路由：调用 AriadneRouter 2D 优先最短路导航至 sp://combat/trial_menu；未达则经 max_hit=1 自动回退声明式兜底链",
+    "max_hit": 1,
     "recognition": {
       "type": "DirectHit"
     },
-    "max_hit": 1,
     "action": {
       "type": "Custom",
       "param": {
@@ -344,7 +422,7 @@
     "on_error": []
   },
   "SP_Stamina_ReturnWorld": {
-    "doc": "战斗结束或异常回退时确定性复位至标准顶层锚点 /world/idle：首选 SP_AriadneGoto (sp://world/idle)，单次未达自动回退至通用主页图标 (1179,42) 与逐层 ESC 声明式兜底链",
+    "desc": "战斗结束或异常回退时确定性复位至标准顶层锚点 /world/idle：首选 SP_AriadneGoto (sp://world/idle)，单次未达自动回退至通用主页图标 (1179,42) 与逐层 ESC 声明式兜底链",
     "recognition": {
       "type": "DirectHit"
     },
@@ -367,11 +445,11 @@
     }
   },
   "SP_Stamina_Ariadne_ReturnWorld": {
-    "doc": "首选动态路由：调用 AriadneRouter 2D 优先最短路直返 sp://world/idle；未达则经 max_hit=1 自动回退声明式兜底链",
+    "desc": "首选动态路由：调用 AriadneRouter 2D 优先最短路直返 sp://world/idle；未达则经 max_hit=1 自动回退声明式兜底链",
+    "max_hit": 1,
     "recognition": {
       "type": "DirectHit"
     },
-    "max_hit": 1,
     "action": {
       "type": "Custom",
       "param": {

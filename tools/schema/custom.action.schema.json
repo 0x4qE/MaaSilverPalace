@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Custom Action Schema",
+  "description": "Schema for custom actions in MaaSilverPalace pipeline",
+  "properties": {
+    "custom_action": {
+      "enum": [
+        "FalseAction",
+        "SGCardAction",
+        "SGNavigationAction",
+        "SGShopAction",
+        "SP_Arena_ClaimSettled",
+        "SP_Arena_CombatKernel",
+        "SP_Arena_RewardHoming",
+        "SP_AriadneGoto",
+        "SP_Bounty_ClueObserve",
+        "SP_Bounty_Init",
+        "SP_Bounty_Node",
+        "SP_Bounty_WalkToBoard",
+        "SP_Bounty_WorldHomingAndEngage",
+        "SP_CloseGamePC",
+        "SP_Coffee_MatchLoop",
+        "SP_Hilbert_CombatKernel",
+        "SP_Hilbert_Init",
+        "SP_Hilbert_RoomNav",
+        "SP_Hilbert_SelectCard",
+        "SP_PrologueRun"
+      ]
+    },
+    "custom_action_param": {}
+  },
+  "required": [
+    "custom_action"
+  ],
+  "additionalProperties": true
+}

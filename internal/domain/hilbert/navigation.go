@@ -95,6 +95,90 @@ func ScanDoorLabels(eng *vision.Engine, img *image.RGBA, lay Layout, strategy st
 	return out
 }
 
+// PortalTracker maintains short-term doorway tracking enforcing BOTH
+// time.Since(lastSeen) <= 1*time.Second AND missedFrames <= 12.
+type PortalTracker struct {
+	MaxAge       time.Duration
+	MaxMisses    int
+	lastPortal   PortalCluster
+	hasPortal    bool
+	lastSeen     time.Time
+	missedFrames int
+}
+
+func NewPortalTracker() *PortalTracker {
+	return &PortalTracker{
+		MaxAge:    1 * time.Second,
+		MaxMisses: 12,
+	}
+}
+
+func (pt *PortalTracker) Reset() {
+	pt.hasPortal = false
+	pt.lastSeen = time.Time{}
+	pt.missedFrames = 0
+	pt.lastPortal = PortalCluster{}
+}
+
+// Update records the latest detection (or miss) and returns the active tracked portal if still valid.
+func (pt *PortalTracker) Update(now time.Time, current *PortalCluster) (PortalCluster, bool) {
+	if current != nil {
+		pt.lastPortal = *current
+		pt.hasPortal = true
+		pt.lastSeen = now
+		pt.missedFrames = 0
+		return pt.lastPortal, true
+	}
+	if !pt.hasPortal {
+		return PortalCluster{}, false
+	}
+	pt.missedFrames++
+	maxAge := pt.MaxAge
+	if maxAge <= 0 {
+		maxAge = 1 * time.Second
+	}
+	maxMiss := pt.MaxMisses
+	if maxMiss <= 0 {
+		maxMiss = 12
+	}
+	if now.Sub(pt.lastSeen) > maxAge || pt.missedFrames > maxMiss {
+		pt.Reset()
+		return PortalCluster{}, false
+	}
+	return pt.lastPortal, true
+}
+
+// BindDoorLabelToPortal spatially binds a room target label ("战斗", "事件", "支援", "12/12")
+// to the matching doorway directly below/aligned in X so multi-door + middle-grapple rooms
+// never pick the middle grapple hook or wrong door. Optional heading-hint-only entries
+// (Pixels == 0) never synthesize fake doorway area/distance.
+func BindDoorLabelToPortal(label DoorCandidate, portals []PortalCluster, frameW int) (PortalCluster, bool) {
+	if len(portals) == 0 {
+		return PortalCluster{}, false
+	}
+	maxDX := frameW * 200 / 1280
+	if maxDX <= 0 {
+		maxDX = 200
+	}
+	bestIdx := -1
+	bestDX := maxDX
+	for i, p := range portals {
+		// Reject portals clearly above the plaque label (e.g., upper grapple hooks).
+		if label.Center.Y > 0 && p.CenterY > 0 && p.CenterY < label.Center.Y-16 {
+			continue
+		}
+		dx := int(math.Abs(float64(p.CenterX - label.Center.X)))
+		if dx < bestDX {
+			bestDX = dx
+			bestIdx = i
+		}
+	}
+	if bestIdx < 0 {
+		return PortalCluster{}, false
+	}
+	return portals[bestIdx], true
+}
+
 func pickDoorTarget(doors []DoorCandidate, portals []PortalCluster, frameW int) (int, int, bool) {
 	if len(doors) > 0 {
 		best := doors[0]
@@ -103,15 +187,10 @@ func pickDoorTarget(doors []DoorCandidate, portals []PortalCluster, frameW int) 
 				best = d
 			}
 		}
-		// Prefer the golden portal cluster directly below the chosen door label (handles wide doorway center).
-		bestDist := frameW * 200 / 1280
-		chosenX, chosenPx := best.Center.X, 0
-		for _, p := range portals {
-			if d := int(math.Abs(float64(p.CenterX - best.Center.X))); d < bestDist {
-				bestDist, chosenX, chosenPx = d, p.CenterX, p.Pixels
-			}
+		if bound, ok := BindDoorLabelToPortal(best, portals, frameW); ok {
+			return bound.CenterX, bound.Pixels, true
 		}
-		return chosenX, chosenPx, true
+		return best.Center.X, 0, true
 	}
 	if len(portals) > 0 {
 		best := portals[0]

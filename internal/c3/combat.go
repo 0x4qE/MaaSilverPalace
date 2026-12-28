@@ -3,6 +3,7 @@ package c3
 import (
 	"image"
 	"math"
+	"path/filepath"
 	"time"
 
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/config"
@@ -14,6 +15,7 @@ type CombatOutcome string
 
 const (
 	CombatVictory CombatOutcome = "victory"
+	CombatPaused  CombatOutcome = "paused"
 	CombatDefeat  CombatOutcome = "defeat"
 	CombatTimeout CombatOutcome = "timeout"
 	CombatStopped CombatOutcome = "stopped"
@@ -65,6 +67,8 @@ type CombatKernelConfig struct {
 	IncludeSkill       bool
 	IncludeUltimate    bool
 	AudioTap           AudioTapReader
+	SilverCue          *SilverCueSensor
+	Scheme             *ComboScheme
 	FlashClassifier    FlashClassifier
 	Diag               *platform.DiagStream
 	CheckTerminal      func(img *image.RGBA, tick int) (CombatOutcome, bool)
@@ -79,6 +83,11 @@ type CombatKernel struct {
 	servo                     *CameraServo
 	hud                       *CombatHUDSensor
 	alerts                    *BattleAlertSensor
+	silverCue                 *SilverCueSensor
+	arbiter                   *SingleConsumerArbiter
+	executor                  *PreemptiveExecutor
+	exitGuard                 *ExitGuard
+	scheme                    *ComboScheme
 	cfg                       config.C3CombatConfig
 	captureFn                 func() (*image.RGBA, error)
 	qteFn                     func(*image.RGBA) QTEKind
@@ -106,7 +115,17 @@ func NewCombatKernel(act *Actuators, qte *QTESensor, radar *RadarSensor, servo *
 	if act != nil {
 		lay = act.Layout()
 	}
-	return &CombatKernel{act: act, qte: qte, radar: radar, servo: servo, hud: NewCombatHUDSensor(lay), cfg: cfg}
+	return &CombatKernel{
+		act:       act,
+		qte:       qte,
+		radar:     radar,
+		servo:     servo,
+		hud:       NewCombatHUDSensor(lay),
+		arbiter:   NewSingleConsumerArbiter(DefaultWarningMergeWindow),
+		executor:  NewPreemptiveExecutor(nil),
+		exitGuard: NewExitGuard(DefaultExitGuardConfig()),
+		cfg:       cfg,
+	}
 }
 
 type combatTickState struct {
@@ -115,9 +134,6 @@ type combatTickState struct {
 	lastSurvivalSwap    time.Time
 	lowHPProtectedUntil time.Time
 	lastDamageDodgeAt   time.Time
-	lastReviveEscAt     time.Time
-	lastSwapTryAt       time.Time
-	lastSwapTarget      int
 	inSurvivalSwap      bool
 	lastBuffSwap        time.Time
 	offMainSince        time.Time
@@ -137,7 +153,9 @@ type combatTickState struct {
 	holdForwardUntil    time.Time
 	holdingAttack       bool
 	pendingCounter      bool
+	pendingWakeCues     []platform.SilverCueEvent
 	hudMissStreak       int
+	schemeStepIdx       int
 	lastEnemySeenAt     time.Time
 	lastSlowTermCheck   time.Time
 	lastHP              float64
@@ -168,8 +186,52 @@ func (ck *CombatKernel) Run(sess *platform.Session, kcfg CombatKernelConfig) (Co
 		diag = sess.Diag()
 	}
 
+	var ownCue *SilverCueSensor
+	switch {
+	case kcfg.SilverCue != nil:
+		ck.silverCue = kcfg.SilverCue
+	case sess != nil:
+		ownCue = NewSilverCueSensor(sess.Paths(), diag)
+		ck.silverCue = ownCue
+	default:
+		ck.silverCue = nil
+	}
+	if ownCue != nil {
+		defer ownCue.Close()
+	}
+	if ck.silverCue != nil {
+		ck.silverCue.Reset()
+	}
+	if kcfg.Scheme != nil {
+		ck.scheme = kcfg.Scheme
+	} else if sess != nil {
+		if loaded, sErr := LoadComboScheme(filepath.Join(sess.Paths().DataPath(), "combat", "schemes", "ashley_cordelia_cynthia_tinsley.json")); sErr == nil {
+			ck.scheme = loaded
+		}
+	}
+	if ck.arbiter == nil {
+		ck.arbiter = NewSingleConsumerArbiter(DefaultWarningMergeWindow)
+	}
+	if ck.executor == nil {
+		ck.executor = NewPreemptiveExecutor(nil)
+	}
+	if sess != nil && ck.act != nil && ck.act.bus != nil {
+		ck.executor.SetReleaseKeyFunc(func(vk int) error {
+			return ck.act.bus.ReleaseKey(vk)
+		})
+	}
+	if ck.exitGuard == nil {
+		ck.exitGuard = NewExitGuard(DefaultExitGuardConfig())
+	}
+	ck.exitGuard.ArmActiveAt(ck.now())
+
 	outcome := CombatTimeout
 	body := func() error {
+		defer func() {
+			if ck.executor != nil {
+				ck.executor.ReleaseOwnedKeys()
+			}
+		}()
 		if ck.act != nil {
 			ck.act.SetCombatMode(mode)
 		}
@@ -206,7 +268,7 @@ func (ck *CombatKernel) Run(sess *platform.Session, kcfg CombatKernelConfig) (Co
 				vp = sess.Viewport()
 			}
 			ck.refreshActiveChar(img, vp, tick, kcfg, &st)
-			ck.observeHUDAndReviveEsc(sess, img, vp, &st)
+			ck.observeHUD(img, vp, &st)
 			if out, done := ck.checkTerminalDue(img, tick, kcfg, diag, &st); done {
 				tickSpan.End(string(out))
 				outcome = out
@@ -228,52 +290,78 @@ func (ck *CombatKernel) Run(sess *platform.Session, kcfg CombatKernelConfig) (Co
 	return outcome, body()
 }
 
-// observeHUDAndReviveEsc 监测战斗 HUD 存活态；切人后若连续 2 帧 HUD 消失则视为触发复苏弹窗并立即按 ESC 脱困。
-func (ck *CombatKernel) observeHUDAndReviveEsc(sess *platform.Session, img *image.RGBA, vp viewportMapper, st *combatTickState) {
+// observeHUD 记录界面变化。切人和演出都可能短暂遮挡 HUD。
+func (ck *CombatKernel) observeHUD(img *image.RGBA, vp viewportMapper, st *combatTickState) {
 	if ck.hud.InCombatHUD(img, vp) {
 		st.hudMissStreak = 0
 		return
 	}
 	st.hudMissStreak++
-	now := ck.now()
-	if st.hudMissStreak == 2 && !st.lastSwapTryAt.IsZero() &&
-		now.Sub(st.lastSwapTryAt) < 2*time.Second &&
-		(st.lastReviveEscAt.IsZero() || now.Sub(st.lastReviveEscAt) > 1500*time.Millisecond) {
-		if st.lastSwapTarget >= 1 && st.lastSwapTarget <= 4 {
-			st.downedSlots[st.lastSwapTarget] = true
-		}
-		st.lastReviveEscAt = now
-		if sess != nil {
-			_ = ck.act.WithKBMLease(sess, func() error {
-				return sess.ClickKey(platform.VKEscape)
-			})
-		}
-	}
 }
 
-// checkTerminalDue 在 HUD 消失、无敌人超过 1.5s 或单测直通时触发终态 OCR 检查。
+// checkTerminalDue delegates exit/pause/cutscene throttling to MaaEnd-aligned ExitGuard:
+// active HUD throttles fallback exit OCR to once per 5s (eliminating 430ms per-tick OCR stalls),
+// 1-2 frame HUD flicker never triggers ESC or premature exit, and synthetic captureFn unit tests bypass throttling cleanly.
 func (ck *CombatKernel) checkTerminalDue(img *image.RGBA, tick int, kcfg CombatKernelConfig, diag *platform.DiagStream, st *combatTickState) (CombatOutcome, bool) {
 	if kcfg.CheckTerminal == nil {
 		return "", false
 	}
-	now := ck.now()
-	slowTermDue := !st.lastEnemySeenAt.IsZero() &&
-		now.Sub(st.lastEnemySeenAt) >= 2500*time.Millisecond &&
-		(st.lastSlowTermCheck.IsZero() || now.Sub(st.lastSlowTermCheck) >= 2500*time.Millisecond)
 	allowBypass := ck.captureFn != nil && !ck.skipCaptureTerminalBypass
-	if !allowBypass && st.hudMissStreak < 3 && !slowTermDue {
+	if allowBypass {
+		ocrSpan := platform.StartPerfSpan(diag, "combat.ocr_terminal")
+		ocrSpan.AddOCR(1)
+		if out, done := kcfg.CheckTerminal(img, tick); done {
+			ocrSpan.End(string(out))
+			return out, true
+		}
+		ocrSpan.End("continue")
 		return "", false
 	}
-	if slowTermDue {
+	if ck.exitGuard == nil {
+		ck.exitGuard = NewExitGuard(DefaultExitGuardConfig())
+	}
+	var terminalOut CombatOutcome
+	var terminalHit bool
+	now := ck.now()
+	if st.hudMissStreak == 0 && !st.lastEnemySeenAt.IsZero() && now.Sub(st.lastEnemySeenAt) >= 2500*time.Millisecond &&
+		(st.lastSlowTermCheck.IsZero() || now.Sub(st.lastSlowTermCheck) >= 2500*time.Millisecond) {
 		st.lastSlowTermCheck = now
+		ck.exitGuard.Reset()
 	}
-	ocrSpan := platform.StartPerfSpan(diag, "combat.ocr_terminal")
-	ocrSpan.AddOCR(1)
-	if out, done := kcfg.CheckTerminal(img, tick); done {
-		ocrSpan.End(string(out))
-		return out, true
+	dec := ck.exitGuard.Evaluate(
+		now,
+		st.hudMissStreak == 0,
+		false,
+		img,
+		func(f *image.RGBA, _ bool) (PauseExitKind, string) {
+			ocrSpan := platform.StartPerfSpan(diag, "combat.ocr_terminal")
+			ocrSpan.AddOCR(1)
+			if out, done := kcfg.CheckTerminal(f, tick); done {
+				terminalOut = out
+				terminalHit = true
+				ocrSpan.End(string(out))
+				switch out {
+				case CombatVictory:
+					return ExitVictory, "SP_Combat_VictoryBanner"
+				case CombatDefeat:
+					return ExitDefeat, "SP_Combat_DefeatBanner"
+				case CombatPaused:
+					return ExitPauseResume, "SP_Combat_PauseMenu"
+				default:
+					return ExitTimeout, string(out)
+				}
+			}
+			ocrSpan.End("continue")
+			return ExitNone, ""
+		},
+	)
+	if terminalHit {
+		return terminalOut, true
 	}
-	ocrSpan.End("continue")
+	if dec.PauseLockTimer {
+		// Cutscene or brief HUD flicker: release held attack/move keys without pressing ESC.
+		ck.stopAttackHold(nil, st)
+	}
 	return "", false
 }
 
@@ -439,6 +527,20 @@ func (ck *CombatKernel) stopMoveHold(sess *platform.Session, st *combatTickState
 
 func (ck *CombatKernel) stepModeAction(sess *platform.Session, img *image.RGBA, vp viewportMapper, kcfg CombatKernelConfig, mode CombatMode, st *combatTickState) bool {
 	if mode == CombatModeClassicRotation {
+		if ck.scheme != nil {
+			role := ck.activeRole(kcfg, st)
+			if steps := ck.scheme.ResolveSteps(st.activeCharID, role.Archetype, mode); len(steps) > 0 {
+				step := steps[st.schemeStepIdx%len(steps)]
+				st.schemeStepIdx = (st.schemeStepIdx + 1) % len(steps)
+				if step.Action == "ultimate" && kcfg.IncludeUltimate && ck.tryCastUltimate(sess, img, vp, kcfg, st) {
+					return true
+				}
+				if step.Action == "skill" && kcfg.IncludeSkill && ck.hud.SkillReady(img, vp) {
+					_ = ck.callOr(ck.skillFn, func() error { return ck.act.TapSkill(sess) })
+					return true
+				}
+			}
+		}
 		if kcfg.IncludeUltimate && ck.tryCastUltimate(sess, img, vp, kcfg, st) {
 			return true
 		}
@@ -699,8 +801,6 @@ func (ck *CombatKernel) stopAttackHold(sess *platform.Session, st *combatTickSta
 func (ck *CombatKernel) execSwapWithTrack(sess *platform.Session, slot int, st *combatTickState) error {
 	if st != nil {
 		ck.stopAttackHold(sess, st)
-		st.lastSwapTryAt = ck.now()
-		st.lastSwapTarget = slot
 	}
 	return ck.execSwap(sess, slot)
 }
@@ -732,6 +832,10 @@ func (ck *CombatKernel) execSwap(sess *platform.Session, slot int) error {
 func (ck *CombatKernel) execSleep(sess *platform.Session, d time.Duration) error {
 	if ck.sleepFn != nil {
 		return ck.sleepFn(d)
+	}
+	if ck.silverCue != nil && ck.silverCue.Available() {
+		_, err := ck.silverCue.SleepWithCuePoll(sess, d, nil)
+		return err
 	}
 	if sess == nil {
 		return nil

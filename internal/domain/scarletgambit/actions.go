@@ -739,7 +739,8 @@ func (a *NavigationAction) handleLevelSelect(sess *platform.Session, eng *vision
 		}
 	}
 
-	maxDiff := min(a.tracker.CurrentCharacterMaxDifficulty(), max(cat.UI.DifficultyButtons.Count, 8))
+	// Read highest unlocked difficulty live from UI; LocalState/tracker is only a hint, never a hard cap.
+	maxDiff := max(cat.UI.DifficultyButtons.Count, 8)
 	if maxDiff < 1 {
 		maxDiff = 8
 	}

@@ -64,6 +64,7 @@ func runDevCaptureAV(args []string, stdout, stderr io.Writer) int {
 func runDevRunTask(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("dev run-task", flag.ContinueOnError)
 	entry := fs.String("entry", "", "pipeline entry node name")
+	foreground := fs.Bool("front", false, "use the foreground Win32 controller")
 	locale := fs.String("locale", "zh_cn", "locale resource overlay (zh_cn | en_us)")
 	channel := fs.String("channel", "official_cn", "channel ID")
 	overrideRaw := fs.String("override", "", "inline pipeline_override JSON")
@@ -98,6 +99,7 @@ func runDevRunTask(args []string, stdout, stderr io.Writer) int {
 
 	res, runErr := rt.RunLiveTask(host.LiveTaskRequest{
 		Entry:        *entry,
+		Foreground:   *foreground,
 		Locale:       *locale,
 		Channel:      contract.ParseChannelID(*channel),
 		OverrideJSON: overrideJSON,

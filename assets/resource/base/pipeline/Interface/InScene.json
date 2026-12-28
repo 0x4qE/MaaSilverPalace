@@ -1,0 +1,18 @@
+{
+  "Interface_InScene_Interrupts": {
+    "desc": "Public InScene Interface: unified interrupt handlers for modals, loading, tutorials, and redline guard.",
+    "recognition": {
+      "type": "DirectHit"
+    },
+    "action": {
+      "type": "DoNothing"
+    },
+    "next": [
+      "[JumpBack]SP_Scene_RedlineGuard",
+      "[JumpBack]__ScenePrivate_等待加载",
+      "[JumpBack]__ScenePrivate_月卡每日领取",
+      "[JumpBack]__ScenePrivate_红藤首见说明确认",
+      "[JumpBack]__ScenePrivate_点击空白关弹窗"
+    ]
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "task": [
+    {
+      "name": "ClaimPass",
+      "label": "$task.ClaimPass.label",
+      "entry": "SP_ClaimPass",
+      "default_check": true,
+      "description": "$task.ClaimPass.description",
+      "group": [
+        "daily"
+      ],
+      "resource": [
+        "CN",
+        "Global-EN"
+      ],
+      "controller": [
+        "Win32-Background",
+        "Win32-Front",
+        "Linux-Gamescope",
+        "Linux-ScreenCast",
+        "MacOS-Background",
+        "MacOS-Front"
+      ],
+      "pipeline_override": {
+        "SP_Pass_Chronicles_Entry": {
+          "enabled": false
+        },
+        "SP_Pass_Daily_Entry": {
+          "enabled": false
+        },
+        "SP_Pass_Rewards_Entry": {
+          "enabled": false
+        },
+        "SP_Pass_Season_Entry": {
+          "enabled": false
+        },
+        "SP_Pass_Weekly_Entry": {
+          "enabled": false
+        }
+      },
+      "option": [
+        "Pass_Scopes"
+      ]
+    }
+  ],
+  "option": {
+    "Pass_Scopes": {
+      "type": "checkbox",
+      "label": "$option.Pass_Scopes.label",
+      "description": "$option.Pass_Scopes.description",
+      "cases": [
+        {
+          "name": "daily_chronicles",
+          "label": "$case.Pass_Scopes.daily_chronicles.label",
+          "pipeline_override": {
+            "SP_Pass_Chronicles_Entry": {
+              "enabled": true
+            },
+            "SP_Pass_Daily_Entry": {
+              "enabled": true
+            }
+          }
+        },
+        {
+          "name": "weekly_chronicles",
+          "label": "$case.Pass_Scopes.weekly_chronicles.label",
+          "pipeline_override": {
+            "SP_Pass_Chronicles_Entry": {
+              "enabled": true
+            },
+            "SP_Pass_Weekly_Entry": {
+              "enabled": true
+            }
+          }
+        },
+        {
+          "name": "season_chronicles",
+          "label": "$case.Pass_Scopes.season_chronicles.label",
+          "pipeline_override": {
+            "SP_Pass_Chronicles_Entry": {
+              "enabled": true
+            },
+            "SP_Pass_Season_Entry": {
+              "enabled": true
+            }
+          }
+        },
+        {
+          "name": "level_rewards",
+          "label": "$case.Pass_Scopes.level_rewards.label",
+          "pipeline_override": {
+            "SP_Pass_Rewards_Entry": {
+              "enabled": true
+            }
+          }
+        }
+      ],
+      "default_case": [
+        "daily_chronicles",
+        "weekly_chronicles",
+        "season_chronicles",
+        "level_rewards"
+      ]
+    }
+  }
+}

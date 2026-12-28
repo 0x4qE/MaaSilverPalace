@@ -1,0 +1,148 @@
+{
+  "option": {},
+  "preset": [
+    {
+      "name": "DailyRoutine",
+      "label": "$preset.DailyRoutine.label",
+      "description": "$preset.DailyRoutine.description",
+      "task": [
+        {
+          "name": "StartGame",
+          "enabled": true,
+          "option": {
+            "StartGame_LaunchMode": "attach_existing"
+          }
+        },
+        {
+          "name": "ClaimEvents",
+          "enabled": true,
+          "option": {
+            "Event_Tabs": [
+              "14day_deduction",
+              "opening_signin"
+            ]
+          }
+        },
+        {
+          "name": "ClaimMail",
+          "enabled": true,
+          "option": {
+            "Mail_Actions": [
+              "claim_all"
+            ]
+          }
+        },
+        {
+          "name": "ClaimEstate",
+          "enabled": true,
+          "option": {
+            "Estate_Actions": [
+              "normal_income",
+              "assist_dispatch",
+              "stage_plan"
+            ]
+          }
+        },
+        {
+          "name": "ScarletGambit",
+          "enabled": true,
+          "option": {
+            "SG_ProgressionMode": "single",
+            "SG_Character": "auto",
+            "SG_Difficulty": "auto_max",
+            "SG_Runs": "1",
+            "SG_FinaleMode": "tally",
+            "SG_ClaimRewards": "Yes",
+            "SG_FreeTimeRefill": "No",
+            "SG_Advanced": "No"
+          }
+        },
+        {
+          "name": "Coffeehouse",
+          "enabled": true,
+          "option": {
+            "Coffee_Mode": "daily",
+            "Coffee_Stage": "auto_max",
+            "Coffee_Runs": "2",
+            "Coffee_ClaimRewards": "Yes",
+            "Coffee_FreeTimeRefill": "No",
+            "Coffee_Advanced": "No"
+          }
+        },
+        {
+          "name": "CombatStamina",
+          "enabled": true,
+          "option": {
+            "Stamina_Category": "daily_prep",
+            "Stamina_Stage_DailyPrep": "auto",
+            "Stamina_MaxRuns": "all",
+            "Stamina_RewardMultiplier": "x2_60",
+            "Stamina_MinReserve": "0",
+            "Stamina_RefillPolicy": "No",
+            "Combat_TaskOverride": "No"
+          }
+        },
+        {
+          "name": "RunBounties",
+          "enabled": true,
+          "option": {
+            "Bounty_Scope": "all"
+          }
+        },
+        {
+          "name": "RunHilbert",
+          "enabled": false
+        },
+        {
+          "name": "ClaimTodo",
+          "enabled": true,
+          "option": {
+            "Todo_Actions": [
+              "claim_tasks",
+              "claim_milestones"
+            ]
+          }
+        },
+        {
+          "name": "ClaimPass",
+          "enabled": true,
+          "option": {
+            "Pass_Scopes": [
+              "daily_chronicles",
+              "weekly_chronicles",
+              "season_chronicles",
+              "level_rewards"
+            ]
+          }
+        },
+        {
+          "name": "CloseGame",
+          "enabled": false
+        },
+        {
+          "name": "ClaimMilestones",
+          "enabled": true,
+          "option": {
+            "Milestones_Scopes": [
+              "exploration",
+              "stage_plan",
+              "achievements"
+            ]
+          }
+        },
+        {
+          "name": "GiftAccomplices",
+          "enabled": false
+        },
+        {
+          "name": "PublishNewspaper",
+          "enabled": false
+        },
+        {
+          "name": "TradePortBuy",
+          "enabled": false
+        }
+      ]
+    }
+  ]
+}

@@ -31,8 +31,46 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  build-native:
+    name: Build sp_native (${{ matrix.platform_id }})
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            platform_id: linux-x86_64
+            lib_name: libsp_native.so
+          - os: macos-14
+            platform_id: macos-arm64
+            lib_name: libsp_native.dylib
+          - os: macos-13
+            platform_id: macos-x86_64
+            lib_name: libsp_native.dylib
+          - os: windows-latest
+            platform_id: win-x86_64
+            lib_name: sp_native.dll
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Build C++20 sp_native (${{ matrix.platform_id }})
+        run: uv run python scripts/build_sp_native.py --out-dir "native/prebuilt/${{ matrix.platform_id }}"
+
+      - name: Upload sp_native artifact (${{ matrix.platform_id }})
+        uses: actions/upload-artifact@v6
+        with:
+          name: sp-native-${{ matrix.platform_id }}
+          path: native/prebuilt/${{ matrix.platform_id }}/${{ matrix.lib_name }}
+          if-no-files-found: error
+          retention-days: 7
+
   package:
     name: Build & Publish Pure-Go Bundles
+    needs: build-native
     runs-on: windows-latest
     permissions:
       contents: write
@@ -55,6 +93,26 @@ jobs:
 
       - name: Install dev bundler dependencies
         run: uv sync
+
+      - name: Download prebuilt sp_native binaries
+        uses: actions/download-artifact@v5
+        with:
+          pattern: sp-native-*
+          path: native/prebuilt
+          merge-multiple: false
+
+      - name: Organize prebuilt sp_native directory layout
+        shell: pwsh
+        run: |
+          foreach ($plat in @("linux-x86_64", "macos-arm64", "macos-x86_64", "win-x86_64")) {
+            $srcDir = Join-Path "native/prebuilt" "sp-native-$plat"
+            $dstDir = Join-Path "native/prebuilt" $plat
+            if (Test-Path $srcDir) {
+              New-Item -ItemType Directory -Force -Path $dstDir | Out-Null
+              Get-ChildItem -Path $srcDir -File | Move-Item -Destination $dstDir -Force
+              Remove-Item -Recurse -Force $srcDir
+            }
+          }
 
       - name: Sanity-check contracts, archgate, schemas, and pipelines
         run: uv run python scripts/verify_repo.py contracts archgate schemas pipelines
@@ -107,9 +165,9 @@ jobs:
       - name: Build Windows, Linux, and macOS pure-Go release bundles
         shell: pwsh
         run: |
-          uv run python scripts/bundle_release.py --platform win-x86_64 --bundle both --version "${{ steps.meta.outputs.build_version }}" --channel "${{ steps.meta.outputs.channel }}"
-          uv run python scripts/bundle_release.py --platform linux-x86_64 --bundle full --version "${{ steps.meta.outputs.build_version }}" --channel "${{ steps.meta.outputs.channel }}"
-          uv run python scripts/bundle_release.py --platform macos-arm64 --bundle full --version "${{ steps.meta.outputs.build_version }}" --channel "${{ steps.meta.outputs.channel }}"
+          uv run python scripts/bundle_release.py --platform win-x86_64 --bundle both --version "${{ steps.meta.outputs.build_version }}" --channel "${{ steps.meta.outputs.channel }}" --prebuilt-native-dir native/prebuilt
+          uv run python scripts/bundle_release.py --platform linux-x86_64 --bundle full --version "${{ steps.meta.outputs.build_version }}" --channel "${{ steps.meta.outputs.channel }}" --prebuilt-native-dir native/prebuilt
+          uv run python scripts/bundle_release.py --platform macos-arm64 --bundle full --version "${{ steps.meta.outputs.build_version }}" --channel "${{ steps.meta.outputs.channel }}" --prebuilt-native-dir native/prebuilt
 
       - name: Render release notes
         shell: pwsh
@@ -133,7 +191,7 @@ jobs:
           Expand-Archive -Path $archive -DestinationPath $smokeRoot -Force
           $pkg = Join-Path $smokeRoot "MaaSilverPalace-win-x86_64-${{ steps.meta.outputs.build_version }}"
 
-          foreach ($rel in @("BUILD_INFO.json", "LICENSE", "interface.json", "MaaSilverPalace.exe", "agent\maasp.exe", "maafw\MaaFramework.dll", "locales\logo.png", "resource")) {
+          foreach ($rel in @("BUILD_INFO.json", "LICENSE", "interface.json", "MaaSilverPalace.exe", "agent\maasp.exe", "agent\sp_native.dll", "maafw\MaaFramework.dll", "locales\logo.png", "resource")) {
             if (-not (Test-Path (Join-Path $pkg $rel))) {
               throw "Missing required bundle entry: $rel"
             }

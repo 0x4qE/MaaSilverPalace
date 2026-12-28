@@ -7,6 +7,7 @@ import (
 	"image/jpeg"
 	"image/png"
 	"os"
+	"os/signal"
 	"path/filepath"
 	"time"
 
@@ -40,6 +41,7 @@ type LiveTaskRequest struct {
 	Locale       string
 	Channel      contract.ChannelID
 	OverrideJSON string
+	Foreground   bool
 	Timeout      time.Duration
 	SnapPath     string
 }
@@ -207,7 +209,7 @@ func (rt *Runtime) RunLiveTask(req LiveTaskRequest) (LiveTaskResult, error) {
 	if !ok || win.HWND == 0 {
 		return LiveTaskResult{}, contract.NewFault(contract.ErrControllerFailed, fmt.Sprintf("game window not found for channel %s", req.Channel))
 	}
-	ctrl, err := platform.NewWin32GameController(win.HWND, int32(rt.Cfg.Viewport.ReferenceHeight))
+	ctrl, err := platform.NewWin32GameController(win.HWND, int32(rt.Cfg.Viewport.ReferenceHeight), req.Foreground)
 	if err != nil {
 		return LiveTaskResult{}, err
 	}
@@ -236,6 +238,13 @@ func (rt *Runtime) RunLiveTask(req LiveTaskRequest) (LiveTaskResult, error) {
 			return LiveTaskResult{}, contract.NewFault(contract.ErrResourceInvalid, "load bundle failed: "+bundlePath)
 		}
 	}
+	rt.Paths.Controller.Name = "Win32-Background"
+	if req.Foreground {
+		rt.Paths.Controller.Name = "Win32-Front"
+	}
+	rt.Paths.Controller.Type = "Win32"
+	rt.Paths.ClientLanguage = req.Locale
+	rt.buildComponentRegistry()
 	if err := rt.BindResource(res); err != nil {
 		return LiveTaskResult{}, err
 	}
@@ -263,9 +272,10 @@ func (rt *Runtime) RunLiveTask(req LiveTaskRequest) (LiveTaskResult, error) {
 		}
 	}
 
-	timer := time.AfterFunc(req.Timeout, func() {
-		_, _ = tasker.PostStop()
-	})
+	stop := make(chan os.Signal, 1)
+	signal.Notify(stop, os.Interrupt)
+	defer signal.Stop(stop)
+	timer := time.NewTimer(req.Timeout)
 	defer timer.Stop()
 
 	start := time.Now()
@@ -278,7 +288,22 @@ func (rt *Runtime) RunLiveTask(req LiveTaskRequest) (LiveTaskResult, error) {
 	if err != nil {
 		return LiveTaskResult{}, contract.WrapFault(contract.ErrInternal, "post task "+req.Entry, err)
 	}
-	status := job.Wait().Status()
+	done := make(chan maa.Status, 1)
+	go func() { done <- job.Wait().Status() }()
+	var status maa.Status
+	var cancelled bool
+	select {
+	case status = <-done:
+	case <-stop:
+		cancelled = true
+	case <-timer.C:
+		cancelled = true
+	}
+	if cancelled {
+		_, _ = tasker.PostStop()
+		<-done
+		return LiveTaskResult{Entry: req.Entry, Status: "cancelled"}, contract.NewFault(contract.ErrCancelled, "任务已停止或超过时限")
+	}
 	elapsed := time.Since(start)
 
 	out := LiveTaskResult{

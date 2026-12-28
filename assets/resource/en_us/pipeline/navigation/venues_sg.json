@@ -9,8 +9,13 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "Scarlet Gambit",
-                "roi": [45, 15, 180, 55 ]
+                "roi": [
+                  45,
+                  15,
+                  180,
+                  55
+                ],
+                "expected": "Scarlet Gambit"
               }
             }
           },
@@ -19,8 +24,13 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "Challenge|Cleared|Scarlet Roam",
-                "roi": [50, 540, 1210, 160 ]
+                "roi": [
+                  50,
+                  540,
+                  1210,
+                  160
+                ],
+                "expected": "Challenge|Cleared|Scarlet Roam"
               }
             }
           }
@@ -38,8 +48,13 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "Function Wheel|Menu",
-                "roi": [1120, 665, 155, 45]
+                "roi": [
+                  1120,
+                  665,
+                  155,
+                  45
+                ],
+                "expected": "Function Wheel|Menu"
               }
             }
           },
@@ -48,8 +63,13 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "Scarlet Gambit",
-                "roi": [580, 320, 260, 90]
+                "roi": [
+                  580,
+                  320,
+                  260,
+                  90
+                ],
+                "expected": "Scarlet Gambit"
               }
             }
           }
@@ -67,8 +87,13 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "Function Wheel|Menu",
-                "roi": [1120, 665, 155, 45]
+                "roi": [
+                  1120,
+                  665,
+                  155,
+                  45
+                ],
+                "expected": "Function Wheel|Menu"
               }
             }
           },
@@ -77,8 +102,13 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "Scarlet Gambit",
-                "roi": [360, 70, 560, 260]
+                "roi": [
+                  360,
+                  70,
+                  560,
+                  260
+                ],
+                "expected": "Scarlet Gambit"
               }
             }
           }
@@ -90,8 +120,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "City Trends",
-        "roi": [220, 365, 150, 65 ]
+        "roi": [
+          220,
+          365,
+          150,
+          65
+        ],
+        "expected": "City Trends"
       }
     }
   },
@@ -99,8 +134,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "All-Purpose Affairs|Affairs",
-        "roi": [560, 230, 170, 75 ]
+        "roi": [
+          560,
+          230,
+          170,
+          75
+        ],
+        "expected": "All-Purpose Affairs|Affairs"
       }
     }
   },
@@ -108,8 +148,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "Scarlet Gambit",
-        "roi": [440, 470, 180, 90 ]
+        "roi": [
+          440,
+          470,
+          180,
+          90
+        ],
+        "expected": "Scarlet Gambit"
       }
     }
   },
@@ -117,8 +162,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "Fast Travel",
-        "roi": [1010, 625, 140, 60 ]
+        "roi": [
+          1010,
+          625,
+          140,
+          60
+        ],
+        "expected": "Fast Travel"
       }
     }
   },
@@ -126,8 +176,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "Scarlet Gambit",
-        "roi": [45, 15, 180, 55 ]
+        "roi": [
+          45,
+          15,
+          180,
+          55
+        ],
+        "expected": "Scarlet Gambit"
       }
     }
   }

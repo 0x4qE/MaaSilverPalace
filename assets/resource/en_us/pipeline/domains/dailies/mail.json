@@ -3,8 +3,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "City Events|Events",
-        "roi": [240, 295, 110, 45 ]
+        "roi": [
+          240,
+          295,
+          110,
+          45
+        ],
+        "expected": "City Events|Events"
       }
     }
   },
@@ -12,8 +17,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "Mail",
-        "roi": [45, 18, 120, 50 ]
+        "roi": [
+          45,
+          18,
+          120,
+          50
+        ],
+        "expected": "Mail"
       }
     }
   },
@@ -21,8 +31,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "Claim All",
-        "roi": [160, 620, 190, 65 ]
+        "roi": [
+          160,
+          620,
+          190,
+          65
+        ],
+        "expected": "Claim All"
       }
     }
   }

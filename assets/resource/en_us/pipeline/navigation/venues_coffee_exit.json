@@ -9,8 +9,13 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "End Business|Exit Coffeehouse",
-                "roi": [520, 240, 240, 140 ]
+                "roi": [
+                  520,
+                  240,
+                  240,
+                  140
+                ],
+                "expected": "End Business|Exit Coffeehouse"
               }
             }
           },
@@ -19,8 +24,13 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "Exit|Confirm",
-                "roi": [660, 395, 190, 60 ]
+                "roi": [
+                  660,
+                  395,
+                  190,
+                  60
+                ],
+                "expected": "Exit|Confirm"
               }
             }
           }
@@ -32,15 +42,19 @@
     "recognition": {
       "type": "And",
       "param": {
-        "box_index": 1,
         "all_of": [
           {
             "sub_name": "coffee_settlement_done_hdr",
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "(?i)Business\\s*Complete|Completed",
-                "roi": [380, 95, 520, 155]
+                "roi": [
+                  380,
+                  95,
+                  520,
+                  155
+                ],
+                "expected": "(?i)Business\\s*Complete|Completed"
               }
             }
           },
@@ -49,12 +63,18 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "expected": "(?i)Exit|Leave",
-                "roi": [90, 615, 420, 95]
+                "roi": [
+                  90,
+                  615,
+                  420,
+                  95
+                ],
+                "expected": "(?i)Exit|Leave"
               }
             }
           }
-        ]
+        ],
+        "box_index": 1
       }
     }
   },
@@ -62,8 +82,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "Coffeehouse|Coffee Workshop",
-        "roi": [45, 15, 140, 50 ]
+        "roi": [
+          45,
+          15,
+          140,
+          50
+        ],
+        "expected": "Coffeehouse|Coffee Workshop"
       }
     }
   }

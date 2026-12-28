@@ -1,0 +1,68 @@
+{
+  "task": [
+    {
+      "name": "ClaimTodo",
+      "label": "$task.ClaimTodo.label",
+      "entry": "SP_ClaimTodo",
+      "default_check": true,
+      "description": "$task.ClaimTodo.description",
+      "group": [
+        "daily"
+      ],
+      "resource": [
+        "CN",
+        "Global-EN"
+      ],
+      "controller": [
+        "Win32-Background",
+        "Win32-Front",
+        "Linux-Gamescope",
+        "Linux-ScreenCast",
+        "MacOS-Background",
+        "MacOS-Front"
+      ],
+      "pipeline_override": {
+        "SP_Todo_Milestones_Entry": {
+          "enabled": false
+        },
+        "SP_Todo_Tasks_Entry": {
+          "enabled": false
+        }
+      },
+      "option": [
+        "Todo_Actions"
+      ]
+    }
+  ],
+  "option": {
+    "Todo_Actions": {
+      "type": "checkbox",
+      "label": "$option.Todo_Actions.label",
+      "description": "$option.Todo_Actions.description",
+      "cases": [
+        {
+          "name": "claim_tasks",
+          "label": "$case.Todo_Actions.claim_tasks.label",
+          "pipeline_override": {
+            "SP_Todo_Tasks_Entry": {
+              "enabled": true
+            }
+          }
+        },
+        {
+          "name": "claim_milestones",
+          "label": "$case.Todo_Actions.claim_milestones.label",
+          "pipeline_override": {
+            "SP_Todo_Milestones_Entry": {
+              "enabled": true
+            }
+          }
+        }
+      ],
+      "default_case": [
+        "claim_tasks",
+        "claim_milestones"
+      ]
+    }
+  }
+}

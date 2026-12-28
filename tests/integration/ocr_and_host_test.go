@@ -2,6 +2,7 @@ package integration_test
 
 import (
 	"encoding/json"
+	"github.com/ArsvineZhu/MaaSilverPalace/internal/catalog"
 	"os"
 	"path/filepath"
 	"slices"
@@ -284,7 +285,11 @@ func TestHostCustomComponentsPreflightSinkAndPretask(t *testing.T) {
 func TestInterfaceR5RoutineOptionsAndRedlineSafety(t *testing.T) {
 	repoRoot := resolveRepoRoot(t)
 
-	rawIface, err := os.ReadFile(filepath.Join(repoRoot, "assets", "interface.json"))
+	project, err := catalog.LoadProject(filepath.Join(repoRoot, "assets", "interface.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	rawIface, err := json.Marshal(project)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -327,10 +332,12 @@ func TestInterfaceR5RoutineOptionsAndRedlineSafety(t *testing.T) {
 		"ScarletGambit": "SG_FreeTimeRefill",
 		"Coffeehouse":   "Coffee_FreeTimeRefill",
 	}
-	for taskName, optName := range wantTaskOpts {
-		if !slices.Contains(taskByName[taskName].Option, optName) {
-			t.Fatalf("任务 %q 缺少选项 %q：%v", taskName, optName, taskByName[taskName].Option)
-		}
+	// Verify PI v2 cascading option layering: CombatStamina exposes <= 5 top-level options,
+	// and Stamina_RefillPolicy cascades under Stamina_RewardMultiplier with default_case="No".
+	if len(taskByName["CombatStamina"].Option) > 5 {
+		t.Fatalf("CombatStamina top-level options should be <= 5 under PI v2 layering, got %v", taskByName["CombatStamina"].Option)
+	}
+	for _, optName := range wantTaskOpts {
 		opt, ok := doc.Option[optName]
 		if !ok || opt.DefaultCase != "No" {
 			t.Fatalf("选项 %q 的 default_case = %v，期望为 \"No\"", optName, opt.DefaultCase)
@@ -345,8 +352,8 @@ func TestInterfaceR5RoutineOptionsAndRedlineSafety(t *testing.T) {
 
 	// 校验已核实的唯一安全红线（右上角 + 区、实机商城/充值词条、实机破幕抽卡词条，且不误伤银河商港与反应釜晶体）。
 	vp := platform.NewViewport(config.Default().Viewport)
-	if err := vp.AssertClickSafe(1120, 36, 1280, 720, false); !contract.IsRedline(err) {
-		t.Fatalf("右上角 + 禁区未被拦截: %v", err)
+	if err := vp.AssertClickSafe(1120, 36, 1280, 720, false); err != nil {
+		t.Fatalf("右上角常规跳过/主页区域不应被像素硬禁区误拦: %v", err)
 	}
 	for _, forbidden := range []string{"哲人石", "哲石炼取", "礼包中心", "当期特选", "￥648.00", "破幕", "破幕1次", "破幕10次", "审视弹"} {
 		if err := platform.AssertTextSafe(forbidden, false); !contract.IsRedline(err) {

@@ -1,6 +1,6 @@
 {
   "SP_Run_ScarletGambit": {
-    "doc": "自包含「红藤秘弈」单任务入口：自动检测是否已在红藤秘弈中，否则自动从大世界/ESC 导航前往 -> 执行 SG_Init 对局 -> 完成后按 SG_AutoNavigate 开关自动退出返回 /world/idle",
+    "desc": "自包含「红藤秘弈」单任务入口：自动检测是否已在红藤秘弈中，否则自动从大世界/ESC 导航前往 -> 执行 SG_Init 对局 -> 完成后按 SG_AutoNavigate 开关自动退出返回 /world/idle",
     "recognition": {
       "type": "DirectHit"
     },
@@ -18,15 +18,15 @@
     }
   },
   "SP_RunSG_AutoEnter": {
-    "doc": "自动进入红藤秘弈阶段（由 interface.json SG_AutoNavigate 覆写 enabled）",
+    "desc": "自动进入红藤秘弈阶段（由 interface.json SG_AutoNavigate 覆写 enabled）",
+    "enabled": true,
+    "max_hit": 1,
     "recognition": {
       "type": "DirectHit"
     },
     "action": {
       "type": "DoNothing"
     },
-    "enabled": true,
-    "max_hit": 1,
     "next": [
       "SP_SG_LobbyReached",
       "SP_RunSG_AlreadyInSG",
@@ -34,7 +34,7 @@
     ]
   },
   "SP_RunSG_AlreadyInSG": {
-    "doc": "若已处于红藤秘弈任意界面（大厅/选关/牌局/商店/结算），跳过大世界导航直接进入 SG_Init",
+    "desc": "若已处于红藤秘弈任意界面（大厅/选关/牌局/商店/结算），跳过大世界导航直接进入 SG_Init",
     "recognition": {
       "type": "Custom",
       "param": {
@@ -65,29 +65,29 @@
     }
   },
   "SP_RunSG_PlayOnce": {
-    "doc": "执行一次完整的红藤秘弈核心对局流程 SG_Init，达标后在 SG_Stop 洁净返回上层",
+    "desc": "执行一次完整的红藤秘弈核心对局流程 SG_Init，达标后在 SG_Stop 洁净返回上层",
+    "max_hit": 1,
     "recognition": {
       "type": "DirectHit"
     },
     "action": {
       "type": "DoNothing"
     },
-    "max_hit": 1,
-    "next": ["SG_Init" ]
+    "next": ["SG_Init"]
   },
   "SP_RunSG_PostExit": {
-    "doc": "对局完成后自动退出红藤秘弈返回 /world/idle（由 interface.json SG_AutoNavigate 覆写 enabled）",
+    "desc": "对局完成后自动退出红藤秘弈返回 /world/idle（由 interface.json SG_AutoNavigate 覆写 enabled）",
+    "enabled": true,
     "recognition": {
       "type": "DirectHit"
     },
     "action": {
       "type": "DoNothing"
     },
-    "enabled": true,
-    "next": ["SP_Exit_ScarletGambit" ]
+    "next": ["SP_Exit_ScarletGambit"]
   },
   "SP_RunSG_Done": {
-    "doc": "红藤秘弈自包含任务结束（关闭自动退出时停留在红藤大厅）",
+    "desc": "红藤秘弈自包含任务结束（关闭自动退出时停留在红藤大厅）",
     "recognition": {
       "type": "DirectHit"
     },
@@ -103,6 +103,7 @@
     "recognition": {
       "type": "DirectHit"
     },
+    "pre_delay": 0,
     "action": {
       "type": "Custom",
       "param": {
@@ -112,6 +113,8 @@
         }
       }
     },
+    "post_delay": 0,
+    "next": ["SG_Entry"],
     "attach": {
       "auto_max_difficulty": true,
       "difficulty": 0,
@@ -125,19 +128,16 @@
       "free_time_refill": "none",
       "reorder_informants": false,
       "dry_run": false
-    },
-    "pre_delay": 0,
-    "post_delay": 0,
-    "next": ["SG_Entry" ]
+    }
   },
   "SG_Entry": {
     "recognition": {
       "type": "DirectHit"
     },
+    "pre_delay": 0,
     "action": {
       "type": "DoNothing"
     },
-    "pre_delay": 0,
     "post_delay": 0,
     "next": [
       "SG_State_MatchBoard",
@@ -154,6 +154,7 @@
       "SG_State_RefillUseItem",
       "SG_State_RefillModal",
       "SG_State_RulesModal",
+      "SG_State_InsiderExchangeIntro",
       "SG_State_TutorialModal",
       "SG_State_HandTypesOverlay",
       "SG_State_PausedModal",
@@ -164,7 +165,7 @@
     ]
   },
   "SG_Stop": {
-    "doc": "Terminal node for Scarlet Gambit core loop (DoNothing with empty next so wrapper tasks like SP_Run_ScarletGambit can continue to auto-exit)",
+    "desc": "Terminal node for Scarlet Gambit core loop (DoNothing with empty next so wrapper tasks like SP_Run_ScarletGambit can continue to auto-exit)",
     "recognition": {
       "type": "DirectHit"
     },

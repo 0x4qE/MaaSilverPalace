@@ -18,7 +18,7 @@ from typing import Literal, cast
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_RELEASE_DIR = ROOT / "dist" / "release"
-DEFAULT_CACHE_DIR = ROOT / "dist" / "cache"
+DEFAULT_CACHE_DIR = ROOT / ".cache"
 MXU_TAG = "v2.13.1"
 MAAFW_TAG = "v6.0.0"
 OCR_COMMIT = "dabcd4681ac990dc4361de26416d986abd80e4aa"
@@ -236,7 +236,14 @@ def _extract_archive_filtered(
         _extract_zip_filtered(archive_path, dst_dir, strip_prefix=strip_prefix, exclude_names=exclude_names)
 
 
-def _compile_go_binaries(root: Path, target: TargetSpec, version: str, stage_root: Path) -> None:
+def _compile_go_binaries(
+    root: Path,
+    target: TargetSpec,
+    version: str,
+    stage_root: Path,
+    *,
+    prebuilt_native_dir: Path | None = None,
+) -> None:
     env = {
         **_toolchain_env(root),
         "GOOS": target.goos,
@@ -260,27 +267,51 @@ def _compile_go_binaries(root: Path, target: TargetSpec, version: str, stage_roo
         if os.name != "nt":
             out_bin.chmod(0o755)
 
-    subprocess.run(
-        [
-            go_bin,
-            "run",
-            "./tools/ifgen",
-            "--path",
-            str(root / "assets" / "interface.json"),
-            "--out",
-            str(stage_root / "interface.json"),
-            "--release",
-            "--version",
-            version,
-        ],
-        cwd=root,
-        env=_toolchain_env(root),
-        check=True,
+    from tools.validate_schema import load_jsonc
+
+    iface_doc = load_jsonc(root / "assets" / "interface.json")
+    iface_doc["version"] = version
+    stage_iface = stage_root / "interface.json"
+    # Unlink before writing so a hard-linked file can never mutate assets/interface.json in place.
+    stage_iface.unlink(missing_ok=True)
+    stage_iface.write_text(
+        json.dumps(iface_doc, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
     )
+    host_os = (
+        "windows" if os.name == "nt" else ("darwin" if os.uname().sysname.lower() == "darwin" else "linux")
+    )
+    lib_name = {"windows": "sp_native.dll", "darwin": "libsp_native.dylib", "linux": "libsp_native.so"}[
+        target.goos
+    ]
+    native_src: Path | None = None
+    if prebuilt_native_dir is not None:
+        candidate = prebuilt_native_dir / target.platform_id / lib_name
+        if candidate.is_file():
+            native_src = candidate
+    if native_src is None and target.goos != host_os:
+        candidate = root / "native" / "prebuilt" / target.platform_id / lib_name
+        if candidate.is_file():
+            native_src = candidate
+    if native_src is None and target.goos == host_os and (root / "scripts" / "build_sp_native.py").is_file():
+        import sys as _sys
+
+        subprocess.run([_sys.executable, str(root / "scripts" / "build_sp_native.py")], cwd=root, check=True)
+        built_native = root / "native" / "build" / lib_name
+        if built_native.is_file():
+            native_src = built_native
+    if native_src is not None:
+        shutil.copy2(native_src, stage_root / "agent" / lib_name)
 
 
 def _copy_project_payload(root: Path, stage_root: Path, *, include_ocr_onnx: bool) -> None:
-    for rel in ("LICENSE", "THIRD_PARTY_NOTICES.md", "CHANGELOG.md"):
+    for rel in (
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md",
+        "CHANGELOG.md",
+        "SECURITY.md",
+        "TERMS_OF_SERVICE.md",
+    ):
         src = root / rel
         if src.is_file():
             shutil.copy2(src, stage_root / rel)
@@ -289,9 +320,9 @@ def _copy_project_payload(root: Path, stage_root: Path, *, include_ocr_onnx: boo
         shutil.copy2(quickstart, stage_root / "使用必看.txt")
 
     (stage_root / "config").mkdir(parents=True, exist_ok=True)
-    shutil.copy2(root / "config" / "registry.toml", stage_root / "config" / "registry.toml")
     shutil.copytree(root / "data", stage_root / "data", dirs_exist_ok=True)
     shutil.copytree(root / "assets" / "locales", stage_root / "locales", dirs_exist_ok=True)
+    shutil.copytree(root / "assets" / "tasks", stage_root / "tasks", dirs_exist_ok=True)
 
     def _ignore_res(cur: str, names: list[str]) -> set[str]:
         if not include_ocr_onnx and Path(cur).as_posix().endswith("model/ocr"):
@@ -304,6 +335,8 @@ def _copy_project_payload(root: Path, stage_root: Path, *, include_ocr_onnx: boo
         ignore=_ignore_res,
         dirs_exist_ok=True,
     )
+    if (root / "assets" / "resource_adb").is_dir():
+        shutil.copytree(root / "assets" / "resource_adb", stage_root / "resource_adb", dirs_exist_ok=True)
 
 
 def _write_build_metadata(
@@ -399,6 +432,7 @@ def build_bundles(
     channel: str,
     out_dir: Path,
     cache_dir: Path,
+    prebuilt_native_dir: Path | None = None,
 ) -> list[Path]:
     target = TARGETS[platform_id]
     modes: tuple[Literal["full", "online"], ...] = ("full", "online") if mode == "both" else (mode,)
@@ -420,7 +454,13 @@ def build_bundles(
             _write_bootstrap_manifest(stage_root, target, version)
 
         # Compile Go binaries AFTER MXU extraction so MaaSilverPalace(.exe) launcher is authoritative at root.
-        _compile_go_binaries(root, target, version, stage_root)
+        _compile_go_binaries(
+            root,
+            target,
+            version,
+            stage_root,
+            prebuilt_native_dir=prebuilt_native_dir,
+        )
         _write_build_metadata(stage_root, target, version, channel, cur_mode)
 
         archive = out_dir / f"{pkg_name}.zip"
@@ -459,8 +499,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--channel", default="dev")
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_RELEASE_DIR)
     parser.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE_DIR)
+    parser.add_argument(
+        "--prebuilt-native-dir",
+        type=Path,
+        default=None,
+        help="Optional directory containing prebuilt <platform_id>/<libsp_native.*> binaries.",
+    )
     args = parser.parse_args(argv)
 
+    prebuilt_dir = cast("Path | None", args.prebuilt_native_dir)
     archives = build_bundles(
         root=args.root.resolve(),
         platform_id=cast("PlatformID", args.platform),
@@ -469,6 +516,7 @@ def main(argv: list[str] | None = None) -> int:
         channel=str(args.channel),
         out_dir=args.out_dir.resolve(),
         cache_dir=args.cache_dir.resolve(),
+        prebuilt_native_dir=prebuilt_dir.resolve() if prebuilt_dir is not None else None,
     )
     for arc in archives:
         print(f"Built {arc} ({arc.stat().st_size:,} bytes)")

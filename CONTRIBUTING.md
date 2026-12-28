@@ -48,14 +48,14 @@
 # 1. 安装开发期校验/打包脚本依赖（玩家分发包零 Python 依赖）
 uv sync
 
-# 2. 一键装配本地热重载 GUI 与 MSE 工作区（默认 dist/gui/，并同步 agent/maasp 供 VS Code MSE 直连）
+# 2. 一键装配本地热重载 GUI 与 MSE 工作区（默认 install/，并将 MSE 的 Agent 路径指向同一个安装产物）
 uv run setup-workspace            # 首次自动缓存 MXU、MaaFramework 与 OCR 模型
 uv run setup-workspace --launch   # 装配完成后直接启动 MaaSilverPalace
 uv run setup-workspace --update   # 刷新 MXU 与 MaaFramework 组件（--no-mirror 可直连 GitHub）
 
 # 3. VS Code + Maa Support (MSE) 管线开发（推荐协作者优先使用）
 # 安装推荐扩展 nekosu.maa-support（.vscode/extensions.json 已声明），打开仓库根目录后：
-# - 资源根务必选择 assets/interface.json（不要选 dist/gui/interface.json）
+# - 资源根务必选择 assets/interface.json（不要选 install/interface.json）
 # - 根目录 maatools.config.mts 与 .vscode/settings.json 已预置 Schema 补全、跳转、截图裁剪与任务执行
 # - 命令行运行 MSE 官方管线静态检查：npx --yes @nekosu/maa-checker assets/interface.json
 
@@ -70,4 +70,4 @@ uv run python scripts/verify_repo.py --dev
 uv run python scripts/verify_repo.py --final
 ```
 
-> **关于结构与资源门禁**：`tools/archgate`（`AG-01..04, AG-06`）与 `scripts/resgate.py`（`RG-01..04`）用于保障五层单向依赖、特权收口、句柄/IPC 安全与资源引用完整，防止跨模块硬耦合与越权调用。增删包、管线或 Schema 后运行 `uv run python scripts/gen_architecture_map.py` 刷新 `ARCHITECTURE_MAP.md`；需要查看全部工具参数或无头联调命令，见 [docs/architecture/tooling.md](docs/architecture/tooling.md) 与 [docs/cli-and-agent.md](docs/cli-and-agent.md)。
+> **关于结构与资源门禁**：`tools/archgate`（`AG-01..04, AG-06`）与 `tools/validate_schema.py`（`RG-01..04`）用于保障五层单向依赖、特权收口、句柄/IPC 安全与资源引用完整，防止跨模块硬耦合与越权调用。增删包、管线或 Schema 后运行 `uv run python scripts/validate_schema.py` 刷新 `docs/INDEX.md`；需要查看全部工具参数或无头联调命令，见 [docs/architecture/tooling.md](docs/architecture/tooling.md) 与 [docs/cli-and-agent.md](docs/cli-and-agent.md)。

@@ -33,6 +33,7 @@ type DailyProfile struct {
 type PlannedStep struct {
 	TaskName         string                    `json:"task_name"`
 	Entry            string                    `json:"entry"`
+	Options          map[string]any            `json:"options,omitempty"`
 	ZeroStamina      bool                      `json:"zero_stamina"`
 	PipelineOverride map[string]map[string]any `json:"pipeline_override,omitempty"`
 }
@@ -134,6 +135,7 @@ func CompilePlan(prof DailyProfile, filterNames []string, allowStamina bool) ([]
 		}
 		steps = append(steps, PlannedStep{
 			TaskName:         spec.TaskName,
+			Options:          item.Options,
 			Entry:            spec.Entry,
 			ZeroStamina:      spec.ZeroStamina,
 			PipelineOverride: override,

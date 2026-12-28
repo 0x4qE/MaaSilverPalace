@@ -90,7 +90,9 @@ func (rt *Runtime) buildComponentRegistry() {
 		"SP_CloseGamePC":                 &CloseGameAction{cfg: rt.Cfg, paths: rt.Paths, diag: rt.Diag},
 		"SP_AriadneGoto":                 ariadne.NewGotoAction(rt.Cfg, rt.Paths, rt.Diag, rt.Bus),
 		"SP_Arena_CombatKernel":          combat.NewArenaCombatKernelAction(rt.Cfg, rt.Paths, rt.Diag, rt.Bus),
+		"SP_Arena_ClaimSettled":          &combat.ClaimSettledAction{Tracker: rt.staminaTracker},
 		"SP_Arena_RewardHoming":          combat.NewArenaRewardHomingAction(rt.Cfg, rt.Paths, rt.Diag, rt.Bus),
+		"SP_Bounty_Node":                 bounties.NewBountyNodeAction(rt.Cfg, rt.Paths, rt.Diag, rt.bountyTracker),
 		"SP_Bounty_Init":                 bounties.NewInitAction(rt.Cfg, rt.Paths, rt.Diag, rt.bountyTracker),
 		"SP_Bounty_WalkToBoard":          bounties.NewWalkToBoardAction(rt.Cfg, rt.Paths, rt.Diag, rt.Bus),
 		"SP_Bounty_WorldHomingAndEngage": bounties.NewWorldHomingAndEngageAction(rt.Cfg, rt.Paths, rt.Diag, rt.Bus),
@@ -107,6 +109,7 @@ func (rt *Runtime) buildComponentRegistry() {
 		"SP_FailureCollector":            &FailureCollectorAction{cfg: rt.Cfg, paths: rt.Paths, diag: rt.Diag},
 		"SP_PrologueRun":                 prologue.NewAction(rt.Cfg, rt.Paths, rt.Diag, rt.Bus),
 		"SP_PipelineOverride":            &PipelineOverrideAction{cfg: rt.Cfg, paths: rt.Paths, diag: rt.Diag},
+		"FalseAction":                    &FalseAction{diag: rt.Diag},
 	}
 }
 

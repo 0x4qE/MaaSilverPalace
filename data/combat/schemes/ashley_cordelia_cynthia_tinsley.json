@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "id": "ashley_cordelia_cynthia_tinsley",
+  "name": "Ashley / Cordelia / Cynthia II / Tinsley Team Scheme",
+  "default_mode": "simplified_assist",
+  "team": ["ashley", "cordelia", "cynthia_ii", "tinsley"],
+  "characters": {
+    "ashley": {
+      "display_name": "厄什栗 (Ashley)",
+      "role": "main_dps",
+      "ult_mechanic": "two_stage_stance",
+      "ult_stance_duration_s": 12.0,
+      "ult_finisher_delay_s": 10.5,
+      "min_field_s": 12.0,
+      "buff_interval_s": 0.0,
+      "simplified_assist": [
+        { "action": "attack_hold", "hold_ms": 1200, "comment": "Hold LMB in simplified assist while game handles auto-combo & auto-ult" }
+      ],
+      "classic_rotation": [
+        { "action": "skill", "hold_ms": 45, "comment": "Open with E skill" },
+        { "action": "attack", "hold_ms": 50, "repeat": 4, "comment": "4-hit normal chain" },
+        { "action": "ultimate", "hold_ms": 45, "comment": "Stage 1 stance; kernel enforces ult_finisher_delay_s before stage 2" },
+        { "action": "attack", "hold_ms": 50, "repeat": 4, "comment": "Burst inside enhanced stance" }
+      ]
+    },
+    "cordelia": {
+      "display_name": "考狄莱 / 库拉蒂 (Cordelia)",
+      "role": "breaker",
+      "ult_mechanic": "instant",
+      "min_field_s": 3.0,
+      "buff_interval_s": 25.0,
+      "simplified_assist": [
+        { "action": "skill", "hold_ms": 45, "comment": "Quick skill cast on entry" },
+        { "action": "attack_hold", "hold_ms": 600 },
+        { "action": "switch", "target_id": "ashley", "comment": "Return to main DPS" }
+      ],
+      "classic_rotation": [
+        { "action": "skill", "hold_ms": 45 },
+        { "action": "attack", "hold_ms": 50, "repeat": 3 },
+        { "action": "ultimate", "hold_ms": 45 },
+        { "action": "switch", "target_id": "ashley" }
+      ]
+    },
+    "cynthia_ii": {
+      "display_name": "馨西亚二世 (Cynthia II)",
+      "role": "support",
+      "ult_mechanic": "buff",
+      "min_field_s": 2.0,
+      "buff_interval_s": 35.0,
+      "simplified_assist": [
+        { "action": "skill", "hold_ms": 45, "comment": "Apply team buff" },
+        { "action": "switch", "target_id": "ashley", "comment": "Swap back to carry" }
+      ],
+      "classic_rotation": [
+        { "action": "skill", "hold_ms": 45 },
+        { "action": "ultimate", "hold_ms": 45 },
+        { "action": "switch", "target_id": "tinsley" }
+      ]
+    },
+    "tinsley": {
+      "display_name": "汀思黎 (Tinsley)",
+      "role": "breaker",
+      "ult_mechanic": "instant",
+      "min_field_s": 3.0,
+      "buff_interval_s": 25.0,
+      "simplified_assist": [
+        { "action": "skill", "hold_ms": 45 },
+        { "action": "attack_hold", "hold_ms": 500 },
+        { "action": "switch", "target_id": "ashley" }
+      ],
+      "classic_rotation": [
+        { "action": "skill", "hold_ms": 45 },
+        { "action": "attack", "hold_ms": 50, "repeat": 2 },
+        { "action": "ultimate", "hold_ms": 45 },
+        { "action": "switch", "target_id": "ashley" }
+      ]
+    }
+  },
+  "role_fallbacks": {
+    "main_dps": {
+      "role": "main_dps",
+      "min_field_s": 10.0,
+      "simplified_assist": [
+        { "action": "attack_hold", "hold_ms": 1000 }
+      ],
+      "classic_rotation": [
+        { "action": "skill", "hold_ms": 45 },
+        { "action": "attack", "hold_ms": 50, "repeat": 4 },
+        { "action": "ultimate", "hold_ms": 45 }
+      ]
+    },
+    "breaker": {
+      "role": "breaker",
+      "min_field_s": 3.0,
+      "buff_interval_s": 25.0,
+      "simplified_assist": [
+        { "action": "skill", "hold_ms": 45 },
+        { "action": "attack_hold", "hold_ms": 500 }
+      ],
+      "classic_rotation": [
+        { "action": "skill", "hold_ms": 45 },
+        { "action": "attack", "hold_ms": 50, "repeat": 3 },
+        { "action": "ultimate", "hold_ms": 45 }
+      ]
+    },
+    "support": {
+      "role": "support",
+      "min_field_s": 2.0,
+      "buff_interval_s": 30.0,
+      "simplified_assist": [
+        { "action": "skill", "hold_ms": 45 }
+      ],
+      "classic_rotation": [
+        { "action": "skill", "hold_ms": 45 },
+        { "action": "ultimate", "hold_ms": 45 }
+      ]
+    },
+    "healer": {
+      "role": "healer",
+      "min_field_s": 2.0,
+      "buff_interval_s": 30.0,
+      "simplified_assist": [
+        { "action": "skill", "hold_ms": 45 }
+      ],
+      "classic_rotation": [
+        { "action": "skill", "hold_ms": 45 },
+        { "action": "ultimate", "hold_ms": 45 }
+      ]
+    }
+  }
+}

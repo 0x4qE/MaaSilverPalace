@@ -5,9 +5,12 @@ import (
 	_ "embed"
 	"encoding/hex"
 	"encoding/json"
+	"strconv"
+	"strings"
 	"sync"
 
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/contract"
+	"github.com/ArsvineZhu/MaaSilverPalace/internal/platform"
 )
 
 //go:embed c3_layout.json
@@ -66,12 +69,15 @@ type KeymapSpec struct {
 	Right        int    `json:"right"`
 	WalkToggle   int    `json:"walk_toggle"`
 	Sprint       int    `json:"sprint"`
+	Dodge        int    `json:"dodge,omitempty"`
 	Jump         int    `json:"jump"`
 	Skill        int    `json:"skill"`
 	Ult          int    `json:"ult"`
 	Interact     int    `json:"interact"`
 	QuestTrack   int    `json:"quest_track"`
 	Mount        int    `json:"mount"`
+	Map          int    `json:"map,omitempty"`
+	Esc          int    `json:"esc,omitempty"`
 	UnlockCursor int    `json:"unlock_cursor"`
 	Party        [4]int `json:"party"`
 	AttackButton string `json:"attack_button"`
@@ -207,4 +213,122 @@ func DefaultLayout() Layout {
 		cachedLay.Digest = hex.EncodeToString(sum[:8])
 	})
 	return cachedLay
+}
+
+// ResolveLayout returns a deep-cloned Layout with user-customized hotkeys overlaid from:
+//  1. sess.Config().Input.Keymap ([input.keymap] in config/local.toml), and
+//  2. MaaFramework's 15 pipeline hotkey nodes (queried via sess.NodeActionVK).
+func ResolveLayout(sess *platform.Session) Layout {
+	lay := DefaultLayout()
+	if lay.HUDROIs != nil {
+		rois := make(map[string]ROISpec, len(lay.HUDROIs))
+		for k, v := range lay.HUDROIs {
+			rois[k] = v
+		}
+		lay.HUDROIs = rois
+	}
+	if sess == nil {
+		return lay
+	}
+	for rawName, rawVal := range sess.Config().Input.Keymap {
+		vk, ok := parseKeyOverrideVK(rawVal)
+		if !ok {
+			continue
+		}
+		applyKeymapOverride(&lay.Keymap, rawName, vk)
+	}
+	pipelineNodes := []struct {
+		node  string
+		defVK int
+		dst   *int
+	}{
+		{"__AutoFightActionSkill", 69, &lay.Keymap.Skill},
+		{"__AutoFightActionUlt", 81, &lay.Keymap.Ult},
+		{"__AutoFightActionDodge", 16, &lay.Keymap.Dodge},
+		{"__AutoFightActionInteract", 70, &lay.Keymap.Interact},
+		{"__AutoFightActionSwitch1", 49, &lay.Keymap.Party[0]},
+		{"__AutoFightActionSwitch2", 50, &lay.Keymap.Party[1]},
+		{"__AutoFightActionSwitch3", 51, &lay.Keymap.Party[2]},
+		{"__AutoFightActionSwitch4", 52, &lay.Keymap.Party[3]},
+		{"__NavActionMoveForward", 87, &lay.Keymap.Forward},
+		{"__NavActionMoveBackward", 83, &lay.Keymap.Backward},
+		{"__NavActionMoveLeft", 65, &lay.Keymap.Left},
+		{"__NavActionMoveRight", 68, &lay.Keymap.Right},
+		{"__NavActionInteract", 70, &lay.Keymap.Interact},
+		{"__NavActionSprint", 16, &lay.Keymap.Sprint},
+		{"__NavActionMount", 86, &lay.Keymap.Mount},
+		{"__NavActionMap", 77, &lay.Keymap.Map},
+		{"__NavActionJump", 32, &lay.Keymap.Jump},
+	}
+	for _, entry := range pipelineNodes {
+		if vk, ok := sess.NodeActionVK(entry.node); ok && vk > 0 && (vk != entry.defVK || *entry.dst == 0) {
+			*entry.dst = vk
+		}
+	}
+	return lay
+}
+
+func parseKeyOverrideVK(raw string) (int, bool) {
+	s := strings.TrimSpace(raw)
+	if s == "" {
+		return 0, false
+	}
+	if vk, ok := platform.ResolveVK(s); ok && vk > 0 {
+		return vk, true
+	}
+	if len(s) == 1 {
+		ch := strings.ToUpper(s)[0]
+		if (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') {
+			return int(ch), true
+		}
+	}
+	if n, err := strconv.ParseInt(s, 0, 32); err == nil && n > 0 {
+		return int(n), true
+	}
+	return 0, false
+}
+
+func applyKeymapOverride(km *KeymapSpec, name string, vk int) {
+	switch strings.ToLower(strings.TrimSpace(name)) {
+	case "forward", "move_forward":
+		km.Forward = vk
+	case "backward", "move_back", "move_backward":
+		km.Backward = vk
+	case "left", "move_left":
+		km.Left = vk
+	case "right", "move_right":
+		km.Right = vk
+	case "walk_toggle":
+		km.WalkToggle = vk
+	case "sprint":
+		km.Sprint = vk
+	case "dodge":
+		km.Dodge = vk
+	case "jump":
+		km.Jump = vk
+	case "skill":
+		km.Skill = vk
+	case "ult":
+		km.Ult = vk
+	case "interact":
+		km.Interact = vk
+	case "quest_track":
+		km.QuestTrack = vk
+	case "mount":
+		km.Mount = vk
+	case "map":
+		km.Map = vk
+	case "esc", "escape":
+		km.Esc = vk
+	case "unlock_cursor":
+		km.UnlockCursor = vk
+	case "party1", "party_1", "char_1", "char1":
+		km.Party[0] = vk
+	case "party2", "party_2", "char_2", "char2":
+		km.Party[1] = vk
+	case "party3", "party_3", "char_3", "char3":
+		km.Party[2] = vk
+	case "party4", "party_4", "char_4", "char4":
+		km.Party[3] = vk
+	}
 }

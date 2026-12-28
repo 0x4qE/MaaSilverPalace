@@ -1,11 +1,8 @@
 package c3
 
 import (
-	"encoding/json"
 	"image"
 	"math"
-	"os"
-	"path/filepath"
 
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/vision"
 )
@@ -96,32 +93,15 @@ func AnalyzeSquad(matches [4]vision.AvatarMatch, priorities map[string]int) Squa
 	return plan
 }
 
-// LoadCharacterUltRoles reads per-character ult mechanics from data/characters/profiles.json
-// so any L3 combat caller (trials, bounties, hilbert) shares two-stage stance rules without cross-imports.
+// LoadCharacterUltRoles reads per-character ult mechanics via the shared LoadCharacterProfiles reader
+// so all L3 combat callers (trials, bounties, hilbert) share two-stage stance rules without cross-imports.
 func LoadCharacterUltRoles(dataDir string) map[string]SquadSlotRole {
 	out := map[string]SquadSlotRole{}
-	raw, err := os.ReadFile(filepath.Join(dataDir, "characters", "profiles.json"))
+	chars, err := LoadCharacterProfiles(dataDir)
 	if err != nil {
 		return out
 	}
-	var doc struct {
-		Characters []struct {
-			ID     string `json:"id"`
-			Combat struct {
-				Archetype          string  `json:"archetype"`
-				PreferOnFieldSec   float64 `json:"prefer_on_field_sec"`
-				BuffIntervalS      float64 `json:"buff_interval_s"`
-				UltMechanic        string  `json:"ult_mechanic"`
-				UltStanceDurationS float64 `json:"ult_stance_duration_s"`
-				UltFinisherDelayS  float64 `json:"ult_finisher_delay_s"`
-				UltCooldownS       float64 `json:"ult_cooldown_s"`
-			} `json:"combat"`
-		} `json:"characters"`
-	}
-	if json.Unmarshal(raw, &doc) != nil {
-		return out
-	}
-	for _, ch := range doc.Characters {
+	for _, ch := range chars {
 		out[ch.ID] = SquadSlotRole{
 			CharacterID:        ch.ID,
 			Archetype:          ch.Combat.Archetype,
