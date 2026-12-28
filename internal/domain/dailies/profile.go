@@ -47,21 +47,54 @@ type ExecutionReport struct {
 }
 
 func DefaultProfile() DailyProfile {
-	tasks := make([]ProfileTask, 0, len(BuiltinTasks))
-	for _, spec := range BuiltinTasks {
-		en := spec.DefaultEnabled
-		tasks = append(tasks, ProfileTask{
-			Name:    spec.TaskName,
-			Enabled: &en,
-		})
+	profile, err := PresetProfile("daily")
+	if err != nil {
+		panic(err)
 	}
-	return DailyProfile{
-		Schema:        "../schemas/daily_profile.schema.json",
-		SchemaVersion: 1,
-		Name:          "Default Zero-Stamina Daily Routine",
-		ReturnWorld:   true,
-		Tasks:         tasks,
+	return profile
+}
+
+// PresetProfile 从项目接口声明读取预设任务及选项。
+func PresetProfile(name string) (DailyProfile, error) {
+	preset := map[string]string{"daily": "DailyRoutine", "minigames": "Minigames", "prologue": "Prologue"}[name]
+	if preset == "" {
+		return DailyProfile{}, fmt.Errorf("未知预设 %s", name)
 	}
+	paths := platform.DiscoverPaths("", "")
+	base := paths.InstallPath("tasks", "preset")
+	if _, err := os.Stat(base); os.IsNotExist(err) {
+		base = paths.InstallPath("assets", "tasks", "preset")
+	}
+	raw, err := os.ReadFile(filepath.Join(base, preset+".json"))
+	if err != nil {
+		return DailyProfile{}, err
+	}
+	var fragment struct {
+		Presets []struct {
+			Name  string `json:"name"`
+			Tasks []struct {
+				Name    string         `json:"name"`
+				Enabled *bool          `json:"enabled"`
+				Options map[string]any `json:"option"`
+			} `json:"task"`
+		} `json:"preset"`
+	}
+	if err := json.Unmarshal(raw, &fragment); err != nil {
+		return DailyProfile{}, err
+	}
+	for _, item := range fragment.Presets {
+		if item.Name != preset {
+			continue
+		}
+		profile := DailyProfile{SchemaVersion: 1, Name: preset, ReturnWorld: true}
+		for _, task := range item.Tasks {
+			profile.Tasks = append(profile.Tasks, ProfileTask{
+				Name: task.Name, Enabled: task.Enabled, Options: task.Options,
+			})
+		}
+		return profile, nil
+	}
+	return DailyProfile{}, fmt.Errorf("项目接口中缺少预设 %s", preset)
 }
 
 func LoadProfile(path string) (DailyProfile, error) {

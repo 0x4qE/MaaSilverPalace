@@ -1,6 +1,6 @@
 {
   "SP_ClaimMilestones": {
-    "desc": "城区探索、阶段计划与成就领奖入口（零体力）：纯 Pipeline 依次巡检三项里程碑奖励并复位",
+    "desc": "依次巡检声望、城区探索、阶段计划与成就奖励。",
     "recognition": {
       "type": "DirectHit"
     },
@@ -11,13 +11,14 @@
     "post_delay": 0,
     "rate_limit": 0,
     "next": [
+      "SP_Milestones_Reputation_Entry",
       "SP_Milestones_Exploration_Entry",
       "SP_Milestones_StagePlan_Entry",
       "SP_Milestones_Achievements_Entry",
       "SP_Milestones_ReturnWorld"
     ],
     "focus": {
-      "Node.Action.Starting": "开始巡检「城区探索 / 阶段计划 / 成就」领奖"
+      "Node.Action.Starting": "开始巡检声望、城区探索、阶段计划与成就奖励"
     }
   },
   "SP_Milestones_EscNextPage": {

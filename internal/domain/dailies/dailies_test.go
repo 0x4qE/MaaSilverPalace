@@ -7,7 +7,7 @@ import (
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/contract"
 )
 
-func TestLookupTaskAliasesAndDefaultProfileZeroSpend(t *testing.T) {
+func TestLookupTaskAliasesAndDefaultProfile(t *testing.T) {
 	prof := DefaultProfile()
 	if !prof.ReturnWorld || len(prof.Tasks) == 0 {
 		t.Fatalf("DefaultProfile invalid: %+v", prof)
@@ -18,10 +18,13 @@ func TestLookupTaskAliasesAndDefaultProfileZeroSpend(t *testing.T) {
 		}
 	}
 
-	// Default plan compilation without --allow-stamina must succeed because stamina spend tasks default to disabled.
-	steps, err := CompilePlan(prof, nil, false)
+	// 默认日常包含历练，执行时需要明确授权体力消耗。
+	if _, err := CompilePlan(prof, nil, false); !contract.IsRedline(err) {
+		t.Fatalf("expected stamina authorization, got %v", err)
+	}
+	steps, err := CompilePlan(prof, nil, true)
 	if err != nil || len(steps) == 0 {
-		t.Fatalf("CompilePlan(DefaultProfile, allowStamina=false) failed: steps=%d err=%v", len(steps), err)
+		t.Fatalf("CompilePlan(DefaultProfile, allowStamina=true) failed: steps=%d err=%v", len(steps), err)
 	}
 	last := steps[len(steps)-1]
 	if last.Entry != "SP_EnsureMainWorld" {

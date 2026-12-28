@@ -167,6 +167,7 @@ func runDailyNoun(args []string, stdout, stderr io.Writer) int {
 
 	case "plan", "run":
 		fs := flag.NewFlagSet("daily "+verb, flag.ContinueOnError)
+		preset := fs.String("preset", "daily", "daily | minigames | prologue")
 		profilePath := fs.String("profile", "", "optional daily_profile.json path")
 		tasksCSV := fs.String("tasks", "", "comma-separated task filter")
 		returnWorld := fs.Bool("return-world", true, "return to /world/idle on finish")
@@ -177,7 +178,10 @@ func runDailyNoun(args []string, stdout, stderr io.Writer) int {
 			return contract.ExitUsage
 		}
 
-		prof := dailies.DefaultProfile()
+		prof, presetErr := dailies.PresetProfile(*preset)
+		if presetErr != nil {
+			return emitResult(stdout, *asJSON, "daily."+verb, nil, contract.WrapFault(contract.ErrConfigInvalid, "读取预设", presetErr))
+		}
 		prof.ReturnWorld = *returnWorld
 		if *profilePath != "" {
 			loaded, err := dailies.LoadProfile(*profilePath)
@@ -194,7 +198,7 @@ func runDailyNoun(args []string, stdout, stderr io.Writer) int {
 				}
 			}
 		}
-		steps, err := dailies.CompilePlan(prof, filters, *allowStamina)
+		steps, err := dailies.CompilePlan(prof, filters, *allowStamina || verb == "plan" || *dryRun)
 		if err != nil {
 			return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "daily."+verb, nil, err)
 		}
@@ -355,9 +359,10 @@ func runMinigameNoun(args []string, stdout, stderr io.Writer) int {
 		fs := flag.NewFlagSet("minigame scarlet-gambit", flag.ContinueOnError)
 		diff := fs.Int("difficulty", 0, "difficulty 0 (auto max unlocked) or 1..8")
 		runs := fs.Int("runs", 1, "number of runs")
-		progMode := fs.String("progression-mode", scarletgambit.ProgressionSingle, "single | climb_difficulties | climb_all_characters")
+		progMode := fs.String("progression-mode", scarletgambit.ProgressionClimbAllCharacters, "single | climb_difficulties | climb_all_characters")
 		skipCleared := fs.Bool("skip-cleared", true, "skip cleared stages in progression modes")
-		maxRetries := fs.Int("max-retries", 0, "max consecutive retries on defeat")
+		reorder := fs.Bool("reorder-informants", true, "reorder informants before play")
+		maxRetries := fs.Int("max-retries", 3, "max consecutive retries on defeat")
 		claim := fs.Bool("claim-rewards", false, "claim rewards (consumes Free Time)")
 		allowFT := fs.Bool("allow-free-time", false, "authorize Free Time expenditure")
 		dryRun := fs.Bool("dry-run", false, "dry run")
@@ -378,7 +383,7 @@ func runMinigameNoun(args []string, stdout, stderr io.Writer) int {
 			if *diff == 0 {
 				diffCase = "auto_max"
 			}
-			choices := map[string]any{"SG_Difficulty": diffCase, "SG_Runs": strconv.Itoa(*runs), "SG_ProgressionMode": scarletgambit.NormalizeProgressionMode(*progMode), "SG_SkipCleared": yesNo(*skipCleared), "SG_RetryOnDefeat": strconv.Itoa(max(*maxRetries, 0)), "SG_ClaimRewards": yesNo(*claim)}
+			choices := map[string]any{"SG_Difficulty": diffCase, "SG_Runs": strconv.Itoa(*runs), "SG_ProgressionMode": scarletgambit.NormalizeProgressionMode(*progMode), "SG_SkipCleared": yesNo(*skipCleared), "SG_RetryOnDefeat": strconv.Itoa(max(*maxRetries, 0)), "SG_ClaimRewards": yesNo(*claim), "SG_ReorderInformants": yesNo(*reorder)}
 			req, e := projectTask(rt, "ScarletGambit", choices, nil)
 			if e != nil {
 				return emitResult(stdout, *asJSON, "minigame.scarlet-gambit", nil, e)
@@ -404,7 +409,7 @@ func runMinigameNoun(args []string, stdout, stderr io.Writer) int {
 		mode := fs.String("mode", "daily", "daily or peak")
 		drain := fs.Bool("spend-remaining", false, "run the selected mode until Free Time runs out")
 		stage := fs.Int("stage", 0, "stage 0 (auto max unlocked) or 1..7")
-		runs := fs.Int("runs", 1, "number of runs")
+		runs := fs.Int("runs", 5, "number of runs")
 		claim := fs.Bool("claim-rewards", false, "claim rewards (consumes Free Time)")
 		allowFT := fs.Bool("allow-free-time", false, "authorize Free Time expenditure")
 		dryRun := fs.Bool("dry-run", false, "dry run")
@@ -483,11 +488,11 @@ func runCombatNoun(args []string, stdout, stderr io.Writer) int {
 	case "run":
 		fs := flag.NewFlagSet("combat run", flag.ContinueOnError)
 		category := fs.String("category", "daily_prep", "trial category")
-		stage := fs.String("stage", "fund_raising", "stage id")
-		maxRuns := fs.Int("max-runs", 1, "max runs")
+		stage := fs.String("stage", "auto", "stage id")
+		maxRuns := fs.Int("max-runs", 8, "max runs")
 		minReserve := fs.Int("min-reserve", 0, "minimum stamina reserve")
-		mult := fs.Int("reward-multiplier", 1, "1 or 2")
-		mainDPS := fs.Int("main-dps-slot", 1, "main DPS party slot 1..4")
+		mult := fs.Int("reward-multiplier", 2, "1 or 2")
+		mainDPS := fs.Int("main-dps-slot", 0, "main DPS party slot 1..4")
 		allowStamina := fs.Bool("allow-stamina", false, "authorize stamina expenditure")
 		dryRun := fs.Bool("dry-run", false, "dry run")
 		asJSON := fs.Bool("json", false, "output JSON envelope")

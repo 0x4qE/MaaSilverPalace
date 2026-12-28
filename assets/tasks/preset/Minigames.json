@@ -21,16 +21,18 @@
             "SG_SkipCleared": "Yes",
             "SG_FinaleMode": "tally",
             "SG_ClaimRewards": "No",
-            "SG_Advanced": "No"
+            "SG_Advanced": "Yes",
+            "SG_RetryOnDefeat": "3",
+            "SG_ReorderInformants": "Yes"
           }
         },
         {
           "name": "Coffeehouse",
-          "enabled": false,
+          "enabled": true,
           "option": {
             "Coffee_Mode": "daily",
             "Coffee_Stage": "auto_max",
-            "Coffee_Runs": "1",
+            "Coffee_Runs": "5",
             "Coffee_ClaimRewards": "No",
             "Coffee_Advanced": "No"
           }

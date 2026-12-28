@@ -27,7 +27,7 @@ USER_AGENT = (
     "+https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
 )
 
-PlatformID = Literal["win-x86_64", "linux-x86_64", "macos-arm64", "macos-x86_64"]
+PlatformID = Literal["win-x86_64", "linux-x86_64", "macos-arm64"]
 BundleMode = Literal["full", "online", "both"]
 
 
@@ -65,14 +65,6 @@ TARGETS: dict[PlatformID, TargetSpec] = {
         exe_ext="",
         mxu_asset=f"MXU-macos-aarch64-{MXU_TAG}.tar.gz",
         maafw_asset=f"MAA-macos-aarch64-{MAAFW_TAG}.zip",
-    ),
-    "macos-x86_64": TargetSpec(
-        platform_id="macos-x86_64",
-        goos="darwin",
-        goarch="amd64",
-        exe_ext="",
-        mxu_asset=f"MXU-macos-x86_64-{MXU_TAG}.tar.gz",
-        maafw_asset=f"MAA-macos-x86_64-{MAAFW_TAG}.zip",
     ),
 }
 

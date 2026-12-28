@@ -13,6 +13,9 @@ type TaskSpec struct {
 }
 
 var BuiltinTasks = []TaskSpec{
+	{Key: "prologue", TaskName: "PrologueAssist", Entry: "SP_PrologueAssist", Summary: "开荒辅助", ZeroStamina: true, Aliases: []string{"prologue_assist"}},
+	{Key: "scarlet_gambit", TaskName: "ScarletGambit", Entry: "SP_Run_ScarletGambit", Summary: "红藤秘弈", ZeroStamina: true, Aliases: []string{"sg", "scarlet"}},
+	{Key: "coffeehouse", TaskName: "Coffeehouse", Entry: "SP_Run_Coffeehouse", Summary: "咖啡工坊", ZeroStamina: true, Aliases: []string{"coffee"}},
 	{Key: "mail", TaskName: "ClaimMail", Entry: "SP_ClaimMail", Summary: "Claim unread mail attachments (never deletes)", DefaultEnabled: true, ZeroStamina: true, Aliases: []string{"mail", "claimmail", "sp_claimmail"}},
 	{Key: "estate", TaskName: "ClaimEstate", Entry: "SP_ClaimEstate", Summary: "Collect Estate daily income (0 stamina)", DefaultEnabled: true, ZeroStamina: true, Aliases: []string{"estate", "claimestate", "sp_claimestate"}},
 	{Key: "newspaper", TaskName: "PublishNewspaper", Entry: "SP_PublishNewspaper", Summary: "Publish daily newspaper for free Silver Coins", DefaultEnabled: true, ZeroStamina: true, Aliases: []string{"newspaper", "telegraph", "publishnewspaper", "sp_publishnewspaper"}},

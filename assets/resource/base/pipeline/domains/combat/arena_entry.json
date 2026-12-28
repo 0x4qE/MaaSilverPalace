@@ -33,6 +33,7 @@
     "timeout": 20000,
     "rate_limit": 0,
     "next": [
+      "SP_Stamina_BuildTarget_WorldMap",
       "[JumpBack]SP_Scene_RedlineGuard",
       "SP_Stamina_RefillGuard",
       "SP_Stamina_RefillUseItem",

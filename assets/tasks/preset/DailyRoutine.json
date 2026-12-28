@@ -45,7 +45,7 @@
         },
         {
           "name": "ScarletGambit",
-          "enabled": true,
+          "enabled": false,
           "option": {
             "SG_ProgressionMode": "single",
             "SG_Character": "auto",
@@ -61,11 +61,11 @@
           "name": "Coffeehouse",
           "enabled": true,
           "option": {
-            "Coffee_Mode": "daily",
+            "Coffee_Mode": "peak",
             "Coffee_Stage": "auto_max",
-            "Coffee_Runs": "2",
+            "Coffee_Runs": "spend_remaining",
             "Coffee_ClaimRewards": "Yes",
-            "Coffee_FreeTimeRefill": "No",
+            "Coffee_FreeTimeRefill": "Yes",
             "Coffee_Advanced": "No"
           }
         },
@@ -121,9 +121,10 @@
         },
         {
           "name": "ClaimMilestones",
-          "enabled": true,
+          "enabled": false,
           "option": {
             "Milestones_Scopes": [
+              "reputation",
               "exploration",
               "stage_plan",
               "achievements"

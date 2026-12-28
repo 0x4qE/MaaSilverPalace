@@ -203,7 +203,7 @@ uv run python scripts/bundle_release.py --platform macos-arm64 --bundle full --v
 
 | 参数          | 默认值         | 说明                                                                  |
 | :------------ | :------------- | :-------------------------------------------------------------------- |
-| `--platform`  | `win-x86_64`   | 目标平台：`win-x86_64`、`linux-x86_64`、`macos-arm64`、`macos-x86_64` |
+| `--platform`  | `win-x86_64`   | 目标平台：`win-x86_64`、`linux-x86_64`、`macos-arm64`                 |
 | `--bundle`    | `both`         | 打包形态：`full`（离线完整包）、`online`（在线轻量引导包）、`both`    |
 | `--version`   | **必填**       | 发布版本号（写入 `BUILD_INFO.json`、`interface.json` 与压缩包文件名） |
 | `--channel`   | `dev`          | 写入 `BUILD_INFO.json` 的构建渠道标识                                 |

@@ -45,8 +45,8 @@ def _detect_platform() -> PlatformID:
         return "win-x86_64"
     if sys_name == "linux" and machine in ("amd64", "x86_64"):
         return "linux-x86_64"
-    if sys_name == "darwin":
-        return "macos-arm64" if machine in ("arm64", "aarch64") else "macos-x86_64"
+    if sys_name == "darwin" and machine in ("arm64", "aarch64"):
+        return "macos-arm64"
     raise RuntimeError(f"不支持的本机平台: {sys_name}/{machine}")
 
 

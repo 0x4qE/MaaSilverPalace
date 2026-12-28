@@ -43,9 +43,6 @@ jobs:
           - os: macos-14
             platform_id: macos-arm64
             lib_name: libsp_native.dylib
-          - os: macos-13
-            platform_id: macos-x86_64
-            lib_name: libsp_native.dylib
           - os: windows-latest
             platform_id: win-x86_64
             lib_name: sp_native.dll
@@ -104,7 +101,7 @@ jobs:
       - name: Organize prebuilt sp_native directory layout
         shell: pwsh
         run: |
-          foreach ($plat in @("linux-x86_64", "macos-arm64", "macos-x86_64", "win-x86_64")) {
+          foreach ($plat in @("linux-x86_64", "macos-arm64", "win-x86_64")) {
             $srcDir = Join-Path "native/prebuilt" "sp-native-$plat"
             $dstDir = Join-Path "native/prebuilt" $plat
             if (Test-Path $srcDir) {

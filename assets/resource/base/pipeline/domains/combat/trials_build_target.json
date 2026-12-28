@@ -1,99 +1,138 @@
 {
   "SP_Stamina_BuildTarget_Entry": {
-    "desc": "左侧分类：培养目标（置顶于日常筹备上方 [170,196,180,56]，自动刷取游戏内绑定角色的当前养成材料副本）",
+    "desc": "进入培养目标，优先识别材料来源，跳过大世界采集或击败目标。",
     "enabled": false,
     "recognition": {
       "type": "OCR",
-      "param": {
-        "roi": [
-          170,
-          196,
-          180,
-          56
-        ],
-        "expected": "培养目标"
-      }
+      "param": { "roi": [170, 196, 180, 56], "expected": "培养目标" }
     },
-    "action": {
-      "type": "Click",
+    "action": { "type": "Click" },
+    "post_delay": 0,
+    "rate_limit": 0,
+    "timeout": 15000,
+    "on_error": ["SP_Stamina_ReturnWorld"],
+    "next": [
+      "SP_Stamina_BuildTarget_WorldRow1",
+      "SP_Stamina_BuildTarget_GotoRow1"
+    ]
+  },
+  "SP_Stamina_BuildTarget_WorldRow1": {
+    "desc": "首行来源写明大世界时检查下一行，避免把地图标点当作副本传送点。",
+    "recognition": {
+      "type": "And",
       "param": {
-        "target": [
-          235,
-          214,
-          20,
-          20
+        "all_of": [
+          {
+            "sub_name": "首行来源",
+            "recognition": {
+              "type": "OCR",
+              "param": { "roi": [370, 280, 550, 70], "expected": "大世界" }
+            }
+          },
+          {
+            "sub_name": "首行前往",
+            "recognition": {
+              "type": "OCR",
+              "param": { "roi": [960, 275, 155, 55], "expected": "前往" }
+            }
+          }
         ]
       }
     },
-    "post_delay": 900,
+    "action": { "type": "DoNothing" },
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 0,
+    "timeout": 10000,
+    "on_error": ["SP_Stamina_ReturnWorld"],
+    "focus": { "Node.PipelineNode.Succeeded": "首项材料来自大世界，检查下一项" },
     "next": [
-      "SP_Stamina_BuildTarget_GotoRow1",
-      "SP_Stamina_BuildTarget_GotoRow2",
-      "SP_Stamina_ReturnWorld"
-    ],
-    "focus": {
-      "Node.Action.Succeeded": "已切换至「历练 -> 培养目标」"
-    }
+      "SP_Stamina_BuildTarget_WorldRow2",
+      "SP_Stamina_BuildTarget_GotoRow2"
+    ]
+  },
+  "SP_Stamina_BuildTarget_WorldRow2": {
+    "desc": "第二项也来自大世界时结束本次副本清体力。",
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "次行来源",
+            "recognition": {
+              "type": "OCR",
+              "param": { "roi": [370, 400, 550, 70], "expected": "大世界" }
+            }
+          },
+          {
+            "sub_name": "次行前往",
+            "recognition": {
+              "type": "OCR",
+              "param": { "roi": [960, 390, 155, 85], "expected": "前往" }
+            }
+          }
+        ]
+      }
+    },
+    "action": { "type": "DoNothing" },
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 0,
+    "focus": { "Node.PipelineNode.Succeeded": "当前可见材料来自大世界，跳过副本清体力" },
+    "next": ["SP_Stamina_ReturnWorld"]
   },
   "SP_Stamina_BuildTarget_GotoRow1": {
-    "desc": "点击培养目标第 1 行「前往」按钮（实测 1015,296）",
+    "desc": "点击首行前往，随后识别地图传送或周本入口。",
     "recognition": {
       "type": "OCR",
-      "param": {
-        "roi": [
-          960,
-          275,
-          115,
-          42
-        ],
-        "expected": "前往"
-      }
+      "param": { "roi": [960, 275, 155, 55], "expected": "前往" }
     },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          1005,
-          286,
-          20,
-          20
-        ]
-      }
-    },
-    "post_delay": 1500,
-    "next": [
-      "SP_Stamina_RouteToArena"
-    ]
+    "action": { "type": "Click" },
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 0,
+    "next": ["SP_Stamina_RouteToArena"]
   },
   "SP_Stamina_BuildTarget_GotoRow2": {
-    "desc": "备选点击培养目标第 2 行「前往」按钮（实测 1015,406，如周本/次级材料）",
-    "enabled": false,
+    "desc": "首行来自大世界时点击第二行前往。",
     "recognition": {
       "type": "OCR",
-      "param": {
-        "roi": [
-          960,
-          385,
-          115,
-          42
-        ],
-        "expected": "前往"
-      }
+      "param": { "roi": [960, 390, 155, 85], "expected": "前往" }
     },
-    "action": {
-      "type": "Click",
+    "action": { "type": "Click" },
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 0,
+    "next": ["SP_Stamina_RouteToArena"]
+  },
+  "SP_Stamina_BuildTarget_WorldMap": {
+    "desc": "地图详情同时显示前往和追踪时，材料位置需要大世界行动。",
+    "recognition": {
+      "type": "And",
       "param": {
-        "target": [
-          1005,
-          396,
-          20,
-          20
+        "all_of": [
+          {
+            "sub_name": "前往",
+            "recognition": {
+              "type": "OCR",
+              "param": { "roi": [910, 635, 170, 45], "expected": "前往" }
+            }
+          },
+          {
+            "sub_name": "追踪",
+            "recognition": {
+              "type": "OCR",
+              "param": { "roi": [1080, 635, 170, 45], "expected": "追踪" }
+            }
+          }
         ]
       }
     },
-    "post_delay": 1500,
-    "next": [
-      "SP_Stamina_RouteToArena"
-    ]
+    "action": { "type": "DoNothing" },
+    "pre_delay": 0,
+    "post_delay": 0,
+    "rate_limit": 0,
+    "focus": { "Node.PipelineNode.Succeeded": "材料位置需要大世界追踪，结束副本清体力" },
+    "next": ["SP_Stamina_ReturnWorld"]
   }
 }

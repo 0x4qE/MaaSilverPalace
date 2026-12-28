@@ -552,7 +552,6 @@ func (a *MatchAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 	}
 	if params.SpendRemaining {
 		params.ClaimRewards = true
-		params.FreeTimeRefill = "none"
 	}
 	runsTarget := max(params.Runs, 1)
 	a.diag.Emit("coffeehouse", "match_started", map[string]any{

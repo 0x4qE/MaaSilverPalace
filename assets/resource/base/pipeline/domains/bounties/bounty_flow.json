@@ -179,6 +179,7 @@
     "timeout": 300000,
     "rate_limit": 0,
     "next": [
+      "SP_Bounty_公契墙无可用退出",
       "[JumpBack]SP_StartGame_WaitLoading",
       "SP_Bounty_大悬赏达成",
       "SP_Bounty_战败复苏",
@@ -196,7 +197,6 @@
       "SP_Bounty_公契墙选海报2",
       "SP_Bounty_公契墙选海报3",
       "SP_Bounty_公契墙进缉录核查",
-      "SP_Bounty_公契墙无可用退出",
       "SP_Bounty_详情领取奖励",
       "SP_Bounty_详情点击节点",
       "SP_Bounty_详情Scope完成退出",
@@ -432,8 +432,7 @@
     "post_delay": 800,
     "rate_limit": 0,
     "next": [
-      "SP_Bounty_等待传送落地",
-      "SP_Bounty_主循环"
+      "SP_Bounty_等待传送落地"
     ]
   },
   "SP_Bounty_等待传送落地": {
@@ -446,9 +445,10 @@
       "type": "DoNothing"
     },
     "post_delay": 0,
-    "timeout": 15000,
+    "timeout": 60000,
     "rate_limit": 0,
     "next": [
+      "SP_Bounty_公契墙无可用退出",
       "[JumpBack]SP_StartGame_WaitLoading",
       "SP_Bounty_卡片点击接取",
       "SP_Bounty_卡片点击查看",
@@ -543,9 +543,10 @@
       "type": "DoNothing"
     },
     "post_delay": 0,
-    "timeout": 8000,
+    "timeout": 60000,
     "rate_limit": 0,
     "next": [
+      "SP_Bounty_公契墙无可用退出",
       "[JumpBack]SP_StartGame_WaitLoading",
       "SP_Bounty_卡片点击接取",
       "SP_Bounty_卡片点击查看",
@@ -604,9 +605,10 @@
       "type": "DoNothing"
     },
     "post_delay": 0,
-    "timeout": 18000,
+    "timeout": 60000,
     "rate_limit": 0,
     "next": [
+      "SP_Bounty_公契墙无可用退出",
       "[JumpBack]SP_StartGame_WaitLoading",
       "SP_Bounty_卡片点击接取",
       "SP_Bounty_卡片点击查看",
@@ -629,7 +631,7 @@
           180,
           70
         ],
-        "expected": "功能轮盘"
+        "expected": "(?i)功能轮盘|Function\\s*Wheel|Menu"
       }
     },
     "pre_delay": 0,
@@ -1112,22 +1114,22 @@
                   220,
                   60
                 ],
-                "expected": "万事公契栏"
+                "expected": "(?i)万事公契栏|Civic\\s*Commissions\\s*Board"
               }
             }
           },
           {
-            "sub_name": "poster_wall_records_btn",
+            "sub_name": "当前区域悬赏已完成",
             "recognition": {
               "type": "OCR",
               "param": {
                 "roi": [
-                  20,
-                  595,
-                  160,
-                  65
+                  420,
+                  395,
+                  450,
+                  40
                 ],
-                "expected": "悬赏缉录"
+                "expected": "(?i)当前区域内悬赏已全部完成|All\\s*bounties\\s*in\\s*this\\s*area\\s*have\\s*been\\s*completed"
               }
             }
           }
@@ -1300,7 +1302,7 @@
                   180,
                   70
                 ],
-                "expected": "功能轮盘"
+                "expected": "(?i)功能轮盘|Function\\s*Wheel|Menu"
               }
             }
           },
@@ -1315,7 +1317,7 @@
                   640,
                   460
                 ],
-                "expected": "万事公契栏|公契栏"
+                "expected": "(?i)万事公契栏|公契栏|Civic\\s*Commissions\\s*Board"
               }
             }
           }

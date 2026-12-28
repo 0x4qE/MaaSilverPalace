@@ -22,6 +22,9 @@
         "MacOS-Front"
       ],
       "pipeline_override": {
+        "SP_Milestones_Reputation_Entry": {
+          "enabled": false
+        },
         "SP_Milestones_Achievements_Entry": {
           "enabled": false
         },
@@ -43,6 +46,15 @@
       "label": "$option.Milestones_Scopes.label",
       "description": "$option.Milestones_Scopes.description",
       "cases": [
+        {
+          "name": "reputation",
+          "label": "$case.Milestones_Scopes.reputation.label",
+          "pipeline_override": {
+            "SP_Milestones_Reputation_Entry": {
+              "enabled": true
+            }
+          }
+        },
         {
           "name": "exploration",
           "label": "$case.Milestones_Scopes.exploration.label",
@@ -72,6 +84,7 @@
         }
       ],
       "default_case": [
+        "reputation",
         "exploration",
         "stage_plan",
         "achievements"
