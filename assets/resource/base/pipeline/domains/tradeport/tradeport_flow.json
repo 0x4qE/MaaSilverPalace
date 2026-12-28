@@ -1,6 +1,6 @@
 {
-  "SP_TradePortBuy": {
-    "desc": "银河商港/内幕交换银币白名单兑换入口（零付费红线，保留银币下限）：纯 Pipeline 切页扫卡，经 SP_TradePort_CheckBudget 守卫预算后兑换并复位",
+  "TradePortBuy_Start": {
+    "desc": "银河商港/内幕交换银币白名单兑换入口（零付费红线，保留银币下限）：纯 Pipeline 切页扫卡，经 TradePortBuy_CheckBudget 守卫预算后兑换并复位",
     "recognition": {
       "type": "DirectHit"
     },
@@ -11,18 +11,18 @@
     "post_delay": 0,
     "rate_limit": 0,
     "next": [
-      "SP_TradePort_PageReady",
-      "[JumpBack]SP_TradePort_ClickEscTile",
-      "[JumpBack]SP_EscMenu_Page2_Back",
-      "[JumpBack]SP_EscMenu_FromMainWorld",
-      "[JumpBack]SP_Overlay_Dismiss",
-      "[JumpBack]SP_StartGame_WaitLoading"
+      "TradePortBuy_PageReady",
+      "[JumpBack]TradePortBuy_ClickEscTile",
+      "[JumpBack]Scene_Page2Back",
+      "[JumpBack]Scene_FromMainWorld",
+      "[JumpBack]Popup_Dismiss",
+      "[JumpBack]Wait_LoadingExit"
     ],
     "focus": {
       "Node.Action.Starting": "开始检查「银河商港」银币兑换"
     }
   },
-  "SP_TradePort_ClickEscTile": {
+  "TradePortBuy_ClickEscTile": {
     "desc": "在 ESC 第 1 页点击「银河商港」瓷砖（实证自 01_esc_p1.png）",
     "recognition": {
       "type": "OCR",
@@ -43,7 +43,7 @@
     "post_delay": 500,
     "rate_limit": 0
   },
-  "SP_TradePort_PageReady": {
+  "TradePortBuy_PageReady": {
     "desc": "确认已处于「银河商港 / 内幕交换」页面（实证自 world/07b_insider_trade.png）",
     "recognition": {
       "type": "OCR",
@@ -64,13 +64,13 @@
     "post_delay": 0,
     "rate_limit": 0,
     "next": [
-      "SP_TradePort_Run"
+      "TradePortBuy_Run"
     ],
     "focus": {
       "Node.PipelineNode.Succeeded": "已抵达「银河商港」界面"
     }
   },
-  "SP_TradePort_Run": {
+  "TradePortBuy_Run": {
     "desc": "银河商港配置与分发节点（承接 interface.json TradePort_Items 与 TradePort_MinSilverReserve 覆写）",
     "recognition": {
       "type": "DirectHit"
@@ -82,10 +82,10 @@
     "post_delay": 0,
     "rate_limit": 0,
     "next": [
-      "SP_TradePort_付费红线拦截",
-      "SP_TradePort_Tab_Materials",
-      "SP_TradePort_Tab_Gifts",
-      "SP_TradePort_ReturnWorld"
+      "TradePortBuy_BlockPaidAction",
+      "TradePortBuy_TabMaterials",
+      "TradePortBuy_TabGifts",
+      "TradePortBuy_ReturnWorld"
     ],
     "attach": {
       "items": [
@@ -96,7 +96,7 @@
       "dry_run": false
     }
   },
-  "SP_TradePort_付费红线拦截": {
+  "TradePortBuy_BlockPaidAction": {
     "desc": "硬安全红线：检测到哲人石/哲石炼取/礼包中心/当期特选/思绪兑换/破幕/￥时立即 ESC 中止兑换（实证自 04_shop_main.png、04d_shop_topup.png、05_gacha_pomo.png）",
     "recognition": {
       "type": "OCR",
@@ -120,13 +120,13 @@
     "post_delay": 300,
     "rate_limit": 0,
     "next": [
-      "SP_TradePort_ReturnWorld"
+      "TradePortBuy_ReturnWorld"
     ],
     "focus": {
       "Node.Action.Succeeded": "安全红线拦截：检测到付费币或礼包关键字，已中止兑换"
     }
   },
-  "SP_TradePort_Tab_Materials": {
+  "TradePortBuy_TabMaterials": {
     "desc": "切至「素材」页签 (112,98) 扫描白名单材料（实证自 world/07b_insider_trade.png；由 TradePort_Items 控制 enabled）",
     "enabled": true,
     "max_hit": 1,
@@ -148,10 +148,10 @@
     "post_delay": 500,
     "rate_limit": 0,
     "next": [
-      "SP_TradePort_扫材料循环"
+      "TradePortBuy_MaterialScanLoop"
     ]
   },
-  "SP_TradePort_扫材料循环": {
+  "TradePortBuy_MaterialScanLoop": {
     "desc": "在素材页签依次检查反应釜晶体、钥匙与可选经验书（已对照 07_tradeport_main.png 与 07b_tradeport_buy_modal.png 实机启用）",
     "recognition": {
       "type": "DirectHit"
@@ -163,15 +163,15 @@
     "post_delay": 0,
     "rate_limit": 0,
     "next": [
-      "SP_TradePort_付费红线拦截",
-      "SP_TradePort_查反应釜晶体",
-      "SP_TradePort_查钥匙",
-      "SP_TradePort_FindMat_Exp",
-      "SP_TradePort_Tab_Gifts",
-      "SP_TradePort_ReturnWorld"
+      "TradePortBuy_BlockPaidAction",
+      "TradePortBuy_FindReactorCrystal",
+      "TradePortBuy_FindKey",
+      "TradePortBuy_FindMatExp",
+      "TradePortBuy_TabGifts",
+      "TradePortBuy_ReturnWorld"
     ]
   },
-  "SP_TradePort_查反应釜晶体": {
+  "TradePortBuy_FindReactorCrystal": {
     "desc": "点击「反应釜晶体」商品卡（实证自 world/07b_insider_trade.png）",
     "max_hit": 1,
     "recognition": {
@@ -193,10 +193,10 @@
     "post_delay": 500,
     "rate_limit": 0,
     "next": [
-      "SP_TradePort_材料弹窗校验"
+      "TradePortBuy_VerifyMaterialDialog"
     ]
   },
-  "SP_TradePort_查钥匙": {
+  "TradePortBuy_FindKey": {
     "desc": "点击「金钥匙 / 银钥匙 / 铜钥匙」商品卡（实证自 07_tradeport_main.png「洞彻的银钥匙 / 初识的铜钥匙」与 world/07b_insider_trade.png「启迪的金钥匙」）",
     "max_hit": 2,
     "recognition": {
@@ -218,10 +218,10 @@
     "post_delay": 500,
     "rate_limit": 0,
     "next": [
-      "SP_TradePort_材料弹窗校验"
+      "TradePortBuy_VerifyMaterialDialog"
     ]
   },
-  "SP_TradePort_FindMat_Exp": {
+  "TradePortBuy_FindMatExp": {
     "desc": "点击「《万物研究》拓展篇/进阶篇」或「书签」卡（实证自 07_tradeport_main.png，由 TradePort_Items 控制 enabled）",
     "enabled": false,
     "max_hit": 4,
@@ -244,11 +244,11 @@
     "post_delay": 500,
     "rate_limit": 0,
     "next": [
-      "SP_TradePort_材料弹窗校验"
+      "TradePortBuy_VerifyMaterialDialog"
     ]
   },
-  "SP_TradePort_材料弹窗校验": {
-    "desc": "实证道具详情弹窗（07b_tradeport_buy_modal.png）：调用 SP_TradePort_CheckBudget 核验库存与银币保留底线",
+  "TradePortBuy_VerifyMaterialDialog": {
+    "desc": "实证道具详情弹窗（07b_tradeport_buy_modal.png）：调用 TradePortBuy_CheckBudget 核验库存与银币保留底线",
     "recognition": {
       "type": "DirectHit"
     },
@@ -259,18 +259,18 @@
     "post_delay": 0,
     "rate_limit": 0,
     "next": [
-      "SP_TradePort_付费红线拦截",
-      "SP_TradePort_材料确认购买",
-      "SP_TradePort_材料取消弹窗",
-      "SP_TradePort_扫材料循环"
+      "TradePortBuy_BlockPaidAction",
+      "TradePortBuy_ConfirmMaterialPurchase",
+      "TradePortBuy_CancelMaterialDialog",
+      "TradePortBuy_MaterialScanLoop"
     ]
   },
-  "SP_TradePort_材料确认购买": {
-    "desc": "SP_TradePort_CheckBudget 放行后点击「确认」(754,503) 购买（实证自 07b_tradeport_buy_modal.png）",
+  "TradePortBuy_ConfirmMaterialPurchase": {
+    "desc": "TradePortBuy_CheckBudget 放行后点击「确认」(754,503) 购买（实证自 07b_tradeport_buy_modal.png）",
     "recognition": {
       "type": "Custom",
       "param": {
-        "custom_recognition": "SP_TradePort_CheckBudget"
+        "custom_recognition": "TradePortBuy_CheckBudget"
       }
     },
     "pre_delay": 0,
@@ -280,11 +280,11 @@
     "post_delay": 700,
     "rate_limit": 0,
     "next": [
-      "[JumpBack]SP_Overlay_Dismiss",
-      "SP_TradePort_扫材料循环"
+      "[JumpBack]Popup_Dismiss",
+      "TradePortBuy_MaterialScanLoop"
     ]
   },
-  "SP_TradePort_材料取消弹窗": {
+  "TradePortBuy_CancelMaterialDialog": {
     "desc": "预算不足或已售罄时点击「取消」(524,503) 关闭道具详情弹窗（实证自 07b_tradeport_buy_modal.png）",
     "recognition": {
       "type": "OCR",
@@ -313,10 +313,10 @@
     "post_delay": 450,
     "rate_limit": 0,
     "next": [
-      "SP_TradePort_扫材料循环"
+      "TradePortBuy_MaterialScanLoop"
     ]
   },
-  "SP_TradePort_Tab_Gifts": {
+  "TradePortBuy_TabGifts": {
     "desc": "切至「礼物」页签 (265,97)（实证自 07c_tradeport_gifts_tab.png；由 TradePort_Items 控制 enabled）",
     "enabled": false,
     "max_hit": 1,
@@ -338,10 +338,10 @@
     "post_delay": 500,
     "rate_limit": 0,
     "next": [
-      "SP_TradePort_扫礼物循环"
+      "TradePortBuy_GiftScanLoop"
     ]
   },
-  "SP_TradePort_扫礼物循环": {
+  "TradePortBuy_GiftScanLoop": {
     "desc": "礼物页签扫描循环（已对照 07c_tradeport_gifts_tab.png 18 种实测礼物与 07b 弹窗实机启用）",
     "recognition": {
       "type": "DirectHit"
@@ -353,12 +353,12 @@
     "post_delay": 0,
     "rate_limit": 0,
     "next": [
-      "SP_TradePort_付费红线拦截",
-      "SP_TradePort_查礼物卡",
-      "SP_TradePort_ReturnWorld"
+      "TradePortBuy_BlockPaidAction",
+      "TradePortBuy_FindGiftCard",
+      "TradePortBuy_ReturnWorld"
     ]
   },
-  "SP_TradePort_查礼物卡": {
+  "TradePortBuy_FindGiftCard": {
     "desc": "匹配 07c_tradeport_gifts_tab.png 实证 18 种礼物商品名称",
     "max_hit": 4,
     "recognition": {
@@ -380,11 +380,11 @@
     "post_delay": 500,
     "rate_limit": 0,
     "next": [
-      "SP_TradePort_礼物弹窗校验"
+      "TradePortBuy_VerifyGiftDialog"
     ]
   },
-  "SP_TradePort_礼物弹窗校验": {
-    "desc": "实证道具详情弹窗（07b_tradeport_buy_modal.png）：调用 SP_TradePort_CheckBudget 核验库存与银币保留底线",
+  "TradePortBuy_VerifyGiftDialog": {
+    "desc": "实证道具详情弹窗（07b_tradeport_buy_modal.png）：调用 TradePortBuy_CheckBudget 核验库存与银币保留底线",
     "recognition": {
       "type": "DirectHit"
     },
@@ -395,18 +395,18 @@
     "post_delay": 0,
     "rate_limit": 0,
     "next": [
-      "SP_TradePort_付费红线拦截",
-      "SP_TradePort_礼物确认购买",
-      "SP_TradePort_礼物取消弹窗",
-      "SP_TradePort_扫礼物循环"
+      "TradePortBuy_BlockPaidAction",
+      "TradePortBuy_ConfirmGiftPurchase",
+      "TradePortBuy_CancelGiftDialog",
+      "TradePortBuy_GiftScanLoop"
     ]
   },
-  "SP_TradePort_礼物确认购买": {
-    "desc": "SP_TradePort_CheckBudget 放行后点击「确认」(754,503) 购买礼物（实证自 07b_tradeport_buy_modal.png）",
+  "TradePortBuy_ConfirmGiftPurchase": {
+    "desc": "TradePortBuy_CheckBudget 放行后点击「确认」(754,503) 购买礼物（实证自 07b_tradeport_buy_modal.png）",
     "recognition": {
       "type": "Custom",
       "param": {
-        "custom_recognition": "SP_TradePort_CheckBudget"
+        "custom_recognition": "TradePortBuy_CheckBudget"
       }
     },
     "pre_delay": 0,
@@ -416,11 +416,11 @@
     "post_delay": 700,
     "rate_limit": 0,
     "next": [
-      "[JumpBack]SP_Overlay_Dismiss",
-      "SP_TradePort_扫礼物循环"
+      "[JumpBack]Popup_Dismiss",
+      "TradePortBuy_GiftScanLoop"
     ]
   },
-  "SP_TradePort_礼物取消弹窗": {
+  "TradePortBuy_CancelGiftDialog": {
     "desc": "预算不足或已售罄时点击「取消」(524,503) 关闭礼物详情弹窗（实证自 07b_tradeport_buy_modal.png）",
     "recognition": {
       "type": "OCR",
@@ -449,10 +449,10 @@
     "post_delay": 450,
     "rate_limit": 0,
     "next": [
-      "SP_TradePort_扫礼物循环"
+      "TradePortBuy_GiftScanLoop"
     ]
   },
-  "SP_TradePort_ReturnWorld": {
+  "TradePortBuy_ReturnWorld": {
     "desc": "银河商港兑换结束或异常后确定性复位至大世界 /world/idle",
     "recognition": {
       "type": "DirectHit"
@@ -465,19 +465,19 @@
     "timeout": 25000,
     "rate_limit": 0,
     "next": [
-      "SP_MainWorld_Reached",
-      "[JumpBack]SP_TradePort_Ariadne_ReturnWorld",
-      "[JumpBack]SP_StartGame_WaitLoading",
-      "[JumpBack]SP_Overlay_Dismiss",
-      "[JumpBack]SP_EscMenu_ExitToWorld",
-      "[JumpBack]SP_ReturnWorld_HomeIcon",
-      "[JumpBack]SP_PressEsc_Step"
+      "Scene_AnyEnterWorld",
+      "[JumpBack]TradePortBuy_AriadneReturnWorld",
+      "[JumpBack]Wait_LoadingExit",
+      "[JumpBack]Popup_Dismiss",
+      "[JumpBack]Scene_ExitToWorld",
+      "[JumpBack]Scene_ReturnHome",
+      "[JumpBack]Scene_PressEsc"
     ],
     "focus": {
       "Node.Action.Starting": "银河商港兑换结束，正在返回大世界"
     }
   },
-  "SP_TradePort_Ariadne_ReturnWorld": {
+  "TradePortBuy_AriadneReturnWorld": {
     "desc": "首选动态路由返回 sp://world/idle；未达则经 max_hit=1 回退声明式兜底链",
     "max_hit": 1,
     "recognition": {
@@ -486,7 +486,7 @@
     "action": {
       "type": "Custom",
       "param": {
-        "custom_action": "SP_AriadneGoto",
+        "custom_action": "Scene_NavigateToTarget",
         "custom_action_param": {
           "target": "sp://world/idle",
           "fallback_on_failure": true

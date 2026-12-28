@@ -1,5 +1,5 @@
 {
-  "SP_ClaimMail": {
+  "ClaimMail_Start": {
     "desc": "领取邮箱全部附件并返回",
     "recognition": {
       "type": "DirectHit"
@@ -7,12 +7,12 @@
     "action": {
       "type": "DoNothing"
     },
-    "next": ["SP_ClaimMail_Loop"],
+    "next": ["ClaimMail_Loop"],
     "focus": {
       "Node.Action.Starting": "开始检查邮箱附件"
     }
   },
-  "SP_ClaimMail_Loop": {
+  "ClaimMail_Loop": {
     "recognition": {
       "type": "DirectHit"
     },
@@ -20,19 +20,19 @@
       "type": "DoNothing"
     },
     "next": [
-      "SP_Mail_PageReady",
-      "[JumpBack]SP_Mail_Ariadne_Enter",
-      "SP_Mail_EnterFromMenu",
-      "[JumpBack]SP_EscMenu_Page2_Back",
-      "[JumpBack]SP_EscMenu_FromMainWorld",
-      "[JumpBack]SP_StartGame_ClickMonthlyCard",
-      "[JumpBack]SP_StartGame_ClickToStart",
-      "[JumpBack]SP_StartGame_TitleIdleWake",
-      "[JumpBack]SP_Overlay_Dismiss",
-      "[JumpBack]SP_EscMenu_PressEscFallback"
+      "ClaimMail_PageReady",
+      "[JumpBack]ClaimMail_AriadneEnter",
+      "ClaimMail_EnterFromMenu",
+      "[JumpBack]Scene_Page2Back",
+      "[JumpBack]Scene_FromMainWorld",
+      "[JumpBack]StartGame_ClickMonthlyCard",
+      "[JumpBack]StartGame_ClickToStart",
+      "[JumpBack]StartGame_TitleIdleWake",
+      "[JumpBack]Popup_Dismiss",
+      "[JumpBack]Scene_PressEscFallback"
     ]
   },
-  "SP_Mail_EnterFromMenu": {
+  "ClaimMail_EnterFromMenu": {
     "desc": "在 ESC 主菜单点击顶部邮件信封图标 (943, 216)",
     "recognition": {
       "type": "OCR",
@@ -58,9 +58,9 @@
       }
     },
     "post_delay": 1800,
-    "next": ["SP_Mail_PageReady"]
+    "next": ["ClaimMail_PageReady"]
   },
-  "SP_Mail_PageReady": {
+  "ClaimMail_PageReady": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -78,11 +78,11 @@
     },
     "timeout": 5000,
     "next": [
-      "SP_Mail_ClaimAll_Entry",
-      "SP_Mail_Exit"
+      "ClaimMail_ClaimAllEntry",
+      "ClaimMail_Exit"
     ]
   },
-  "SP_Mail_ClaimAll_Entry": {
+  "ClaimMail_ClaimAllEntry": {
     "desc": "一键领取全部邮件开关节点（由 interface.json Mail_Actions / Daily Profile 控制 enabled）",
     "enabled": true,
     "recognition": {
@@ -92,11 +92,11 @@
       "type": "DoNothing"
     },
     "next": [
-      "SP_Mail_ClickClaimAll",
-      "SP_Mail_Exit"
+      "ClaimMail_ClickClaimAll",
+      "ClaimMail_Exit"
     ]
   },
-  "SP_Mail_ClickClaimAll": {
+  "ClaimMail_ClickClaimAll": {
     "desc": "点击左下角领取全部",
     "recognition": {
       "type": "OCR",
@@ -115,25 +115,25 @@
     },
     "post_delay": 1500,
     "next": [
-      "[JumpBack]SP_Overlay_Dismiss",
-      "SP_Mail_Exit"
+      "[JumpBack]Popup_Dismiss",
+      "ClaimMail_Exit"
     ],
     "focus": {
       "Node.Action.Succeeded": "已尝试一键领取全部邮件"
     }
   },
-  "SP_Mail_Exit": {
+  "ClaimMail_Exit": {
     "recognition": {"type": "DirectHit"},
     "action": {"type": "DoNothing"},
     "next": [
-      "[JumpBack]SP_Mail_Ariadne_Exit",
-      "[JumpBack]SP_Overlay_Dismiss",
-      "[JumpBack]SP_ReturnWorld_HomeIcon",
-      "[JumpBack]SP_EscMenu_ExitToWorld",
-      "SP_Mail_Done"
+      "[JumpBack]ClaimMail_AriadneExit",
+      "[JumpBack]Popup_Dismiss",
+      "[JumpBack]Scene_ReturnHome",
+      "[JumpBack]Scene_ExitToWorld",
+      "ClaimMail_End"
     ]
   },
-  "SP_Mail_Done": {
+  "ClaimMail_End": {
     "recognition": {
       "type": "DirectHit"
     },
@@ -144,28 +144,28 @@
       "Node.PipelineNode.Succeeded": "邮件检查完成"
     }
   },
-  "SP_Mail_Ariadne_Enter": {
+  "ClaimMail_AriadneEnter": {
     "desc": "首选动态路由：调用 AriadneRouter 导航至 sp://menu/mail；未达经 max_hit=1 回退声明式菜单路径",
     "max_hit": 1,
     "recognition": {"type": "DirectHit"},
     "action": {
       "type": "Custom",
       "param": {
-        "custom_action": "SP_AriadneGoto",
+        "custom_action": "Scene_NavigateToTarget",
         "custom_action_param": {"target": "sp://menu/mail", "fallback_on_failure": true}
       }
     },
     "next": [],
     "on_error": []
   },
-  "SP_Mail_Ariadne_Exit": {
+  "ClaimMail_AriadneExit": {
     "desc": "首选动态路由：调用 AriadneRouter 返回 sp://world/idle；未达经 max_hit=1 回退主页图标/ESC 兜底",
     "max_hit": 1,
     "recognition": {"type": "DirectHit"},
     "action": {
       "type": "Custom",
       "param": {
-        "custom_action": "SP_AriadneGoto",
+        "custom_action": "Scene_NavigateToTarget",
         "custom_action_param": {"target": "sp://world/idle", "fallback_on_failure": true}
       }
     },

@@ -165,7 +165,7 @@ func IsAnyLikedTarget(raw string) bool {
 func decodeRunAttach(sess *platform.Session, paramJSON string) RunParams {
 	p := DefaultParams()
 	if sess != nil {
-		if rawNode, err := sess.GetNodeJSON("SP_Gifting_Run"); err == nil && rawNode != "" {
+		if rawNode, err := sess.GetNodeJSON("GiftAccomplices_Run"); err == nil && rawNode != "" {
 			var wrapper struct {
 				Attach json.RawMessage `json:"attach"`
 			}
@@ -180,7 +180,7 @@ func decodeRunAttach(sess *platform.Session, paramJSON string) RunParams {
 	return p
 }
 
-// InspectSlotRecognition 实现 SP_Gifting_InspectSlot CustomRecognition 原语：
+// InspectSlotRecognition 实现 GiftAccomplices_InspectSlot CustomRecognition 原语：
 // 扫描底部礼物栏，排除忌口礼物并返回 1280×720 坐标空间中优先级最高的可选礼物槽位框。
 type InspectSlotRecognition struct {
 	cfg   config.Snapshot
@@ -249,7 +249,7 @@ func (r *InspectSlotRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognitio
 	return &maa.CustomRecognitionResult{Box: box, Detail: string(detail)}, true
 }
 
-// MatchCharRecognition 实现 SP_Gifting_MatchChar CustomRecognition 原语：
+// MatchCharRecognition 实现 GiftAccomplices_MatchCharacter CustomRecognition 原语：
 // 判断「同谋」当前选中角色是否匹配目标（any_liked 立即锁定当前首位并进入 targetCommitted 态）。
 type MatchCharRecognition struct {
 	cfg   config.Snapshot

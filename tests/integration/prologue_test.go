@@ -114,7 +114,7 @@ func newPrologueHarness(t *testing.T, controller string) (string, *prologueContr
 	return root, sim, tasker
 }
 
-const prologueEntry = "SP_PrologueAssist"
+const prologueEntry = "PrologueAssist_Start"
 
 func postPrologue(t *testing.T, tasker *maa.Tasker, flags map[string]bool) *maa.TaskJob {
 	t.Helper()

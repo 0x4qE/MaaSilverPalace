@@ -82,16 +82,16 @@ func TestLiveMaaFrameworkCPPEngineNewFeaturePipelinesDryRun(t *testing.T) {
 	allNodes, _ := res.GetNodeList()
 	ov := buildFastOverrides(allNodes, "", "")
 	for _, ariadneNode := range []string{
-		"SP_Newspaper_Ariadne_ReturnWorld",
-		"SP_Gifting_Ariadne_ReturnWorld",
-		"SP_Milestones_Ariadne_ReturnWorld",
-		"SP_TradePort_Ariadne_ReturnWorld",
+		"PublishNewspaper_AriadneReturnWorld",
+		"GiftAccomplices_AriadneReturnWorld",
+		"ClaimMilestones_AriadneReturnWorld",
+		"TradePortBuy_AriadneReturnWorld",
 	} {
 		ov[ariadneNode] = map[string]any{"enabled": false}
 	}
-	ov["SP_Newspaper_ConfirmLeave"] = map[string]any{"enabled": false}
-	// Newspaper: verify ESC p1 -> p2 via SP_Newspaper_EscNextPage -> SP_Newspaper_ClickEscTile -> AlreadyPublished -> ReturnWorld.
-	ov["SP_Newspaper_AlreadyPublished"] = map[string]any{
+	ov["PublishNewspaper_ConfirmLeave"] = map[string]any{"enabled": false}
+	// Newspaper: verify ESC p1 -> p2 via PublishNewspaper_EscNextPage -> PublishNewspaper_ClickEscTile -> AlreadyPublished -> ReturnWorld.
+	ov["PublishNewspaper_AlreadyPublished"] = map[string]any{
 		"enabled": true,
 		"recognition": map[string]any{
 			"type": "Custom",
@@ -104,29 +104,29 @@ func TestLiveMaaFrameworkCPPEngineNewFeaturePipelinesDryRun(t *testing.T) {
 		"post_delay": 0,
 		"rate_limit": 10,
 	}
-	// Gifting: verify targetCommitted flow enters SP_Gifting_ReturnWorld without falling back to E.
-	ov["SP_Gifting_Run"] = map[string]any{
+	// Gifting: verify targetCommitted flow enters GiftAccomplices_ReturnWorld without falling back to E.
+	ov["GiftAccomplices_Run"] = map[string]any{
 		"attach": map[string]any{"dry_run": true},
-		"next":   []string{"SP_Gifting_ReturnWorld"},
+		"next":   []string{"GiftAccomplices_ReturnWorld"},
 	}
 	// Milestones & TradePort: pure pipeline dry-run paths returning cleanly to world_idle.
-	ov["SP_Milestones_Exploration_Entry"] = map[string]any{"enabled": false}
-	ov["SP_Milestones_StagePlan_Entry"] = map[string]any{"enabled": false}
-	ov["SP_Milestones_Achievements_Entry"] = map[string]any{"enabled": false}
-	ov["SP_TradePort_Run"] = map[string]any{
+	ov["ClaimMilestones_ExplorationEntry"] = map[string]any{"enabled": false}
+	ov["ClaimMilestones_StagePlanEntry"] = map[string]any{"enabled": false}
+	ov["ClaimMilestones_AchievementsEntry"] = map[string]any{"enabled": false}
+	ov["TradePortBuy_Run"] = map[string]any{
 		"attach": map[string]any{"dry_run": true},
-		"next":   []string{"SP_TradePort_ReturnWorld"},
+		"next":   []string{"TradePortBuy_ReturnWorld"},
 	}
 
-	for _, entry := range []string{"SP_PublishNewspaper", "SP_GiftAccomplices", "SP_ClaimMilestones", "SP_TradePortBuy"} {
+	for _, entry := range []string{"PublishNewspaper_Start", "GiftAccomplices_Start", "ClaimMilestones_Start", "TradePortBuy_Start"} {
 		sim.setState("world_idle", false)
 		job, tErr := tasker.PostTask(entry, ov)
 		if tErr != nil || !job.Wait().Success() || sim.getState() != "world_idle" {
 			t.Fatalf("feature pipeline %s failed: err=%v state=%s", entry, tErr, sim.getState())
 		}
-		if entry == "SP_PublishNewspaper" {
+		if entry == "PublishNewspaper_Start" {
 			exec := executedActions(t, job)
-			if !slices.Contains(exec, "SP_Newspaper_EscNextPage") || !slices.Contains(exec, "SP_Newspaper_ClickEscTile") {
+			if !slices.Contains(exec, "PublishNewspaper_EscNextPage") || !slices.Contains(exec, "PublishNewspaper_ClickEscTile") {
 				t.Fatalf("R4.2 newspaper must flip to ESC page 2 before clicking tile; executed=%v", exec)
 			}
 		}
@@ -143,7 +143,7 @@ func assertEventsClaimExpectedMatchesPending(t *testing.T, res *maa.Resource) {
 			} `json:"param"`
 		} `json:"recognition"`
 	}
-	for _, nodeName := range []string{"SP_Events_Claim14Day", "SP_Events_ClaimOpening"} {
+	for _, nodeName := range []string{"ClaimEvents_Claim14Day", "ClaimEvents_ClaimOpening"} {
 		raw, err := res.GetNodeJSON(nodeName)
 		if err != nil {
 			t.Fatalf("GetNodeJSON(%s) failed: %v", nodeName, err)
@@ -304,22 +304,22 @@ func TestLiveHilbertPauseAndSettlementRecognitionAndAriadne(t *testing.T) {
 	}
 	eng := vision.NewEngineWithOCR(nil, contract.LocaleZHCN, ocrFn)
 
-	// 1. Verify 14_hilbert_esc.png: SP_Hilbert_暂停保留进度 hits 保留进度 AND Ariadne classifies as hilbert/pause (not combat/pause).
+	// 1. Verify 14_hilbert_esc.png: RunHilbert_PauseAndKeepProgress hits 保留进度 AND Ariadne classifies as hilbert/pause (not combat/pause).
 	sim.setState("hilbert_pause", false)
-	pauseJob, err := tasker.PostTask("SP_Hilbert_暂停保留进度", map[string]map[string]any{
-		"SP_Hilbert_暂停保留进度": {"next": []string{}, "post_delay": 0},
+	pauseJob, err := tasker.PostTask("RunHilbert_PauseAndKeepProgress", map[string]map[string]any{
+		"RunHilbert_PauseAndKeepProgress": {"next": []string{}, "post_delay": 0},
 	})
 	if err != nil || !pauseJob.Wait().Success() {
-		t.Fatalf("SP_Hilbert_暂停保留进度 failed on 14_hilbert_esc.png: %v", err)
+		t.Fatalf("RunHilbert_PauseAndKeepProgress failed on 14_hilbert_esc.png: %v", err)
 	}
 	if td, dErr := pauseJob.GetDetail(); dErr == nil && td != nil && len(td.Nodes) > 0 {
 		nd, _ := td.Nodes[0].GetDetail()
 		if nd == nil || nd.Recognition == nil || !nd.Recognition.Hit {
-			t.Fatalf("expected SP_Hilbert_暂停保留进度 recognition hit on 14_hilbert_esc.png")
+			t.Fatalf("expected RunHilbert_PauseAndKeepProgress recognition hit on 14_hilbert_esc.png")
 		}
 		box := nd.Recognition.Box
 		if box.X() < 40 || box.X() > 240 || box.Y() < 560 || box.Y() > 635 {
-			t.Fatalf("SP_Hilbert_暂停保留进度 box out of 保留进度 ROI: %+v", box)
+			t.Fatalf("RunHilbert_PauseAndKeepProgress box out of 保留进度 ROI: %+v", box)
 		}
 	}
 	obsPause, err := router.Observe(eng, pauseImg, nil)
@@ -327,25 +327,25 @@ func TestLiveHilbertPauseAndSettlementRecognitionAndAriadne(t *testing.T) {
 		t.Fatalf("Ariadne.Observe(14_hilbert_esc.png) = %q (err=%v), want %q", obsPause, err, ariadne.URIMinigameHilbertPause)
 	}
 
-	// 2. Verify 04_hilbert_loaded.png: SP_Hilbert_大世界按F入馆 hits directly with zero movement.
+	// 2. Verify 04_hilbert_loaded.png: RunHilbert_EnterHotelFromWorld hits directly with zero movement.
 	if _, ok := sim.frames["hilbert_loaded"]; ok {
 		sim.setState("hilbert_loaded", false)
-		loadJob, lErr := tasker.PostTask("SP_Hilbert_大世界按F入馆", map[string]map[string]any{
-			"SP_Hilbert_大世界按F入馆": {"next": []string{}, "post_delay": 0},
+		loadJob, lErr := tasker.PostTask("RunHilbert_EnterHotelFromWorld", map[string]map[string]any{
+			"RunHilbert_EnterHotelFromWorld": {"next": []string{}, "post_delay": 0},
 		})
 		if lErr != nil || !loadJob.Wait().Success() {
-			t.Fatalf("SP_Hilbert_大世界按F入馆 failed on 04_hilbert_loaded.png: %v", lErr)
+			t.Fatalf("RunHilbert_EnterHotelFromWorld failed on 04_hilbert_loaded.png: %v", lErr)
 		}
 	}
 
 	// 3. Optional real 住宿中止 screenshot replay (when MAASP_TEST_HILBERT_SETTLEMENT_IMG is supplied).
 	if settleImg != nil {
 		sim.setState("hilbert_settlement", false)
-		settleJob, sErr := tasker.PostTask("SP_Hilbert_结算页面离店", map[string]map[string]any{
-			"SP_Hilbert_结算页面离店": {"next": []string{}, "post_delay": 0},
+		settleJob, sErr := tasker.PostTask("RunHilbert_LeaveSettlement", map[string]map[string]any{
+			"RunHilbert_LeaveSettlement": {"next": []string{}, "post_delay": 0},
 		})
 		if sErr != nil || !settleJob.Wait().Success() {
-			t.Fatalf("SP_Hilbert_结算页面离店 failed on settlement capture: %v", sErr)
+			t.Fatalf("RunHilbert_LeaveSettlement failed on settlement capture: %v", sErr)
 		}
 		td, dErr := settleJob.GetDetail()
 		if dErr != nil || td == nil || len(td.Nodes) == 0 {
@@ -353,11 +353,11 @@ func TestLiveHilbertPauseAndSettlementRecognitionAndAriadne(t *testing.T) {
 		}
 		nd, nErr := td.Nodes[0].GetDetail()
 		if nErr != nil || nd == nil || nd.Recognition == nil || !nd.Recognition.Hit {
-			t.Fatalf("expected SP_Hilbert_结算页面离店 hit on settlement capture")
+			t.Fatalf("expected RunHilbert_LeaveSettlement hit on settlement capture")
 		}
 		box := nd.Recognition.Box
 		if box.X() < 320 || box.X() > 640 || box.Y() < 610 || box.Y() > 700 {
-			t.Fatalf("SP_Hilbert_结算页面离店 hit wrong box (must be 退出, not 重新挑战): %+v", box)
+			t.Fatalf("RunHilbert_LeaveSettlement hit wrong box (must be 退出, not 重新挑战): %+v", box)
 		}
 		obsSettle, oErr := router.Observe(eng, settleImg, nil)
 		if oErr != nil || obsSettle != ariadne.URIMinigameHilbertSettlement {

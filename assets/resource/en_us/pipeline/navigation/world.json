@@ -1,5 +1,5 @@
 {
-  "SP_MainWorld_Reached": {
+  "Scene_AnyEnterWorld": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -13,7 +13,7 @@
       }
     }
   },
-  "SP_EscMenu_ExitToWorld": {
+  "Scene_ExitToWorld": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -27,7 +27,7 @@
       }
     }
   },
-  "SP_ReturnWorld_HomeIcon": {
+  "Scene_ReturnHome": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -41,7 +41,7 @@
       }
     }
   },
-  "SP_Overlay_Dismiss": {
+  "Popup_Dismiss": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -55,7 +55,7 @@
       }
     }
   },
-  "SP_EscMenu_Page1_Ready": {
+  "Scene_Page1Ready": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -69,7 +69,7 @@
       }
     }
   },
-  "SP_EscMenu_Page2_Back": {
+  "Scene_Page2Back": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -83,7 +83,7 @@
       }
     }
   },
-  "SP_EscMenu_FromMainWorld": {
+  "Scene_FromMainWorld": {
     "recognition": {
       "type": "OCR",
       "param": {

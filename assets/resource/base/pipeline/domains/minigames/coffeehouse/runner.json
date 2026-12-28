@@ -1,6 +1,6 @@
 {
-  "SP_Run_Coffeehouse": {
-    "desc": "自包含「咖啡工坊」单任务入口：自动检测是否已在大厅，否则导航前往 -> 执行 SP_Coffee_PlayMatch 零 OCR 对局 -> 完成后按 Coffee_AutoNavigate 自动退出返回 /world/idle",
+  "Coffeehouse_Start": {
+    "desc": "自包含「咖啡工坊」单任务入口：自动检测是否已在大厅，否则导航前往 -> 执行 Coffeehouse_PlayMatch 零 OCR 对局 -> 完成后按 Coffee_AutoNavigate 自动退出返回 /world/idle",
     "recognition": {
       "type": "DirectHit"
     },
@@ -8,18 +8,18 @@
       "type": "DoNothing"
     },
     "next": [
-      "SP_Coffee_RefillGuard",
-      "SP_Coffee_RefillUseItem",
-      "[JumpBack]SP_RunCoffee_AutoEnter",
-      "[JumpBack]SP_RunCoffee_PlayOnce",
-      "SP_RunCoffee_PostExit",
-      "SP_RunCoffee_Done"
+      "Coffeehouse_RefillGuard",
+      "Coffeehouse_RefillUseItem",
+      "[JumpBack]Coffeehouse_AutoEnter",
+      "[JumpBack]Coffeehouse_PlayOnce",
+      "Coffeehouse_PostExit",
+      "Coffeehouse_End"
     ],
     "focus": {
       "Node.Action.Starting": "开始执行自包含「咖啡工坊」任务"
     }
   },
-  "SP_RunCoffee_AutoEnter": {
+  "Coffeehouse_AutoEnter": {
     "desc": "自动进入咖啡工坊大厅（由 interface.json Coffee_AutoNavigate 覆写 enabled）",
     "enabled": true,
     "max_hit": 1,
@@ -30,12 +30,12 @@
       "type": "DoNothing"
     },
     "next": [
-      "SP_Coffee_LobbyReached",
-      "SP_Goto_Coffeehouse"
+      "Coffeehouse_LobbyReached",
+      "Scene_GotoCoffeehouse"
     ]
   },
-  "SP_RunCoffee_PlayOnce": {
-    "desc": "执行一次完整的咖啡工坊零 OCR 局内循环 SP_Coffee_PlayMatch",
+  "Coffeehouse_PlayOnce": {
+    "desc": "执行一次完整的咖啡工坊零 OCR 局内循环 Coffeehouse_PlayMatch",
     "max_hit": 1,
     "recognition": {
       "type": "DirectHit"
@@ -43,9 +43,9 @@
     "action": {
       "type": "DoNothing"
     },
-    "next": ["SP_Coffee_PlayMatch"]
+    "next": ["Coffeehouse_PlayMatch"]
   },
-  "SP_RunCoffee_PostExit": {
+  "Coffeehouse_PostExit": {
     "desc": "对局完成后自动退出咖啡工坊返回 /world/idle（由 interface.json Coffee_AutoNavigate 覆写 enabled）",
     "enabled": true,
     "recognition": {
@@ -54,9 +54,9 @@
     "action": {
       "type": "DoNothing"
     },
-    "next": ["SP_Exit_Coffeehouse"]
+    "next": ["Scene_ExitCoffeehouse"]
   },
-  "SP_RunCoffee_Done": {
+  "Coffeehouse_End": {
     "desc": "咖啡工坊自包含任务结束（关闭自动退出时停留在咖啡工坊大厅）",
     "recognition": {
       "type": "DirectHit"
@@ -69,7 +69,7 @@
       "Node.PipelineNode.Succeeded": "「咖啡工坊」任务完成"
     }
   },
-  "SP_Coffee_PlayMatch": {
+  "Coffeehouse_PlayMatch": {
     "desc": "Layer 2 零 OCR 局内高速循环自定义动作入口（默认 claim_rewards=false 零空闲行程护栏）",
     "recognition": {
       "type": "DirectHit"
@@ -77,7 +77,7 @@
     "action": {
       "type": "Custom",
       "param": {
-        "custom_action": "SP_Coffee_MatchLoop"
+        "custom_action": "Coffeehouse_MatchLoop"
       }
     },
     "next": [],
@@ -91,7 +91,7 @@
       "allow_extra_ingredients": true
     }
   },
-  "SP_Coffee_RefillGuard": {
+  "Coffeehouse_RefillGuard": {
     "desc": "默认零补体护栏（Coffee_FreeTimeRefill=none，实证自 14d_freetime_refill_modal.png）：识别「空闲行程补充 / 选择空闲行程补充方式」后点击「取消」(524,503)",
     "enabled": true,
     "recognition": {
@@ -154,14 +154,14 @@
     "post_delay": 500,
     "rate_limit": 0,
     "next": [
-      "SP_RunCoffee_PostExit",
-      "SP_RunCoffee_Done"
+      "Coffeehouse_PostExit",
+      "Coffeehouse_End"
     ],
     "focus": {
       "Node.Action.Succeeded": "检测到咖啡工坊「空闲行程补充」弹窗（策略 none），已点击取消并准备退出"
     }
   },
-  "SP_Coffee_RefillUseItem": {
+  "Coffeehouse_RefillUseItem": {
     "desc": "空闲行程背包补充（Coffee_FreeTimeRefill=schedule_item，实证自 14d_freetime_refill_modal.png）：点击左卡 (592,300) 后校验说明行命中「行程计划表」，严禁消耗反应釜晶体或哲人石",
     "enabled": false,
     "max_hit": 2,
@@ -217,16 +217,16 @@
     "post_delay": 300,
     "rate_limit": 0,
     "next": [
-      "SP_Coffee_RefillCancelIfFull",
-      "SP_Coffee_RefillCrystalOrPaidAbort",
-      "SP_Coffee_RefillConfirm",
-      "SP_Coffee_RefillCancelFallback"
+      "Coffeehouse_RefillCancelIfFull",
+      "Coffeehouse_RefillCrystalOrPaidAbort",
+      "Coffeehouse_RefillConfirm",
+      "Coffeehouse_RefillCancelFallback"
     ],
     "focus": {
       "Node.Action.Succeeded": "已选中咖啡工坊「空闲行程补充」左卡「行程计划表」，正在校验说明文案"
     }
   },
-  "SP_Coffee_RefillCancelIfFull": {
+  "Coffeehouse_RefillCancelIfFull": {
     "desc": "若弹窗提示已满则点击取消 (524,503) 并退出",
     "recognition": {
       "type": "OCR",
@@ -255,11 +255,11 @@
     "post_delay": 450,
     "rate_limit": 0,
     "next": [
-      "SP_RunCoffee_PostExit",
-      "SP_RunCoffee_Done"
+      "Coffeehouse_PostExit",
+      "Coffeehouse_End"
     ]
   },
-  "SP_Coffee_RefillCrystalOrPaidAbort": {
+  "Coffeehouse_RefillCrystalOrPaidAbort": {
     "desc": "安全护栏：若说明行出现反应釜晶体/哲人石/￥而非行程计划表，立即按 ESC 关闭并退出",
     "recognition": {
       "type": "OCR",
@@ -283,8 +283,8 @@
     "post_delay": 450,
     "rate_limit": 0,
     "next": [
-      "SP_RunCoffee_PostExit",
-      "SP_RunCoffee_Done"
+      "Coffeehouse_PostExit",
+      "Coffeehouse_End"
     ],
     "focus": {
       "Node.Action.Succeeded": {
@@ -297,7 +297,7 @@
       }
     }
   },
-  "SP_Coffee_RefillConfirm": {
+  "Coffeehouse_RefillConfirm": {
     "desc": "步骤 1：校验说明行包含「行程计划表」且出现「确认」按钮后点击确认，进入步骤 2 兑换次数确认或回到主流程",
     "max_hit": 2,
     "recognition": {
@@ -363,15 +363,15 @@
     "post_delay": 700,
     "rate_limit": 0,
     "next": [
-      "SP_Coffee_RefillCrystalOrPaidAbort",
-      "SP_Coffee_RefillExchangeConfirm",
-      "SP_Run_Coffeehouse"
+      "Coffeehouse_RefillCrystalOrPaidAbort",
+      "Coffeehouse_RefillExchangeConfirm",
+      "Coffeehouse_Start"
     ],
     "focus": {
       "Node.Action.Succeeded": "已确认使用背包「行程计划表」补充空闲行程"
     }
   },
-  "SP_Coffee_RefillExchangeConfirm": {
+  "Coffeehouse_RefillExchangeConfirm": {
     "desc": "步骤 2（实证自 02:04:43.492 实机 OCR）：识别「兑换次数」且命中「行程计划表」与亮起确认钮时点击二次确认 (y≈478)",
     "max_hit": 2,
     "recognition": {
@@ -452,13 +452,13 @@
     "post_delay": 750,
     "rate_limit": 0,
     "next": [
-      "SP_Run_Coffeehouse"
+      "Coffeehouse_Start"
     ],
     "focus": {
       "Node.Action.Succeeded": "已完成「行程计划表」兑换次数二次确认"
     }
   },
-  "SP_Coffee_RefillCancelFallback": {
+  "Coffeehouse_RefillCancelFallback": {
     "desc": "未满足行程计划表确认条件时按 ESC 关闭补体弹窗并退出",
     "recognition": {
       "type": "DirectHit"
@@ -473,11 +473,11 @@
     "post_delay": 450,
     "rate_limit": 0,
     "next": [
-      "SP_RunCoffee_PostExit",
-      "SP_RunCoffee_Done"
+      "Coffeehouse_PostExit",
+      "Coffeehouse_End"
     ]
   },
-  "SP_Coffee_SpendingResult": {
+  "Coffeehouse_SpendingResult": {
     "desc": "报告本次连续经营的局数和空闲行程。",
     "recognition": {"type": "DirectHit"},
     "pre_delay": 0,

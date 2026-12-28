@@ -53,7 +53,7 @@ func TestCLIJSONEnvelopeExitCodesAndRedlines(t *testing.T) {
 			args:     []string{"daily", "plan", "--tasks", "mail,estate,todo", "--return-world", "--json"},
 			wantExit: contract.ExitOK,
 			wantJSON: true,
-			wantSub:  "SP_ClaimMail",
+			wantSub:  "ClaimMail_Start",
 		},
 		{
 			name:     "game_goto_dry_run_scarlet_gambit",

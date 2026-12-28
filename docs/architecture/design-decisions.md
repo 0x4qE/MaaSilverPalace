@@ -20,14 +20,14 @@
 - **高频实时战斗内核**（`CombatKernel`、`QTESensor`、`RadarSensor`）
 - **咖啡工坊局内多单配料与 QTE**（`internal/domain/coffeehouse`）
 - **红藤秘弈读牌与期望搜索求解**（`internal/domain/scarletgambit`）
-- 以及少量极薄的原子识别/守卫原语（如悬赏线索准星 `SP_Bounty_ClueObserve`、同谋礼物槽位挑选 `SP_Gifting_InspectSlot`、商港预算守卫 `SP_TradePort_CheckBudget`）。
+- 以及少量极薄的原子识别/守卫原语（如悬赏线索准星 `RunBounties_ObserveClues`、同谋礼物槽位挑选 `GiftAccomplices_InspectSlot`、商港预算守卫 `TradePortBuy_CheckBudget`）。
 
-### 1.2 为什么引入 `SceneManager` 双层门面（`SP_Scene_*` + `__ScenePrivate*`）？
+### 1.2 为什么引入 `SceneManager` 双层门面（`Scene_*` + `__ScenePrivate*`）？
 
 传统扁平 Pipeline 中，每个业务模块各自写一套「返回大世界 / 打开 ESC 菜单 / 点掉月卡弹窗 / 等待加载」节点，既重复又容易在弹窗顺序不一致时互相踩踏。参考 MaaEnd 的 `SceneManager` 模式，MaaSP 在 `assets/resource/base/pipeline/navigation/scene/scene.json` 中建立双层门面：
 
-- **公共门面节点（`SP_Scene_大世界主界面`、`SP_Scene_ESC菜单第一页`、`SP_Scene_ESC菜单第二页`、`SP_Scene_待办事项`）**：对外暴露稳定的意图入口，内部挂载标准 `[JumpBack]` 复位链与 `SP_Scene_RedlineGuard` 安全守卫。
-- **私有动作/中断子树（`__ScenePrivate_*`）**：收敛具体的原子判定与恢复动作（如 `__ScenePrivate_月卡每日领取`、`__ScenePrivate_点击空白关弹窗`、`__ScenePrivate_等待加载`、`__ScenePrivate_点主页图标回大世界`），确保只有已实证存在右上角主页图标的页面才会点击 `(1180, 42)`，避免在发报等无主页图标页面误点关闭或触发其他按钮。
+- **公共门面节点（`Scene_MainWorld`、`Scene_MenuPage1`、`Scene_MenuPage2`、`Scene_TodoMenu`）**：对外暴露稳定的意图入口，内部挂载标准 `[JumpBack]` 复位链与 `Scene_RedlineGuard` 安全守卫。
+- **私有动作/中断子树（`__ScenePrivate_*`）**：收敛具体的原子判定与恢复动作（如 `__ScenePrivateClaimMonthlyCard`、`__ScenePrivateDismissPopup`、`__ScenePrivateWaitLoading`、`__ScenePrivateReturnHome`），确保只有已实证存在右上角主页图标的页面才会点击 `(1180, 42)`，避免在发报等无主页图标页面误点关闭或触发其他按钮。
 
 同时，所有纯识别/分发节点显式设置 `rate_limit: 0`、`pre_delay: 0`、`post_delay: 0`，消除 MaaFramework 协议默认的 `1000ms + 200ms + 200ms` 隐式慢轮询；禁止在 `DoNothing` 上挂 `post_wait_freezes`，`pre_wait_freezes` 必须显式指定稳定 `target` 区域。
 
@@ -62,7 +62,7 @@
 
 ### 3.1 为什么红藤秘弈入口采用「传送直走」？
 
-红藤秘弈大世界入口（`assets/resource/base/pipeline/navigation/venues_sg.json`）在经由 `ESC -> 城中动向 -> 万能事务 -> 快速移动` 传送后，游戏引擎会将角色固定放置在牌桌正后方的直通走廊上。实机验证表明，传送落地后走廊两侧天然限位，只需识别「红藤秘弈」悬浮字并按 `W` 直走（或在悬浮字瞬时消失时沿通道 `SP_SG_PostTeleportWalk` 直走 `580ms`），即可稳定触发 `[F] 红藤秘弈`。采用传送直走而非通用 3D 转向寻路，避免了在城内复杂街道与行人中引入不必要的 3C 偏航风险。
+红藤秘弈大世界入口（`assets/resource/base/pipeline/navigation/venues_sg.json`）在经由 `ESC -> 城中动向 -> 万能事务 -> 快速移动` 传送后，游戏引擎会将角色固定放置在牌桌正后方的直通走廊上。实机验证表明，传送落地后走廊两侧天然限位，只需识别「红藤秘弈」悬浮字并按 `W` 直走（或在悬浮字瞬时消失时沿通道 `ScarletGambit_PostTeleportWalk` 直走 `580ms`），即可稳定触发 `[F] 红藤秘弈`。采用传送直走而非通用 3D 转向寻路，避免了在城内复杂街道与行人中引入不必要的 3C 偏航风险。
 
 ### 3.2 为什么 3C 采用 6D 信念滤波（`BeliefFilter6D`）与在途转向扣除（`ControlHistory`）？
 
@@ -104,7 +104,7 @@
 ### 4.2 同谋赠礼：落地滚轮切换与 `targetCommitted` 不顺延铁律
 
 - **落地滚轮切「对话」**：点击「赠礼」传送回事务所后，`[F]` 交互菜单默认停在第一行「互动」，直接按 `F` 会误打开「互动动作」面板。因此 `gifting_flow.json` 检测到上行「互动」时发送向下滚轮 `dy = -120` 切至下行「对话」，并通过 `And(OCR("对话"), ColorMatch(金色高亮框))` 双重确认后再按 `F`；若意外进入「互动动作」面板则立即点击右上 `X` 退出重试。
-- **`targetCommitted` 锁定不顺延**：一旦 `SP_Gifting_MatchChar`（结合角色名 OCR 与多时装圆形头像 `AvatarMatcher`）命中并点击「赠礼」进入传送等待阶段（`SP_Gifting_TargetCommittedWait`），无论传送或加载是否超时，**绝不允许回退按 `E` 顺延切换下一位角色**——宁可清晰报错中止返回大世界，也绝不把玩家指定或已锁定的礼物错送给其他角色。
+- **`targetCommitted` 锁定不顺延**：一旦 `GiftAccomplices_MatchCharacter`（结合角色名 OCR 与多时装圆形头像 `AvatarMatcher`）命中并点击「赠礼」进入传送等待阶段（`GiftAccomplices_TargetCommittedWait`），无论传送或加载是否超时，**绝不允许回退按 `E` 顺延切换下一位角色**——宁可清晰报错中止返回大世界，也绝不把玩家指定或已锁定的礼物错送给其他角色。
 - **底部礼物栏三态判定**：`InspectGiftSlot` 对照实机亮度与底部 6px 稀有度色条均值区分空槽、忌口暗槽（自动过滤）、普通紫色槽、高稀有金色槽与左上角红心喜爱槽，按用户选择的 `Gifting_Tier` 策略投喂，并在无符合条件礼物时直接停止（不触发任何买礼物行为）。
 
 ### 4.3 每日发报：ESC 第 2 页入口、`暂无讯息` 停拖与「离开印版」退出
@@ -145,7 +145,7 @@
 为了防止自动化误点导致玩家账号产生不可逆的真实资金损失或抽卡资源清空，项目在 **Pipeline + Go 运行时 + 测试门禁**三层设定了不可逾越的物理与语义防线：
 
 1. **右上角硬禁点区**：`1280×720` 右上角 `280×65` 矩形为 `Session` 级硬禁区（除经实机验证且显式声明 `allowRedline=true` 的主页按钮 `(1179, 42)` 与关闭 `X (1230, 40)` 外），任何未授权点击直接抛出 `SAFETY_REDLINE_BLOCKED`（CLI 退出码 `4`）并调用非阻塞 `PostStop()` 熔断任务。
-2. **实证付费/抽卡词库守卫（`SP_Scene_RedlineGuard`）**：基于《白银之城》商城与抽卡页实机截图建立词库（`哲人石`、`哲石炼取`、`礼包中心`、`当期特选`、`思绪兑换`、`破幕`、`破幕1次`、`破幕10次`、`¥`、`￥` 等），在场景跳转与商港购买前全屏/分区巡检，命中立即按 `ESC` 撤离。
+2. **实证付费/抽卡词库守卫（`Scene_RedlineGuard`）**：基于《白银之城》商城与抽卡页实机截图建立词库（`哲人石`、`哲石炼取`、`礼包中心`、`当期特选`、`思绪兑换`、`破幕`、`破幕1次`、`破幕10次`、`¥`、`￥` 等），在场景跳转与商港购买前全屏/分区巡检，命中立即按 `ESC` 撤离。
 
 ### 6.2 为什么体力、空闲行程与常规货币兑换采用「可配置 + 零默认消耗」？
 

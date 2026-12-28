@@ -20,22 +20,22 @@
 
 1. **显式开启（`default_check: false` 默认）**：`assets/interface.json` 中 `CombatStamina.default_check` 默认为 `false`、`Stamina_RefillPolicy` 默认为 `"none"`；CLI `maasp combat run` 未显式传入 `--allow-stamina` 时直接以退出码 `4`（`SAFETY_REDLINE_BLOCKED`）拦截并零操作退出。
 2. **自然精力保留下限（`min_stamina_reserve`）**：每次开战前与胜利结算后决定点击 `再次挑战` 还是 `退出` 前，均执行 `can_afford_next_run(current, cost, reserve)` 检查，确保 `current - cost >= min_stamina_reserve`。
-3. **补体弹窗硬熔断（`REFILL_GUARD`）**：一旦在 Pipeline（`SP_Stamina_RefillGuard`）或战斗状态机（`ArenaState.REFILL_GUARD`）识别到 `补充精力` / `精力不足` / `恢复精力` 弹窗，立即按 `ESC` 关闭并以 `REFILL_PROMPT_ABORTED` 中止，严禁点击确认或消耗道具/货币。
+3. **补体弹窗硬熔断（`REFILL_GUARD`）**：一旦在 Pipeline（`CombatStamina_RefillGuard`）或战斗状态机（`ArenaState.REFILL_GUARD`）识别到 `补充精力` / `精力不足` / `恢复精力` 弹窗，立即按 `ESC` 关闭并以 `REFILL_PROMPT_ABORTED` 中止，严禁点击确认或消耗道具/货币。
 4. **周本奖励次数护栏**：`重案回顾`（`major_case_review`）每周共享 `3` 次领奖；当 `weekly_attempts_remaining == 0` 且 `allow_weekly_without_rewards=False` 时安全跳过，避免白耗 `60` 精力。
 
 ---
 
 ## 3. 模块结构与状态机流转
 
-| 文件          | 核心职责                                                                                                                                                                         |
-| :------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `catalog.go`  | 加载 `data/combat/` 分片目录，提供按规范 ID、本地化名、别名与掉落标签的无硬编码查询                                                                                              |
-| `profiles.go` | 加载角色与流派配置（`data/characters/profiles.json`、`data/combat/profiles/archetypes.json`），支持双阶段大招与主 C 槽位策略                                                     |
-| `arena.go`    | 编排 `SettingsGuard` -> L1 `c3` `CombatKernel` 简化战斗内核 -> `WorldMarkerHomingSkill` 战后领奖信标追踪与超时/卡死恢复，导出 `SP_Arena_CombatKernel` 与 `SP_Arena_RewardHoming` |
+| 文件          | 核心职责                                                                                                                                                                   |
+| :------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `catalog.go`  | 加载 `data/combat/` 分片目录，提供按规范 ID、本地化名、别名与掉落标签的无硬编码查询                                                                                        |
+| `profiles.go` | 加载角色与流派配置（`data/characters/profiles.json`、`data/combat/profiles/archetypes.json`），支持双阶段大招与主 C 槽位策略                                               |
+| `arena.go`    | 编排 `SettingsGuard` -> L1 `c3` `CombatKernel` 简化战斗内核 -> `WorldMarkerHomingSkill` 战后领奖信标追踪与超时/卡死恢复，导出 `Arena_CombatKernel` 与 `Arena_RewardHoming` |
 
 ```mermaid
 flowchart TD
-    ENTER["F2 -> 历练 -> 选分类 -> 目标副本\n(trials_select.json + arena_entry.json: SP_Arena_Loop)"]
+    ENTER["F2 -> 历练 -> 选分类 -> 目标副本\n(trials_select.json + arena_entry.json: CombatStamina_Loop)"]
     ROUTE{"入口路由"}
     MAP["世界地图 快速移动\n(22 座常规副本 · 30 精力)"]
     WEEKLY["周本阶数页 进入历练\n(2 座周本 · 60 精力)"]
@@ -45,7 +45,7 @@ flowchart TD
     CLAIM["CLAIM_REWARDS\n点击领取奖励"]
     WIN{"VICTORY\nruns < max_runs 且\nstamina - cost >= reserve?"}
     RETRY["点击 再次挑战\n重置单局计时器与卡死计数"]
-    EXIT["点击 退出 -> 退出 SettingsGuard 还原设置\n-> SP_EnsureMainWorld (/world/idle)"]
+    EXIT["点击 退出 -> 退出 SettingsGuard 还原设置\n-> Scene_EnsureMainWorld (/world/idle)"]
     ABORT["REFILL_GUARD / TIMEOUT / STUCK_ABORT\n按 ESC 或退出 -> 还原设置 -> /world/idle"]
 
     ENTER --> ROUTE

@@ -3,7 +3,7 @@
     {
       "name": "Coffeehouse",
       "label": "$task.Coffeehouse.label",
-      "entry": "SP_Run_Coffeehouse",
+      "entry": "Coffeehouse_Start",
       "default_check": false,
       "description": "$task.Coffeehouse.description",
       "group": [
@@ -37,10 +37,10 @@
           "name": "auto_enter_exit",
           "label": "$case.Coffee_AutoNavigate.auto_enter_exit.label",
           "pipeline_override": {
-            "SP_RunCoffee_AutoEnter": {
+            "Coffeehouse_AutoEnter": {
               "enabled": true
             },
-            "SP_RunCoffee_PostExit": {
+            "Coffeehouse_PostExit": {
               "enabled": true
             }
           }
@@ -49,10 +49,10 @@
           "name": "auto_enter_stay",
           "label": "$case.Coffee_AutoNavigate.auto_enter_stay.label",
           "pipeline_override": {
-            "SP_RunCoffee_AutoEnter": {
+            "Coffeehouse_AutoEnter": {
               "enabled": true
             },
-            "SP_RunCoffee_PostExit": {
+            "Coffeehouse_PostExit": {
               "enabled": false
             }
           }
@@ -61,10 +61,10 @@
           "name": "lobby_only",
           "label": "$case.Coffee_AutoNavigate.lobby_only.label",
           "pipeline_override": {
-            "SP_RunCoffee_AutoEnter": {
+            "Coffeehouse_AutoEnter": {
               "enabled": false
             },
-            "SP_RunCoffee_PostExit": {
+            "Coffeehouse_PostExit": {
               "enabled": false
             }
           }
@@ -84,12 +84,12 @@
             "Coffee_Stage"
           ],
           "pipeline_override": {
-            "SP_Coffee_PlayMatch": {
+            "Coffeehouse_PlayMatch": {
               "attach": {
                 "mode": "daily"
               }
             },
-            "SP_Coffee_Tab_Peak": {
+            "Coffeehouse_TabPeak": {
               "enabled": false
             }
           }
@@ -101,12 +101,12 @@
             "Coffee_Stage"
           ],
           "pipeline_override": {
-            "SP_Coffee_PlayMatch": {
+            "Coffeehouse_PlayMatch": {
               "attach": {
                 "mode": "peak"
               }
             },
-            "SP_Coffee_Tab_Peak": {
+            "Coffeehouse_TabPeak": {
               "enabled": true
             }
           }
@@ -123,7 +123,7 @@
           "name": "auto_max",
           "label": "$case.Coffee_Stage.auto_max.label",
           "pipeline_override": {
-            "SP_Coffee_PlayMatch": {
+            "Coffeehouse_PlayMatch": {
               "attach": {
                 "auto_max_stage": true,
                 "stage_index": -1
@@ -135,7 +135,7 @@
           "name": "1",
           "label": "$case.Coffee_Stage.1.label",
           "pipeline_override": {
-            "SP_Coffee_PlayMatch": {
+            "Coffeehouse_PlayMatch": {
               "attach": {
                 "auto_max_stage": false,
                 "stage_index": 0
@@ -147,7 +147,7 @@
           "name": "2",
           "label": "$case.Coffee_Stage.2.label",
           "pipeline_override": {
-            "SP_Coffee_PlayMatch": {
+            "Coffeehouse_PlayMatch": {
               "attach": {
                 "auto_max_stage": false,
                 "stage_index": 1
@@ -159,7 +159,7 @@
           "name": "3",
           "label": "$case.Coffee_Stage.3.label",
           "pipeline_override": {
-            "SP_Coffee_PlayMatch": {
+            "Coffeehouse_PlayMatch": {
               "attach": {
                 "auto_max_stage": false,
                 "stage_index": 2
@@ -171,7 +171,7 @@
           "name": "4",
           "label": "$case.Coffee_Stage.4.label",
           "pipeline_override": {
-            "SP_Coffee_PlayMatch": {
+            "Coffeehouse_PlayMatch": {
               "attach": {
                 "auto_max_stage": false,
                 "stage_index": 3
@@ -183,7 +183,7 @@
           "name": "5",
           "label": "$case.Coffee_Stage.5.label",
           "pipeline_override": {
-            "SP_Coffee_PlayMatch": {
+            "Coffeehouse_PlayMatch": {
               "attach": {
                 "auto_max_stage": false,
                 "stage_index": 4
@@ -195,7 +195,7 @@
           "name": "6",
           "label": "$case.Coffee_Stage.6.label",
           "pipeline_override": {
-            "SP_Coffee_PlayMatch": {
+            "Coffeehouse_PlayMatch": {
               "attach": {
                 "auto_max_stage": false,
                 "stage_index": 5
@@ -207,7 +207,7 @@
           "name": "7",
           "label": "$case.Coffee_Stage.7.label",
           "pipeline_override": {
-            "SP_Coffee_PlayMatch": {
+            "Coffeehouse_PlayMatch": {
               "attach": {
                 "auto_max_stage": false,
                 "stage_index": 6
@@ -227,7 +227,7 @@
           "name": "1",
           "label": "$case.Coffee_Runs.1.label",
           "pipeline_override": {
-            "SP_Coffee_PlayMatch": {
+            "Coffeehouse_PlayMatch": {
               "attach": {
                 "runs": 1
               }
@@ -238,7 +238,7 @@
           "name": "2",
           "label": "$case.Coffee_Runs.2.label",
           "pipeline_override": {
-            "SP_Coffee_PlayMatch": {
+            "Coffeehouse_PlayMatch": {
               "attach": {
                 "runs": 2
               }
@@ -249,7 +249,7 @@
           "name": "3",
           "label": "$case.Coffee_Runs.3.label",
           "pipeline_override": {
-            "SP_Coffee_PlayMatch": {
+            "Coffeehouse_PlayMatch": {
               "attach": {
                 "runs": 3
               }
@@ -260,7 +260,7 @@
           "name": "4",
           "label": "$case.Coffee_Runs.4.label",
           "pipeline_override": {
-            "SP_Coffee_PlayMatch": {
+            "Coffeehouse_PlayMatch": {
               "attach": {
                 "runs": 4
               }
@@ -271,7 +271,7 @@
           "name": "5",
           "label": "$case.Coffee_Runs.5.label",
           "pipeline_override": {
-            "SP_Coffee_PlayMatch": {
+            "Coffeehouse_PlayMatch": {
               "attach": {
                 "runs": 5
               }
@@ -282,16 +282,16 @@
           "name": "spend_remaining",
           "label": "$case.Coffee_Runs.spend_remaining.label",
           "pipeline_override": {
-            "SP_Coffee_PlayMatch": {
+            "Coffeehouse_PlayMatch": {
               "attach": {
                 "spend_remaining": true,
                 "free_time_refill": "none"
               }
             },
-            "SP_Coffee_RefillGuard": {
+            "Coffeehouse_RefillGuard": {
               "enabled": true
             },
-            "SP_Coffee_RefillUseItem": {
+            "Coffeehouse_RefillUseItem": {
               "enabled": false
             }
           }
@@ -308,7 +308,7 @@
           "name": "No",
           "label": "$case.Coffee_ClaimRewards.No.label",
           "pipeline_override": {
-            "SP_Coffee_PlayMatch": {
+            "Coffeehouse_PlayMatch": {
               "attach": {
                 "claim_rewards": false
               }
@@ -322,7 +322,7 @@
             "Coffee_FreeTimeRefill"
           ],
           "pipeline_override": {
-            "SP_Coffee_PlayMatch": {
+            "Coffeehouse_PlayMatch": {
               "attach": {
                 "claim_rewards": true
               }
@@ -341,15 +341,15 @@
           "name": "No",
           "label": "$case.Coffee_FreeTimeRefill.No.label",
           "pipeline_override": {
-            "SP_Coffee_PlayMatch": {
+            "Coffeehouse_PlayMatch": {
               "attach": {
                 "free_time_refill": "none"
               }
             },
-            "SP_Coffee_RefillGuard": {
+            "Coffeehouse_RefillGuard": {
               "enabled": true
             },
-            "SP_Coffee_RefillUseItem": {
+            "Coffeehouse_RefillUseItem": {
               "enabled": false
             }
           }
@@ -358,15 +358,15 @@
           "name": "Yes",
           "label": "$case.Coffee_FreeTimeRefill.Yes.label",
           "pipeline_override": {
-            "SP_Coffee_PlayMatch": {
+            "Coffeehouse_PlayMatch": {
               "attach": {
                 "free_time_refill": "schedule_item"
               }
             },
-            "SP_Coffee_RefillGuard": {
+            "Coffeehouse_RefillGuard": {
               "enabled": false
             },
-            "SP_Coffee_RefillUseItem": {
+            "Coffeehouse_RefillUseItem": {
               "enabled": true
             }
           }

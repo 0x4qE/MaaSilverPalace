@@ -3,7 +3,7 @@
     {
       "name": "ClaimMilestones",
       "label": "$task.ClaimMilestones.label",
-      "entry": "SP_ClaimMilestones",
+      "entry": "ClaimMilestones_Start",
       "default_check": true,
       "description": "$task.ClaimMilestones.description",
       "group": [
@@ -22,16 +22,16 @@
         "MacOS-Front"
       ],
       "pipeline_override": {
-        "SP_Milestones_Reputation_Entry": {
+        "ClaimMilestones_ReputationEntry": {
           "enabled": false
         },
-        "SP_Milestones_Achievements_Entry": {
+        "ClaimMilestones_AchievementsEntry": {
           "enabled": false
         },
-        "SP_Milestones_Exploration_Entry": {
+        "ClaimMilestones_ExplorationEntry": {
           "enabled": false
         },
-        "SP_Milestones_StagePlan_Entry": {
+        "ClaimMilestones_StagePlanEntry": {
           "enabled": false
         }
       },
@@ -50,7 +50,7 @@
           "name": "reputation",
           "label": "$case.Milestones_Scopes.reputation.label",
           "pipeline_override": {
-            "SP_Milestones_Reputation_Entry": {
+            "ClaimMilestones_ReputationEntry": {
               "enabled": true
             }
           }
@@ -59,7 +59,7 @@
           "name": "exploration",
           "label": "$case.Milestones_Scopes.exploration.label",
           "pipeline_override": {
-            "SP_Milestones_Exploration_Entry": {
+            "ClaimMilestones_ExplorationEntry": {
               "enabled": true
             }
           }
@@ -68,7 +68,7 @@
           "name": "stage_plan",
           "label": "$case.Milestones_Scopes.stage_plan.label",
           "pipeline_override": {
-            "SP_Milestones_StagePlan_Entry": {
+            "ClaimMilestones_StagePlanEntry": {
               "enabled": true
             }
           }
@@ -77,7 +77,7 @@
           "name": "achievements",
           "label": "$case.Milestones_Scopes.achievements.label",
           "pipeline_override": {
-            "SP_Milestones_Achievements_Entry": {
+            "ClaimMilestones_AchievementsEntry": {
               "enabled": true
             }
           }

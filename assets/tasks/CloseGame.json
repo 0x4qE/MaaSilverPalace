@@ -3,7 +3,7 @@
     {
       "name": "CloseGame",
       "label": "$task.CloseGame.label",
-      "entry": "SP_CloseGame",
+      "entry": "CloseGame_Start",
       "default_check": false,
       "description": "$task.CloseGame.description",
       "group": [
@@ -36,7 +36,7 @@
           "name": "No",
           "label": "$case.CloseGameCloseLauncher.No.label",
           "pipeline_override": {
-            "SP_CloseGame_Cfg": {
+            "CloseGame_Cfg": {
               "attach": {
                 "close_launcher": false
               }
@@ -47,7 +47,7 @@
           "name": "Yes",
           "label": "$case.CloseGameCloseLauncher.Yes.label",
           "pipeline_override": {
-            "SP_CloseGame_Cfg": {
+            "CloseGame_Cfg": {
               "attach": {
                 "close_launcher": true
               }

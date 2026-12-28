@@ -238,11 +238,11 @@ func TestLoadRepoInterfaceJSON(t *testing.T) {
 	entry, okCtrl, overrides, err := doc.ResolveTask("Coffeehouse", "Win32-Front", "CN", map[string]any{
 		"Coffee_Runs": "spend_remaining",
 	})
-	if err != nil || entry != "SP_Run_Coffeehouse" || !okCtrl {
+	if err != nil || entry != "Coffeehouse_Start" || !okCtrl {
 		t.Fatalf("ResolveTask(Coffeehouse) failed: entry=%q okCtrl=%v err=%v", entry, okCtrl, err)
 	}
-	attach := overrides["SP_Coffee_PlayMatch"].(map[string]any)["attach"].(map[string]any)
+	attach := overrides["Coffeehouse_PlayMatch"].(map[string]any)["attach"].(map[string]any)
 	if attach["spend_remaining"] != true {
-		t.Fatal("expected spend_remaining=true override on SP_Coffee_PlayMatch")
+		t.Fatal("expected spend_remaining=true override on Coffeehouse_PlayMatch")
 	}
 }

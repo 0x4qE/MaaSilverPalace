@@ -1,6 +1,6 @@
 {
-  "SP_ClaimStamina": {
-    "desc": "历练清体力入口（默认不开启）：ESC -> 待办事项 -> 历练 -> 选分类 -> 目标副本 -> 纯 Pipeline 历练状态机（SP_Arena_CombatKernel + SP_Arena_RewardHoming） -> 复位至大世界",
+  "CombatStamina_Start": {
+    "desc": "历练清体力入口（默认不开启）：ESC -> 待办事项 -> 历练 -> 选分类 -> 目标副本 -> 纯 Pipeline 历练状态机（Arena_CombatKernel + Arena_RewardHoming） -> 复位至大世界",
     "recognition": {
       "type": "DirectHit"
     },
@@ -8,14 +8,14 @@
       "type": "DoNothing"
     },
     "next": [
-      "SP_Stamina_EnterTrialsLoop"
+      "CombatStamina_EnterTrialsLoop"
     ],
     "focus": {
       "Node.Action.Starting": "开始执行「历练清体力」"
     }
   },
-  "SP_Stamina_EnterTrialsLoop": {
-    "desc": "确保通过不可改键的 ESC 主菜单打开待办事项并切换至「历练」顶层页签：首选 SP_AriadneGoto (sp://combat/trial_menu)，单次未达自动回退至 ESC -> 待办事项声明式兜底链",
+  "CombatStamina_EnterTrialsLoop": {
+    "desc": "确保通过不可改键的 ESC 主菜单打开待办事项并切换至「历练」顶层页签：首选 Scene_NavigateToTarget (sp://combat/trial_menu)，单次未达自动回退至 ESC -> 待办事项声明式兜底链",
     "recognition": {
       "type": "DirectHit"
     },
@@ -24,21 +24,21 @@
     },
     "timeout": 25000,
     "next": [
-      "SP_Stamina_TrialsReady",
-      "[JumpBack]SP_Stamina_Ariadne_EnterTrials",
-      "[JumpBack]SP_Stamina_SwitchToTrialsTab",
-      "[JumpBack]SP_Stamina_ClickTodoTile",
-      "[JumpBack]__ScenePrivate_ESC第二页上一页",
-      "[JumpBack]SP_Stamina_OpenEscFromWorld",
-      "[JumpBack]SP_StartGame_WaitLoading",
-      "[JumpBack]SP_Overlay_Dismiss",
-      "[JumpBack]SP_EscMenu_PressEscFallback"
+      "CombatStamina_TrialsReady",
+      "[JumpBack]CombatStamina_AriadneEnterTrials",
+      "[JumpBack]CombatStamina_SwitchToTrialsTab",
+      "[JumpBack]CombatStamina_ClickTodoTile",
+      "[JumpBack]__ScenePrivatePreviousMenuPage",
+      "[JumpBack]CombatStamina_OpenEscFromWorld",
+      "[JumpBack]Wait_LoadingExit",
+      "[JumpBack]Popup_Dismiss",
+      "[JumpBack]Scene_PressEscFallback"
     ],
     "on_error": [
-      "FalseAction"
+      "Action_ReturnFalse"
     ]
   },
-  "SP_Stamina_OpenEscFromWorld": {
+  "CombatStamina_OpenEscFromWorld": {
     "desc": "在 /world/idle 主界面按 ESC (vk=27) 打开主菜单（禁用 F2 等可改快捷键）",
     "recognition": {
       "type": "OCR",
@@ -60,7 +60,7 @@
     },
     "post_delay": 1000
   },
-  "SP_Stamina_ClickTodoTile": {
+  "CombatStamina_ClickTodoTile": {
     "desc": "在 ESC 主菜单第 1 页点击「待办事项」(371,304) 进入待办/历练界面",
     "recognition": {
       "type": "OCR",
@@ -87,7 +87,7 @@
     },
     "post_delay": 1000
   },
-  "SP_Stamina_SwitchToTrialsTab": {
+  "CombatStamina_SwitchToTrialsTab": {
     "desc": "在待办事项顶栏自适应 OCR 点击「历练」页签",
     "recognition": {
       "type": "OCR",
@@ -106,7 +106,7 @@
     },
     "post_delay": 1000
   },
-  "SP_Stamina_TrialsReady": {
+  "CombatStamina_TrialsReady": {
     "desc": "确认左上角二级标题已显示「历练」",
     "recognition": {
       "type": "OCR",
@@ -127,19 +127,19 @@
     "post_delay": 0,
     "rate_limit": 0,
     "next": [
-      "SP_Stamina_SkipInsufficient",
-      "SP_Stamina_SelectCategory"
+      "CombatStamina_SkipInsufficient",
+      "CombatStamina_SelectCategory"
     ],
     "focus": {
       "Node.PipelineNode.Succeeded": "已进入「待办事项 -> 历练」界面"
     }
   },
-  "SP_Stamina_SkipInsufficient": {
+  "CombatStamina_SkipInsufficient": {
     "desc": "进本前精力预检：读取右上角自然精力，当补充策略为 none 且扣除单次最低消耗后低于保留下限时直接跳过历练并返回大世界",
     "recognition": {
       "type": "Custom",
       "param": {
-        "custom_recognition": "SP_Stamina_CheckBudget",
+        "custom_recognition": "CombatStamina_CheckBudget",
         "custom_recognition_param": {
           "mode": "skip_if_insufficient"
         }
@@ -152,7 +152,7 @@
     "post_delay": 0,
     "rate_limit": 0,
     "next": [
-      "SP_Stamina_ReturnWorld"
+      "CombatStamina_ReturnWorld"
     ],
     "focus": {
       "Node.PipelineNode.Succeeded": {
@@ -164,7 +164,7 @@
       }
     }
   },
-  "SP_Stamina_SelectCategory": {
+  "CombatStamina_SelectCategory": {
     "desc": "按配置激活的左侧历练分类开关节点进入对应副本列表（默认日常筹备，由 interface.json 覆写）",
     "recognition": {
       "type": "DirectHit"
@@ -173,16 +173,16 @@
       "type": "DoNothing"
     },
     "next": [
-      "SP_Stamina_BuildTarget_Entry",
-      "SP_Stamina_Cat_DailyPrep",
-      "SP_Stamina_Cat_PotentialExplore",
-      "SP_Stamina_Cat_EquipmentPrep",
-      "SP_Stamina_Cat_SkillAccum",
-      "SP_Stamina_Cat_MajorCaseReview",
-      "SP_Stamina_ReturnWorld"
+      "CombatStamina_BuildTargetEntry",
+      "CombatStamina_CatDailyPrep",
+      "CombatStamina_CatPotentialExplore",
+      "CombatStamina_CatEquipmentPrep",
+      "CombatStamina_CatSkillAccum",
+      "CombatStamina_CatMajorCaseReview",
+      "CombatStamina_ReturnWorld"
     ]
   },
-  "SP_Stamina_Cat_DailyPrep": {
+  "CombatStamina_CatDailyPrep": {
     "desc": "左侧分类：日常筹备（3 座副本，30 精力）",
     "enabled": true,
     "recognition": {
@@ -202,10 +202,10 @@
     },
     "post_delay": 900,
     "next": [
-      "SP_Stamina_DailyPrep_Ready"
+      "CombatStamina_DailyPrepReady"
     ]
   },
-  "SP_Stamina_Cat_PotentialExplore": {
+  "CombatStamina_CatPotentialExplore": {
     "desc": "左侧分类：潜质探索（7 座副本，30 精力）",
     "enabled": false,
     "recognition": {
@@ -225,10 +225,10 @@
     },
     "post_delay": 900,
     "next": [
-      "SP_Stamina_Potential_Ready"
+      "CombatStamina_PotentialReady"
     ]
   },
-  "SP_Stamina_Cat_EquipmentPrep": {
+  "CombatStamina_CatEquipmentPrep": {
     "desc": "左侧分类：行装整顿（6 座副本，30 精力）",
     "enabled": false,
     "recognition": {
@@ -248,10 +248,10 @@
     },
     "post_delay": 900,
     "next": [
-      "SP_Stamina_Equipment_Ready"
+      "CombatStamina_EquipmentReady"
     ]
   },
-  "SP_Stamina_Cat_SkillAccum": {
+  "CombatStamina_CatSkillAccum": {
     "desc": "左侧分类：手法积累（6 座副本，30 精力）",
     "enabled": false,
     "recognition": {
@@ -271,10 +271,10 @@
     },
     "post_delay": 900,
     "next": [
-      "SP_Stamina_Skill_Ready"
+      "CombatStamina_SkillReady"
     ]
   },
-  "SP_Stamina_Cat_MajorCaseReview": {
+  "CombatStamina_CatMajorCaseReview": {
     "desc": "左侧分类：重案回顾（2 座周本，60 精力，每周共享 3 次领奖）",
     "enabled": false,
     "recognition": {
@@ -294,10 +294,10 @@
     },
     "post_delay": 900,
     "next": [
-      "SP_Stamina_Weekly_Ready"
+      "CombatStamina_WeeklyReady"
     ]
   },
-  "SP_Stamina_DailyPrep_Ready": {
+  "CombatStamina_DailyPrepReady": {
     "desc": "校验日常筹备右侧卡片区已就绪",
     "recognition": {
       "type": "OCR",
@@ -315,10 +315,10 @@
       "type": "DoNothing"
     },
     "next": [
-      "SP_Stamina_EnterTargetStage"
+      "CombatStamina_EnterTargetStage"
     ]
   },
-  "SP_Stamina_Potential_Ready": {
+  "CombatStamina_PotentialReady": {
     "desc": "校验潜质探索右侧网格区已就绪",
     "recognition": {
       "type": "OCR",
@@ -336,10 +336,10 @@
       "type": "DoNothing"
     },
     "next": [
-      "SP_Stamina_EnterTargetStage"
+      "CombatStamina_EnterTargetStage"
     ]
   },
-  "SP_Stamina_Equipment_Ready": {
+  "CombatStamina_EquipmentReady": {
     "desc": "校验行装整顿横向卡片区已就绪",
     "recognition": {
       "type": "OCR",
@@ -357,10 +357,10 @@
       "type": "DoNothing"
     },
     "next": [
-      "SP_Stamina_EnterTargetStage"
+      "CombatStamina_EnterTargetStage"
     ]
   },
-  "SP_Stamina_Skill_Ready": {
+  "CombatStamina_SkillReady": {
     "desc": "校验手法积累右侧网格区已就绪",
     "recognition": {
       "type": "OCR",
@@ -378,10 +378,10 @@
       "type": "DoNothing"
     },
     "next": [
-      "SP_Stamina_EnterTargetStage"
+      "CombatStamina_EnterTargetStage"
     ]
   },
-  "SP_Stamina_Weekly_Ready": {
+  "CombatStamina_WeeklyReady": {
     "desc": "校验重案回顾周本卡片区已就绪",
     "recognition": {
       "type": "OCR",
@@ -399,10 +399,10 @@
       "type": "DoNothing"
     },
     "next": [
-      "SP_Stamina_EnterTargetStage"
+      "CombatStamina_EnterTargetStage"
     ]
   },
-  "SP_Stamina_Ariadne_EnterTrials": {
+  "CombatStamina_AriadneEnterTrials": {
     "desc": "首选动态路由：调用 AriadneRouter 2D 优先最短路导航至 sp://combat/trial_menu；未达则经 max_hit=1 自动回退声明式兜底链",
     "max_hit": 1,
     "recognition": {
@@ -411,7 +411,7 @@
     "action": {
       "type": "Custom",
       "param": {
-        "custom_action": "SP_AriadneGoto",
+        "custom_action": "Scene_NavigateToTarget",
         "custom_action_param": {
           "target": "sp://combat/trial_menu",
           "fallback_on_failure": true
@@ -421,8 +421,8 @@
     "next": [],
     "on_error": []
   },
-  "SP_Stamina_ReturnWorld": {
-    "desc": "战斗结束或异常回退时确定性复位至标准顶层锚点 /world/idle：首选 SP_AriadneGoto (sp://world/idle)，单次未达自动回退至通用主页图标 (1179,42) 与逐层 ESC 声明式兜底链",
+  "CombatStamina_ReturnWorld": {
+    "desc": "战斗结束或异常回退时确定性复位至标准顶层锚点 /world/idle：首选 Scene_NavigateToTarget (sp://world/idle)，单次未达自动回退至通用主页图标 (1179,42) 与逐层 ESC 声明式兜底链",
     "recognition": {
       "type": "DirectHit"
     },
@@ -431,20 +431,20 @@
     },
     "timeout": 25000,
     "next": [
-      "SP_MainWorld_Reached",
-      "[JumpBack]SP_Stamina_Ariadne_ReturnWorld",
-      "[JumpBack]SP_StartGame_WaitLoading",
-      "[JumpBack]SP_Overlay_Dismiss",
-      "[JumpBack]SP_Arena_PauseConfirmExit",
-      "[JumpBack]SP_EscMenu_ExitToWorld",
-      "[JumpBack]SP_ReturnWorld_HomeIcon",
-      "[JumpBack]SP_PressEsc_Step"
+      "Scene_AnyEnterWorld",
+      "[JumpBack]CombatStamina_AriadneReturnWorld",
+      "[JumpBack]Wait_LoadingExit",
+      "[JumpBack]Popup_Dismiss",
+      "[JumpBack]CombatStamina_PauseConfirmExit",
+      "[JumpBack]Scene_ExitToWorld",
+      "[JumpBack]Scene_ReturnHome",
+      "[JumpBack]Scene_PressEsc"
     ],
     "focus": {
       "Node.Action.Starting": "历练流程结束，正在复位返回大世界 /world/idle"
     }
   },
-  "SP_Stamina_Ariadne_ReturnWorld": {
+  "CombatStamina_AriadneReturnWorld": {
     "desc": "首选动态路由：调用 AriadneRouter 2D 优先最短路直返 sp://world/idle；未达则经 max_hit=1 自动回退声明式兜底链",
     "max_hit": 1,
     "recognition": {
@@ -453,7 +453,7 @@
     "action": {
       "type": "Custom",
       "param": {
-        "custom_action": "SP_AriadneGoto",
+        "custom_action": "Scene_NavigateToTarget",
         "custom_action_param": {
           "target": "sp://world/idle",
           "fallback_on_failure": true

@@ -21,7 +21,7 @@ const (
 // PauseExitDecision holds the ExitGuard's verdict for the current frame.
 type PauseExitDecision struct {
 	Kind           PauseExitKind
-	Node           string // e.g. "SP_Combat_VictoryBanner", "SP_WeeklyBoss_CompleteBanner"
+	Node           string // e.g. "Combat_VictoryBanner", "Arena_BossCompleteBanner"
 	ShouldPressESC bool
 	PauseLockTimer bool
 	RanOCR         bool
@@ -66,7 +66,7 @@ func ClassifyPauseExitText(text string) (PauseExitKind, string) {
 		if strings.Contains(t, title) {
 			for _, vp := range victoryPhrases {
 				if strings.Contains(t, vp) || strings.Contains(upper, vp) {
-					return ExitVictory, "SP_WeeklyBoss_CompleteBanner"
+					return ExitVictory, "Arena_BossCompleteBanner"
 				}
 			}
 		}
@@ -74,19 +74,19 @@ func ClassifyPauseExitText(text string) (PauseExitKind, string) {
 	for _, vp := range victoryPhrases {
 		if strings.Contains(t, vp) || strings.Contains(upper, vp) {
 			if strings.Contains(t, "历练完成") || strings.Contains(t, "历练成功") {
-				return ExitVictory, "SP_WeeklyBoss_CompleteBanner"
+				return ExitVictory, "Arena_BossCompleteBanner"
 			}
-			return ExitVictory, "SP_Combat_VictoryBanner"
+			return ExitVictory, "Combat_VictoryBanner"
 		}
 	}
 	for _, dp := range defeatPhrases {
 		if strings.Contains(t, dp) || strings.Contains(upper, dp) {
-			return ExitDefeat, "SP_Combat_DefeatBanner"
+			return ExitDefeat, "Combat_DefeatBanner"
 		}
 	}
 	for _, pp := range pausePhrases {
 		if strings.Contains(t, pp) || strings.Contains(upper, pp) {
-			return ExitPauseResume, "SP_Combat_PauseMenu"
+			return ExitPauseResume, "Combat_PauseMenu"
 		}
 	}
 	return ExitNone, ""

@@ -342,11 +342,11 @@ func (ck *CombatKernel) checkTerminalDue(img *image.RGBA, tick int, kcfg CombatK
 				ocrSpan.End(string(out))
 				switch out {
 				case CombatVictory:
-					return ExitVictory, "SP_Combat_VictoryBanner"
+					return ExitVictory, "Combat_VictoryBanner"
 				case CombatDefeat:
-					return ExitDefeat, "SP_Combat_DefeatBanner"
+					return ExitDefeat, "Combat_DefeatBanner"
 				case CombatPaused:
-					return ExitPauseResume, "SP_Combat_PauseMenu"
+					return ExitPauseResume, "Combat_PauseMenu"
 				default:
 					return ExitTimeout, string(out)
 				}

@@ -3,7 +3,7 @@
     {
       "name": "RunHilbert",
       "label": "$task.RunHilbert.label",
-      "entry": "SP_RunHilbert",
+      "entry": "RunHilbert_Start",
       "default_check": false,
       "description": "$task.RunHilbert.description",
       "group": [
@@ -36,12 +36,12 @@
           "name": "1",
           "label": "$case.Hilbert_Tier.1.label",
           "pipeline_override": {
-            "SP_Hilbert_Run": {
+            "RunHilbert_Run": {
               "attach": {
                 "tier": 1
               }
             },
-            "SP_Hilbert_ZoneLobby": {
+            "RunHilbert_ZoneLobby": {
               "action": {
                 "param": {
                   "target": [
@@ -59,12 +59,12 @@
           "name": "2",
           "label": "$case.Hilbert_Tier.2.label",
           "pipeline_override": {
-            "SP_Hilbert_Run": {
+            "RunHilbert_Run": {
               "attach": {
                 "tier": 2
               }
             },
-            "SP_Hilbert_ZoneLobby": {
+            "RunHilbert_ZoneLobby": {
               "action": {
                 "param": {
                   "target": [
@@ -82,12 +82,12 @@
           "name": "3",
           "label": "$case.Hilbert_Tier.3.label",
           "pipeline_override": {
-            "SP_Hilbert_Run": {
+            "RunHilbert_Run": {
               "attach": {
                 "tier": 3
               }
             },
-            "SP_Hilbert_ZoneLobby": {
+            "RunHilbert_ZoneLobby": {
               "action": {
                 "param": {
                   "target": [
@@ -113,12 +113,12 @@
           "name": "1",
           "label": "$case.Hilbert_Difficulty.1.label",
           "pipeline_override": {
-            "SP_Hilbert_Run": {
+            "RunHilbert_Run": {
               "attach": {
                 "difficulty": 1
               }
             },
-            "SP_Hilbert_SelectDifficulty": {
+            "RunHilbert_SelectDifficulty": {
               "action": {
                 "param": {
                   "target": [
@@ -136,12 +136,12 @@
           "name": "2",
           "label": "$case.Hilbert_Difficulty.2.label",
           "pipeline_override": {
-            "SP_Hilbert_Run": {
+            "RunHilbert_Run": {
               "attach": {
                 "difficulty": 2
               }
             },
-            "SP_Hilbert_SelectDifficulty": {
+            "RunHilbert_SelectDifficulty": {
               "action": {
                 "param": {
                   "target": [
@@ -159,12 +159,12 @@
           "name": "3",
           "label": "$case.Hilbert_Difficulty.3.label",
           "pipeline_override": {
-            "SP_Hilbert_Run": {
+            "RunHilbert_Run": {
               "attach": {
                 "difficulty": 3
               }
             },
-            "SP_Hilbert_SelectDifficulty": {
+            "RunHilbert_SelectDifficulty": {
               "action": {
                 "param": {
                   "target": [
@@ -182,12 +182,12 @@
           "name": "4",
           "label": "$case.Hilbert_Difficulty.4.label",
           "pipeline_override": {
-            "SP_Hilbert_Run": {
+            "RunHilbert_Run": {
               "attach": {
                 "difficulty": 4
               }
             },
-            "SP_Hilbert_SelectDifficulty": {
+            "RunHilbert_SelectDifficulty": {
               "action": {
                 "param": {
                   "target": [
@@ -213,7 +213,7 @@
           "name": "1",
           "label": "$case.Hilbert_MaxRooms.1.label",
           "pipeline_override": {
-            "SP_Hilbert_Run": {
+            "RunHilbert_Run": {
               "attach": {
                 "max_rooms": 1
               }
@@ -224,7 +224,7 @@
           "name": "3",
           "label": "$case.Hilbert_MaxRooms.3.label",
           "pipeline_override": {
-            "SP_Hilbert_Run": {
+            "RunHilbert_Run": {
               "attach": {
                 "max_rooms": 3
               }
@@ -235,7 +235,7 @@
           "name": "6",
           "label": "$case.Hilbert_MaxRooms.6.label",
           "pipeline_override": {
-            "SP_Hilbert_Run": {
+            "RunHilbert_Run": {
               "attach": {
                 "max_rooms": 6
               }
@@ -246,7 +246,7 @@
           "name": "12",
           "label": "$case.Hilbert_MaxRooms.12.label",
           "pipeline_override": {
-            "SP_Hilbert_Run": {
+            "RunHilbert_Run": {
               "attach": {
                 "max_rooms": 12
               }

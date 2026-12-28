@@ -61,7 +61,7 @@ func CollectWhitelistKeywords(lay Layout, items []string) []string {
 func decodeRunAttach(sess *platform.Session, lay Layout, paramJSON string) RunParams {
 	p := DefaultParams(lay)
 	if sess != nil {
-		if rawNode, err := sess.GetNodeJSON("SP_TradePort_Run"); err == nil && rawNode != "" {
+		if rawNode, err := sess.GetNodeJSON("TradePortBuy_Run"); err == nil && rawNode != "" {
 			var wrapper struct {
 				Attach json.RawMessage `json:"attach"`
 			}
@@ -76,7 +76,7 @@ func decodeRunAttach(sess *platform.Session, lay Layout, paramJSON string) RunPa
 	return p
 }
 
-// CheckBudgetRecognition 实现 SP_TradePort_CheckBudget CustomRecognition 原语：
+// CheckBudgetRecognition 实现 TradePortBuy_CheckBudget CustomRecognition 原语：
 // 在购买弹窗放行前严格核验付费红线词、白名单归属、剩余库存 > 0 与银币保留底线（已对照 07b_tradeport_buy_modal.png 实机校准 ROI）。
 type CheckBudgetRecognition struct {
 	cfg   config.Snapshot

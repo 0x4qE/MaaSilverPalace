@@ -1,5 +1,5 @@
 {
-  "SP_Pass_Daily_Entry": {
+  "ClaimPass_DailyEntry": {
     "desc": "当日纪事经验一键收取开关节点（由 interface.json Pass_Scopes / Daily Profile 控制 enabled）",
     "enabled": true,
     "max_hit": 1,
@@ -10,11 +10,11 @@
       "type": "DoNothing"
     },
     "next": [
-      "[JumpBack]SP_Pass_ClickClaimAllSafe",
-      "SP_NoOp"
+      "[JumpBack]ClaimPass_ClickClaimAllSafe",
+      "NoOp"
     ]
   },
-  "SP_Pass_ClickClaimAllSafe": {
+  "ClaimPass_ClickClaimAllSafe": {
     "desc": "仅在底部黑色一键收取按钮宽 ROI [780,600,280,110] 内点击（右边界 1060 严格位于付费按钮 x=1081 左侧），绝不触碰右侧解锁付费或顶部等级购买按钮",
     "max_hit": 2,
     "recognition": {
@@ -34,14 +34,14 @@
     },
     "post_delay": 1400,
     "next": [
-      "[JumpBack]SP_Overlay_Dismiss",
-      "SP_NoOp"
+      "[JumpBack]Popup_Dismiss",
+      "NoOp"
     ],
     "focus": {
       "Node.Action.Succeeded": "已一键收取当日纪事经验"
     }
   },
-  "SP_Pass_Weekly_Entry": {
+  "ClaimPass_WeeklyEntry": {
     "desc": "本周纪事经验一键收取开关节点（由 interface.json Pass_Scopes / Daily Profile 控制 enabled）",
     "enabled": true,
     "max_hit": 1,
@@ -52,11 +52,11 @@
       "type": "DoNothing"
     },
     "next": [
-      "SP_Pass_Weekly_Tab",
-      "SP_NoOp"
+      "ClaimPass_WeeklyTab",
+      "NoOp"
     ]
   },
-  "SP_Pass_Weekly_Tab": {
+  "ClaimPass_WeeklyTab": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -74,11 +74,11 @@
     },
     "post_delay": 1000,
     "next": [
-      "[JumpBack]SP_Pass_ClickClaimAllSafe_Weekly",
-      "SP_NoOp"
+      "[JumpBack]ClaimPass_ClickClaimAllSafeWeekly",
+      "NoOp"
     ]
   },
-  "SP_Pass_ClickClaimAllSafe_Weekly": {
+  "ClaimPass_ClickClaimAllSafeWeekly": {
     "max_hit": 2,
     "recognition": {
       "type": "OCR",
@@ -97,14 +97,14 @@
     },
     "post_delay": 1400,
     "next": [
-      "[JumpBack]SP_Overlay_Dismiss",
-      "SP_NoOp"
+      "[JumpBack]Popup_Dismiss",
+      "NoOp"
     ],
     "focus": {
       "Node.Action.Succeeded": "已一键收取本周纪事经验"
     }
   },
-  "SP_Pass_Season_Entry": {
+  "ClaimPass_SeasonEntry": {
     "desc": "本期纪事经验一键收取开关节点（由 interface.json Pass_Scopes / Daily Profile 控制 enabled）",
     "enabled": true,
     "max_hit": 1,
@@ -115,11 +115,11 @@
       "type": "DoNothing"
     },
     "next": [
-      "SP_Pass_Season_Tab",
-      "SP_NoOp"
+      "ClaimPass_SeasonTab",
+      "NoOp"
     ]
   },
-  "SP_Pass_Season_Tab": {
+  "ClaimPass_SeasonTab": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -137,11 +137,11 @@
     },
     "post_delay": 1000,
     "next": [
-      "[JumpBack]SP_Pass_ClickClaimAllSafe_Season",
-      "SP_NoOp"
+      "[JumpBack]ClaimPass_ClickClaimAllSafeSeason",
+      "NoOp"
     ]
   },
-  "SP_Pass_ClickClaimAllSafe_Season": {
+  "ClaimPass_ClickClaimAllSafeSeason": {
     "max_hit": 2,
     "recognition": {
       "type": "OCR",
@@ -160,14 +160,14 @@
     },
     "post_delay": 1400,
     "next": [
-      "[JumpBack]SP_Overlay_Dismiss",
-      "SP_NoOp"
+      "[JumpBack]Popup_Dismiss",
+      "NoOp"
     ],
     "focus": {
       "Node.Action.Succeeded": "已一键收取本期纪事经验"
     }
   },
-  "SP_Pass_Rewards_Entry": {
+  "ClaimPass_RewardsEntry": {
     "desc": "行录免费档位奖励一键收取开关节点（由 interface.json Pass_Scopes / Daily Profile 控制 enabled）",
     "enabled": true,
     "recognition": {
@@ -176,9 +176,9 @@
     "action": {
       "type": "DoNothing"
     },
-    "next": ["SP_Pass_GoRewardsTab"]
+    "next": ["ClaimPass_GoRewardsTab"]
   },
-  "SP_Pass_GoRewardsTab": {
+  "ClaimPass_GoRewardsTab": {
     "desc": "切回顶部第1个页签：行录 (531, 42)",
     "recognition": {
       "type": "DirectHit"
@@ -195,10 +195,10 @@
       }
     },
     "post_delay": 1200,
-    "next": ["SP_Pass_RewardsReady"],
-    "on_error": ["SP_Pass_Exit"]
+    "next": ["ClaimPass_RewardsReady"],
+    "on_error": ["ClaimPass_Exit"]
   },
-  "SP_Pass_RewardsReady": {
+  "ClaimPass_RewardsReady": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -216,11 +216,11 @@
     },
     "timeout": 4000,
     "next": [
-      "[JumpBack]SP_Pass_ClickClaimAllSafe_Rewards",
-      "SP_Pass_Exit"
+      "[JumpBack]ClaimPass_ClickClaimAllSafeRewards",
+      "ClaimPass_Exit"
     ]
   },
-  "SP_Pass_ClickClaimAllSafe_Rewards": {
+  "ClaimPass_ClickClaimAllSafeRewards": {
     "desc": "仅在黑色一键收取按钮宽 ROI [780,600,280,110] 内点击领取免费档位奖励（严格位于付费按钮左侧）",
     "max_hit": 2,
     "recognition": {
@@ -240,8 +240,8 @@
     },
     "post_delay": 1600,
     "next": [
-      "[JumpBack]SP_Overlay_Dismiss",
-      "SP_NoOp"
+      "[JumpBack]Popup_Dismiss",
+      "NoOp"
     ],
     "focus": {
       "Node.Action.Succeeded": "已一键领取行录免费档位奖励"

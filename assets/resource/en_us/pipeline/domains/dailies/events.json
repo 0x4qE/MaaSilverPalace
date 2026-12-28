@@ -1,5 +1,5 @@
 {
-  "SP_Events_EnterFromMenu": {
+  "ClaimEvents_EnterFromMenu": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -13,7 +13,7 @@
       }
     }
   },
-  "SP_Events_PageReady": {
+  "ClaimEvents_PageReady": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -27,7 +27,7 @@
       }
     }
   },
-  "SP_Events_Check14DayActive": {
+  "ClaimEvents_Check14DayActive": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -41,7 +41,7 @@
       }
     }
   },
-  "SP_Events_Tab14Day": {
+  "ClaimEvents_Tab14Day": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -55,7 +55,7 @@
       }
     }
   },
-  "SP_Events_Claim14Day": {
+  "ClaimEvents_Claim14Day": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -69,7 +69,7 @@
       }
     }
   },
-  "SP_Events_TabOpening": {
+  "ClaimEvents_TabOpening": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -83,7 +83,7 @@
       }
     }
   },
-  "SP_Events_ClaimOpening": {
+  "ClaimEvents_ClaimOpening": {
     "recognition": {
       "type": "OCR",
       "param": {

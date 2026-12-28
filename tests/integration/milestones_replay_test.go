@@ -59,14 +59,14 @@ func TestMilestonesAndBountyCaptureReplay(t *testing.T) {
 	_ = tasker.BindController(ctrl)
 
 	for _, tc := range []struct{ file, node string }{
-		{"035652.png", "SP_Stamina_BuildTarget_WorldRow1"},
-		{"035512.png", "SP_Stamina_BuildTarget_WorldMap"},
-		{"040503.png", "SP_Milestones_声望_打开履历"},
-		{"040539.png", "SP_Milestones_声望_打开履历"},
-		{"040516.png", "SP_Milestones_声望_领取"},
-		{"040543.png", "SP_Milestones_声望_领取"},
-		{"040550.png", "SP_Milestones_声望_奖励确认"},
-		{"040602.png", "SP_Bounty_公契墙无可用退出"},
+		{"035652.png", "CombatStamina_BuildTargetWorldRow1"},
+		{"035512.png", "CombatStamina_BuildTargetWorldMap"},
+		{"040503.png", "ClaimMilestones_OpenReputationPage"},
+		{"040539.png", "ClaimMilestones_OpenReputationPage"},
+		{"040516.png", "ClaimMilestones_ClaimReputationReward"},
+		{"040543.png", "ClaimMilestones_ClaimReputationReward"},
+		{"040550.png", "ClaimMilestones_ConfirmReputationReward"},
+		{"040602.png", "RunBounties_ExitEmptyBoard"},
 	} {
 		t.Run(tc.file, func(t *testing.T) {
 			img, err := vision.LoadImageRGBA(filepath.Join(dir, tc.file))

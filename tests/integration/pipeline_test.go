@@ -273,112 +273,112 @@ func (r *sceneMatchReco) Run(_ *maa.Context, arg *maa.CustomRecognitionArg) (*ma
 }
 
 var nodeStates = map[string][]string{
-	"SP_MainWorld_Reached":               {"world_idle"},
-	"SP_StartGame_WaitLoading":           {},
-	"SP_StartGame_ClickMonthlyCard":      {},
-	"SP_StartGame_ClickToStart":          {},
-	"SP_StartGame_TitleIdleWake":         {},
-	"SP_StartGame_DismissOverlay":        {},
-	"SP_Boot_MonthlyCardInterrupt":       {},
-	"SP_InMainWorld_Check":               {"world_idle"},
-	"SP_InEscMenu_Check":                 {"esc_p1"},
-	"SP_Pass_ChroniclesReady":            {"pass_page"},
-	"SP_Pass_RewardsReady":               {"pass_page"},
-	"SP_Pass_Weekly_Tab":                 {},
-	"SP_Pass_Season_Tab":                 {},
-	"SP_Pass_ClickClaimAllSafe":          {},
-	"SP_Pass_ClickClaimAllSafe_Weekly":   {},
-	"SP_Pass_ClickClaimAllSafe_Season":   {},
-	"SP_Pass_ClickClaimAllSafe_Rewards":  {},
-	"SP_Events_Check14DayActive":         {"events"},
-	"SP_Events_Tab14Day":                 {},
-	"SP_Events_Claim14Day":               {},
-	"SP_Events_TabOpening":               {},
-	"SP_Events_ClaimOpening":             {},
-	"SP_Overlay_Dismiss":                 {},
-	"SP_EscMenu_Page1_Ready":             {"esc_p1"},
-	"SP_EscMenu_ExitToWorld":             {"esc_p1", "esc_p2"},
-	"SP_ReturnWorld_HomeIcon":            homeStates,
-	"SP_EscMenu_Page2_Back":              {},
-	"SP_EscMenu_FromMainWorld":           {"world_idle"},
-	"SP_SG_LobbyReached":                 {"sg_lobby"},
-	"SP_SG_ClickExitX":                   {"sg_lobby"},
-	"SP_SG_Menu_ClickCityTrends":         {"esc_p1"},
-	"SP_SG_Trends_ClickAffairs":          {"city_trends"},
-	"SP_SG_Affairs_ClickSG":              {"affairs"},
-	"SP_SG_MapPin_FastTravel":            {"sg_pin"},
-	"SP_SG_WalkToTable":                  {"sg_walk"},
-	"SP_SG_InteractPrompt":               {"sg_prompt"},
-	"SP_Coffee_LobbyReached":             {"coffee_lobby"},
-	"SP_Coffee_ClickExitX":               {"coffee_lobby"},
-	"SP_Coffee_ConfirmExit":              {"cf_exit_confirm"},
-	"SP_Coffee_DismissRulesModal":        {"cf_rules_modal"},
-	"SP_Coffee_Menu_ClickCityTrends":     {"esc_p1"},
-	"SP_Coffee_Trends_ClickAffairs":      {"city_trends"},
-	"SP_Coffee_Affairs_ClickCoffeehouse": {"affairs"},
-	"SP_Coffee_MapPin_FastTravel":        {"cf_pin"},
-	"SP_Coffee_WalkToCounter":            {"cf_walk"},
-	"SP_Coffee_InteractPrompt":           {"cf_prompt"},
-	"SP_Stamina_OpenEscFromWorld":        {"world_idle"},
-	"SP_Stamina_ClickTodoTile":           {"esc_p1"},
-	"SP_Stamina_SwitchToTrialsTab":       {"todo_roam"},
-	"SP_Stamina_TrialsReady":             {"trials_ready", "trials_daily_prep"},
-	"SP_Stamina_Cat_DailyPrep":           {"trials_ready"},
-	"SP_Stamina_DailyPrep_Ready":         {"trials_daily_prep"},
-	"SP_Stamina_RefillGuard":             {},
-	"SP_Stamina_MapPin_FastTravel":       {"trial_pin"},
-	"SP_Stamina_Weekly_EnterTrial":       {},
-	"SP_Mail_EnterFromMenu":              {"esc_p1"},
-	"SP_Mail_PageReady":                  {"mail"},
-	"SP_Mail_ClickClaimAll":              {},
-	"SP_Estate_EnterFromMenu":            {"esc_p1"},
-	"SP_Estate_DismissTutorialConfirm":   {},
-	"SP_Estate_PageReady":                {"estate"},
-	"SP_Estate_ClickNormalIncome":        {},
-	"SP_Estate_AssistDispatch_Entry":     {},
-	"SP_Estate_Assist_OneClick":          {},
-	"SP_Estate_Assist_StillOverview":     {},
-	"SP_Estate_StagePlan_Entry":          {},
-	"SP_Estate_StagePlan_ToastGuard":     {},
-	"SP_Estate_StagePlan_StillOverview":  {},
-	"SP_Estate_StagePlan_Claim":          {},
-	"SP_Todo_OpenEscFromWorld":           {"world_idle"},
-	"SP_Todo_ClickTodoTile":              {"esc_p1"},
-	"SP_Todo_SwitchToRoamTab":            {"trials_ready"},
-	"SP_Todo_RoamReady":                  {"todo_roam"},
-	"SP_Todo_ClaimTaskRow":               {},
-	"SP_Pass_EnterFromMenu":              {"esc_p1"},
-	"SP_Pass_PageReady":                  {"pass_page"},
-	"SP_Events_EnterFromMenu":            {"esc_p1"},
-	"SP_Events_PageReady":                {"events"},
-	"SP_Bounty_EscNextPage":              {"esc_p1"},
-	"SP_Bounty_ClickEscTile":             {"esc_p2"},
-	"SP_Bounty_RecordsReady":             {"bounty_records"},
-	"SP_Newspaper_EscNextPage":           {"esc_p1"},
-	"SP_Newspaper_ClickEscTile":          {"esc_p2"},
-	"SP_Newspaper_BoardReady":            {"newspaper_board"},
-	"SP_Gifting_ClickEscTile":            {"esc_p1"},
-	"SP_Gifting_AccomplicesReady":        {"accomplices"},
-	"SP_Milestones_EscNextPage":          {"esc_p1"},
-	"SP_Milestones_Exp_ClickTile":        {"esc_p2"},
-	"SP_Milestones_StagePlan_ClickTile":  {"esc_p1"},
-	"SP_Milestones_Ach_ClickTile":        {"esc_p2"},
-	"SP_TradePort_ClickEscTile":          {"esc_p1"},
-	"SP_TradePort_PageReady":             {"trade_port"},
+	"Scene_AnyEnterWorld":                 {"world_idle"},
+	"Wait_LoadingExit":                    {},
+	"StartGame_ClickMonthlyCard":          {},
+	"StartGame_ClickToStart":              {},
+	"StartGame_TitleIdleWake":             {},
+	"StartGame_DismissOverlay":            {},
+	"GameBoot_MonthlyCardInterrupt":       {},
+	"Scene_InMainWorld":                   {"world_idle"},
+	"Scene_InMenu":                        {"esc_p1"},
+	"ClaimPass_ChroniclesReady":           {"pass_page"},
+	"ClaimPass_RewardsReady":              {"pass_page"},
+	"ClaimPass_WeeklyTab":                 {},
+	"ClaimPass_SeasonTab":                 {},
+	"ClaimPass_ClickClaimAllSafe":         {},
+	"ClaimPass_ClickClaimAllSafeWeekly":   {},
+	"ClaimPass_ClickClaimAllSafeSeason":   {},
+	"ClaimPass_ClickClaimAllSafeRewards":  {},
+	"ClaimEvents_Check14DayActive":        {"events"},
+	"ClaimEvents_Tab14Day":                {},
+	"ClaimEvents_Claim14Day":              {},
+	"ClaimEvents_TabOpening":              {},
+	"ClaimEvents_ClaimOpening":            {},
+	"Popup_Dismiss":                       {},
+	"Scene_Page1Ready":                    {"esc_p1"},
+	"Scene_ExitToWorld":                   {"esc_p1", "esc_p2"},
+	"Scene_ReturnHome":                    homeStates,
+	"Scene_Page2Back":                     {},
+	"Scene_FromMainWorld":                 {"world_idle"},
+	"ScarletGambit_LobbyReached":          {"sg_lobby"},
+	"ScarletGambit_ClickExitX":            {"sg_lobby"},
+	"ScarletGambit_MenuClickCityTrends":   {"esc_p1"},
+	"ScarletGambit_TrendsClickAffairs":    {"city_trends"},
+	"ScarletGambit_AffairsClickSG":        {"affairs"},
+	"ScarletGambit_MapPinFastTravel":      {"sg_pin"},
+	"ScarletGambit_WalkToTable":           {"sg_walk"},
+	"ScarletGambit_InteractPrompt":        {"sg_prompt"},
+	"Coffeehouse_LobbyReached":            {"coffee_lobby"},
+	"Coffeehouse_ClickExitX":              {"coffee_lobby"},
+	"Coffeehouse_ConfirmExit":             {"cf_exit_confirm"},
+	"Coffeehouse_DismissRulesModal":       {"cf_rules_modal"},
+	"Coffeehouse_MenuClickCityTrends":     {"esc_p1"},
+	"Coffeehouse_TrendsClickAffairs":      {"city_trends"},
+	"Coffeehouse_AffairsClickCoffeehouse": {"affairs"},
+	"Coffeehouse_MapPinFastTravel":        {"cf_pin"},
+	"Coffeehouse_WalkToCounter":           {"cf_walk"},
+	"Coffeehouse_InteractPrompt":          {"cf_prompt"},
+	"CombatStamina_OpenEscFromWorld":      {"world_idle"},
+	"CombatStamina_ClickTodoTile":         {"esc_p1"},
+	"CombatStamina_SwitchToTrialsTab":     {"todo_roam"},
+	"CombatStamina_TrialsReady":           {"trials_ready", "trials_daily_prep"},
+	"CombatStamina_CatDailyPrep":          {"trials_ready"},
+	"CombatStamina_DailyPrepReady":        {"trials_daily_prep"},
+	"CombatStamina_RefillGuard":           {},
+	"CombatStamina_MapPinFastTravel":      {"trial_pin"},
+	"CombatStamina_WeeklyEnterTrial":      {},
+	"ClaimMail_EnterFromMenu":             {"esc_p1"},
+	"ClaimMail_PageReady":                 {"mail"},
+	"ClaimMail_ClickClaimAll":             {},
+	"ClaimEstate_EnterFromMenu":           {"esc_p1"},
+	"ClaimEstate_DismissTutorialConfirm":  {},
+	"ClaimEstate_PageReady":               {"estate"},
+	"ClaimEstate_ClickNormalIncome":       {},
+	"ClaimEstate_AssistDispatchEntry":     {},
+	"ClaimEstate_AssistOneClick":          {},
+	"ClaimEstate_AssistStillOverview":     {},
+	"ClaimEstate_StagePlanEntry":          {},
+	"ClaimEstate_StagePlanToastGuard":     {},
+	"ClaimEstate_StagePlanStillOverview":  {},
+	"ClaimEstate_StagePlanClaim":          {},
+	"ClaimTodo_OpenEscFromWorld":          {"world_idle"},
+	"ClaimTodo_ClickTodoTile":             {"esc_p1"},
+	"ClaimTodo_SwitchToRoamTab":           {"trials_ready"},
+	"ClaimTodo_RoamReady":                 {"todo_roam"},
+	"ClaimTodo_ClaimTaskRow":              {},
+	"ClaimPass_EnterFromMenu":             {"esc_p1"},
+	"ClaimPass_PageReady":                 {"pass_page"},
+	"ClaimEvents_EnterFromMenu":           {"esc_p1"},
+	"ClaimEvents_PageReady":               {"events"},
+	"RunBounties_EscNextPage":             {"esc_p1"},
+	"RunBounties_ClickEscTile":            {"esc_p2"},
+	"RunBounties_RecordsReady":            {"bounty_records"},
+	"PublishNewspaper_EscNextPage":        {"esc_p1"},
+	"PublishNewspaper_ClickEscTile":       {"esc_p2"},
+	"PublishNewspaper_BoardReady":         {"newspaper_board"},
+	"GiftAccomplices_ClickEscTile":        {"esc_p1"},
+	"GiftAccomplices_AccomplicesReady":    {"accomplices"},
+	"ClaimMilestones_EscNextPage":         {"esc_p1"},
+	"ClaimMilestones_ExpClickTile":        {"esc_p2"},
+	"ClaimMilestones_StagePlanClickTile":  {"esc_p1"},
+	"ClaimMilestones_AchClickTile":        {"esc_p2"},
+	"TradePortBuy_ClickEscTile":           {"esc_p1"},
+	"TradePortBuy_PageReady":              {"trade_port"},
 }
 
 var customBoxes = map[string][4]int{
-	"SP_SG_Affairs_ClickSG":        {493, 512, 64, 18},
-	"SP_Stamina_SwitchToTrialsTab": {410, 146, 30, 20},
-	"SP_Stamina_Cat_DailyPrep":     {220, 275, 40, 20},
-	"SP_Estate_EnterFromMenu":      {900, 380, 30, 20},
-	"SP_Todo_SwitchToRoamTab":      {245, 152, 30, 20},
-	"SP_Pass_EnterFromMenu":        {970, 300, 30, 20},
-	"SP_Events_EnterFromMenu":      {275, 300, 30, 20},
-	"SP_Bounty_ClickEscTile":       {298, 320, 30, 20},
-	"SP_Newspaper_ClickEscTile":    {640, 380, 30, 20},
-	"SP_Gifting_ClickEscTile":      {475, 380, 30, 20},
-	"SP_TradePort_ClickEscTile":    {965, 375, 30, 20},
+	"ScarletGambit_AffairsClickSG":    {493, 512, 64, 18},
+	"CombatStamina_SwitchToTrialsTab": {410, 146, 30, 20},
+	"CombatStamina_CatDailyPrep":      {220, 275, 40, 20},
+	"ClaimEstate_EnterFromMenu":       {900, 380, 30, 20},
+	"ClaimTodo_SwitchToRoamTab":       {245, 152, 30, 20},
+	"ClaimPass_EnterFromMenu":         {970, 300, 30, 20},
+	"ClaimEvents_EnterFromMenu":       {275, 300, 30, 20},
+	"RunBounties_ClickEscTile":        {298, 320, 30, 20},
+	"PublishNewspaper_ClickEscTile":   {640, 380, 30, 20},
+	"GiftAccomplices_ClickEscTile":    {475, 380, 30, 20},
+	"TradePortBuy_ClickEscTile":       {965, 375, 30, 20},
 }
 
 func buildFastOverrides(allNodes []string, entry, stopReady string) map[string]map[string]any {
@@ -526,8 +526,8 @@ func TestLiveMaaFrameworkCPPEngineAllChainsAndMultiDomainEndToEnd(t *testing.T) 
 			return nil
 		})
 
-	_ = res.UnregisterCustomAction("SP_AriadneGoto")
-	if err := res.RegisterCustomAction("SP_AriadneGoto", maa.CustomActionFunc(func(ctx *maa.Context, arg *maa.CustomActionArg) bool {
+	_ = res.UnregisterCustomAction("Scene_NavigateToTarget")
+	if err := res.RegisterCustomAction("Scene_NavigateToTarget", maa.CustomActionFunc(func(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 		modeMu.Lock()
 		ariadneCalls++
 		modeMu.Unlock()
@@ -552,21 +552,21 @@ func TestLiveMaaFrameworkCPPEngineAllChainsAndMultiDomainEndToEnd(t *testing.T) 
 		fallbackHit string
 		stopReady   string
 	}{
-		{"SP_EnsureMainWorld", "mail", "world_idle", "SP_ReturnWorld_HomeIcon", ""},
-		{"SP_OpenEscMenu", "world_idle", "esc_p1", "SP_EscMenu_FromMainWorld", ""},
-		{"SP_Goto_ScarletGambit", "world_idle", "sg_lobby", "SP_SG_MapPin_FastTravel", ""},
-		{"SP_Exit_ScarletGambit", "sg_lobby", "world_idle", "SP_SG_ClickExitX", ""},
-		{"SP_Goto_Coffeehouse", "world_idle", "coffee_lobby", "SP_Coffee_MapPin_FastTravel", ""},
-		{"SP_Exit_Coffeehouse", "coffee_lobby", "world_idle", "SP_Coffee_ConfirmExit", ""},
-		{"SP_Stamina_EnterTrialsLoop", "world_idle", "trials_ready", "SP_Stamina_SwitchToTrialsTab", "SP_Stamina_TrialsReady"},
-		{"SP_Stamina_ReturnWorld", "trials_ready", "world_idle", "SP_ReturnWorld_HomeIcon", ""},
-		{"SP_ClaimMail_Loop", "world_idle", "mail", "SP_Mail_EnterFromMenu", "SP_Mail_PageReady"},
-		{"SP_ClaimEstate_Loop", "world_idle", "estate", "SP_Estate_EnterFromMenu", "SP_Estate_PageReady"},
-		{"SP_ClaimTodo_Loop", "trials_ready", "todo_roam", "SP_Todo_SwitchToRoamTab", "SP_Todo_RoamReady"},
-		{"SP_ClaimPass_Loop", "world_idle", "pass_page", "SP_Pass_EnterFromMenu", "SP_Pass_PageReady"},
-		{"SP_ClaimEvents_Loop", "world_idle", "events", "SP_Events_EnterFromMenu", "SP_Events_PageReady"},
-		{"SP_Bounty_ReturnWorld", "mail", "world_idle", "SP_ReturnWorld_HomeIcon", ""},
-		{"SP_Hilbert_ReturnWorld", "estate", "world_idle", "SP_ReturnWorld_HomeIcon", ""},
+		{"Scene_EnsureMainWorld", "mail", "world_idle", "Scene_ReturnHome", ""},
+		{"Scene_OpenMenu", "world_idle", "esc_p1", "Scene_FromMainWorld", ""},
+		{"Scene_GotoScarletGambit", "world_idle", "sg_lobby", "ScarletGambit_MapPinFastTravel", ""},
+		{"Scene_ExitScarletGambit", "sg_lobby", "world_idle", "ScarletGambit_ClickExitX", ""},
+		{"Scene_GotoCoffeehouse", "world_idle", "coffee_lobby", "Coffeehouse_MapPinFastTravel", ""},
+		{"Scene_ExitCoffeehouse", "coffee_lobby", "world_idle", "Coffeehouse_ConfirmExit", ""},
+		{"CombatStamina_EnterTrialsLoop", "world_idle", "trials_ready", "CombatStamina_SwitchToTrialsTab", "CombatStamina_TrialsReady"},
+		{"CombatStamina_ReturnWorld", "trials_ready", "world_idle", "Scene_ReturnHome", ""},
+		{"ClaimMail_Loop", "world_idle", "mail", "ClaimMail_EnterFromMenu", "ClaimMail_PageReady"},
+		{"ClaimEstate_Loop", "world_idle", "estate", "ClaimEstate_EnterFromMenu", "ClaimEstate_PageReady"},
+		{"ClaimTodo_Loop", "trials_ready", "todo_roam", "ClaimTodo_SwitchToRoamTab", "ClaimTodo_RoamReady"},
+		{"ClaimPass_Loop", "world_idle", "pass_page", "ClaimPass_EnterFromMenu", "ClaimPass_PageReady"},
+		{"ClaimEvents_Loop", "world_idle", "events", "ClaimEvents_EnterFromMenu", "ClaimEvents_PageReady"},
+		{"RunBounties_ReturnWorld", "mail", "world_idle", "Scene_ReturnHome", ""},
+		{"RunHilbert_ReturnWorld", "estate", "world_idle", "Scene_ReturnHome", ""},
 	}
 
 	// Verify local in-world interact prompt takes priority over Ariadne map fast-travel (never teleports in-place).
@@ -576,8 +576,8 @@ func TestLiveMaaFrameworkCPPEngineAllChainsAndMultiDomainEndToEnd(t *testing.T) 
 		doneSt     string
 		expectNode string
 	}{
-		{"SP_Goto_Coffeehouse", "cf_prompt", "coffee_lobby", "SP_Coffee_InteractPrompt"},
-		{"SP_Goto_ScarletGambit", "sg_prompt", "sg_lobby", "SP_SG_InteractPrompt"},
+		{"Scene_GotoCoffeehouse", "cf_prompt", "coffee_lobby", "Coffeehouse_InteractPrompt"},
+		{"Scene_GotoScarletGambit", "sg_prompt", "sg_lobby", "ScarletGambit_InteractPrompt"},
 	} {
 		t.Run(localCase.entry+"_LocalPromptPriority", func(t *testing.T) {
 			ov := buildFastOverrides(allNodes, localCase.entry, "")
@@ -619,7 +619,7 @@ func TestLiveMaaFrameworkCPPEngineAllChainsAndMultiDomainEndToEnd(t *testing.T) 
 			if err != nil || !j1.Wait().Success() || sim.getState() != tc.doneState {
 				t.Fatalf("primary %s failed: err=%v state=%s lastErr=%v", tc.entry, err, sim.getState(), gotoAct.LastError())
 			}
-			if tc.entry != "SP_Exit_Coffeehouse" && slices.Contains(executedActions(t, j1), tc.fallbackHit) {
+			if tc.entry != "Scene_ExitCoffeehouse" && slices.Contains(executedActions(t, j1), tc.fallbackHit) {
 				t.Fatalf("primary route unexpectedly executed fallback node %s", tc.fallbackHit)
 			}
 
@@ -651,19 +651,19 @@ func TestLiveMaaFrameworkCPPEngineAllChainsAndMultiDomainEndToEnd(t *testing.T) 
 	modeMu.Unlock()
 	sim.setState("world_idle", false)
 	fullOv := buildFastOverrides(allNodes, "", "")
-	fullOv["SP_Arena_WorldReady"] = map[string]any{"recognition": map[string]any{"type": "DirectHit"}, "next": []string{"SP_Arena_Loop"}}
-	fullOv["SP_Arena_Loop"] = map[string]any{"next": []string{"SP_Arena_CombatNode"}}
-	fullOv["SP_Arena_CombatNode"] = map[string]any{
+	fullOv["CombatStamina_WorldReady"] = map[string]any{"recognition": map[string]any{"type": "DirectHit"}, "next": []string{"CombatStamina_Loop"}}
+	fullOv["CombatStamina_Loop"] = map[string]any{"next": []string{"CombatStamina_CombatNode"}}
+	fullOv["CombatStamina_CombatNode"] = map[string]any{
 		"recognition": map[string]any{"type": "DirectHit"},
 		"action":      map[string]any{"type": "DoNothing"},
 		"attach":      map[string]any{"dry_run": true},
-		"next":        []string{"SP_Stamina_ReturnWorld"},
+		"next":        []string{"CombatStamina_ReturnWorld"},
 	}
-	fullOv["SP_Bounty_Run"] = map[string]any{"attach": map[string]any{"dry_run": true}, "next": []string{"SP_Bounty_ReturnWorld"}}
-	fullOv["SP_Hilbert_Run"] = map[string]any{"attach": map[string]any{"dry_run": true}, "next": []string{"SP_Hilbert_ReturnWorld"}}
+	fullOv["RunBounties_Run"] = map[string]any{"attach": map[string]any{"dry_run": true}, "next": []string{"RunBounties_ReturnWorld"}}
+	fullOv["RunHilbert_Run"] = map[string]any{"attach": map[string]any{"dry_run": true}, "next": []string{"RunHilbert_ReturnWorld"}}
 	for _, taskEntry := range []string{
-		"SP_ClaimMail", "SP_ClaimEstate", "SP_ClaimTodo", "SP_ClaimPass",
-		"SP_ClaimEvents", "SP_ClaimStamina", "SP_RunBounties", "SP_RunHilbert",
+		"ClaimMail_Start", "ClaimEstate_Start", "ClaimTodo_Start", "ClaimPass_Start",
+		"ClaimEvents_Start", "CombatStamina_Start", "RunBounties_Start", "RunHilbert_Start",
 	} {
 		j, tErr := tasker.PostTask(taskEntry, fullOv)
 		if tErr != nil || !j.Wait().Success() || sim.getState() != "world_idle" {

@@ -282,12 +282,12 @@ func runGameNoun(args []string, stdout, stderr io.Writer) int {
 			return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "game.goto", nil, pErr)
 		}
 		if !*dryRun {
-			entry := map[ariadne.StateURI]string{ariadne.URIWorldIdle: "SP_EnsureMainWorld", ariadne.URIMinigameSG: "SP_Goto_ScarletGambit", ariadne.URIMinigameCoffee: "SP_Goto_Coffeehouse"}[target]
+			entry := map[ariadne.StateURI]string{ariadne.URIWorldIdle: "Scene_EnsureMainWorld", ariadne.URIMinigameSG: "Scene_GotoScarletGambit", ariadne.URIMinigameCoffee: "Scene_GotoCoffeehouse"}[target]
 			var raw []byte
 			if entry == "" {
-				entry = "SP_AriadneGoto"
+				entry = "Scene_NavigateToTarget"
 				var overrideErr error
-				raw, overrideErr = json.Marshal(map[string]any{entry: map[string]any{"action": map[string]any{"type": "Custom", "param": map[string]any{"custom_action": "SP_AriadneGoto", "custom_action_param": map[string]any{"target": target}}}}})
+				raw, overrideErr = json.Marshal(map[string]any{entry: map[string]any{"action": map[string]any{"type": "Custom", "param": map[string]any{"custom_action": "Scene_NavigateToTarget", "custom_action_param": map[string]any{"target": target}}}}})
 				if overrideErr != nil {
 					return emitResult(stdout, *asJSON, "game.goto", nil, overrideErr)
 				}
@@ -517,7 +517,7 @@ func runCombatNoun(args []string, stdout, stderr io.Writer) int {
 		p.DryRun = *dryRun
 		if !*dryRun {
 			choices := map[string]any{"Stamina_Category": *category, "Stamina_Stage": *stage, "Stamina_RewardMultiplier": map[int]string{1: "x1_30", 2: "x2_60"}[*mult]}
-			patch := map[string]any{"SP_Arena_CombatNode": map[string]any{"attach": map[string]any{"max_runs": *maxRuns, "min_stamina_reserve": *minReserve, "main_dps_slot": *mainDPS}}, "SP_Arena_Retry": map[string]any{"enabled": *maxRuns > 1, "max_hit": max(0, *maxRuns-1)}}
+			patch := map[string]any{"CombatStamina_CombatNode": map[string]any{"attach": map[string]any{"max_runs": *maxRuns, "min_stamina_reserve": *minReserve, "main_dps_slot": *mainDPS}}, "CombatStamina_Retry": map[string]any{"enabled": *maxRuns > 1, "max_hit": max(0, *maxRuns-1)}}
 			req, e := projectTask(rt, "CombatStamina", choices, patch)
 			if e != nil {
 				return emitResult(stdout, *asJSON, "combat.run", nil, e)
@@ -546,7 +546,7 @@ func runCombatNoun(args []string, stdout, stderr io.Writer) int {
 		}
 		if !*dryRun {
 			choices := map[string]any{"Bounty_Scope": scope}
-			req, e := projectTask(rt, "RunBounties", choices, map[string]any{"SP_Bounty_Run": map[string]any{"attach": map[string]any{"max_bounties": *maxBounties}}})
+			req, e := projectTask(rt, "RunBounties", choices, map[string]any{"RunBounties_Run": map[string]any{"attach": map[string]any{"max_bounties": *maxBounties}}})
 			if e != nil {
 				return emitResult(stdout, *asJSON, "combat.bounties", nil, e)
 			}
@@ -560,7 +560,7 @@ func runCombatNoun(args []string, stdout, stderr io.Writer) int {
 		return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "combat.bounties", map[string]any{
 			"succeeded":    true,
 			"mode":         "pure_pipeline",
-			"entry":        "SP_RunBounties",
+			"entry":        "RunBounties_Start",
 			"scope":        scope,
 			"max_bounties": *maxBounties,
 			"stop_reason":  stopReason,
@@ -595,7 +595,7 @@ func runCombatNoun(args []string, stdout, stderr io.Writer) int {
 		return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "combat.hilbert", map[string]any{
 			"succeeded":   true,
 			"mode":        "pure_pipeline",
-			"entry":       "SP_RunHilbert",
+			"entry":       "RunHilbert_Start",
 			"tier":        *tier,
 			"difficulty":  *diff,
 			"max_rooms":   *maxRooms,

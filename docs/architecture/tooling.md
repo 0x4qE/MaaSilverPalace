@@ -132,7 +132,7 @@ uv run python tools/validate_schema.py [--root .] [--json]
 | 规则编号  | 检查内容                                                                                                                                                                                                                                                                                                         | 常见报错与修法                                                             |
 | :-------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------- |
 | **RG-01** | 禁止残留旧版顶层 `resource/` 或 `src/` 目录；校验 `assets/resource/**/pipeline/**/*.json` 与 `data/**/*.json` 为合法 JSON 对象                                                                                                                                                                                   | 删除残留旧目录；修复 JSON 语法错误或确保根节点为 `{...}`                   |
-| **RG-02** | 禁止在 `pipeline/` 根目录平铺 `.json`，必须放在已授权的分组子目录（如 `lifecycle/`、`navigation/`、`domains/dailies/` 等）且节点名必须匹配所属前缀（如 `SP_Newspaper_`、`SP_Hilbert_`、`SG_`）                                                                                                                   | 将文件移入对应子目录，并按文件归属前缀重命名节点                           |
+| **RG-02** | 禁止在 `pipeline/` 根目录平铺 `.json`，必须放在已授权的分组子目录（如 `lifecycle/`、`navigation/`、`domains/dailies/` 等），节点名按所属任务或共享能力命名，例如 `PublishNewspaper_`、`RunHilbert_`、`ScarletGambit_`                                                                                            | 将文件移入对应子目录，并按归属重命名节点                                   |
 | **RG-03** | 校验 `assets/interface.json`：禁止残留 `python`/`.py`/`pretask_launch`；`agent.child_exec` 在仓库内必须为 `{PROJECT_DIR}/../agent/maasp`；控制器类型限于 `Win32`/`Linux`/`MacOS`/`Adb`/`PlayCover`；资源 `path[0]` 必须为 `{PROJECT_DIR}/resource/base` 且目录存在；所有 `task[].entry` 必须存在于 `base` 节点中 | 补齐缺失入口节点或修复 `interface.json` 路径声明                           |
 | **RG-04** | 同语系层内禁止重复节点 ID；禁止悬空 `next`、`on_error` 或 `[Anchor]...` 引用；所有识别器中的 `template` 图片文件必须存在于 `base/image/` 或当前语系 `image/` 下                                                                                                                                                  | 删除重复节点名；补全缺失的目标节点或将裁剪好的 720p PNG 放入 `image/` 目录 |
 
@@ -283,7 +283,7 @@ go run ./tools/capturesync --upload    # 增量脱敏打包并覆盖更新 fixtu
    - **命令行 MSE 静态检查**：改动 Pipeline 或 `interface.json` 后可运行 `npx --yes @nekosu/maa-checker assets/interface.json`（或在 VS Code 终端任务中一键执行），确保全部渠道资源包 `0 errors`。
 2. **`MaaDebugger` 逐节点单步验收**：
    - 将 `MaaDebugger` 的资源目录指向 `assets/resource/base`（按需叠加 `zh_cn` / `en_us`），即可实时查看每个节点的 `next` 候选列表、OCR 识别原文、模板分值与命中框，避免只在 MXU 中盲跑全流程。
-   - 若某节点需要触发仓库内的 Go Custom 组件（如 `SP_Coffee_MatchLoop`、`SP_AriadneGoto`），可用 `maasp dev run-task` 或直接在 MSE 中执行对应任务。
+   - 若某节点需要触发仓库内的 Go Custom 组件（如 `Coffeehouse_MatchLoop`、`Scene_NavigateToTarget`），可用 `maasp dev run-task` 或直接在 MSE 中执行对应任务。
 3. **无头单任务直连与日志三件套（`dist/gui/debug/`）**：
    - 在 `dist/gui/` 运行（或使用 `maasp dev run-task`）后，所有可观测现场落在 `<UserDataDir>/debug/`（热开发模式下即 `dist/gui/debug/`）：
      - `maafw.log`：MaaFramework C++ 引擎原始日志，记录完整 Pipeline 节点跳转轨迹、耗时、OCR 识别字符串与模板匹配分值。

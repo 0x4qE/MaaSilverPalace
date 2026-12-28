@@ -180,7 +180,7 @@ func CompilePlan(prof DailyProfile, filterNames []string, allowStamina bool) ([]
 		if last != "ReturnMainWorld" && last != "CloseGame" {
 			steps = append(steps, PlannedStep{
 				TaskName:    "ReturnMainWorld",
-				Entry:       "SP_EnsureMainWorld",
+				Entry:       "Scene_EnsureMainWorld",
 				ZeroStamina: true,
 			})
 		}
@@ -216,7 +216,7 @@ func ExecutePlan(sess *platform.Session, steps []PlannedStep, dryRun bool) (Exec
 				return rep, detailErr
 			}
 			rep.Failed = append(rep.Failed, st.TaskName)
-			_, _ = sess.RunTask("SP_EnsureMainWorld")
+			_, _ = sess.RunTask("Scene_EnsureMainWorld")
 			continue
 		}
 		rep.Completed = append(rep.Completed, st.TaskName)

@@ -11,7 +11,7 @@
    - 在 `schemas/<newdomain>.schema.json` 添加 Draft 2020-12 校验契约，并在 `scripts/verify_repo.py` 的 `_check_schemas` 登记。
 2. **编写领域动作与执行器**：
    - 在 `internal/domain/<newdomain>/` 实现 `maa.CustomActionRunner`（或 `maa.CustomRecognitionRunner`）并加上编译期接口断言，入口第一行统一通过 `platform.NewSession(ctx, a.cfg, a.paths, a.diag)` 构造借用会话（绝不直接调用 `ctx.GetTasker().GetController()`）。
-   - 跨场景进退交由 Pipeline `[JumpBack]`/`[Anchor]` 或 `SP_AriadneGoto` 处理，领域包仅处理局部算法或实时控制闭环。
+   - 跨场景进退交由 Pipeline `[JumpBack]`/`[Anchor]` 或 `Scene_NavigateToTarget` 处理，领域包仅处理局部算法或实时控制闭环。
 3. **双端统一挂载（`internal/host/runtime.go`）**：
    - 在 `Runtime.buildComponentRegistry` 中注册动作/识别器名，同时服务于 `Resource`（CLI / 集成测试直连路径）与 `AgentServer`（MXU IPC 路径），保证 GUI 与 CLI 100% 同构。
 4. **声明管线与界面目录**：
@@ -32,7 +32,7 @@ MaaFramework 按 `resource[*].path` 顺序叠加目录（如 `["{PROJECT_DIR}/re
 1. 实现 `maa.CustomController` 接口，在 `Screencap()` 中返回不透明 `*image.RGBA`（`1280×720`，所有像素 `A = 255`），在 `Click(x, y)` / `ClickKey(keycode)` 中推进内存模拟状态机。
 2. 调用 `rt, err := host.NewRuntime(repoRoot, t.TempDir())` 初始化 MaaFramework 动态库，绑定 `assets/resource/base` 与语系层，注册全部 Go 自定义识别器与动作。
 3. 使用 `tasker.PostTask(entry, overrideJSON).Wait()` 验证：
-   - `SP_AriadneGoto` 首选快速路由命中且未落入回退节点；
+   - `Scene_NavigateToTarget` 首选快速路由命中且未落入回退节点；
    - 首选路由主动失败时，声明式管线回退链完整收敛至目标状态；
    - 遇到补体红线关键字时立即中止并记录 `SAFETY_REDLINE_BLOCKED`。
 

@@ -70,7 +70,7 @@ go run ./cmd/maasp dev diag --limit 25 --json
 
 ### 暴露的任务选项与预设
 
-任务 `ScarletGambit`（分组 `minigames`，入口 `SP_Run_ScarletGambit`）通过 `pipeline_override` 暴露以下配置项：
+任务 `ScarletGambit`（分组 `minigames`，入口 `ScarletGambit_Start`）通过 `pipeline_override` 暴露以下配置项：
 
 | Option 名称            | 可选值                                                 | 默认值            | 说明                                             |
 | :--------------------- | :----------------------------------------------------- | :---------------- | :----------------------------------------------- |

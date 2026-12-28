@@ -3,7 +3,7 @@
     {
       "name": "ClaimEvents",
       "label": "$task.ClaimEvents.label",
-      "entry": "SP_ClaimEvents",
+      "entry": "ClaimEvents_Start",
       "default_check": false,
       "description": "$task.ClaimEvents.description",
       "group": [
@@ -22,10 +22,10 @@
         "MacOS-Front"
       ],
       "pipeline_override": {
-        "SP_Events_14Day_Entry": {
+        "ClaimEvents_14DayEntry": {
           "enabled": false
         },
-        "SP_Events_Opening_Entry": {
+        "ClaimEvents_OpeningEntry": {
           "enabled": false
         }
       },
@@ -44,7 +44,7 @@
           "name": "14day_deduction",
           "label": "$case.Event_Tabs.14day_deduction.label",
           "pipeline_override": {
-            "SP_Events_14Day_Entry": {
+            "ClaimEvents_14DayEntry": {
               "enabled": true
             }
           }
@@ -53,7 +53,7 @@
           "name": "opening_signin",
           "label": "$case.Event_Tabs.opening_signin.label",
           "pipeline_override": {
-            "SP_Events_Opening_Entry": {
+            "ClaimEvents_OpeningEntry": {
               "enabled": true
             }
           }

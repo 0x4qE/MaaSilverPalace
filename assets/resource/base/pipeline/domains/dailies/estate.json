@@ -1,5 +1,5 @@
 {
-  "SP_ClaimEstate": {
+  "ClaimEstate_Start": {
     "desc": "进入城市地产，领取普通收益（可选开启协助派遣/阶段计划骨架，默认关闭待实机校准）",
     "recognition": {
       "type": "DirectHit"
@@ -7,12 +7,12 @@
     "action": {
       "type": "DoNothing"
     },
-    "next": ["SP_ClaimEstate_Loop"],
+    "next": ["ClaimEstate_Loop"],
     "focus": {
       "Node.Action.Starting": "开始检查「城市地产」收益"
     }
   },
-  "SP_ClaimEstate_Loop": {
+  "ClaimEstate_Loop": {
     "recognition": {
       "type": "DirectHit"
     },
@@ -20,20 +20,20 @@
       "type": "DoNothing"
     },
     "next": [
-      "SP_Estate_PageReady",
-      "[JumpBack]SP_Estate_Ariadne_Enter",
-      "[JumpBack]SP_Estate_DismissTutorialConfirm",
-      "SP_Estate_EnterFromMenu",
-      "[JumpBack]SP_EscMenu_Page2_Back",
-      "[JumpBack]SP_EscMenu_FromMainWorld",
-      "[JumpBack]SP_StartGame_ClickMonthlyCard",
-      "[JumpBack]SP_StartGame_ClickToStart",
-      "[JumpBack]SP_StartGame_TitleIdleWake",
-      "[JumpBack]SP_Overlay_Dismiss",
-      "[JumpBack]SP_EscMenu_PressEscFallback"
+      "ClaimEstate_PageReady",
+      "[JumpBack]ClaimEstate_AriadneEnter",
+      "[JumpBack]ClaimEstate_DismissTutorialConfirm",
+      "ClaimEstate_EnterFromMenu",
+      "[JumpBack]Scene_Page2Back",
+      "[JumpBack]Scene_FromMainWorld",
+      "[JumpBack]StartGame_ClickMonthlyCard",
+      "[JumpBack]StartGame_ClickToStart",
+      "[JumpBack]StartGame_TitleIdleWake",
+      "[JumpBack]Popup_Dismiss",
+      "[JumpBack]Scene_PressEscFallback"
     ]
   },
-  "SP_Estate_EnterFromMenu": {
+  "ClaimEstate_EnterFromMenu": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -51,11 +51,11 @@
     },
     "post_delay": 3500,
     "next": [
-      "SP_Estate_PageReady",
-      "[JumpBack]SP_Estate_DismissTutorialConfirm"
+      "ClaimEstate_PageReady",
+      "[JumpBack]ClaimEstate_DismissTutorialConfirm"
     ]
   },
-  "SP_Estate_DismissTutorialConfirm": {
+  "ClaimEstate_DismissTutorialConfirm": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -73,7 +73,7 @@
     },
     "post_delay": 1500
   },
-  "SP_Estate_PageReady": {
+  "ClaimEstate_PageReady": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -91,13 +91,13 @@
     },
     "timeout": 8000,
     "next": [
-      "SP_Estate_NormalIncome_Entry",
-      "SP_Estate_AssistDispatch_Entry",
-      "SP_Estate_StagePlan_Entry",
-      "SP_Estate_Exit"
+      "ClaimEstate_NormalIncomeEntry",
+      "ClaimEstate_AssistDispatchEntry",
+      "ClaimEstate_StagePlanEntry",
+      "ClaimEstate_Exit"
     ]
   },
-  "SP_Estate_NormalIncome_Entry": {
+  "ClaimEstate_NormalIncomeEntry": {
     "desc": "城市地产普通收益领取开关节点（由 interface.json Estate_Actions / Daily Profile 控制 enabled）",
     "enabled": true,
     "recognition": {
@@ -107,13 +107,13 @@
       "type": "DoNothing"
     },
     "next": [
-      "SP_Estate_ClickNormalIncome",
-      "SP_Estate_AssistDispatch_Entry",
-      "SP_Estate_StagePlan_Entry",
-      "SP_Estate_Exit"
+      "ClaimEstate_ClickNormalIncome",
+      "ClaimEstate_AssistDispatchEntry",
+      "ClaimEstate_StagePlanEntry",
+      "ClaimEstate_Exit"
     ]
   },
-  "SP_Estate_ClickNormalIncome": {
+  "ClaimEstate_ClickNormalIncome": {
     "desc": "点击左上角当前可领取收益区域，不触碰里程碑/购买按钮",
     "recognition": {
       "type": "OCR",
@@ -140,16 +140,16 @@
     },
     "post_delay": 1500,
     "next": [
-      "[JumpBack]SP_Overlay_Dismiss",
-      "SP_Estate_AssistDispatch_Entry",
-      "SP_Estate_StagePlan_Entry",
-      "SP_Estate_Exit"
+      "[JumpBack]Popup_Dismiss",
+      "ClaimEstate_AssistDispatchEntry",
+      "ClaimEstate_StagePlanEntry",
+      "ClaimEstate_Exit"
     ],
     "focus": {
       "Node.Action.Succeeded": "已点击领取城市地产普通收益"
     }
   },
-  "SP_Estate_AssistDispatch_Entry": {
+  "ClaimEstate_AssistDispatchEntry": {
     "desc": "实机已校准：仅当右上角提示「协助完成，可领取奖励」时点击协助徽章 (1228,128) 打开「协助报告」并点击「一键协助」，派遣进行中 (2/2) 不误触召回",
     "enabled": false,
     "recognition": {
@@ -177,16 +177,16 @@
     },
     "post_delay": 1800,
     "next": [
-      "[JumpBack]SP_Estate_Assist_OneClick",
-      "[JumpBack]SP_Overlay_Dismiss",
-      "SP_Estate_Assist_StillOverview",
-      "SP_Estate_Assist_Back"
+      "[JumpBack]ClaimEstate_AssistOneClick",
+      "[JumpBack]Popup_Dismiss",
+      "ClaimEstate_AssistStillOverview",
+      "ClaimEstate_AssistBack"
     ],
     "focus": {
       "Node.Action.Succeeded": "检测到协助完成，打开城市地产「协助报告」"
     }
   },
-  "SP_Estate_Assist_OneClick": {
+  "ClaimEstate_AssistOneClick": {
     "desc": "在「协助报告」弹窗点击右下「一键协助」(782,648) 自动领取并续派（点击后自动返回城市地产总览）",
     "max_hit": 2,
     "recognition": {
@@ -206,14 +206,14 @@
     },
     "post_delay": 2000,
     "next": [
-      "[JumpBack]SP_Overlay_Dismiss",
-      "SP_NoOp"
+      "[JumpBack]Popup_Dismiss",
+      "NoOp"
     ],
     "focus": {
       "Node.Action.Succeeded": "已点击「一键协助」完成领奖并续派"
     }
   },
-  "SP_Estate_Assist_StillOverview": {
+  "ClaimEstate_AssistStillOverview": {
     "desc": "一键协助自动关闭「协助报告」回到城市地产总览后跳过多余 ESC",
     "recognition": {
       "type": "OCR",
@@ -231,11 +231,11 @@
       "type": "DoNothing"
     },
     "next": [
-      "SP_Estate_StagePlan_Entry",
-      "SP_Estate_Exit"
+      "ClaimEstate_StagePlanEntry",
+      "ClaimEstate_Exit"
     ]
   },
-  "SP_Estate_Assist_Back": {
+  "ClaimEstate_AssistBack": {
     "recognition": {
       "type": "DirectHit"
     },
@@ -247,11 +247,11 @@
     },
     "post_delay": 1400,
     "next": [
-      "SP_Estate_StagePlan_Entry",
-      "SP_Estate_Exit"
+      "ClaimEstate_StagePlanEntry",
+      "ClaimEstate_Exit"
     ]
   },
-  "SP_Estate_StagePlan_Entry": {
+  "ClaimEstate_StagePlanEntry": {
     "desc": "【待实机校准】城市地产阶段计划领奖骨架（默认关闭；含经验不足 Toast 护栏，避免原地无弹窗时误发 ESC 退出地产）",
     "enabled": false,
     "recognition": {
@@ -271,18 +271,18 @@
     },
     "post_delay": 1600,
     "next": [
-      "SP_Estate_StagePlan_ToastGuard",
-      "[JumpBack]SP_Estate_StagePlan_Claim",
-      "[JumpBack]SP_Overlay_Dismiss",
-      "SP_Estate_StagePlan_StillOverview",
-      "SP_Estate_StagePlan_Back"
+      "ClaimEstate_StagePlanToastGuard",
+      "[JumpBack]ClaimEstate_StagePlanClaim",
+      "[JumpBack]Popup_Dismiss",
+      "ClaimEstate_StagePlanStillOverview",
+      "ClaimEstate_StagePlanBack"
     ],
     "focus": {
       "Node.Action.Succeeded": "检查城市地产「计划阶段」"
     }
   },
-  "SP_Estate_StagePlan_ToastGuard": {
-    "desc": "若弹出「地产经验不足无法升级」提示则说明未进入子页，直接转至 SP_Estate_Exit 避免多按一次 ESC",
+  "ClaimEstate_StagePlanToastGuard": {
+    "desc": "若弹出「地产经验不足无法升级」提示则说明未进入子页，直接转至 ClaimEstate_Exit 避免多按一次 ESC",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -298,10 +298,10 @@
     "action": {
       "type": "DoNothing"
     },
-    "next": ["SP_Estate_Exit"]
+    "next": ["ClaimEstate_Exit"]
   },
-  "SP_Estate_StagePlan_StillOverview": {
-    "desc": "兜底护栏：若仍停留在城市地产总览（可见当前可领取），不发额外 ESC，直接转至 SP_Estate_Exit",
+  "ClaimEstate_StagePlanStillOverview": {
+    "desc": "兜底护栏：若仍停留在城市地产总览（可见当前可领取），不发额外 ESC，直接转至 ClaimEstate_Exit",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -317,9 +317,9 @@
     "action": {
       "type": "DoNothing"
     },
-    "next": ["SP_Estate_Exit"]
+    "next": ["ClaimEstate_Exit"]
   },
-  "SP_Estate_StagePlan_Claim": {
+  "ClaimEstate_StagePlanClaim": {
     "max_hit": 2,
     "recognition": {
       "type": "OCR",
@@ -338,11 +338,11 @@
     },
     "post_delay": 1400,
     "next": [
-      "[JumpBack]SP_Overlay_Dismiss",
-      "SP_NoOp"
+      "[JumpBack]Popup_Dismiss",
+      "NoOp"
     ]
   },
-  "SP_Estate_StagePlan_Back": {
+  "ClaimEstate_StagePlanBack": {
     "recognition": {
       "type": "DirectHit"
     },
@@ -353,46 +353,46 @@
       }
     },
     "post_delay": 1400,
-    "next": ["SP_Estate_Exit"]
+    "next": ["ClaimEstate_Exit"]
   },
-  "SP_Estate_Exit": {
+  "ClaimEstate_Exit": {
     "recognition": {"type": "DirectHit"},
     "action": {"type": "DoNothing"},
     "next": [
-      "[JumpBack]SP_Estate_Ariadne_Exit",
-      "[JumpBack]SP_Overlay_Dismiss",
-      "[JumpBack]SP_ReturnWorld_HomeIcon",
-      "[JumpBack]SP_EscMenu_ExitToWorld",
-      "SP_Estate_Done"
+      "[JumpBack]ClaimEstate_AriadneExit",
+      "[JumpBack]Popup_Dismiss",
+      "[JumpBack]Scene_ReturnHome",
+      "[JumpBack]Scene_ExitToWorld",
+      "ClaimEstate_End"
     ]
   },
-  "SP_Estate_Done": {
+  "ClaimEstate_End": {
     "recognition": {"type": "DirectHit"},
     "action": {"type": "DoNothing"},
     "focus": {"Node.PipelineNode.Succeeded": "城市地产检查完成"}
   },
-  "SP_Estate_Ariadne_Enter": {
+  "ClaimEstate_AriadneEnter": {
     "desc": "首选动态路由：调用 AriadneRouter 导航至 sp://menu/estate；未达经 max_hit=1 回退声明式菜单路径",
     "max_hit": 1,
     "recognition": {"type": "DirectHit"},
     "action": {
       "type": "Custom",
       "param": {
-        "custom_action": "SP_AriadneGoto",
+        "custom_action": "Scene_NavigateToTarget",
         "custom_action_param": {"target": "sp://menu/estate", "fallback_on_failure": true}
       }
     },
     "next": [],
     "on_error": []
   },
-  "SP_Estate_Ariadne_Exit": {
+  "ClaimEstate_AriadneExit": {
     "desc": "首选动态路由：调用 AriadneRouter 返回 sp://world/idle；未达经 max_hit=1 回退主页图标/ESC 兜底",
     "max_hit": 1,
     "recognition": {"type": "DirectHit"},
     "action": {
       "type": "Custom",
       "param": {
-        "custom_action": "SP_AriadneGoto",
+        "custom_action": "Scene_NavigateToTarget",
         "custom_action_param": {"target": "sp://world/idle", "fallback_on_failure": true}
       }
     },

@@ -3,7 +3,7 @@
     {
       "name": "RunBounties",
       "label": "$task.RunBounties.label",
-      "entry": "SP_RunBounties",
+      "entry": "RunBounties_Start",
       "default_check": false,
       "description": "$task.RunBounties.description",
       "group": [
@@ -34,7 +34,7 @@
           "name": "all",
           "label": "$case.Bounty_Scope.all.label",
           "pipeline_override": {
-            "SP_Bounty_Run": {
+            "RunBounties_Run": {
               "attach": {
                 "scope": "all"
               }
@@ -45,7 +45,7 @@
           "name": "small_only",
           "label": "$case.Bounty_Scope.small_only.label",
           "pipeline_override": {
-            "SP_Bounty_Run": {
+            "RunBounties_Run": {
               "attach": {
                 "scope": "small_only"
               }

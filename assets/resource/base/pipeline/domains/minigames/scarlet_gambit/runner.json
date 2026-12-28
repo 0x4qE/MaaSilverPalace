@@ -1,5 +1,5 @@
 {
-  "SP_Run_ScarletGambit": {
+  "ScarletGambit_Start": {
     "desc": "自包含「红藤秘弈」单任务入口：自动检测是否已在红藤秘弈中，否则自动从大世界/ESC 导航前往 -> 执行 SG_Init 对局 -> 完成后按 SG_AutoNavigate 开关自动退出返回 /world/idle",
     "recognition": {
       "type": "DirectHit"
@@ -8,16 +8,16 @@
       "type": "DoNothing"
     },
     "next": [
-      "[JumpBack]SP_RunSG_AutoEnter",
-      "[JumpBack]SP_RunSG_PlayOnce",
-      "SP_RunSG_PostExit",
-      "SP_RunSG_Done"
+      "[JumpBack]ScarletGambit_AutoEnter",
+      "[JumpBack]ScarletGambit_PlayOnce",
+      "ScarletGambit_PostExit",
+      "ScarletGambit_End"
     ],
     "focus": {
       "Node.Action.Starting": "开始执行自包含「红藤秘弈」任务"
     }
   },
-  "SP_RunSG_AutoEnter": {
+  "ScarletGambit_AutoEnter": {
     "desc": "自动进入红藤秘弈阶段（由 interface.json SG_AutoNavigate 覆写 enabled）",
     "enabled": true,
     "max_hit": 1,
@@ -28,12 +28,12 @@
       "type": "DoNothing"
     },
     "next": [
-      "SP_SG_LobbyReached",
-      "SP_RunSG_AlreadyInSG",
-      "SP_Goto_ScarletGambit"
+      "ScarletGambit_LobbyReached",
+      "ScarletGambit_AlreadyInSG",
+      "Scene_GotoScarletGambit"
     ]
   },
-  "SP_RunSG_AlreadyInSG": {
+  "ScarletGambit_AlreadyInSG": {
     "desc": "若已处于红藤秘弈任意界面（大厅/选关/牌局/商店/结算），跳过大世界导航直接进入 SG_Init",
     "recognition": {
       "type": "Custom",
@@ -64,7 +64,7 @@
       "Node.PipelineNode.Succeeded": "已处于「红藤秘弈」界面，跳过导航直接开局"
     }
   },
-  "SP_RunSG_PlayOnce": {
+  "ScarletGambit_PlayOnce": {
     "desc": "执行一次完整的红藤秘弈核心对局流程 SG_Init，达标后在 SG_Stop 洁净返回上层",
     "max_hit": 1,
     "recognition": {
@@ -73,9 +73,9 @@
     "action": {
       "type": "DoNothing"
     },
-    "next": ["SG_Init"]
+    "next": ["ScarletGambit_Init"]
   },
-  "SP_RunSG_PostExit": {
+  "ScarletGambit_PostExit": {
     "desc": "对局完成后自动退出红藤秘弈返回 /world/idle（由 interface.json SG_AutoNavigate 覆写 enabled）",
     "enabled": true,
     "recognition": {
@@ -84,9 +84,9 @@
     "action": {
       "type": "DoNothing"
     },
-    "next": ["SP_Exit_ScarletGambit"]
+    "next": ["Scene_ExitScarletGambit"]
   },
-  "SP_RunSG_Done": {
+  "ScarletGambit_End": {
     "desc": "红藤秘弈自包含任务结束（关闭自动退出时停留在红藤大厅）",
     "recognition": {
       "type": "DirectHit"
@@ -99,7 +99,7 @@
       "Node.PipelineNode.Succeeded": "「红藤秘弈」任务完成"
     }
   },
-  "SG_Init": {
+  "ScarletGambit_Init": {
     "recognition": {
       "type": "DirectHit"
     },
@@ -114,7 +114,7 @@
       }
     },
     "post_delay": 0,
-    "next": ["SG_Entry"],
+    "next": ["ScarletGambit_StateLoop"],
     "attach": {
       "auto_max_difficulty": true,
       "difficulty": 0,
@@ -130,7 +130,7 @@
       "dry_run": false
     }
   },
-  "SG_Entry": {
+  "ScarletGambit_StateLoop": {
     "recognition": {
       "type": "DirectHit"
     },
@@ -140,32 +140,32 @@
     },
     "post_delay": 0,
     "next": [
-      "SG_State_MatchBoard",
-      "SG_State_Shop",
-      "SG_State_ScarletFinalePrompt",
-      "SG_State_RoundSuccess",
-      "SG_State_RoundStart",
-      "SG_State_VictorySummary",
-      "SG_State_RewardClaim",
-      "SG_State_DefeatSummary",
-      "SG_State_DefeatActions",
-      "SG_State_LevelSelect",
-      "SG_State_Lobby",
-      "SG_State_RefillUseItem",
-      "SG_State_RefillModal",
-      "SG_State_RulesModal",
-      "SG_State_InsiderExchangeIntro",
-      "SG_State_TutorialModal",
-      "SG_State_HandTypesOverlay",
-      "SG_State_PausedModal",
-      "SG_State_WaxSealTarget",
-      "SG_State_OverlayDismiss",
-      "SG_State_Loading",
-      "SG_State_UnknownRecover"
+      "ScarletGambit_StateMatchBoard",
+      "ScarletGambit_StateShop",
+      "ScarletGambit_StateScarletFinalePrompt",
+      "ScarletGambit_StateRoundSuccess",
+      "ScarletGambit_StateRoundStart",
+      "ScarletGambit_StateVictorySummary",
+      "ScarletGambit_StateRewardClaim",
+      "ScarletGambit_StateDefeatSummary",
+      "ScarletGambit_StateDefeatActions",
+      "ScarletGambit_StateLevelSelect",
+      "ScarletGambit_StateLobby",
+      "ScarletGambit_StateRefillUseItem",
+      "ScarletGambit_StateRefillModal",
+      "ScarletGambit_StateRulesModal",
+      "ScarletGambit_StateInsiderExchangeIntro",
+      "ScarletGambit_StateTutorialModal",
+      "ScarletGambit_StateHandTypesOverlay",
+      "ScarletGambit_StatePausedModal",
+      "ScarletGambit_StateWaxSealTarget",
+      "ScarletGambit_StateOverlayDismiss",
+      "ScarletGambit_StateLoading",
+      "ScarletGambit_StateUnknownRecover"
     ]
   },
-  "SG_Stop": {
-    "desc": "Terminal node for Scarlet Gambit core loop (DoNothing with empty next so wrapper tasks like SP_Run_ScarletGambit can continue to auto-exit)",
+  "ScarletGambit_Stop": {
+    "desc": "Terminal node for the Scarlet Gambit core loop. An empty next returns control to ScarletGambit_Start for automatic exit.",
     "recognition": {
       "type": "DirectHit"
     },

@@ -1,5 +1,5 @@
 {
-  "SG_State_Lobby": {
+  "ScarletGambit_StateLobby": {
     "recognition": {
       "type": "Custom",
       "param": {
@@ -20,9 +20,9 @@
       }
     },
     "post_delay": 350,
-    "next": ["SG_Entry"]
+    "next": ["ScarletGambit_StateLoop"]
   },
-  "SG_State_LevelSelect": {
+  "ScarletGambit_StateLevelSelect": {
     "recognition": {
       "type": "Custom",
       "param": {
@@ -43,9 +43,9 @@
       }
     },
     "post_delay": 450,
-    "next": ["SG_Entry"]
+    "next": ["ScarletGambit_StateLoop"]
   },
-  "SG_State_Loading": {
+  "ScarletGambit_StateLoading": {
     "desc": "纯 Pipeline 加载等待节点",
     "recognition": {
       "type": "Custom",
@@ -62,9 +62,9 @@
     },
     "post_delay": 250,
     "rate_limit": 0,
-    "next": ["SG_Entry"]
+    "next": ["ScarletGambit_StateLoop"]
   },
-  "SG_State_RoundStart": {
+  "ScarletGambit_StateRoundStart": {
     "recognition": {
       "type": "Custom",
       "param": {
@@ -85,9 +85,9 @@
       }
     },
     "post_delay": 280,
-    "next": ["SG_Entry"]
+    "next": ["ScarletGambit_StateLoop"]
   },
-  "SG_State_MatchBoard": {
+  "ScarletGambit_StateMatchBoard": {
     "recognition": {
       "type": "Custom",
       "param": {
@@ -109,9 +109,9 @@
       }
     },
     "post_delay": 80,
-    "next": ["SG_Entry"]
+    "next": ["ScarletGambit_StateLoop"]
   },
-  "SG_State_ScarletFinalePrompt": {
+  "ScarletGambit_StateScarletFinalePrompt": {
     "recognition": {
       "type": "Custom",
       "param": {
@@ -132,9 +132,9 @@
       }
     },
     "post_delay": 300,
-    "next": ["SG_Entry"]
+    "next": ["ScarletGambit_StateLoop"]
   },
-  "SG_State_RoundSuccess": {
+  "ScarletGambit_StateRoundSuccess": {
     "desc": "纯 Pipeline 回合胜利结算点击继续 (640,360)",
     "recognition": {
       "type": "Custom",
@@ -159,9 +159,9 @@
     },
     "post_delay": 350,
     "rate_limit": 0,
-    "next": ["SG_Entry"]
+    "next": ["ScarletGambit_StateLoop"]
   },
-  "SG_State_Shop": {
+  "ScarletGambit_StateShop": {
     "recognition": {
       "type": "Custom",
       "param": {
@@ -182,9 +182,9 @@
       }
     },
     "post_delay": 100,
-    "next": ["SG_Entry"]
+    "next": ["ScarletGambit_StateLoop"]
   },
-  "SG_State_VictorySummary": {
+  "ScarletGambit_StateVictorySummary": {
     "desc": "纯 Pipeline 胜利总览点击继续 (640,360)",
     "recognition": {
       "type": "Custom",
@@ -209,9 +209,9 @@
     },
     "post_delay": 350,
     "rate_limit": 0,
-    "next": ["SG_Entry"]
+    "next": ["ScarletGambit_StateLoop"]
   },
-  "SG_State_RewardClaim": {
+  "ScarletGambit_StateRewardClaim": {
     "recognition": {
       "type": "Custom",
       "param": {
@@ -232,6 +232,6 @@
       }
     },
     "post_delay": 650,
-    "next": ["SG_Entry"]
+    "next": ["ScarletGambit_StateLoop"]
   }
 }

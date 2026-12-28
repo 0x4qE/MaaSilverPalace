@@ -3,7 +3,7 @@
     {
       "name": "PrologueAssist",
       "label": "$task.PrologueAssist.label",
-      "entry": "SP_PrologueAssist",
+      "entry": "PrologueAssist_Start",
       "default_check": false,
       "description": "$task.PrologueAssist.description",
       "group": [
@@ -37,7 +37,7 @@
           "name": "grapple",
           "label": "$case.Prologue_Features.grapple.label",
           "pipeline_override": {
-            "SP_PrologueAssist": {
+            "PrologueAssist_Start": {
               "attach": {
                 "grapple": true
               }
@@ -48,7 +48,7 @@
           "name": "interact",
           "label": "$case.Prologue_Features.interact.label",
           "pipeline_override": {
-            "SP_PrologueAssist": {
+            "PrologueAssist_Start": {
               "attach": {
                 "interact": true
               }
@@ -59,7 +59,7 @@
           "name": "combat",
           "label": "$case.Prologue_Features.combat.label",
           "pipeline_override": {
-            "SP_PrologueAssist": {
+            "PrologueAssist_Start": {
               "attach": {
                 "combat": true
               }
@@ -78,7 +78,7 @@
           "name": "story",
           "label": "$case.Prologue_StoryTutorial.story.label",
           "pipeline_override": {
-            "SP_PrologueAssist": {
+            "PrologueAssist_Start": {
               "attach": {
                 "story": true
               }
@@ -89,7 +89,7 @@
           "name": "tutorial",
           "label": "$case.Prologue_StoryTutorial.tutorial.label",
           "pipeline_override": {
-            "SP_PrologueAssist": {
+            "PrologueAssist_Start": {
               "attach": {
                 "tutorial": true
               }

@@ -1,5 +1,5 @@
 {
-  "FalseAction": {
+  "Action_ReturnFalse": {
     "desc": "Canonical failure sink node so failed on_error paths never report fake success.",
     "recognition": {
       "type": "DirectHit"
@@ -18,7 +18,7 @@
       }
     }
   },
-  "__ScenePrivate_月卡每日领取": {
+  "__ScenePrivateClaimMonthlyCard": {
     "desc": "私有中断处理：已购月卡每日弹窗（00_world_ready.png 实证「剩余天数」与「点击领取」(640,566)），单次触发且 pre_delay=1200 防动画误点",
     "max_hit": 1,
     "recognition": {
@@ -73,7 +73,7 @@
     "post_delay": 450,
     "rate_limit": 0
   },
-  "__ScenePrivate_红藤首见说明确认": {
+  "__ScenePrivateConfirmScarletGambitIntro": {
     "desc": "私有中断处理：首次打开红藤秘弈或内幕交换说明弹窗时自动点击确定",
     "max_hit": 2,
     "recognition": {
@@ -124,7 +124,7 @@
     "post_delay": 400,
     "rate_limit": 0
   },
-  "__ScenePrivate_点击空白关弹窗": {
+  "__ScenePrivateDismissPopup": {
     "desc": "私有中断处理：关闭实证领奖/提示遮罩",
     "recognition": {
       "type": "OCR",
@@ -153,7 +153,7 @@
     "post_delay": 450,
     "rate_limit": 0
   },
-  "__ScenePrivate_等待加载": {
+  "__ScenePrivateWaitLoading": {
     "desc": "私有中断处理：组合等待连接中、重归白银城与右下百分比进度条",
     "recognition": {
       "type": "Or",
@@ -214,7 +214,7 @@
     "post_delay": 1000,
     "rate_limit": 0
   },
-  "SP_Scene_RedlineGuard": {
+  "Scene_RedlineGuard": {
     "desc": "全局唯一安全红线守卫（不付费、不抽卡）：命中付费/抽卡界面立即按 ESC 撤离",
     "max_hit": 3,
     "recognition": {

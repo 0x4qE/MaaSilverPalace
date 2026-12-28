@@ -28,7 +28,7 @@
           "name": "official_cn",
           "label": "$case.StartGame_Channel.official_cn.label",
           "pipeline_override": {
-            "SP_Launch_StartLauncher": {
+            "GameLaunch_StartLauncher": {
               "action": {
                 "param": {
                   "package": "SilverPalaceLauncherCN.exe"
@@ -38,7 +38,7 @@
                 "channel": "official_cn"
               }
             },
-            "SP_Launch_StartClient": {
+            "GameLaunch_StartClient": {
               "action": {
                 "param": {
                   "package": "SilverPalaceClient.exe"
@@ -54,7 +54,7 @@
           "name": "bilibili_cn",
           "label": "$case.StartGame_Channel.bilibili_cn.label",
           "pipeline_override": {
-            "SP_Launch_StartLauncher": {
+            "GameLaunch_StartLauncher": {
               "action": {
                 "param": {
                   "package": "SilverPalaceBiliLauncher.exe"
@@ -64,7 +64,7 @@
                 "channel": "bilibili_cn"
               }
             },
-            "SP_Launch_StartClient": {
+            "GameLaunch_StartClient": {
               "action": {
                 "param": {
                   "package": "SilverPalaceClient.exe"
@@ -80,7 +80,7 @@
           "name": "global",
           "label": "$case.StartGame_Channel.global.label",
           "pipeline_override": {
-            "SP_Launch_StartLauncher": {
+            "GameLaunch_StartLauncher": {
               "action": {
                 "param": {
                   "package": "SilverPalaceLauncher.exe"
@@ -90,7 +90,7 @@
                 "channel": "global"
               }
             },
-            "SP_Launch_StartClient": {
+            "GameLaunch_StartClient": {
               "action": {
                 "param": {
                   "package": "SilverPalaceGlobal.exe"

@@ -53,7 +53,7 @@ func runNewspaperNoun(args []string, stdout, stderr io.Writer) int {
 	return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "newspaper", map[string]any{
 		"succeeded":   true,
 		"mode":        "pure_pipeline",
-		"entry":       "SP_PublishNewspaper",
+		"entry":       "PublishNewspaper_Start",
 		"strategy":    *strategy,
 		"stop_reason": stopReason,
 	}, nil)
@@ -92,7 +92,7 @@ func runGiftingNoun(args []string, stdout, stderr io.Writer) int {
 	return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "gifting", map[string]any{
 		"succeeded":        true,
 		"mode":             "pure_pipeline",
-		"entry":            "SP_GiftAccomplices",
+		"entry":            "GiftAccomplices_Start",
 		"count":            *count,
 		"tier":             *tier,
 		"target":           *target,
@@ -126,7 +126,7 @@ func runMilestonesNoun(args []string, stdout, stderr io.Writer) int {
 	return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "milestones", map[string]any{
 		"succeeded":    true,
 		"mode":         "pure_pipeline",
-		"entry":        "SP_ClaimMilestones",
+		"entry":        "ClaimMilestones_Start",
 		"exploration":  *exploration,
 		"stage_plan":   *stagePlan,
 		"achievements": *achievements,
@@ -169,7 +169,7 @@ func runTradePortNoun(args []string, stdout, stderr io.Writer) int {
 	return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "tradeport", map[string]any{
 		"succeeded":          true,
 		"mode":               "pure_pipeline",
-		"entry":              "SP_TradePortBuy",
+		"entry":              "TradePortBuy_Start",
 		"items":              items,
 		"min_silver_reserve": *minReserve,
 		"stop_reason":        stopReason,

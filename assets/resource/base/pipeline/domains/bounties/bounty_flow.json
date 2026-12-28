@@ -1,5 +1,5 @@
 {
-  "SP_RunBounties": {
+  "RunBounties_Start": {
     "desc": "悬赏缉录自动化入口（零体力）：纯 Pipeline 完成 ESC 翻页、缉录接单与追踪，3D 寻路开战/线索观察委派高内聚 Go 原语",
     "recognition": {
       "type": "DirectHit"
@@ -11,18 +11,18 @@
     "post_delay": 0,
     "rate_limit": 0,
     "next": [
-      "SP_Bounty_RecordsReady",
-      "[JumpBack]SP_Bounty_ClickEscTile",
-      "[JumpBack]SP_Bounty_EscNextPage",
-      "[JumpBack]SP_EscMenu_FromMainWorld",
-      "[JumpBack]SP_Overlay_Dismiss",
-      "[JumpBack]SP_StartGame_WaitLoading"
+      "RunBounties_RecordsReady",
+      "[JumpBack]RunBounties_ClickEscTile",
+      "[JumpBack]RunBounties_EscNextPage",
+      "[JumpBack]Scene_FromMainWorld",
+      "[JumpBack]Popup_Dismiss",
+      "[JumpBack]Wait_LoadingExit"
     ],
     "focus": {
       "Node.Action.Starting": "开始执行「悬赏缉录」"
     }
   },
-  "SP_Bounty_RecordsReady": {
+  "RunBounties_RecordsReady": {
     "desc": "确认已进入「悬赏缉录」界面（实证自 bounty/00c_bounty_records.png、03_bounty_detail.png；And 严格收紧左上角标题 ROI [20,15,160,52]，避免误命中 ESC 第 2 页瓷砖）",
     "recognition": {
       "type": "And",
@@ -68,13 +68,13 @@
     "post_delay": 0,
     "rate_limit": 0,
     "next": [
-      "SP_Bounty_Run"
+      "RunBounties_Run"
     ],
     "focus": {
       "Node.PipelineNode.Succeeded": "已抵达「悬赏缉录」界面"
     }
   },
-  "SP_Bounty_ClickEscTile": {
+  "RunBounties_ClickEscTile": {
     "desc": "在 ESC 第 2 页点击「悬赏缉录」瓷砖（实证自 02_esc_p2.png）",
     "recognition": {
       "type": "OCR",
@@ -95,7 +95,7 @@
     "post_delay": 350,
     "rate_limit": 0
   },
-  "SP_Bounty_EscNextPage": {
+  "RunBounties_EscNextPage": {
     "desc": "位于 ESC 第 1 页时点击右侧箭头 (1125,348) 前往第 2 页（实证自 01_esc_p1.png）",
     "recognition": {
       "type": "OCR",
@@ -124,7 +124,7 @@
     "post_delay": 350,
     "rate_limit": 0
   },
-  "SP_Bounty_Run": {
+  "RunBounties_Run": {
     "desc": "悬赏配置与纯 Pipeline 2D 状态分发节点（承接 interface.json Bounty_Scope 覆写）",
     "recognition": {
       "type": "DirectHit"
@@ -136,7 +136,7 @@
     "post_delay": 0,
     "rate_limit": 0,
     "next": [
-      "SP_Bounty_Init"
+      "RunBounties_Init"
     ],
     "attach": {
       "scope": "all",
@@ -148,8 +148,8 @@
       "dry_run": false
     }
   },
-  "SP_Bounty_Init": {
-    "desc": "重置悬赏周期状态并校验 SP_Bounty_Run.attach 配置参数",
+  "RunBounties_Init": {
+    "desc": "重置悬赏周期状态并校验 RunBounties_Run.attach 配置参数",
     "recognition": {
       "type": "DirectHit"
     },
@@ -157,16 +157,16 @@
     "action": {
       "type": "Custom",
       "param": {
-        "custom_action": "SP_Bounty_Init"
+        "custom_action": "RunBounties_Init"
       }
     },
     "post_delay": 0,
     "rate_limit": 0,
     "next": [
-      "SP_Bounty_主循环"
+      "RunBounties_MainLoop"
     ]
   },
-  "SP_Bounty_主循环": {
+  "RunBounties_MainLoop": {
     "desc": "悬赏主循环：2D 界面透明匹配，3D 寻路开战与线索观察委派至 3 个高内聚 Go 原子动作",
     "recognition": {
       "type": "DirectHit"
@@ -179,32 +179,32 @@
     "timeout": 300000,
     "rate_limit": 0,
     "next": [
-      "SP_Bounty_公契墙无可用退出",
-      "[JumpBack]SP_StartGame_WaitLoading",
-      "SP_Bounty_大悬赏达成",
-      "SP_Bounty_战败复苏",
-      "SP_Bounty_小目标达成",
-      "SP_Bounty_线索观察节点",
-      "SP_Bounty_对话推进",
-      "SP_Bounty_地图快速移动",
-      "SP_Bounty_面板追踪调查",
-      "SP_Bounty_前往公契栏",
-      "SP_Bounty_卡片点击接取",
-      "SP_Bounty_卡片点击查看",
-      "SP_Bounty_轮播下一页",
-      "SP_Bounty_公契墙已接取进入缉录",
-      "SP_Bounty_公契墙选海报1",
-      "SP_Bounty_公契墙选海报2",
-      "SP_Bounty_公契墙选海报3",
-      "SP_Bounty_公契墙进缉录核查",
-      "SP_Bounty_详情领取奖励",
-      "SP_Bounty_详情点击节点",
-      "SP_Bounty_详情Scope完成退出",
-      "SP_Bounty_大世界走向公契栏",
-      "SP_Bounty_大世界寻路开战"
+      "RunBounties_ExitEmptyBoard",
+      "[JumpBack]Wait_LoadingExit",
+      "RunBounties_MajorBountyComplete",
+      "RunBounties_ReviveAfterBountyDefeat",
+      "RunBounties_BountySubgoalComplete",
+      "RunBounties_ObserveClues",
+      "RunBounties_AdvanceBountyDialogue",
+      "RunBounties_FastTravel",
+      "RunBounties_TrackBountyFromPanel",
+      "RunBounties_OpenCommissionBoardMap",
+      "RunBounties_AcceptBountyCard",
+      "RunBounties_ViewBountyCard",
+      "RunBounties_NextPosterPage",
+      "RunBounties_OpenRecordsAfterPosterAccept",
+      "RunBounties_SelectPoster1",
+      "RunBounties_SelectPoster2",
+      "RunBounties_SelectPoster3",
+      "RunBounties_CheckRecordsOnEmptyBoard",
+      "RunBounties_ClaimBountyReward",
+      "RunBounties_SelectBountyNode",
+      "RunBounties_ExitAfterScopeComplete",
+      "RunBounties_WalkToCommissionBoardFromMarker",
+      "RunBounties_NavigateAndFightBounty"
     ]
   },
-  "SP_Bounty_大悬赏达成": {
+  "RunBounties_MajorBountyComplete": {
     "desc": "大悬赏目标达成结算：识别「悬赏目标已达成 / 查看其他悬赏」后点击返回（实证自 bounty/15_board_after_complete.png）",
     "recognition": {
       "type": "Or",
@@ -247,7 +247,7 @@
     "action": {
       "type": "Custom",
       "param": {
-        "custom_action": "SP_Bounty_Node",
+        "custom_action": "RunBounties_ExecuteNode",
         "custom_action_param": {
           "kind": "big",
           "target": [
@@ -260,13 +260,13 @@
     "post_delay": 900,
     "rate_limit": 0,
     "next": [
-      "SP_Bounty_ReturnWorld"
+      "RunBounties_ReturnWorld"
     ],
     "focus": {
       "Node.Action.Succeeded": "悬赏目标已达成，正在返回大世界"
     }
   },
-  "SP_Bounty_战败复苏": {
+  "RunBounties_ReviveAfterBountyDefeat": {
     "desc": "[待实机取证悬赏战败弹窗截图] 实测按钮文案与复苏坐标后启用",
     "enabled": false,
     "recognition": {
@@ -288,10 +288,10 @@
     "post_delay": 2000,
     "rate_limit": 0,
     "next": [
-      "SP_Bounty_主循环"
+      "RunBounties_MainLoop"
     ]
   },
-  "SP_Bounty_小目标达成": {
+  "RunBounties_BountySubgoalComplete": {
     "desc": "小悬赏目标发现弹窗：点击「前往」继续（实证自 bounty_dialogue/live_03_success.png）",
     "recognition": {
       "type": "Or",
@@ -334,7 +334,7 @@
     "action": {
       "type": "Custom",
       "param": {
-        "custom_action": "SP_Bounty_Node",
+        "custom_action": "RunBounties_ExecuteNode",
         "custom_action_param": {
           "kind": "small",
           "target": [
@@ -347,11 +347,11 @@
     "post_delay": 900,
     "rate_limit": 0,
     "next": [
-      "SP_Bounty_主循环"
+      "RunBounties_MainLoop"
     ]
   },
-  "SP_Bounty_线索观察节点": {
-    "desc": "[待实机取证线索观察界面截图] 线索观察阶段委派给 Go 原子动作 SP_Bounty_ClueObserve",
+  "RunBounties_ObserveClues": {
+    "desc": "[待实机取证线索观察界面截图] 线索观察阶段委派给 Go 动作 RunBounties_ObserveClues",
     "enabled": false,
     "recognition": {
       "type": "OCR",
@@ -369,16 +369,16 @@
     "action": {
       "type": "Custom",
       "param": {
-        "custom_action": "SP_Bounty_ClueObserve"
+        "custom_action": "RunBounties_ObserveClues"
       }
     },
     "post_delay": 200,
     "rate_limit": 0,
     "next": [
-      "SP_Bounty_主循环"
+      "RunBounties_MainLoop"
     ]
   },
-  "SP_Bounty_对话推进": {
+  "RunBounties_AdvanceBountyDialogue": {
     "desc": "[待实机取证悬赏对话右上控制栏与选项截图] 实测对话按钮 ROI 后启用",
     "enabled": false,
     "recognition": {
@@ -400,10 +400,10 @@
     "post_delay": 450,
     "rate_limit": 0,
     "next": [
-      "SP_Bounty_主循环"
+      "RunBounties_MainLoop"
     ]
   },
-  "SP_Bounty_地图快速移动": {
+  "RunBounties_FastTravel": {
     "desc": "世界地图标点详情页点击「快速移动」前往公契栏或悬赏目标点",
     "recognition": {
       "type": "OCR",
@@ -432,10 +432,10 @@
     "post_delay": 800,
     "rate_limit": 0,
     "next": [
-      "SP_Bounty_等待传送落地"
+      "RunBounties_WaitForTravelLanding"
     ]
   },
-  "SP_Bounty_等待传送落地": {
+  "RunBounties_WaitForTravelLanding": {
     "desc": "快速移动后等待加载完成并出现大世界 HUD 或公契栏界面，防止过场期间误判无事可做而提前退出",
     "recognition": {
       "type": "DirectHit"
@@ -448,15 +448,15 @@
     "timeout": 60000,
     "rate_limit": 0,
     "next": [
-      "SP_Bounty_公契墙无可用退出",
-      "[JumpBack]SP_StartGame_WaitLoading",
-      "SP_Bounty_卡片点击接取",
-      "SP_Bounty_卡片点击查看",
-      "SP_Bounty_大世界走向公契栏",
-      "SP_Bounty_大世界寻路开战"
+      "RunBounties_ExitEmptyBoard",
+      "[JumpBack]Wait_LoadingExit",
+      "RunBounties_AcceptBountyCard",
+      "RunBounties_ViewBountyCard",
+      "RunBounties_WalkToCommissionBoardFromMarker",
+      "RunBounties_NavigateAndFightBounty"
     ]
   },
-  "SP_Bounty_面板追踪调查": {
+  "RunBounties_TrackBountyFromPanel": {
     "desc": "悬赏子节点详情面板点击右下「追踪调查」（实证自 bounty/04_small_node_click.png、11_big_node_panel.png）",
     "recognition": {
       "type": "OCR",
@@ -485,11 +485,11 @@
     "post_delay": 600,
     "rate_limit": 0,
     "next": [
-      "SP_Bounty_等待追踪响应",
-      "SP_Bounty_主循环"
+      "RunBounties_WaitForTracking",
+      "RunBounties_MainLoop"
     ]
   },
-  "SP_Bounty_等待追踪响应": {
+  "RunBounties_WaitForTracking": {
     "desc": "点击追踪调查后等待地图快速移动或大世界目标就绪",
     "recognition": {
       "type": "DirectHit"
@@ -502,12 +502,12 @@
     "timeout": 5000,
     "rate_limit": 0,
     "next": [
-      "[JumpBack]SP_StartGame_WaitLoading",
-      "SP_Bounty_地图快速移动",
-      "SP_Bounty_大世界寻路开战"
+      "[JumpBack]Wait_LoadingExit",
+      "RunBounties_FastTravel",
+      "RunBounties_NavigateAndFightBounty"
     ]
   },
-  "SP_Bounty_前往公契栏": {
+  "RunBounties_OpenCommissionBoardMap": {
     "desc": "在悬赏缉录空记录页点击「前往万事公契栏」（实证自 bounty/00c_bounty_records.png；max_hit=1 防止全部悬赏已完成时与公契墙反复往返）",
     "max_hit": 1,
     "recognition": {
@@ -529,11 +529,11 @@
     "post_delay": 600,
     "rate_limit": 0,
     "next": [
-      "SP_Bounty_等待公契栏",
-      "SP_Bounty_主循环"
+      "RunBounties_WaitForCommissionBoard",
+      "RunBounties_MainLoop"
     ]
   },
-  "SP_Bounty_等待公契栏": {
+  "RunBounties_WaitForCommissionBoard": {
     "desc": "点击前往万事公契栏后轮询等待悬赏轮播板或传送界面就绪，避免转场动画期间提前落入 ReturnWorld",
     "recognition": {
       "type": "DirectHit"
@@ -546,21 +546,21 @@
     "timeout": 60000,
     "rate_limit": 0,
     "next": [
-      "SP_Bounty_公契墙无可用退出",
-      "[JumpBack]SP_StartGame_WaitLoading",
-      "SP_Bounty_卡片点击接取",
-      "SP_Bounty_卡片点击查看",
-      "SP_Bounty_轮播下一页",
-      "SP_Bounty_公契墙已接取进入缉录",
-      "SP_Bounty_公契墙选海报1",
-      "SP_Bounty_公契墙选海报2",
-      "SP_Bounty_公契墙选海报3",
-      "SP_Bounty_公契栏快速移动",
-      "SP_Bounty_大世界走向公契栏",
-      "[JumpBack]SP_Bounty_仍在缉录时再试"
+      "RunBounties_ExitEmptyBoard",
+      "[JumpBack]Wait_LoadingExit",
+      "RunBounties_AcceptBountyCard",
+      "RunBounties_ViewBountyCard",
+      "RunBounties_NextPosterPage",
+      "RunBounties_OpenRecordsAfterPosterAccept",
+      "RunBounties_SelectPoster1",
+      "RunBounties_SelectPoster2",
+      "RunBounties_SelectPoster3",
+      "RunBounties_FastTravelToCommissionBoard",
+      "RunBounties_WalkToCommissionBoardFromMarker",
+      "[JumpBack]RunBounties_RetryIfStillInRecords"
     ]
   },
-  "SP_Bounty_公契栏快速移动": {
+  "RunBounties_FastTravelToCommissionBoard": {
     "desc": "从悬赏缉录「前往万事公契栏」打开地图后点击「快速移动」，落地后直接走直走靠近公契栏链路（绝不误入大世界战斗寻路）",
     "recognition": {
       "type": "OCR",
@@ -589,13 +589,13 @@
     "post_delay": 1000,
     "rate_limit": 0,
     "next": [
-      "SP_Bounty_公契栏落地直走"
+      "RunBounties_WalkToCommissionBoardAfterTravel"
     ],
     "focus": {
       "Node.Action.Succeeded": "已点击「快速移动」前往万事公契栏"
     }
   },
-  "SP_Bounty_公契栏落地直走": {
+  "RunBounties_WalkToCommissionBoardAfterTravel": {
     "desc": "传送至万事公契栏落地后，等待加载完成并在大世界直接缓步直走按 F 打开公契栏",
     "recognition": {
       "type": "DirectHit"
@@ -608,19 +608,19 @@
     "timeout": 60000,
     "rate_limit": 0,
     "next": [
-      "SP_Bounty_公契墙无可用退出",
-      "[JumpBack]SP_StartGame_WaitLoading",
-      "SP_Bounty_卡片点击接取",
-      "SP_Bounty_卡片点击查看",
-      "SP_Bounty_公契墙已接取进入缉录",
-      "SP_Bounty_公契墙选海报1",
-      "SP_Bounty_公契墙选海报2",
-      "SP_Bounty_公契墙选海报3",
-      "SP_Bounty_落地走向公契栏"
+      "RunBounties_ExitEmptyBoard",
+      "[JumpBack]Wait_LoadingExit",
+      "RunBounties_AcceptBountyCard",
+      "RunBounties_ViewBountyCard",
+      "RunBounties_OpenRecordsAfterPosterAccept",
+      "RunBounties_SelectPoster1",
+      "RunBounties_SelectPoster2",
+      "RunBounties_SelectPoster3",
+      "RunBounties_WalkToCommissionBoardAfterLanding"
     ]
   },
-  "SP_Bounty_落地走向公契栏": {
-    "desc": "公契栏传送落地大世界后调用 SP_Bounty_WalkToBoard 缓步直走并按 F 打开公契栏（不依赖远处悬浮字 OCR）",
+  "RunBounties_WalkToCommissionBoardAfterLanding": {
+    "desc": "公契栏传送落地大世界后调用 RunBounties_WalkToBoard 缓步直走并按 F 打开公契栏（不依赖远处悬浮字 OCR）",
     "max_hit": 2,
     "recognition": {
       "type": "OCR",
@@ -638,19 +638,19 @@
     "action": {
       "type": "Custom",
       "param": {
-        "custom_action": "SP_Bounty_WalkToBoard"
+        "custom_action": "RunBounties_WalkToBoard"
       }
     },
     "post_delay": 300,
     "rate_limit": 0,
     "next": [
-      "SP_Bounty_主循环"
+      "RunBounties_MainLoop"
     ],
     "focus": {
       "Node.Action.Starting": "公契栏已落地，正在缓步直走靠近并按 F 打开"
     }
   },
-  "SP_Bounty_卡片点击接取": {
+  "RunBounties_AcceptBountyCard": {
     "desc": "公契卡片轮播页点击「接取」按钮（实证自 bounty/01_after_goto_board.png、bounty_dialogue/04_board_0.png）",
     "recognition": {
       "type": "OCR",
@@ -679,13 +679,13 @@
     "post_delay": 1000,
     "rate_limit": 0,
     "next": [
-      "SP_Bounty_卡片点击查看",
-      "SP_Bounty_公契墙已接取进入缉录",
-      "SP_Bounty_公契墙接取后点缉录",
-      "SP_Bounty_主循环"
+      "RunBounties_ViewBountyCard",
+      "RunBounties_OpenRecordsAfterPosterAccept",
+      "RunBounties_OpenRecordsAfterAccept",
+      "RunBounties_MainLoop"
     ]
   },
-  "SP_Bounty_公契墙接取后点缉录": {
+  "RunBounties_OpenRecordsAfterAccept": {
     "desc": "点击「接取」后返回万事公契栏（含接完最后一单后展示「当前区域内悬赏已全部完成」），直接点击左下「悬赏缉录」(78,620) 进入刚接取的悬赏详情页",
     "recognition": {
       "type": "And",
@@ -732,13 +732,13 @@
     "post_delay": 1100,
     "rate_limit": 0,
     "next": [
-      "SP_Bounty_主循环"
+      "RunBounties_MainLoop"
     ],
     "focus": {
       "Node.Action.Succeeded": "接取悬赏后已返回万事公契栏，正在点击左下「悬赏缉录」继续追踪"
     }
   },
-  "SP_Bounty_公契墙已接取进入缉录": {
+  "RunBounties_OpenRecordsAfterPosterAccept": {
     "desc": "在万事公契栏三海报墙识别到「悬赏令已接取 / 打开悬赏缉录」提示时，点击左下「悬赏缉录」(78,620) 进入详情页",
     "recognition": {
       "type": "And",
@@ -800,13 +800,13 @@
     "post_delay": 1100,
     "rate_limit": 0,
     "next": [
-      "SP_Bounty_主循环"
+      "RunBounties_MainLoop"
     ],
     "focus": {
       "Node.Action.Succeeded": "悬赏令已接取，正在点击左下「悬赏缉录」打开详情"
     }
   },
-  "SP_Bounty_公契墙选海报1": {
+  "RunBounties_SelectPoster1": {
     "desc": "实证自万事公契栏实机截图：左 1 号海报为可接悬赏（灰阶>=140 实测 ~29500 px，空卡/空板均为 0 px），点击 (348,330) 展开公契卡",
     "max_hit": 2,
     "recognition": {
@@ -879,13 +879,13 @@
     "post_delay": 900,
     "rate_limit": 0,
     "next": [
-      "SP_Bounty_主循环"
+      "RunBounties_MainLoop"
     ],
     "focus": {
       "Node.Action.Succeeded": "已在万事公契栏选中 1 号悬赏海报"
     }
   },
-  "SP_Bounty_公契墙选海报2": {
+  "RunBounties_SelectPoster2": {
     "desc": "实证自万事公契栏实机截图：中 2 号海报为可接悬赏（灰阶>=140 像素充足，空卡/空板为 0），点击 (648,327) 展开公契卡",
     "max_hit": 2,
     "recognition": {
@@ -958,13 +958,13 @@
     "post_delay": 900,
     "rate_limit": 0,
     "next": [
-      "SP_Bounty_主循环"
+      "RunBounties_MainLoop"
     ],
     "focus": {
       "Node.Action.Succeeded": "已在万事公契栏选中 2 号悬赏海报"
     }
   },
-  "SP_Bounty_公契墙选海报3": {
+  "RunBounties_SelectPoster3": {
     "desc": "实证自万事公契栏实机截图：右 3 号海报为可接悬赏（灰阶>=140 像素充足，空卡/空板为 0），点击 (946,329) 展开公契卡",
     "max_hit": 2,
     "recognition": {
@@ -1037,13 +1037,13 @@
     "post_delay": 900,
     "rate_limit": 0,
     "next": [
-      "SP_Bounty_主循环"
+      "RunBounties_MainLoop"
     ],
     "focus": {
       "Node.Action.Succeeded": "已在万事公契栏选中 3 号悬赏海报"
     }
   },
-  "SP_Bounty_公契墙进缉录核查": {
+  "RunBounties_CheckRecordsOnEmptyBoard": {
     "desc": "万事公契栏无新可接海报（含手动接取最后一单后显示「当前区域内悬赏已全部完成」）时，点一次左下「悬赏缉录」核查是否存在进行中的悬赏（max_hit=1 防循环）",
     "max_hit": 1,
     "recognition": {
@@ -1091,13 +1091,13 @@
     "post_delay": 1100,
     "rate_limit": 0,
     "next": [
-      "SP_Bounty_主循环"
+      "RunBounties_MainLoop"
     ],
     "focus": {
       "Node.Action.Succeeded": "万事公契栏无新海报，正在点击「悬赏缉录」检查是否有已接悬赏"
     }
   },
-  "SP_Bounty_公契墙无可用退出": {
+  "RunBounties_ExitEmptyBoard": {
     "desc": "位于万事公契栏三海报墙但 3 个海报位均无可用悬赏（空置或冷却）时，安全退出返回大世界",
     "recognition": {
       "type": "And",
@@ -1143,13 +1143,13 @@
     "post_delay": 0,
     "rate_limit": 0,
     "next": [
-      "SP_Bounty_ReturnWorld"
+      "RunBounties_ReturnWorld"
     ],
     "focus": {
       "Node.PipelineNode.Succeeded": "万事公契栏当前无可用悬赏，正在返回大世界"
     }
   },
-  "SP_Bounty_卡片点击查看": {
+  "RunBounties_ViewBountyCard": {
     "desc": "公契卡片轮播页显示「查看」时点击进入详情（实证自 bounty/02_after_accept.png、bounty_dialogue/board_0.png）",
     "recognition": {
       "type": "OCR",
@@ -1178,10 +1178,10 @@
     "post_delay": 1000,
     "rate_limit": 0,
     "next": [
-      "SP_Bounty_主循环"
+      "RunBounties_MainLoop"
     ]
   },
-  "SP_Bounty_轮播下一页": {
+  "RunBounties_NextPosterPage": {
     "desc": "处于公契卡片轮播页且当前卡无可点按钮时点击底部右侧箭头 > (935,648)（实证自 bounty/01_after_goto_board.png）",
     "max_hit": 6,
     "recognition": {
@@ -1211,10 +1211,10 @@
     "post_delay": 600,
     "rate_limit": 0,
     "next": [
-      "SP_Bounty_主循环"
+      "RunBounties_MainLoop"
     ]
   },
-  "SP_Bounty_详情领取奖励": {
+  "RunBounties_ClaimBountyReward": {
     "desc": "[待实机取证悬赏详情左侧可领取态截图] 实测左侧领取按钮文案与坐标后启用",
     "enabled": false,
     "recognition": {
@@ -1236,38 +1236,38 @@
     "post_delay": 800,
     "rate_limit": 0,
     "next": [
-      "SP_Bounty_主循环"
+      "RunBounties_MainLoop"
     ]
   },
-  "SP_Bounty_详情点击节点": {
-    "desc": "在悬赏缉录详情页调用 SP_Bounty_SelectNode，严格依据 Bounty_Scope（all / small_only）与限额挑选小悬赏或中央大悬赏节点（实证自 bounty/03_bounty_detail.png）",
+  "RunBounties_SelectBountyNode": {
+    "desc": "在悬赏缉录详情页调用 RunBounties_SelectNode，依据 Bounty_Scope（all / small_only）与限额挑选小悬赏或中央大悬赏节点（实证自 bounty/03_bounty_detail.png）",
     "max_hit": 6,
     "recognition": {
       "type": "Custom",
       "param": {
-        "custom_recognition": "SP_Bounty_SelectNode"
+        "custom_recognition": "RunBounties_SelectNode"
       }
     },
     "pre_delay": 0,
     "action": {
       "type": "Custom",
       "param": {
-        "custom_action": "SP_Bounty_Node",
+        "custom_action": "RunBounties_ExecuteNode",
         "custom_action_param": {}
       }
     },
     "post_delay": 700,
     "rate_limit": 0,
     "next": [
-      "SP_Bounty_主循环"
+      "RunBounties_MainLoop"
     ]
   },
-  "SP_Bounty_详情Scope完成退出": {
-    "desc": "处于悬赏缉录详情页且 SP_Bounty_SelectNode 已按 Bounty_Scope / 限额结束选点时，安全退出返回大世界",
+  "RunBounties_ExitAfterScopeComplete": {
+    "desc": "处于悬赏缉录详情页且 RunBounties_SelectNode 已按 Bounty_Scope / 限额结束选点时，安全退出返回大世界",
     "recognition": {
       "type": "Custom",
       "param": {
-        "custom_recognition": "SP_Bounty_SelectNode",
+        "custom_recognition": "RunBounties_SelectNode",
         "custom_recognition_param": {
           "complete": true
         }
@@ -1280,11 +1280,11 @@
     "post_delay": 0,
     "rate_limit": 0,
     "next": [
-      "SP_Bounty_ReturnWorld"
+      "RunBounties_ReturnWorld"
     ]
   },
-  "SP_Bounty_大世界走向公契栏": {
-    "desc": "在大世界识别到「万事公契栏」标牌或交互提示时，委派 SP_Bounty_WalkToBoard 缓步直走并按 F 打开公契栏",
+  "RunBounties_WalkToCommissionBoardFromMarker": {
+    "desc": "在大世界识别到「万事公契栏」标牌或交互提示时，委派 RunBounties_WalkToBoard 缓步直走并按 F 打开公契栏",
     "enabled": true,
     "max_hit": 4,
     "recognition": {
@@ -1328,17 +1328,17 @@
     "action": {
       "type": "Custom",
       "param": {
-        "custom_action": "SP_Bounty_WalkToBoard"
+        "custom_action": "RunBounties_WalkToBoard"
       }
     },
     "post_delay": 300,
     "rate_limit": 0,
     "next": [
-      "SP_Bounty_主循环"
+      "RunBounties_MainLoop"
     ]
   },
-  "SP_Bounty_大世界寻路开战": {
-    "desc": "大世界追踪悬赏目标或战斗中委派高内聚动作 SP_Bounty_WorldHomingAndEngage",
+  "RunBounties_NavigateAndFightBounty": {
+    "desc": "大世界追踪悬赏目标或战斗中委派 RunBounties_NavigateAndFight",
     "max_hit": 8,
     "recognition": {
       "type": "Or",
@@ -1381,16 +1381,16 @@
     "action": {
       "type": "Custom",
       "param": {
-        "custom_action": "SP_Bounty_WorldHomingAndEngage"
+        "custom_action": "RunBounties_NavigateAndFight"
       }
     },
     "post_delay": 200,
     "rate_limit": 0,
     "next": [
-      "SP_Bounty_主循环"
+      "RunBounties_MainLoop"
     ]
   },
-  "SP_Bounty_ReturnWorld": {
+  "RunBounties_ReturnWorld": {
     "desc": "悬赏结束或异常后确定性复位至大世界 /world/idle",
     "recognition": {
       "type": "DirectHit"
@@ -1403,19 +1403,19 @@
     "timeout": 25000,
     "rate_limit": 0,
     "next": [
-      "SP_MainWorld_Reached",
-      "[JumpBack]SP_Bounty_Ariadne_ReturnWorld",
-      "[JumpBack]SP_StartGame_WaitLoading",
-      "[JumpBack]SP_Overlay_Dismiss",
-      "[JumpBack]SP_EscMenu_ExitToWorld",
-      "[JumpBack]SP_ReturnWorld_HomeIcon",
-      "[JumpBack]SP_PressEsc_Step"
+      "Scene_AnyEnterWorld",
+      "[JumpBack]RunBounties_AriadneReturnWorld",
+      "[JumpBack]Wait_LoadingExit",
+      "[JumpBack]Popup_Dismiss",
+      "[JumpBack]Scene_ExitToWorld",
+      "[JumpBack]Scene_ReturnHome",
+      "[JumpBack]Scene_PressEsc"
     ],
     "focus": {
       "Node.Action.Starting": "悬赏流程结束，正在返回大世界"
     }
   },
-  "SP_Bounty_Ariadne_ReturnWorld": {
+  "RunBounties_AriadneReturnWorld": {
     "desc": "首选动态路由返回 sp://world/idle；未达则经 max_hit=1 回退声明式兜底链",
     "max_hit": 1,
     "recognition": {
@@ -1424,7 +1424,7 @@
     "action": {
       "type": "Custom",
       "param": {
-        "custom_action": "SP_AriadneGoto",
+        "custom_action": "Scene_NavigateToTarget",
         "custom_action_param": {
           "target": "sp://world/idle",
           "fallback_on_failure": true
@@ -1434,7 +1434,7 @@
     "next": [],
     "on_error": []
   },
-  "SP_Bounty_仍在缉录时再试": {
+  "RunBounties_RetryIfStillInRecords": {
     "desc": "若前往公契栏后仍明确看到原缉录页和前往按钮，可重试一次。",
     "max_hit": 1,
     "recognition": {

@@ -714,7 +714,7 @@ func runRewardBookHomingOnce(sess *platform.Session, _ *vision.Engine, homing *c
 	})
 }
 
-// ArenaCombatKernelAction 为纯 Pipeline 历练流程提供 SP_Arena_CombatKernel 自定义动作入口。
+// ArenaCombatKernelAction 为纯 Pipeline 历练流程提供 Arena_CombatKernel 自定义动作入口。
 type ArenaCombatKernelAction struct {
 	cfg   config.Snapshot
 	paths platform.Paths
@@ -798,7 +798,7 @@ func (a *ArenaCombatKernelAction) Run(ctx *maa.Context, arg *maa.CustomActionArg
 	return kErr == nil && outcome == c3.CombatVictory
 }
 
-// ArenaRewardHomingAction 为战后 3D 奖励书寻路交互提供 SP_Arena_RewardHoming 自定义动作入口。
+// ArenaRewardHomingAction 为战后 3D 奖励书寻路交互提供 Arena_RewardHoming 自定义动作入口。
 type ArenaRewardHomingAction struct {
 	cfg   config.Snapshot
 	paths platform.Paths

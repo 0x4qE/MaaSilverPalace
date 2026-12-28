@@ -1,6 +1,6 @@
 {
-  "SP_StartGame": {
-    "desc": "从标题页进入大世界（已在主世界或主菜单时直接跳过；冷启加载超时余量 45s，含 /boot/monthly_card [JumpBack] 中断；进程拉起由 pretask 或 SP_LaunchGame 负责）",
+  "StartGame_Start": {
+    "desc": "从标题页进入大世界（已在主世界或主菜单时直接跳过；冷启加载超时余量 45s，含 /boot/monthly_card [JumpBack] 中断；进程拉起由 pretask 或 GameLaunch_Start 负责）",
     "recognition": {
       "type": "DirectHit"
     },
@@ -9,19 +9,19 @@
     },
     "timeout": 45000,
     "next": [
-      "SP_InMainWorld_Check",
-      "SP_InEscMenu_Check",
-      "[JumpBack]SP_Boot_BilibiliLoginPrompt",
-      "[JumpBack]SP_StartGame_ClickMonthlyCard",
-      "[JumpBack]SP_Boot_MonthlyCardInterrupt",
-      "[JumpBack]SP_Boot_Ariadne_EnterWorld",
-      "[JumpBack]SP_StartGame_DismissOverlay",
-      "[JumpBack]SP_StartGame_ClickToStart",
-      "[JumpBack]SP_StartGame_TitleIdleWake",
-      "[JumpBack]SP_StartGame_WaitLoading"
+      "Scene_InMainWorld",
+      "Scene_InMenu",
+      "[JumpBack]GameBoot_BilibiliLoginPrompt",
+      "[JumpBack]StartGame_ClickMonthlyCard",
+      "[JumpBack]GameBoot_MonthlyCardInterrupt",
+      "[JumpBack]GameBoot_AriadneEnterWorld",
+      "[JumpBack]StartGame_DismissOverlay",
+      "[JumpBack]StartGame_ClickToStart",
+      "[JumpBack]StartGame_TitleIdleWake",
+      "[JumpBack]Wait_LoadingExit"
     ]
   },
-  "SP_InMainWorld_Check": {
+  "Scene_InMainWorld": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -37,12 +37,12 @@
     "action": {
       "type": "DoNothing"
     },
-    "next": ["SP_StartGame_Done"],
+    "next": ["StartGame_End"],
     "focus": {
       "Node.PipelineNode.Succeeded": "已处于大世界主界面"
     }
   },
-  "SP_InEscMenu_Check": {
+  "Scene_InMenu": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -58,12 +58,12 @@
     "action": {
       "type": "DoNothing"
     },
-    "next": ["SP_StartGame_Done"],
+    "next": ["StartGame_End"],
     "focus": {
       "Node.PipelineNode.Succeeded": "已处于游戏主菜单"
     }
   },
-  "SP_StartGame_ClickToStart": {
+  "StartGame_ClickToStart": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -84,7 +84,7 @@
       "Node.Action.Succeeded": "点击 CLICK TO START，正在进入游戏..."
     }
   },
-  "SP_StartGame_TitleIdleWake": {
+  "StartGame_TitleIdleWake": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -110,7 +110,7 @@
     },
     "post_delay": 1500
   },
-  "SP_StartGame_ClickMonthlyCard": {
+  "StartGame_ClickMonthlyCard": {
     "desc": "/boot/monthly_card 每日首次登录「新月的特许」小月卡领取按钮中断",
     "enabled": true,
     "recognition": {
@@ -133,7 +133,7 @@
       "Node.Action.Succeeded": "已点击领取小月卡奖励"
     }
   },
-  "SP_Boot_MonthlyCardInterrupt": {
+  "GameBoot_MonthlyCardInterrupt": {
     "desc": "/boot/monthly_card 兜底中断：识别首登月卡「剩余天数:XX」/「新月的特许」或领后「点击空白区域关闭」并点击继续",
     "enabled": true,
     "recognition": {
@@ -189,7 +189,7 @@
       "Node.Action.Succeeded": "已处理 /boot/monthly_card 首登月卡弹窗"
     }
   },
-  "SP_StartGame_DismissOverlay": {
+  "StartGame_DismissOverlay": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -215,7 +215,7 @@
     },
     "post_delay": 1200
   },
-  "SP_StartGame_WaitLoading": {
+  "Wait_LoadingExit": {
     "desc": "覆盖冷启动连接中、场景加载（重归白银城 + 右下角百分比）与着色器编译（支持 ~27s 冷启）",
     "recognition": {
       "type": "Or",
@@ -292,7 +292,7 @@
       "Node.PipelineNode.Succeeded": "正在等待连接或场景资源加载..."
     }
   },
-  "SP_StartGame_Done": {
+  "StartGame_End": {
     "recognition": {
       "type": "DirectHit"
     },
@@ -300,7 +300,7 @@
       "type": "DoNothing"
     }
   },
-  "SP_NoOp": {
+  "NoOp": {
     "desc": "空操作回退节点，用于可选弹窗关闭后的立即返回",
     "recognition": {
       "type": "DirectHit"
@@ -309,7 +309,7 @@
       "type": "DoNothing"
     }
   },
-  "SP_Boot_BilibiliLoginPrompt": {
+  "GameBoot_BilibiliLoginPrompt": {
     "desc": "检测到 B 服账号登录/扫码弹窗时，通过 MXU 阻塞模态窗暂停流程并提示玩家完成登录后点击确认继续",
     "recognition": {
       "type": "OCR",
@@ -339,14 +339,14 @@
       }
     }
   },
-  "SP_Boot_Ariadne_EnterWorld": {
+  "GameBoot_AriadneEnterWorld": {
     "desc": "首选动态路由：调用 AriadneRouter 从标题/加载/菜单导航至 sp://world/idle；未达经 max_hit=1 回退声明式启动链",
     "max_hit": 1,
     "recognition": {"type": "DirectHit"},
     "action": {
       "type": "Custom",
       "param": {
-        "custom_action": "SP_AriadneGoto",
+        "custom_action": "Scene_NavigateToTarget",
         "custom_action_param": {"target": "sp://world/idle", "fallback_on_failure": true}
       }
     },

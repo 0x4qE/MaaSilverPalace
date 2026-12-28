@@ -3,7 +3,7 @@
     {
       "name": "ClaimEstate",
       "label": "$task.ClaimEstate.label",
-      "entry": "SP_ClaimEstate",
+      "entry": "ClaimEstate_Start",
       "default_check": true,
       "description": "$task.ClaimEstate.description",
       "group": [
@@ -22,13 +22,13 @@
         "MacOS-Front"
       ],
       "pipeline_override": {
-        "SP_Estate_AssistDispatch_Entry": {
+        "ClaimEstate_AssistDispatchEntry": {
           "enabled": false
         },
-        "SP_Estate_NormalIncome_Entry": {
+        "ClaimEstate_NormalIncomeEntry": {
           "enabled": false
         },
-        "SP_Estate_StagePlan_Entry": {
+        "ClaimEstate_StagePlanEntry": {
           "enabled": false
         }
       },
@@ -47,7 +47,7 @@
           "name": "normal_income",
           "label": "$case.Estate_Actions.normal_income.label",
           "pipeline_override": {
-            "SP_Estate_NormalIncome_Entry": {
+            "ClaimEstate_NormalIncomeEntry": {
               "enabled": true
             }
           }
@@ -56,7 +56,7 @@
           "name": "assist_dispatch",
           "label": "$case.Estate_Actions.assist_dispatch.label",
           "pipeline_override": {
-            "SP_Estate_AssistDispatch_Entry": {
+            "ClaimEstate_AssistDispatchEntry": {
               "enabled": true
             }
           }
@@ -65,7 +65,7 @@
           "name": "stage_plan",
           "label": "$case.Estate_Actions.stage_plan.label",
           "pipeline_override": {
-            "SP_Estate_StagePlan_Entry": {
+            "ClaimEstate_StagePlanEntry": {
               "enabled": true
             }
           }

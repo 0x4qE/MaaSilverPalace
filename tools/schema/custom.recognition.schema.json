@@ -8,12 +8,12 @@
         "SGBoardReader",
         "SGShopReader",
         "SGStateClassifier",
-        "SP_Bounty_SelectNode",
-        "SP_Gifting_InspectSlot",
-        "SP_Gifting_MatchChar",
-        "SP_Hilbert_CheckQuota",
-        "SP_Stamina_CheckBudget",
-        "SP_TradePort_CheckBudget"
+        "RunBounties_SelectNode",
+        "GiftAccomplices_InspectSlot",
+        "GiftAccomplices_MatchCharacter",
+        "RunHilbert_CheckQuota",
+        "CombatStamina_CheckBudget",
+        "TradePortBuy_CheckBudget"
       ]
     },
     "custom_recognition_param": {},

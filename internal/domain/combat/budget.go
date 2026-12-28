@@ -139,7 +139,7 @@ func decodeCombatNodeParams(sess *platform.Session, cfg config.Snapshot) RunPara
 	if sess == nil {
 		return p
 	}
-	if rawNode, err := sess.GetNodeJSON("SP_Arena_CombatNode"); err == nil && rawNode != "" {
+	if rawNode, err := sess.GetNodeJSON("CombatStamina_CombatNode"); err == nil && rawNode != "" {
 		var wrapper struct {
 			Attach json.RawMessage `json:"attach"`
 		}
@@ -150,7 +150,7 @@ func decodeCombatNodeParams(sess *platform.Session, cfg config.Snapshot) RunPara
 	return p
 }
 
-// CheckBudgetRecognition 实现 SP_Stamina_CheckBudget CustomRecognition：
+// CheckBudgetRecognition 实现 CombatStamina_CheckBudget CustomRecognition：
 // 统一承担历练进本前精力预检、领奖弹窗双倍不足自动降单倍以及胜利结算页保留下限停刷判定。
 type CheckBudgetRecognition struct {
 	cfg     config.Snapshot

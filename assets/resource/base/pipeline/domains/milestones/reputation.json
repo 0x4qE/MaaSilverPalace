@@ -1,24 +1,24 @@
 {
-  "SP_Milestones_Reputation_Entry": {
+  "ClaimMilestones_ReputationEntry": {
     "desc": "从主菜单进入履历，领取已达到的声望等级奖励。",
     "enabled": false,
-    "recognition": { "type": "DirectHit" },
-    "action": { "type": "DoNothing" },
+    "recognition": {"type": "DirectHit"},
     "pre_delay": 0,
+    "action": {"type": "DoNothing"},
     "post_delay": 0,
-    "rate_limit": 0,
     "timeout": 60000,
+    "rate_limit": 0,
     "next": [
-      "SP_Milestones_声望_领取",
-      "SP_Milestones_声望_返回主页",
-      "[JumpBack]SP_Milestones_声望_打开履历",
-      "[JumpBack]SP_EscMenu_FromMainWorld",
-      "[JumpBack]SP_Overlay_Dismiss",
-      "[JumpBack]SP_StartGame_WaitLoading",
-      "[JumpBack]SP_ReturnWorld_HomeIcon"
+      "ClaimMilestones_ClaimReputationReward",
+      "ClaimMilestones_ReturnFromReputation",
+      "[JumpBack]ClaimMilestones_OpenReputationPage",
+      "[JumpBack]Scene_FromMainWorld",
+      "[JumpBack]Popup_Dismiss",
+      "[JumpBack]Wait_LoadingExit",
+      "[JumpBack]Scene_ReturnHome"
     ]
   },
-  "SP_Milestones_声望_打开履历": {
+  "ClaimMilestones_OpenReputationPage": {
     "desc": "识别主菜单的声望入口和城中大事后，点击中央声望等级。",
     "recognition": {
       "type": "And",
@@ -28,25 +28,40 @@
             "sub_name": "声望入口",
             "recognition": {
               "type": "OCR",
-              "param": { "roi": [590, 170, 110, 35], "expected": "(?i)声望|Reputation" }
+              "param": {"roi": [
+                  590,
+                  170,
+                  110,
+                  35
+                ], "expected": "(?i)声望|Reputation"}
             }
           },
           {
             "sub_name": "主菜单",
             "recognition": {
               "type": "OCR",
-              "param": { "roi": [240, 295, 110, 45], "expected": "(?i)城中大事|City\\s*Events" }
+              "param": {"roi": [
+                  240,
+                  295,
+                  110,
+                  45
+                ], "expected": "(?i)城中大事|City\\s*Events"}
             }
           }
         ]
       }
     },
-    "action": { "type": "Click", "param": { "target": [630, 125, 20, 20] } },
     "pre_delay": 0,
+    "action": {"type": "Click", "param": {"target": [
+          630,
+          125,
+          20,
+          20
+        ]}},
     "post_delay": 0,
     "rate_limit": 0
   },
-  "SP_Milestones_声望_领取": {
+  "ClaimMilestones_ClaimReputationReward": {
     "desc": "确认履历页面和领取按钮后领取当前等级奖励。",
     "recognition": {
       "type": "And",
@@ -56,37 +71,52 @@
             "sub_name": "履历标题",
             "recognition": {
               "type": "OCR",
-              "param": { "roi": [40, 15, 150, 55], "expected": "(?i)履[历迹]|Vestigia" }
+              "param": {"roi": [
+                  40,
+                  15,
+                  150,
+                  55
+                ], "expected": "(?i)履[历迹]|Vestigia"}
             }
           },
           {
             "sub_name": "声望权益",
             "recognition": {
               "type": "OCR",
-              "param": { "roi": [900, 430, 250, 35], "expected": "(?i)声望权益|Reputation\\s*Perks" }
+              "param": {"roi": [
+                  900,
+                  430,
+                  250,
+                  35
+                ], "expected": "(?i)声望权益|Reputation\\s*Perks"}
             }
           },
           {
             "sub_name": "领取按钮",
             "recognition": {
               "type": "OCR",
-              "param": { "roi": [920, 635, 215, 45], "expected": "(?i)^领取$|^Claim$" }
+              "param": {"roi": [
+                  920,
+                  635,
+                  215,
+                  45
+                ], "expected": "(?i)^领取$|^Claim$"}
             }
           }
         ],
         "box_index": 2
       }
     },
-    "action": { "type": "Click" },
     "pre_delay": 0,
+    "action": {"type": "Click"},
     "post_delay": 0,
-    "rate_limit": 0,
     "timeout": 20000,
+    "rate_limit": 0,
     "next": [
-      "SP_Milestones_声望_奖励确认"
+      "ClaimMilestones_ConfirmReputationReward"
     ]
   },
-  "SP_Milestones_声望_奖励确认": {
+  "ClaimMilestones_ConfirmReputationReward": {
     "desc": "识别声望奖励展示页的关闭提示，关闭后重新检查领取按钮。",
     "recognition": {
       "type": "And",
@@ -96,30 +126,45 @@
             "sub_name": "获得奖励",
             "recognition": {
               "type": "OCR",
-              "param": { "roi": [570, 130, 145, 70], "expected": "(?i)获得|Obtained" }
+              "param": {"roi": [
+                  570,
+                  130,
+                  145,
+                  70
+                ], "expected": "(?i)获得|Obtained"}
             }
           },
           {
             "sub_name": "关闭提示",
             "recognition": {
               "type": "OCR",
-              "param": { "roi": [530, 640, 220, 45], "expected": "(?i)确认|Press\\s*anywhere\\s*to\\s*close" }
+              "param": {"roi": [
+                  530,
+                  640,
+                  220,
+                  45
+                ], "expected": "(?i)确认|Press\\s*anywhere\\s*to\\s*close"}
             }
           }
         ]
       }
     },
-    "action": { "type": "Click", "param": { "target": [630, 650, 20, 20] } },
     "pre_delay": 0,
+    "action": {"type": "Click", "param": {"target": [
+          630,
+          650,
+          20,
+          20
+        ]}},
     "post_delay": 0,
-    "rate_limit": 0,
     "timeout": 20000,
+    "rate_limit": 0,
     "next": [
-      "SP_Milestones_声望_领取",
-      "SP_Milestones_声望_返回主页"
+      "ClaimMilestones_ClaimReputationReward",
+      "ClaimMilestones_ReturnFromReputation"
     ]
   },
-  "SP_Milestones_声望_返回主页": {
+  "ClaimMilestones_ReturnFromReputation": {
     "desc": "履历页面没有可领取按钮时返回大世界。",
     "recognition": {
       "type": "And",
@@ -129,45 +174,65 @@
             "sub_name": "履历标题",
             "recognition": {
               "type": "OCR",
-              "param": { "roi": [40, 15, 150, 55], "expected": "(?i)履[历迹]|Vestigia" }
+              "param": {"roi": [
+                  40,
+                  15,
+                  150,
+                  55
+                ], "expected": "(?i)履[历迹]|Vestigia"}
             }
           },
           {
             "sub_name": "声望权益",
             "recognition": {
               "type": "OCR",
-              "param": { "roi": [900, 430, 250, 35], "expected": "(?i)声望权益|Reputation\\s*Perks" }
+              "param": {"roi": [
+                  900,
+                  430,
+                  250,
+                  35
+                ], "expected": "(?i)声望权益|Reputation\\s*Perks"}
             }
           }
         ]
       }
     },
-    "action": { "type": "Click", "param": { "target": [1172, 33, 16, 16] } },
     "pre_delay": 0,
+    "action": {"type": "Click", "param": {"target": [
+          1172,
+          33,
+          16,
+          16
+        ]}},
     "post_delay": 0,
-    "rate_limit": 0,
     "timeout": 30000,
+    "rate_limit": 0,
     "next": [
-      "SP_Milestones_声望_已返回",
-      "[JumpBack]SP_StartGame_WaitLoading",
-      "[JumpBack]SP_Overlay_Dismiss"
+      "ClaimMilestones_ReputationReturned",
+      "[JumpBack]Wait_LoadingExit",
+      "[JumpBack]Popup_Dismiss"
     ]
   },
-  "SP_Milestones_声望_已返回": {
+  "ClaimMilestones_ReputationReturned": {
     "desc": "确认大世界画面后继续已选的里程碑项目。",
     "recognition": {
       "type": "OCR",
-      "param": { "roi": [1120, 665, 155, 45], "expected": "(?i)功能轮盘|Function\\s*Wheel|Menu" }
+      "param": {"roi": [
+          1120,
+          665,
+          155,
+          45
+        ], "expected": "(?i)功能轮盘|Function\\s*Wheel|Menu"}
     },
-    "action": { "type": "DoNothing" },
     "pre_delay": 0,
+    "action": {"type": "DoNothing"},
     "post_delay": 0,
     "rate_limit": 0,
     "next": [
-      "SP_Milestones_Exploration_Entry",
-      "SP_Milestones_StagePlan_Entry",
-      "SP_Milestones_Achievements_Entry",
-      "SP_Milestones_ReturnWorld"
+      "ClaimMilestones_ExplorationEntry",
+      "ClaimMilestones_StagePlanEntry",
+      "ClaimMilestones_AchievementsEntry",
+      "ClaimMilestones_ReturnWorld"
     ]
   }
 }

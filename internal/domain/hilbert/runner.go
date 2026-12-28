@@ -106,7 +106,7 @@ func (rt *RuntimeTracker) WithNav(fn func(*NavState) bool) bool {
 	return ok
 }
 
-// InitAction 实现 SP_Hilbert_Init CustomAction：重置旅馆房间计数与室内寻路游标，记录目标房间数。
+// InitAction 实现 RunHilbert_Init CustomAction：重置旅馆房间计数与室内寻路游标，记录目标房间数。
 type InitAction struct {
 	cfg     config.Snapshot
 	paths   platform.Paths
@@ -136,7 +136,7 @@ func (a *InitAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 	return true
 }
 
-// CheckQuotaRecognition 实现 SP_Hilbert_CheckQuota CustomRecognition：
+// CheckQuotaRecognition 实现 RunHilbert_CheckQuota CustomRecognition：
 // 当已通关房间数达到 max_rooms 且当前处于安全脱战室内态（选卡已领完、非战斗中）时命中，触发按 ESC 保留进度离店。
 type CheckQuotaRecognition struct {
 	cfg     config.Snapshot
@@ -258,7 +258,7 @@ func DefaultParams() RunParams {
 func decodeRunAttach(sess *platform.Session, arg *maa.CustomActionArg) RunParams {
 	p := DefaultParams()
 	if sess != nil {
-		if rawNode, err := sess.GetNodeJSON("SP_Hilbert_Run"); err == nil && rawNode != "" {
+		if rawNode, err := sess.GetNodeJSON("RunHilbert_Run"); err == nil && rawNode != "" {
 			var wrapper struct {
 				Attach json.RawMessage `json:"attach"`
 			}
@@ -380,7 +380,7 @@ func handleShopModal(sess *platform.Session, bus *platform.InputBus, eng *vision
 	_ = sess.SleepInterruptible(700 * time.Millisecond)
 }
 
-// RoomNavAction 实现 SP_Hilbert_RoomNav CustomAction 原子动作：
+// RoomNavAction 实现 RunHilbert_NavigateRoom CustomAction 原子动作：
 // 复用已冻结的 navigation.go 契约完成室内无小地图 3D 寻门、钩索、补给点与事件/退房桌趋近。
 type RoomNavAction struct {
 	cfg     config.Snapshot
@@ -451,7 +451,7 @@ func (a *RoomNavAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 	})
 }
 
-// SelectCardAction 实现 SP_Hilbert_SelectCard CustomAction 原子动作：
+// SelectCardAction 实现 RunHilbert_SelectCard CustomAction 原子动作：
 // 负责催化剂 / 礼宾卡 / 纪念品协同评分选卡、[R] 刷新与补给商店选购。
 type SelectCardAction struct {
 	cfg     config.Snapshot
@@ -507,7 +507,7 @@ func (a *SelectCardAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool 
 	return false
 }
 
-// CombatKernelAction 实现 SP_Hilbert_CombatKernel CustomAction 原子动作：
+// CombatKernelAction 实现 RunHilbert_CombatKernel CustomAction 原子动作：
 // 驱动旅馆房间内的有界实时战斗内核（CombatKernel）。
 type CombatKernelAction struct {
 	cfg     config.Snapshot

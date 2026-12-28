@@ -1,5 +1,5 @@
 {
-  "SP_ClaimEvents": {
+  "ClaimEvents_Start": {
     "desc": "进入城中大事，检查十四日推演与开幕签到可领奖励",
     "recognition": {
       "type": "DirectHit"
@@ -7,12 +7,12 @@
     "action": {
       "type": "DoNothing"
     },
-    "next": ["SP_ClaimEvents_Loop"],
+    "next": ["ClaimEvents_Loop"],
     "focus": {
       "Node.Action.Starting": "开始检查「城中大事」活动签到"
     }
   },
-  "SP_ClaimEvents_Loop": {
+  "ClaimEvents_Loop": {
     "recognition": {
       "type": "DirectHit"
     },
@@ -20,19 +20,19 @@
       "type": "DoNothing"
     },
     "next": [
-      "SP_Events_PageReady",
-      "[JumpBack]SP_Events_Ariadne_Enter",
-      "SP_Events_EnterFromMenu",
-      "[JumpBack]SP_EscMenu_Page2_Back",
-      "[JumpBack]SP_EscMenu_FromMainWorld",
-      "[JumpBack]SP_StartGame_ClickMonthlyCard",
-      "[JumpBack]SP_StartGame_ClickToStart",
-      "[JumpBack]SP_StartGame_TitleIdleWake",
-      "[JumpBack]SP_Overlay_Dismiss",
-      "[JumpBack]SP_EscMenu_PressEscFallback"
+      "ClaimEvents_PageReady",
+      "[JumpBack]ClaimEvents_AriadneEnter",
+      "ClaimEvents_EnterFromMenu",
+      "[JumpBack]Scene_Page2Back",
+      "[JumpBack]Scene_FromMainWorld",
+      "[JumpBack]StartGame_ClickMonthlyCard",
+      "[JumpBack]StartGame_ClickToStart",
+      "[JumpBack]StartGame_TitleIdleWake",
+      "[JumpBack]Popup_Dismiss",
+      "[JumpBack]Scene_PressEscFallback"
     ]
   },
-  "SP_Events_EnterFromMenu": {
+  "ClaimEvents_EnterFromMenu": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -49,9 +49,9 @@
       "type": "Click"
     },
     "post_delay": 2000,
-    "next": ["SP_Events_PageReady"]
+    "next": ["ClaimEvents_PageReady"]
   },
-  "SP_Events_PageReady": {
+  "ClaimEvents_PageReady": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -69,12 +69,12 @@
     },
     "timeout": 5000,
     "next": [
-      "[JumpBack]SP_Events_14Day_Entry",
-      "SP_Events_Opening_Entry",
-      "SP_Events_Exit"
+      "[JumpBack]ClaimEvents_14DayEntry",
+      "ClaimEvents_OpeningEntry",
+      "ClaimEvents_Exit"
     ]
   },
-  "SP_Events_14Day_Entry": {
+  "ClaimEvents_14DayEntry": {
     "desc": "十四日推演签到开关节点（由 interface.json Event_Tabs / Daily Profile 控制 enabled）",
     "enabled": true,
     "max_hit": 1,
@@ -85,12 +85,12 @@
       "type": "DoNothing"
     },
     "next": [
-      "SP_Events_Check14DayActive",
-      "SP_Events_Tab14Day",
-      "SP_NoOp"
+      "ClaimEvents_Check14DayActive",
+      "ClaimEvents_Tab14Day",
+      "NoOp"
     ]
   },
-  "SP_Events_Check14DayActive": {
+  "ClaimEvents_Check14DayActive": {
     "desc": "前置检查右侧面板大标题，避免默认高亮选中态下左侧标签漏检而跳过十四日推演",
     "recognition": {
       "type": "OCR",
@@ -108,14 +108,14 @@
       "type": "DoNothing"
     },
     "next": [
-      "[JumpBack]SP_Events_Claim14Day",
-      "SP_NoOp"
+      "[JumpBack]ClaimEvents_Claim14Day",
+      "NoOp"
     ],
     "focus": {
       "Node.Action.Succeeded": "已在「十四日推演」页签，检查签到奖励"
     }
   },
-  "SP_Events_Tab14Day": {
+  "ClaimEvents_Tab14Day": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -133,14 +133,14 @@
     },
     "post_delay": 1200,
     "next": [
-      "[JumpBack]SP_Events_Claim14Day",
-      "SP_NoOp"
+      "[JumpBack]ClaimEvents_Claim14Day",
+      "NoOp"
     ],
     "focus": {
       "Node.Action.Succeeded": "检查「十四日推演」签到"
     }
   },
-  "SP_Events_Claim14Day": {
+  "ClaimEvents_Claim14Day": {
     "desc": "仅匹配待领取/可领取/立即签到/点击领取，绝不误点明日可领或待签到（实机 Day 08/13 校准为「待领取」）",
     "max_hit": 5,
     "recognition": {
@@ -160,14 +160,14 @@
     },
     "post_delay": 1500,
     "next": [
-      "[JumpBack]SP_Overlay_Dismiss",
-      "SP_NoOp"
+      "[JumpBack]Popup_Dismiss",
+      "NoOp"
     ],
     "focus": {
       "Node.Action.Succeeded": "已领取「十四日推演」奖励"
     }
   },
-  "SP_Events_Opening_Entry": {
+  "ClaimEvents_OpeningEntry": {
     "desc": "开幕签到开关节点（由 interface.json Event_Tabs / Daily Profile 控制 enabled）",
     "enabled": true,
     "recognition": {
@@ -177,11 +177,11 @@
       "type": "DoNothing"
     },
     "next": [
-      "SP_Events_TabOpening",
-      "SP_Events_Exit"
+      "ClaimEvents_TabOpening",
+      "ClaimEvents_Exit"
     ]
   },
-  "SP_Events_TabOpening": {
+  "ClaimEvents_TabOpening": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -199,14 +199,14 @@
     },
     "post_delay": 1200,
     "next": [
-      "[JumpBack]SP_Events_ClaimOpening",
-      "SP_Events_Exit"
+      "[JumpBack]ClaimEvents_ClaimOpening",
+      "ClaimEvents_Exit"
     ],
     "focus": {
       "Node.Action.Succeeded": "检查「开幕签到」"
     }
   },
-  "SP_Events_ClaimOpening": {
+  "ClaimEvents_ClaimOpening": {
     "max_hit": 2,
     "recognition": {
       "type": "OCR",
@@ -225,51 +225,51 @@
     },
     "post_delay": 1500,
     "next": [
-      "[JumpBack]SP_Overlay_Dismiss",
-      "SP_NoOp"
+      "[JumpBack]Popup_Dismiss",
+      "NoOp"
     ],
     "focus": {
       "Node.Action.Succeeded": "已领取「开幕签到」奖励"
     }
   },
-  "SP_Events_Exit": {
+  "ClaimEvents_Exit": {
     "recognition": {"type": "DirectHit"},
     "action": {"type": "DoNothing"},
     "next": [
-      "[JumpBack]SP_Events_Ariadne_Exit",
-      "[JumpBack]SP_Overlay_Dismiss",
-      "[JumpBack]SP_ReturnWorld_HomeIcon",
-      "[JumpBack]SP_EscMenu_ExitToWorld",
-      "SP_Events_Done"
+      "[JumpBack]ClaimEvents_AriadneExit",
+      "[JumpBack]Popup_Dismiss",
+      "[JumpBack]Scene_ReturnHome",
+      "[JumpBack]Scene_ExitToWorld",
+      "ClaimEvents_End"
     ]
   },
-  "SP_Events_Done": {
+  "ClaimEvents_End": {
     "recognition": {"type": "DirectHit"},
     "action": {"type": "DoNothing"},
     "focus": {"Node.PipelineNode.Succeeded": "活动签到检查完成"}
   },
-  "SP_Events_Ariadne_Enter": {
+  "ClaimEvents_AriadneEnter": {
     "desc": "首选动态路由：调用 AriadneRouter 导航至 sp://menu/events；未达经 max_hit=1 回退声明式菜单路径",
     "max_hit": 1,
     "recognition": {"type": "DirectHit"},
     "action": {
       "type": "Custom",
       "param": {
-        "custom_action": "SP_AriadneGoto",
+        "custom_action": "Scene_NavigateToTarget",
         "custom_action_param": {"target": "sp://menu/events", "fallback_on_failure": true}
       }
     },
     "next": [],
     "on_error": []
   },
-  "SP_Events_Ariadne_Exit": {
+  "ClaimEvents_AriadneExit": {
     "desc": "首选动态路由：调用 AriadneRouter 返回 sp://world/idle；未达经 max_hit=1 回退主页图标/ESC 兜底",
     "max_hit": 1,
     "recognition": {"type": "DirectHit"},
     "action": {
       "type": "Custom",
       "param": {
-        "custom_action": "SP_AriadneGoto",
+        "custom_action": "Scene_NavigateToTarget",
         "custom_action_param": {"target": "sp://world/idle", "fallback_on_failure": true}
       }
     },

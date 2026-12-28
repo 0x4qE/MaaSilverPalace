@@ -28,7 +28,13 @@ local.toml
 /logs/
 
 # Editor
-.agents/
+/.agents/*
+!/.agents/skills/
+/.agents/skills/*
+!/.agents/skills/maafw-pipeline/
+!/.agents/skills/maafw-interface/
+!/.agents/skills/maafw-custom/
+!/.agents/skills/maafw-debug/
 .winc/
 /.vscode/mse_config.json
 

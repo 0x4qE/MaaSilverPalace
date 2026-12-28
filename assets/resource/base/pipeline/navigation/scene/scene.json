@@ -1,5 +1,5 @@
 {
-  "SP_Scene_大世界主界面": {
+  "Scene_MainWorld": {
     "desc": "双层场景门面：确保位于大世界主界面 (/world/idle)，优先经 Ariadne 2D 最短路，未达时由私有子树逐级复位",
     "recognition": {
       "type": "DirectHit"
@@ -12,26 +12,26 @@
     "timeout": 30000,
     "rate_limit": 0,
     "next": [
-      "SP_MainWorld_Reached",
-      "[JumpBack]SP_Scene_RedlineGuard",
-      "[JumpBack]SP_Ariadne_EnsureWorld",
-      "[JumpBack]__ScenePrivate_等待加载",
-      "[JumpBack]__ScenePrivate_月卡每日领取",
-      "[JumpBack]__ScenePrivate_红藤首见说明确认",
-      "[JumpBack]__ScenePrivate_点击空白关弹窗",
-      "[JumpBack]SP_Coffee_ConfirmExit",
-      "[JumpBack]__ScenePrivate_ESC退回大世界",
-      "[JumpBack]__ScenePrivate_点主页图标回大世界",
-      "[JumpBack]__ScenePrivate_按ESC兜底"
+      "Scene_AnyEnterWorld",
+      "[JumpBack]Scene_RedlineGuard",
+      "[JumpBack]Scene_EnsureWorld",
+      "[JumpBack]__ScenePrivateWaitLoading",
+      "[JumpBack]__ScenePrivateClaimMonthlyCard",
+      "[JumpBack]__ScenePrivateConfirmScarletGambitIntro",
+      "[JumpBack]__ScenePrivateDismissPopup",
+      "[JumpBack]Coffeehouse_ConfirmExit",
+      "[JumpBack]__ScenePrivateExitMenuToWorld",
+      "[JumpBack]__ScenePrivateReturnHome",
+      "[JumpBack]__ScenePrivatePressEscFallback"
     ],
     "on_error": [
-      "FalseAction"
+      "Action_ReturnFalse"
     ],
     "focus": {
       "Node.PipelineNode.Succeeded": "已复位至大世界主界面"
     }
   },
-  "SP_Scene_ESC菜单第一页": {
+  "Scene_MenuPage1": {
     "desc": "双层场景门面：确保位于 ESC 主菜单第 1 页（可见「城中大事」）",
     "recognition": {
       "type": "DirectHit"
@@ -44,20 +44,20 @@
     "timeout": 20000,
     "rate_limit": 0,
     "next": [
-      "SP_EscMenu_Page1_Ready",
-      "[JumpBack]SP_Scene_RedlineGuard",
-      "[JumpBack]SP_Ariadne_OpenEscMenu",
-      "[JumpBack]__ScenePrivate_ESC第二页上一页",
-      "[JumpBack]__ScenePrivate_大世界按ESC",
-      "[JumpBack]__ScenePrivate_点击空白关弹窗",
-      "[JumpBack]__ScenePrivate_等待加载",
-      "[JumpBack]__ScenePrivate_按ESC兜底"
+      "Scene_Page1Ready",
+      "[JumpBack]Scene_RedlineGuard",
+      "[JumpBack]Scene_OpenEscMenu",
+      "[JumpBack]__ScenePrivatePreviousMenuPage",
+      "[JumpBack]__ScenePrivatePressEscInWorld",
+      "[JumpBack]__ScenePrivateDismissPopup",
+      "[JumpBack]__ScenePrivateWaitLoading",
+      "[JumpBack]__ScenePrivatePressEscFallback"
     ],
     "on_error": [
-      "FalseAction"
+      "Action_ReturnFalse"
     ]
   },
-  "SP_Scene_ESC菜单第二页": {
+  "Scene_MenuPage2": {
     "desc": "双层场景门面：确保位于 ESC 主菜单第 2 页（已由 02_esc_p2.png 实证「合成/悬赏缉录/侦探联盟/教程百科/成就/发报」）",
     "recognition": {
       "type": "DirectHit"
@@ -70,19 +70,19 @@
     "timeout": 20000,
     "rate_limit": 0,
     "next": [
-      "__ScenePrivate_ESC第二页就绪",
-      "[JumpBack]SP_Scene_RedlineGuard",
-      "[JumpBack]__ScenePrivate_ESC第一页下一页",
-      "[JumpBack]__ScenePrivate_大世界按ESC",
-      "[JumpBack]__ScenePrivate_点击空白关弹窗",
-      "[JumpBack]__ScenePrivate_等待加载",
-      "[JumpBack]__ScenePrivate_按ESC兜底"
+      "__ScenePrivateMenuPage2Ready",
+      "[JumpBack]Scene_RedlineGuard",
+      "[JumpBack]__ScenePrivateNextMenuPage",
+      "[JumpBack]__ScenePrivatePressEscInWorld",
+      "[JumpBack]__ScenePrivateDismissPopup",
+      "[JumpBack]__ScenePrivateWaitLoading",
+      "[JumpBack]__ScenePrivatePressEscFallback"
     ],
     "on_error": [
-      "FalseAction"
+      "Action_ReturnFalse"
     ]
   },
-  "SP_Scene_待办事项": {
+  "Scene_TodoMenu": {
     "desc": "双层场景门面：确保进入「待办事项」界面（统一经由不可改键的 ESC 主菜单进入，免疫 Fx 热键改键）",
     "recognition": {
       "type": "DirectHit"
@@ -95,19 +95,19 @@
     "timeout": 20000,
     "rate_limit": 0,
     "next": [
-      "__ScenePrivate_待办就绪",
-      "[JumpBack]SP_Scene_RedlineGuard",
-      "[JumpBack]__ScenePrivate_ESC进待办",
-      "[JumpBack]__ScenePrivate_ESC第二页上一页",
-      "[JumpBack]__ScenePrivate_大世界按ESC",
-      "[JumpBack]__ScenePrivate_点击空白关弹窗",
-      "[JumpBack]__ScenePrivate_等待加载"
+      "__ScenePrivateTodoReady",
+      "[JumpBack]Scene_RedlineGuard",
+      "[JumpBack]__ScenePrivateOpenTodo",
+      "[JumpBack]__ScenePrivatePreviousMenuPage",
+      "[JumpBack]__ScenePrivatePressEscInWorld",
+      "[JumpBack]__ScenePrivateDismissPopup",
+      "[JumpBack]__ScenePrivateWaitLoading"
     ],
     "on_error": [
-      "FalseAction"
+      "Action_ReturnFalse"
     ]
   },
-  "__ScenePrivate_ESC第二页就绪": {
+  "__ScenePrivateMenuPage2Ready": {
     "desc": "私有判定：确认当前处于 ESC 第 2 页（实证自 02_esc_p2.png）",
     "recognition": {
       "type": "OCR",
@@ -128,7 +128,7 @@
     "post_delay": 0,
     "rate_limit": 0
   },
-  "__ScenePrivate_ESC第一页下一页": {
+  "__ScenePrivateNextMenuPage": {
     "desc": "私有翻页：位于 ESC 第 1 页时点击右侧箭头 (1125,348) 前往第 2 页（实证自 01_esc_p1.png）",
     "recognition": {
       "type": "OCR",
@@ -157,7 +157,7 @@
     "post_delay": 350,
     "rate_limit": 0
   },
-  "__ScenePrivate_ESC第二页上一页": {
+  "__ScenePrivatePreviousMenuPage": {
     "desc": "私有翻页：位于 ESC 第 2 页时点击左侧箭头 (155,348) 返回第 1 页（实证自 02_esc_p2.png）",
     "recognition": {
       "type": "OCR",
@@ -186,7 +186,7 @@
     "post_delay": 350,
     "rate_limit": 0
   },
-  "__ScenePrivate_大世界按ESC": {
+  "__ScenePrivatePressEscInWorld": {
     "desc": "私有按键：处于大世界时按 ESC 打开主菜单（实证自 world/02_main_world.png）",
     "recognition": {
       "type": "OCR",
@@ -210,7 +210,7 @@
     "post_delay": 600,
     "rate_limit": 0
   },
-  "__ScenePrivate_ESC进待办": {
+  "__ScenePrivateOpenTodo": {
     "desc": "私有菜单点击：在 ESC 第 1 页点击「待办事项」（实证自 01_esc_p1.png）",
     "recognition": {
       "type": "OCR",
@@ -239,7 +239,7 @@
     "post_delay": 500,
     "rate_limit": 0
   },
-  "__ScenePrivate_待办就绪": {
+  "__ScenePrivateTodoReady": {
     "desc": "私有判定：确认已进入「待办事项」界面（实证自 world/08b_todo_roam.png、hilbert/01_todo.png）",
     "recognition": {
       "type": "OCR",
@@ -260,7 +260,7 @@
     "post_delay": 0,
     "rate_limit": 0
   },
-  "__ScenePrivate_ESC退回大世界": {
+  "__ScenePrivateExitMenuToWorld": {
     "desc": "私有复位：位于 ESC 菜单时按 ESC 直返大世界（实证自 01_esc_p1.png「脱离卡死」）",
     "recognition": {
       "type": "OCR",
@@ -284,7 +284,7 @@
     "post_delay": 600,
     "rate_limit": 0
   },
-  "__ScenePrivate_点主页图标回大世界": {
+  "__ScenePrivateReturnHome": {
     "desc": "私有复位：仅在已实证存在右上主页图标 (1180,42) 的界面点击直返大世界（发报与城区探索内页无主页图标，不在此列）",
     "max_hit": 2,
     "recognition": {
@@ -314,7 +314,7 @@
     "post_delay": 800,
     "rate_limit": 0
   },
-  "__ScenePrivate_按ESC兜底": {
+  "__ScenePrivatePressEscFallback": {
     "desc": "私有兜底复位：发送 ESC 逐层退出未知界面",
     "max_hit": 6,
     "recognition": {

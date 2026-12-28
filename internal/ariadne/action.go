@@ -17,7 +17,7 @@ type GotoParam struct {
 	FallbackOnFailure bool   `json:"fallback_on_failure"`
 }
 
-// GotoAction implements SP_AriadneGoto with a persistent Router preserving spatial spots across callbacks.
+// GotoAction implements Scene_NavigateToTarget with a persistent Router preserving spatial spots across callbacks.
 type GotoAction struct {
 	cfg        config.Snapshot
 	paths      platform.Paths

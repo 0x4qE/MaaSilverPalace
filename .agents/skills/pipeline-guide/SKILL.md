@@ -31,7 +31,7 @@ description: MaaSilverPalace Pipeline JSON 编写指南。基于 MaaFramework 6.
 
 ## 复用与校验
 
-- 优先复用 `navigation/world.json` 与 `navigation/scene/scene.json` 中的 `SP_EnsureMainWorld`、`SP_MainWorld_Reached`、`SP_Overlay_Dismiss`、`SP_EscMenu_FromMainWorld`、`SP_EscMenu_Page2_Back`、`SP_Scene_*` 及 `lifecycle/boot.json` 中的 `SP_StartGame_WaitLoading`。
+- 优先复用 `navigation/world.json` 与 `navigation/scene/scene.json` 中的 `Scene_EnsureMainWorld`、`Scene_AnyEnterWorld`、`Popup_Dismiss`、`Scene_FromMainWorld`、`Scene_Page2Back`、`Scene_*` 及 `lifecycle/boot.json` 中的 `Wait_LoadingExit`。
 - 资源子目录禁止以 `_` 开头；不得在 `next` 与 `on_error` 中出现重复路由。
 - 改动后优先在 **MSE / MaaDebugger** 逐节点调试，并运行：
   ```bash

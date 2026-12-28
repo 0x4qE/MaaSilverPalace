@@ -103,7 +103,7 @@ flowchart TB
 
 | 锚点路径          | 作用域级别   | 职责与适用场景                                                                                                                                                                     |
 | :---------------- | :----------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **`/world/idle`** | 全局顶层锚点 | 大世界主 HUD 就绪状态；所有跨模块编排、任务起止与最高级别兜底复位的统一归宿（对应 `SP_EnsureMainWorld`）。                                                                         |
+| **`/world/idle`** | 全局顶层锚点 | 大世界主 HUD 就绪状态；所有跨模块编排、任务起止与最高级别兜底复位的统一归宿（对应 `Scene_EnsureMainWorld`）。                                                                      |
 | **`/menu/root`**  | 菜单枢纽锚点 | ESC 主菜单界面；连续执行多个基于菜单的日常子树（`/menu/mail` -> `/menu/events` -> `/menu/todo` -> `/menu/pass`）时直接在此枢纽间切换，无需每次退回 `/world/idle` 再重开菜单。      |
 | **子树根锚点**    | 域内局部锚点 | 例如 `/minigames/scarlet-gambit/lobby` 或 `/world/camera_calibrated`；域内单步卡死或单局结束先尝试在子树根锚点局部恢复，连续恢复失败后再逐级回退到 `/menu/root` 或 `/world/idle`。 |
 
@@ -149,10 +149,10 @@ flowchart LR
 1. **严格单向向下依赖**：高层调用低层能力（`L5 -> L4 -> L3 -> L2 -> L1 -> L0`），低层禁止引用、感知或特化任何高层域模块。
 2. **兄弟域零耦合**：L3 各业务域（`dailies`、`combat`、`bounties`、`hilbert`、`gifting`、`tradeport`、`coffeehouse`、`scarletgambit`）之间不得互相导入代码或共用私有状态。跨模块流转统一通过公共场景入口（`/menu/root` 或 `/world/idle`）中转。
 3. **命名空间硬隔离**：MaaFramework 将多个 `pipeline/*.json` 合并加载进同一 `Resource`，所有节点名与自定义识别/动作名必须携带域前缀（归属由 `tools/validate_schema.py` `RG-02` 校验）：
-   - 生命周期与全局导航：`SP_Launch*`、`SP_StartGame*`、`SP_EnsureMainWorld`、`SP_Scene_*`、`SP_Ariadne*`
-   - 日常例程：`SP_ClaimMail` / `SP_Mail_*`、`SP_ClaimEstate` / `SP_Estate_*`、`SP_ClaimTodo` / `SP_Todo_*`、`SP_ClaimPass` / `SP_Pass_*`、`SP_ClaimEvents` / `SP_Events_*`
-   - 专项域：`SP_ClaimStamina` / `SP_Arena_*`、`SP_RunBounties` / `SP_Bounty_*`、`SP_RunHilbert` / `SP_Hilbert_*`、`SP_PublishNewspaper` / `SP_Newspaper_*`、`SP_GiftAccomplices` / `SP_Gifting_*`、`SP_ClaimMilestones` / `SP_Milestones_*`、`SP_TradePortBuy` / `SP_TradePort_*`
-   - 小游戏：`SG_*`、`SP_Coffee_*`
+   - 生命周期与全局导航：`GameLaunch_*`、`StartGame_*`、`Scene_*`、`Wait_*`、`Popup_*`
+   - 日常例程：`ClaimMail_*`、`ClaimEstate_*`、`ClaimTodo_*`、`ClaimPass_*`、`ClaimEvents_*`
+   - 专项域：`CombatStamina_*`、`RunBounties_*`、`RunHilbert_*`、`PublishNewspaper_*`、`GiftAccomplices_*`、`ClaimMilestones_*`、`TradePortBuy_*`
+   - 小游戏：`ScarletGambit_*`、`Coffeehouse_*`
 4. **零体力默认契约**：凡涉及精力（`Stamina`）、空闲行程（`Free Time`）或货币/礼物的动作，在 `assets/interface.json`（`default_check: false` / `"none"`）与执行层双层设防。
 5. **文档反渗透规则**：
    - `docs/playbook/` 只记录跨全平台通用的 MaaFramework 6.0、Win32/Unreal、OCR、Schema/CI、AgentServer 与通用性能/容错模式，**不掺杂单一玩法专属数值或规则**。

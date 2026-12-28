@@ -1,5 +1,5 @@
 {
-  "SP_Coffee_StageSelect_Entry": {
+  "Coffeehouse_StageSelectEntry": {
     "desc": "纯 Pipeline 大厅选模式与选关入口：先消除规则弹窗，再按 Coffee_Mode/Coffee_Stage 选关并点击「开始制作」",
     "recognition": {
       "type": "DirectHit"
@@ -11,13 +11,13 @@
     "post_delay": 0,
     "rate_limit": 0,
     "next": [
-      "[JumpBack]SP_Coffee_DismissRulesModal",
-      "SP_Coffee_Tab_Peak",
-      "SP_Coffee_Lobby_DailyReady",
-      "SP_Coffee_Tab_Daily"
+      "[JumpBack]Coffeehouse_DismissRulesModal",
+      "Coffeehouse_TabPeak",
+      "Coffeehouse_LobbyDailyReady",
+      "Coffeehouse_TabDaily"
     ]
   },
-  "SP_Coffee_Lobby_DailyReady": {
+  "Coffeehouse_LobbyDailyReady": {
     "desc": "确认处于「咖啡工坊 -> 日常营业」且右下角可见「开始制作」，随后按选中关卡点选并开局",
     "recognition": {
       "type": "And",
@@ -63,17 +63,17 @@
     "post_delay": 0,
     "rate_limit": 0,
     "next": [
-      "SP_Coffee_Stage_1",
-      "SP_Coffee_Stage_2",
-      "SP_Coffee_Stage_3",
-      "SP_Coffee_Stage_4",
-      "SP_Coffee_Stage_5",
-      "SP_Coffee_Stage_6",
-      "SP_Coffee_Stage_7",
-      "SP_Coffee_ClickStart"
+      "Coffeehouse_Stage1",
+      "Coffeehouse_Stage2",
+      "Coffeehouse_Stage3",
+      "Coffeehouse_Stage4",
+      "Coffeehouse_Stage5",
+      "Coffeehouse_Stage6",
+      "Coffeehouse_Stage7",
+      "Coffeehouse_ClickStart"
     ]
   },
-  "SP_Coffee_Lobby_PeakLocked": {
+  "Coffeehouse_LobbyPeakLocked": {
     "desc": "识别「峰值营业」未解锁态（右下角显示「需要通关经典模式」）",
     "recognition": {
       "type": "And",
@@ -120,7 +120,7 @@
     "rate_limit": 0,
     "next": []
   },
-  "SP_Coffee_Tab_Daily": {
+  "Coffeehouse_TabDaily": {
     "desc": "切换至顶栏「日常营业」页签",
     "recognition": {
       "type": "OCR",
@@ -140,9 +140,9 @@
     },
     "post_delay": 400,
     "rate_limit": 0,
-    "next": ["SP_Coffee_Lobby_DailyReady"]
+    "next": ["Coffeehouse_LobbyDailyReady"]
   },
-  "SP_Coffee_Tab_Peak": {
+  "Coffeehouse_TabPeak": {
     "desc": "切换至顶栏「峰值营业」页签（默认关闭，由 Coffee_Mode=peak 开启）",
     "enabled": false,
     "recognition": {
@@ -164,11 +164,11 @@
     "post_delay": 400,
     "rate_limit": 0,
     "next": [
-      "SP_Coffee_Lobby_PeakLocked",
-      "SP_Coffee_ClickStart"
+      "Coffeehouse_LobbyPeakLocked",
+      "Coffeehouse_ClickStart"
     ]
   },
-  "SP_Coffee_Stage_1": {
+  "Coffeehouse_Stage1": {
     "desc": "日常营业第 1 关「入门指南」选卡节点",
     "enabled": true,
     "recognition": {
@@ -195,9 +195,9 @@
       }
     },
     "post_delay": 500,
-    "next": ["SP_Coffee_ClickStart"]
+    "next": ["Coffeehouse_ClickStart"]
   },
-  "SP_Coffee_Stage_2": {
+  "Coffeehouse_Stage2": {
     "desc": "日常营业第 2 关「小杯、中杯、大杯？」选卡节点",
     "enabled": false,
     "recognition": {
@@ -224,9 +224,9 @@
       }
     },
     "post_delay": 500,
-    "next": ["SP_Coffee_ClickStart"]
+    "next": ["Coffeehouse_ClickStart"]
   },
-  "SP_Coffee_Stage_3": {
+  "Coffeehouse_Stage3": {
     "desc": "日常营业第 3 关「奶与咖的交织」选卡节点",
     "enabled": false,
     "recognition": {
@@ -253,9 +253,9 @@
       }
     },
     "post_delay": 500,
-    "next": ["SP_Coffee_ClickStart"]
+    "next": ["Coffeehouse_ClickStart"]
   },
-  "SP_Coffee_Stage_4": {
+  "Coffeehouse_Stage4": {
     "desc": "日常营业第 4 关「苦中亦有甜」选卡节点",
     "enabled": false,
     "recognition": {
@@ -282,9 +282,9 @@
       }
     },
     "post_delay": 500,
-    "next": ["SP_Coffee_ClickStart"]
+    "next": ["Coffeehouse_ClickStart"]
   },
-  "SP_Coffee_Stage_5": {
+  "Coffeehouse_Stage5": {
     "desc": "日常营业第 5 关「大胆的新尝试」选卡节点",
     "enabled": false,
     "recognition": {
@@ -311,9 +311,9 @@
       }
     },
     "post_delay": 500,
-    "next": ["SP_Coffee_ClickStart"]
+    "next": ["Coffeehouse_ClickStart"]
   },
-  "SP_Coffee_Stage_6": {
+  "Coffeehouse_Stage6": {
     "desc": "日常营业第 6 关「一点小小的挑战」选卡节点",
     "enabled": false,
     "recognition": {
@@ -340,9 +340,9 @@
       }
     },
     "post_delay": 500,
-    "next": ["SP_Coffee_ClickStart"]
+    "next": ["Coffeehouse_ClickStart"]
   },
-  "SP_Coffee_Stage_7": {
+  "Coffeehouse_Stage7": {
     "desc": "日常营业第 7 关「理论与实践」选卡节点",
     "enabled": false,
     "recognition": {
@@ -369,9 +369,9 @@
       }
     },
     "post_delay": 500,
-    "next": ["SP_Coffee_ClickStart"]
+    "next": ["Coffeehouse_ClickStart"]
   },
-  "SP_Coffee_ClickStart": {
+  "Coffeehouse_ClickStart": {
     "desc": "点击日常营业右下角「开始制作」(1111,621)",
     "recognition": {
       "type": "OCR",

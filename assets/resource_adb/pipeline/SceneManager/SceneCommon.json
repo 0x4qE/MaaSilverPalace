@@ -1,5 +1,5 @@
 {
-  "SP_Scene_RedlineGuard": {
+  "Scene_RedlineGuard": {
     "desc": "Touch/mobile override (ADB & PlayCover): tap top-right close/back region instead of Win32 VK_ESCAPE.",
     "action": {
       "type": "Click",
@@ -13,7 +13,7 @@
       }
     }
   },
-  "__ScenePrivate_大世界按ESC": {
+  "__ScenePrivatePressEscInWorld": {
     "desc": "Touch/mobile override (ADB & PlayCover): tap top-left pause/menu icon on main world HUD instead of Win32 VK_ESCAPE.",
     "action": {
       "type": "Click",
@@ -27,7 +27,7 @@
       }
     }
   },
-  "__ScenePrivate_ESC退回大世界": {
+  "__ScenePrivateExitMenuToWorld": {
     "desc": "Touch/mobile override (ADB & PlayCover): tap top-right close icon on main menu instead of Win32 VK_ESCAPE.",
     "action": {
       "type": "Click",
@@ -41,7 +41,7 @@
       }
     }
   },
-  "__ScenePrivate_按ESC兜底": {
+  "__ScenePrivatePressEscFallback": {
     "desc": "Touch/mobile override (ADB & PlayCover): tap top-right close/back button instead of Win32 VK_ESCAPE.",
     "action": {
       "type": "Click",

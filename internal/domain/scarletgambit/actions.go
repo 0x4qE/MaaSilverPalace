@@ -601,7 +601,7 @@ func (a *NavigationAction) handleLobby(sess *platform.Session, eng *vision.Engin
 			})
 			a.tracker.StopProgression()
 			_ = sess.OverridePipeline(map[string]any{
-				"SG_State_Lobby": map[string]any{"next": []string{"SG_Stop"}},
+				"ScarletGambit_StateLobby": map[string]any{"next": []string{"ScarletGambit_Stop"}},
 			})
 			return
 		}
@@ -609,7 +609,7 @@ func (a *NavigationAction) handleLobby(sess *platform.Session, eng *vision.Engin
 	if scfg.ProgressionMode == ProgressionSingle {
 		if completed >= scfg.Runs {
 			_ = sess.OverridePipeline(map[string]any{
-				"SG_State_Lobby": map[string]any{"next": []string{"SG_Stop"}},
+				"ScarletGambit_StateLobby": map[string]any{"next": []string{"ScarletGambit_Stop"}},
 			})
 			return
 		}
@@ -639,7 +639,7 @@ func (a *NavigationAction) handleLobby(sess *platform.Session, eng *vision.Engin
 	for range 7 {
 		if a.tracker.IsProgressionDone() {
 			_ = sess.OverridePipeline(map[string]any{
-				"SG_State_Lobby": map[string]any{"next": []string{"SG_Stop"}},
+				"ScarletGambit_StateLobby": map[string]any{"next": []string{"ScarletGambit_Stop"}},
 			})
 			return
 		}
@@ -653,7 +653,7 @@ func (a *NavigationAction) handleLobby(sess *platform.Session, eng *vision.Engin
 			if !found {
 				a.diag.Emit("scarletgambit", "character_not_found_skip", map[string]any{"character": targetChar})
 				if !a.tracker.FinishCurrentCharacter() {
-					_ = sess.OverridePipeline(map[string]any{"SG_State_Lobby": map[string]any{"next": []string{"SG_Stop"}}})
+					_ = sess.OverridePipeline(map[string]any{"ScarletGambit_StateLobby": map[string]any{"next": []string{"ScarletGambit_Stop"}}})
 					return
 				}
 				continue
@@ -670,7 +670,7 @@ func (a *NavigationAction) handleLobby(sess *platform.Session, eng *vision.Engin
 			if isLobbyChallengeLocked(eng, img) {
 				a.diag.Emit("scarletgambit", "character_locked_skip", map[string]any{"character": targetChar})
 				if !a.tracker.FinishCurrentCharacter() {
-					_ = sess.OverridePipeline(map[string]any{"SG_State_Lobby": map[string]any{"next": []string{"SG_Stop"}}})
+					_ = sess.OverridePipeline(map[string]any{"ScarletGambit_StateLobby": map[string]any{"next": []string{"ScarletGambit_Stop"}}})
 					return
 				}
 				continue
@@ -680,7 +680,7 @@ func (a *NavigationAction) handleLobby(sess *platform.Session, eng *vision.Engin
 				if scfg.SkipCleared && cleared >= total {
 					a.diag.Emit("scarletgambit", "character_all_cleared_skip", map[string]any{"character": targetChar, "cleared": cleared, "total": total})
 					if !a.tracker.FinishCurrentCharacter() {
-						_ = sess.OverridePipeline(map[string]any{"SG_State_Lobby": map[string]any{"next": []string{"SG_Stop"}}})
+						_ = sess.OverridePipeline(map[string]any{"ScarletGambit_StateLobby": map[string]any{"next": []string{"ScarletGambit_Stop"}}})
 						return
 					}
 					continue
@@ -692,13 +692,13 @@ func (a *NavigationAction) handleLobby(sess *platform.Session, eng *vision.Engin
 		_ = sess.SleepInterruptible(750 * time.Millisecond)
 		return
 	}
-	_ = sess.OverridePipeline(map[string]any{"SG_State_Lobby": map[string]any{"next": []string{"SG_Stop"}}})
+	_ = sess.OverridePipeline(map[string]any{"ScarletGambit_StateLobby": map[string]any{"next": []string{"ScarletGambit_Stop"}}})
 }
 
 func (a *NavigationAction) handleLevelSelect(sess *platform.Session, eng *vision.Engine, cat *Catalog, scfg SessionConfig, clickBtn func(string, bool)) {
 	a.tracker.ResetRun(cat)
 	if a.tracker.IsProgressionDone() {
-		_ = sess.OverridePipeline(map[string]any{"SG_State_LevelSelect": map[string]any{"next": []string{"SG_Stop"}}})
+		_ = sess.OverridePipeline(map[string]any{"ScarletGambit_StateLevelSelect": map[string]any{"next": []string{"ScarletGambit_Stop"}}})
 		return
 	}
 	// 当前角色难度已全部推完且还有下一位角色：点击右上返回箭头 (1230,42) 回到大厅切人。
@@ -783,7 +783,7 @@ func (a *NavigationAction) handleLevelSelect(sess *platform.Session, eng *vision
 				clickBtn("level_select_back", true)
 				_ = sess.SleepInterruptible(650 * time.Millisecond)
 			} else {
-				_ = sess.OverridePipeline(map[string]any{"SG_State_LevelSelect": map[string]any{"next": []string{"SG_Stop"}}})
+				_ = sess.OverridePipeline(map[string]any{"ScarletGambit_StateLevelSelect": map[string]any{"next": []string{"ScarletGambit_Stop"}}})
 			}
 			return
 		}
@@ -813,7 +813,7 @@ func (a *NavigationAction) handleLevelSelect(sess *platform.Session, eng *vision
 				_ = sess.SleepInterruptible(650 * time.Millisecond)
 				return
 			}
-			_ = sess.OverridePipeline(map[string]any{"SG_State_LevelSelect": map[string]any{"next": []string{"SG_Stop"}}})
+			_ = sess.OverridePipeline(map[string]any{"ScarletGambit_StateLevelSelect": map[string]any{"next": []string{"ScarletGambit_Stop"}}})
 			return
 		}
 	}

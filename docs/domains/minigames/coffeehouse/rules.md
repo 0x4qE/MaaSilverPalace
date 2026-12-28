@@ -5,22 +5,22 @@
 咖啡工坊挂载为独立子树 `/minigames/coffeehouse/*`，与 `scarlet_gambit/` 及 `dailies/` 彻底隔离，统一通过 Layer 1 锚点 `/world/idle` 与 `/menu/root/page1` 进出。
 
 - **子树根锚点**：`/minigames/coffeehouse/lobby`（左上标题 `咖啡工坊` `[45, 15, 140, 50]` + 顶栏页签 `日常营业|峰值营业` `[50, 55, 290, 50]`）
-- **Pipeline 文件**：[runner.json](../../../../assets/resource/base/pipeline/domains/minigames/coffeehouse/runner.json) 与 [stage_select.json](../../../../assets/resource/base/pipeline/domains/minigames/coffeehouse/stage_select.json)（节点前缀 `SP_Coffee_*`）
+- **Pipeline 文件**：[runner.json](../../../../assets/resource/base/pipeline/domains/minigames/coffeehouse/runner.json) 与 [stage_select.json](../../../../assets/resource/base/pipeline/domains/minigames/coffeehouse/stage_select.json)（节点前缀 `Coffeehouse_*`）
 
-### 1.1 标准进入链路（`SP_Goto_Coffeehouse`）
+### 1.1 标准进入链路（`Scene_GotoCoffeehouse`）
 
 1. `/world/idle` -> `ESC (vk=27)` -> `/menu/root/page1`
 2. Click `城中动向` `(300, 399)` -> `/menu/city_trends`
 3. Click `万能事务` `(639, 267)` -> `/menu/city_trends/universal_affairs`（4 竖版横幅）
 4. Click 左侧第 1 横幅 `咖啡工坊` `(121, 400)`（OCR `咖啡工坊` @ `[50, 480, 150, 75]`）-> `/menu/map_pin`（定位 `爵区莫戈街临河区`，见 `09c_affairs_coffeehouse_pin.png`）
 5. Click `快速移动` `(1077, 658)`（`And` 校验右上标题 `咖啡工坊` `[880, 15, 220, 55]` 与按钮 `快速移动` `[1010, 625, 140, 60]`）-> `/world/loading` -> 落地咖啡柜台前（见 `10_world_at_coffeehouse.png`，可见 NPC `白果·咖啡师` 与 3D 悬浮标识 `咖啡工坊` `[516, 276, 88, 28]`）
-6. **走近柜台 (`SP_Coffee_WalkToCounter`)**：`And` 校验大世界锚点 `功能轮盘` `[1120, 665, 155, 45]` 与 3D 悬浮标识 `咖啡工坊` `[400, 170, 260, 170]`（防止误匹配规则弹窗），通过 `LongPressKey W (vk=87, 900ms)` 走近至 `[F]` 交互范围
-7. **柜台交互 (`SP_Coffee_InteractPrompt`)**：优先于 `SP_Coffee_WalkToCounter` 检测；`And` 校验 `功能轮盘` 与 `[F] 咖啡工坊` `[660, 345, 140, 55]`（见 `11_coffeehouse_interact.png`，`F` `[622, 369]`，文本 `[700, 366, 64, 19]`），按 `F (vk=70)` 进入 `/minigames/coffeehouse/lobby`
+6. **走近柜台 (`Coffeehouse_WalkToCounter`)**：`And` 校验大世界锚点 `功能轮盘` `[1120, 665, 155, 45]` 与 3D 悬浮标识 `咖啡工坊` `[400, 170, 260, 170]`（防止误匹配规则弹窗），通过 `LongPressKey W (vk=87, 900ms)` 走近至 `[F]` 交互范围
+7. **柜台交互 (`Coffeehouse_InteractPrompt`)**：优先于 `Coffeehouse_WalkToCounter` 检测；`And` 校验 `功能轮盘` 与 `[F] 咖啡工坊` `[660, 345, 140, 55]`（见 `11_coffeehouse_interact.png`，`F` `[622, 369]`，文本 `[700, 366, 64, 19]`），按 `F (vk=70)` 进入 `/minigames/coffeehouse/lobby`
 
-### 1.2 标准退出链路（`SP_Exit_Coffeehouse`）
+### 1.2 标准退出链路（`Scene_ExitCoffeehouse`）
 
-- 在 `/minigames/coffeehouse/lobby`（无论位于 `日常营业` 或 `峰值营业` 页签）点击右上角 `X` `(1230, 40)`（`[1220, 30, 22, 22]`）-> 弹出 **`结束经营` 确认框**（`是否退出咖啡工坊？`，`live_match_07_exit_confirm.png`）-> 由 `SP_Coffee_ConfirmExit` 点击 **`退出`** `(752, 425)`（`[740, 415, 24, 20]`）-> 等待 `/world/loading` -> 回归 `/world/idle`（`SP_MainWorld_Reached`，兜底 `SP_EnsureMainWorld`）。
-- 作用域 `[JumpBack]` 中断：若首次或误触打开 `咖啡工坊规则说明`（`13a_coffeehouse_rules.png`），由 `SP_Coffee_DismissRulesModal` 点击弹窗右上 `X (903, 224)` 关闭。
+- 在 `/minigames/coffeehouse/lobby`（无论位于 `日常营业` 或 `峰值营业` 页签）点击右上角 `X` `(1230, 40)`（`[1220, 30, 22, 22]`）-> 弹出 **`结束经营` 确认框**（`是否退出咖啡工坊？`，`live_match_07_exit_confirm.png`）-> 由 `Coffeehouse_ConfirmExit` 点击 **`退出`** `(752, 425)`（`[740, 415, 24, 20]`）-> 等待 `/world/loading` -> 回归 `/world/idle`（`Scene_AnyEnterWorld`，兜底 `Scene_EnsureMainWorld`）。
+- 作用域 `[JumpBack]` 中断：若首次或误触打开 `咖啡工坊规则说明`（`13a_coffeehouse_rules.png`），由 `Coffeehouse_DismissRulesModal` 点击弹窗右上 `X (903, 224)` 关闭。
 
 ---
 
@@ -73,16 +73,16 @@ stateDiagram-v2
 
 ### 关键预期后置状态契约表
 
-| 起点状态                                          | 动作                                  | 预期后置状态 `expected_states[]`           | `[JumpBack]` 中断                                         | 回退锚点                       |
-| :------------------------------------------------ | :------------------------------------ | :----------------------------------------- | :-------------------------------------------------------- | :----------------------------- |
-| `/menu/city_trends/universal_affairs`             | Click `咖啡工坊 (121, 400)`           | `["/menu/map_pin"]`                        | `SP_Overlay_Dismiss`                                      | `/menu/root/page1`             |
-| `/menu/map_pin`                                   | Click `快速移动 (1077, 658)`          | `["counter_interact", "counter_approach"]` | `SP_StartGame_WaitLoading`                                | `/world/idle`                  |
-| `counter_approach`                                | `LongPressKey W (900ms)`              | `["counter_interact", "counter_approach"]` | —                                                         | `/world/idle`                  |
-| `counter_interact`                                | `ClickKey F (vk=70)`                  | `["/minigames/coffeehouse/lobby"]`         | `SP_Coffee_DismissRulesModal`, `SP_StartGame_WaitLoading` | `/world/idle`                  |
-| `lobby_daily`                                     | Click 关卡卡 + `开始制作 (1111, 621)` | `["match_step_beans"]`                     | `SP_Coffee_DismissRulesModal`                             | `/minigames/coffeehouse/lobby` |
-| `settlement_reward`（默认 `claim_rewards=False`） | Click `跳过并退出 (470, 660)`         | `["lobby_daily", "lobby_peak"]`            | `SP_Overlay_Dismiss`                                      | `/minigames/coffeehouse/lobby` |
-| `refill_guard`（`空闲行程补充`）                  | Click `取消 (525, 509)`               | 立即安全中止任务                           | —                                                         | `/minigames/coffeehouse/lobby` |
-| `/minigames/coffeehouse/lobby`                    | Click `X (1230, 40)`                  | `["/world/idle"]`                          | `SP_StartGame_WaitLoading`                                | `/world/idle`                  |
+| 起点状态                                          | 动作                                  | 预期后置状态 `expected_states[]`           | `[JumpBack]` 中断                                   | 回退锚点                       |
+| :------------------------------------------------ | :------------------------------------ | :----------------------------------------- | :-------------------------------------------------- | :----------------------------- |
+| `/menu/city_trends/universal_affairs`             | Click `咖啡工坊 (121, 400)`           | `["/menu/map_pin"]`                        | `Popup_Dismiss`                                     | `/menu/root/page1`             |
+| `/menu/map_pin`                                   | Click `快速移动 (1077, 658)`          | `["counter_interact", "counter_approach"]` | `Wait_LoadingExit`                                  | `/world/idle`                  |
+| `counter_approach`                                | `LongPressKey W (900ms)`              | `["counter_interact", "counter_approach"]` | —                                                   | `/world/idle`                  |
+| `counter_interact`                                | `ClickKey F (vk=70)`                  | `["/minigames/coffeehouse/lobby"]`         | `Coffeehouse_DismissRulesModal`, `Wait_LoadingExit` | `/world/idle`                  |
+| `lobby_daily`                                     | Click 关卡卡 + `开始制作 (1111, 621)` | `["match_step_beans"]`                     | `Coffeehouse_DismissRulesModal`                     | `/minigames/coffeehouse/lobby` |
+| `settlement_reward`（默认 `claim_rewards=False`） | Click `跳过并退出 (470, 660)`         | `["lobby_daily", "lobby_peak"]`            | `Popup_Dismiss`                                     | `/minigames/coffeehouse/lobby` |
+| `refill_guard`（`空闲行程补充`）                  | Click `取消 (525, 509)`               | 立即安全中止任务                           | —                                                   | `/minigames/coffeehouse/lobby` |
+| `/minigames/coffeehouse/lobby`                    | Click `X (1230, 40)`                  | `["/world/idle"]`                          | `Wait_LoadingExit`                                  | `/world/idle`                  |
 
 ---
 
@@ -193,9 +193,9 @@ stateDiagram-v2
 
 ### 5.3 实机闭环验收记录（Stage 1，零空闲行程消耗）
 
-- **`SP_Goto_Coffeehouse`**：从 `/world/idle` 一跳直达大厅（`ESC -> 城中动向 -> 万能事务 -> 咖啡工坊 -> 快速移动 -> WalkToCounter -> [F] -> SP_Coffee_LobbyReached`），耗时 `26.18s`，零重试。
-- **`SP_Coffee_MatchLoop`（`maasp minigame coffeehouse --stage 1 --runs 1`）**：全自动选关、完成全部 **8 杯**点单（含豆/杯型与牛奶/冰块加料，自模板置信度 `0.91–0.98`，实机 40 帧 `p50=3.77ms`），获 3 星满分 `营业完成`，在结算页触发零体力护栏点击 `跳过并退出 (413, 658)` 返回大厅（`149/300 -> 149/300`，消耗 `0` 空闲行程，耗时 `39.79s`）。
-- **`SP_Exit_Coffeehouse`（`go run ./cmd/maasp dev run-task --entry SP_Exit_Coffeehouse`）**：识别 `结束经营 -> 退出 (752, 425)` 确认退出并稳定回归 `/world/idle`。
+- **`Scene_GotoCoffeehouse`**：从 `/world/idle` 一跳直达大厅（`ESC -> 城中动向 -> 万能事务 -> 咖啡工坊 -> 快速移动 -> WalkToCounter -> [F] -> Coffeehouse_LobbyReached`），耗时 `26.18s`，零重试。
+- **`Coffeehouse_MatchLoop`（`maasp minigame coffeehouse --stage 1 --runs 1`）**：全自动选关、完成全部 **8 杯**点单（含豆/杯型与牛奶/冰块加料，自模板置信度 `0.91–0.98`，实机 40 帧 `p50=3.77ms`），获 3 星满分 `营业完成`，在结算页触发零体力护栏点击 `跳过并退出 (413, 658)` 返回大厅（`149/300 -> 149/300`，消耗 `0` 空闲行程，耗时 `39.79s`）。
+- **`Scene_ExitCoffeehouse`（`go run ./cmd/maasp dev run-task --entry Scene_ExitCoffeehouse`）**：识别 `结束经营 -> 退出 (752, 425)` 确认退出并稳定回归 `/world/idle`。
 
 ---
 

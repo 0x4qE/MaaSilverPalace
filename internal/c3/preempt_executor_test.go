@@ -156,8 +156,8 @@ func TestExitGuard_WeeklyBossStateSeparationAnd5sThrottle(t *testing.T) {
 		return ClassifyPauseExitText("永恒与瞬息 历练完成")
 	}
 	win := guard.Evaluate(t0.Add(7000*time.Millisecond), false, false, nil, winCheck)
-	if win.Kind != ExitVictory || win.Node != "SP_WeeklyBoss_CompleteBanner" {
-		t.Fatalf("expected SP_WeeklyBoss_CompleteBanner victory, got %+v", win)
+	if win.Kind != ExitVictory || win.Node != "Arena_BossCompleteBanner" {
+		t.Fatalf("expected Arena_BossCompleteBanner victory, got %+v", win)
 	}
 
 	// Real combat timeout while HUD/boss HP still active fails honestly.

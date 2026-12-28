@@ -3,7 +3,7 @@
     {
       "name": "ClaimMail",
       "label": "$task.ClaimMail.label",
-      "entry": "SP_ClaimMail",
+      "entry": "ClaimMail_Start",
       "default_check": true,
       "description": "$task.ClaimMail.description",
       "group": [
@@ -22,7 +22,7 @@
         "MacOS-Front"
       ],
       "pipeline_override": {
-        "SP_Mail_ClaimAll_Entry": {
+        "ClaimMail_ClaimAllEntry": {
           "enabled": false
         }
       },
@@ -41,7 +41,7 @@
           "name": "claim_all",
           "label": "$case.Mail_Actions.claim_all.label",
           "pipeline_override": {
-            "SP_Mail_ClaimAll_Entry": {
+            "ClaimMail_ClaimAllEntry": {
               "enabled": true
             }
           }

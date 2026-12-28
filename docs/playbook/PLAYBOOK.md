@@ -83,7 +83,7 @@
 
 ### 3.3 隐藏启动器假帧、副屏异构 DPI 与透明桌宠遮挡
 
-- **隐藏窗口定格帧**（源自 MaaEnd `#7994` / `4a6d2581`）：点击启动器「开始游戏」后启动器常最小化隐藏至托盘，此时 `PrintWindow` 仍返回点击前的最后一帧静态画面，纯视觉识别会误以为没点上而死循环超时。必须结合 `SP_WindowVisible`（`IsWindow` + `IsWindowVisible`）确认启动器已隐藏并切入等待游戏主窗口阶段。
+- **隐藏窗口定格帧**（源自 MaaEnd `#7994` / `4a6d2581`）：点击启动器「开始游戏」后启动器常最小化隐藏至托盘，此时 `PrintWindow` 仍返回点击前的最后一帧静态画面，纯视觉识别会误以为没点上而死循环超时。必须结合 `Window_Visible`（`IsWindow` + `IsWindowVisible`）确认启动器已隐藏并切入等待游戏主窗口阶段。
 - **副屏异构 DPI 与最小化 0×0 客户区**：唤醒启动器前若检测到 `IsIconic` 必须先 `ShowWindow(SW_RESTORE)`，并将其移动至主显示器工作区再截图点击，避免 Qt 启动器在副屏不同缩放倍率下出现 `PrintWindow` 坐标偏移；无活动显示器检测需枚举 `EnumDisplayDevicesW`（DP 显示器息屏时 `SM_CMONITORS` 不会归零）。
 - **透明桌宠与锁定桌面歌词遮挡**（源自 MaaEnd `#7869` / `fa2cd51c`）：单纯检测顶层窗口矩形重叠会把全屏鼠标穿透桌宠误判为遮挡。预检采用 64×36 采样点 `WindowFromPoint` 命中测试（自动跳过 `WS_EX_TRANSPARENT` 穿透区域）配合 Z 序非穿透窗口检查。
 - **高完整性提权启动 URL 污染**（源自 MaaEnd `#7891` / `cf45de2f`）：MXU 以管理员权限运行时，若直接调用 `Steam` / `Epic` URL 协议拉起外部平台启动器，高完整性令牌会传入其子进程导致 WebView2 组件报 `0x8007139F` 崩溃。外部协议 URL 一律复制 `explorer.exe` 中等完整性令牌降权拉起，或对本地路径使用 `ShellExecuteW`。
@@ -104,7 +104,7 @@
    - `1280×720` 基准空间下右上角 `280×65` 矩形为硬性安全红线，除经实机逐像素验证的右上 Home `(1179, 42)` 与小游戏退出 `X` `(1230, 40)` 显式声明 `allowRedline=true` 外，任何落入该区域的点击立即触发 `SAFETY_REDLINE_BLOCKED`（退出码 `4`）并终止任务。
    - 侦探通行证、商城与活动页签的识别 ROI 必须与「购买等级」「付费解锁」按钮保持物理间距，严禁无锚点盲点确认框中央。
 2. **Ariadne 跨场景路由 + 管线领域内状态机分工**：
-   - 跨场景进退（大世界 ↔ 邮件/产业/待办/通行证/活动/历练/悬赏/希尔伯特/咖啡工坊/红藤秘弈）一律以 `SP_AriadneGoto`（`max_hit: 1`, `fallback_on_failure: true`）为首选快速路由，同时在 `assets/resource/base/pipeline/` 中保留声明式节点链作为兜底。
+   - 跨场景进退（大世界 ↔ 邮件/产业/待办/通行证/活动/历练/悬赏/希尔伯特/咖啡工坊/红藤秘弈）一律以 `Scene_NavigateToTarget`（`max_hit: 1`, `fallback_on_failure: true`）为首选快速路由，同时在 `assets/resource/base/pipeline/` 中保留声明式节点链作为兜底。
    - `pre_wait_freezes` / `post_wait_freezes` 必须显式指定稳定 `target` ROI，禁止依赖上一跳易变的 `reco.box`；禁止在管线中使用无状态锚点的固定长 `sleep` 替代画面确认。
 3. **语系覆盖层配置（可选按需）**：
    - `assets/resource/{zh_cn,en_us}/pipeline/` 按需提供语系差异化覆盖，保持与 `base` 一致的 `roi`；节点前缀与 `assets/interface.json` 完整性由 `tools/validate_schema.py`（`RG-01..04`）校验。

@@ -9,7 +9,7 @@
           "name": "simplified_assist",
           "label": "$case.Stamina_CombatMode.simplified_assist.label",
           "pipeline_override": {
-            "SP_Arena_CombatNode": {
+            "CombatStamina_CombatNode": {
               "attach": {
                 "combat_mode": "simplified_assist",
                 "simplified_combat": true
@@ -24,7 +24,7 @@
             "Combat_SchemeMode"
           ],
           "pipeline_override": {
-            "SP_Arena_CombatNode": {
+            "CombatStamina_CombatNode": {
               "attach": {
                 "combat_mode": "classic_rotation",
                 "simplified_combat": false
@@ -44,7 +44,7 @@
           "name": "auto",
           "label": "$case.Combat_SchemeMode.auto.label",
           "pipeline_override": {
-            "SP_Arena_CombatNode": {
+            "CombatStamina_CombatNode": {
               "attach": {
                 "combat_scheme_mode": "auto"
               }
@@ -58,7 +58,7 @@
             "Combat_CustomSchemeFile"
           ],
           "pipeline_override": {
-            "SP_Arena_CombatNode": {
+            "CombatStamina_CombatNode": {
               "attach": {
                 "combat_scheme_mode": "custom_file"
               }
@@ -83,7 +83,7 @@
         }
       ],
       "pipeline_override": {
-        "SP_Arena_CombatNode": {
+        "CombatStamina_CombatNode": {
           "attach": {
             "combat_scheme_file": "{scheme_file}"
           }
@@ -99,17 +99,17 @@
           "name": "auto",
           "label": "$case.Stamina_MainDpsSlot.auto.label",
           "pipeline_override": {
-            "SP_Arena_CombatNode": {
+            "CombatStamina_CombatNode": {
               "attach": {
                 "main_dps_slot": 0
               }
             },
-            "SP_Bounty_Run": {
+            "RunBounties_Run": {
               "attach": {
                 "main_dps_slot": 0
               }
             },
-            "SP_Hilbert_Run": {
+            "RunHilbert_Run": {
               "attach": {
                 "main_dps_slot": 0
               }
@@ -120,17 +120,17 @@
           "name": "slot_1",
           "label": "$case.Stamina_MainDpsSlot.slot_1.label",
           "pipeline_override": {
-            "SP_Arena_CombatNode": {
+            "CombatStamina_CombatNode": {
               "attach": {
                 "main_dps_slot": 1
               }
             },
-            "SP_Bounty_Run": {
+            "RunBounties_Run": {
               "attach": {
                 "main_dps_slot": 1
               }
             },
-            "SP_Hilbert_Run": {
+            "RunHilbert_Run": {
               "attach": {
                 "main_dps_slot": 1
               }
@@ -141,17 +141,17 @@
           "name": "slot_2",
           "label": "$case.Stamina_MainDpsSlot.slot_2.label",
           "pipeline_override": {
-            "SP_Arena_CombatNode": {
+            "CombatStamina_CombatNode": {
               "attach": {
                 "main_dps_slot": 2
               }
             },
-            "SP_Bounty_Run": {
+            "RunBounties_Run": {
               "attach": {
                 "main_dps_slot": 2
               }
             },
-            "SP_Hilbert_Run": {
+            "RunHilbert_Run": {
               "attach": {
                 "main_dps_slot": 2
               }
@@ -162,17 +162,17 @@
           "name": "slot_3",
           "label": "$case.Stamina_MainDpsSlot.slot_3.label",
           "pipeline_override": {
-            "SP_Arena_CombatNode": {
+            "CombatStamina_CombatNode": {
               "attach": {
                 "main_dps_slot": 3
               }
             },
-            "SP_Bounty_Run": {
+            "RunBounties_Run": {
               "attach": {
                 "main_dps_slot": 3
               }
             },
-            "SP_Hilbert_Run": {
+            "RunHilbert_Run": {
               "attach": {
                 "main_dps_slot": 3
               }
@@ -183,17 +183,17 @@
           "name": "slot_4",
           "label": "$case.Stamina_MainDpsSlot.slot_4.label",
           "pipeline_override": {
-            "SP_Arena_CombatNode": {
+            "CombatStamina_CombatNode": {
               "attach": {
                 "main_dps_slot": 4
               }
             },
-            "SP_Bounty_Run": {
+            "RunBounties_Run": {
               "attach": {
                 "main_dps_slot": 4
               }
             },
-            "SP_Hilbert_Run": {
+            "RunHilbert_Run": {
               "attach": {
                 "main_dps_slot": 4
               }
@@ -212,19 +212,19 @@
           "name": "auto_restore",
           "label": "$case.Stamina_SettingsGuard.auto_restore.label",
           "pipeline_override": {
-            "SP_Arena_CombatNode": {
+            "CombatStamina_CombatNode": {
               "attach": {
                 "use_settings_guard": true,
                 "restore_settings_on_exit": true
               }
             },
-            "SP_Bounty_Run": {
+            "RunBounties_Run": {
               "attach": {
                 "use_settings_guard": true,
                 "restore_settings_on_exit": true
               }
             },
-            "SP_Hilbert_Run": {
+            "RunHilbert_Run": {
               "attach": {
                 "use_settings_guard": true,
                 "restore_settings_on_exit": true
@@ -236,19 +236,19 @@
           "name": "apply_only",
           "label": "$case.Stamina_SettingsGuard.apply_only.label",
           "pipeline_override": {
-            "SP_Arena_CombatNode": {
+            "CombatStamina_CombatNode": {
               "attach": {
                 "use_settings_guard": true,
                 "restore_settings_on_exit": false
               }
             },
-            "SP_Bounty_Run": {
+            "RunBounties_Run": {
               "attach": {
                 "use_settings_guard": true,
                 "restore_settings_on_exit": false
               }
             },
-            "SP_Hilbert_Run": {
+            "RunHilbert_Run": {
               "attach": {
                 "use_settings_guard": true,
                 "restore_settings_on_exit": false
@@ -260,19 +260,19 @@
           "name": "off",
           "label": "$case.Stamina_SettingsGuard.off.label",
           "pipeline_override": {
-            "SP_Arena_CombatNode": {
+            "CombatStamina_CombatNode": {
               "attach": {
                 "use_settings_guard": false,
                 "restore_settings_on_exit": false
               }
             },
-            "SP_Bounty_Run": {
+            "RunBounties_Run": {
               "attach": {
                 "use_settings_guard": false,
                 "restore_settings_on_exit": false
               }
             },
-            "SP_Hilbert_Run": {
+            "RunHilbert_Run": {
               "attach": {
                 "use_settings_guard": false,
                 "restore_settings_on_exit": false

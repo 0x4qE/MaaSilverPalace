@@ -3,7 +3,7 @@
     {
       "name": "StartGame",
       "label": "$task.StartGame.label",
-      "entry": "SP_StartGame",
+      "entry": "StartGame_Start",
       "default_check": true,
       "description": "$task.StartGame.description",
       "group": [
@@ -22,10 +22,10 @@
         "MacOS-Front"
       ],
       "pipeline_override": {
-        "SP_Launch_TryDirectClient": {
+        "GameLaunch_TryDirectClient": {
           "enabled": false
         },
-        "SP_Launch_TryLauncher": {
+        "GameLaunch_TryLauncher": {
           "enabled": false
         }
       },
@@ -45,10 +45,10 @@
           "name": "attach_existing",
           "label": "$case.StartGame_LaunchMode.attach_existing.label",
           "pipeline_override": {
-            "SP_Launch_TryDirectClient": {
+            "GameLaunch_TryDirectClient": {
               "enabled": false
             },
-            "SP_Launch_TryLauncher": {
+            "GameLaunch_TryLauncher": {
               "enabled": false
             }
           }
@@ -57,10 +57,10 @@
           "name": "launch_client",
           "label": "$case.StartGame_LaunchMode.launch_client.label",
           "pipeline_override": {
-            "SP_Launch_TryDirectClient": {
+            "GameLaunch_TryDirectClient": {
               "enabled": true
             },
-            "SP_Launch_TryLauncher": {
+            "GameLaunch_TryLauncher": {
               "enabled": false
             }
           }
@@ -69,10 +69,10 @@
           "name": "launch_launcher",
           "label": "$case.StartGame_LaunchMode.launch_launcher.label",
           "pipeline_override": {
-            "SP_Launch_TryDirectClient": {
+            "GameLaunch_TryDirectClient": {
               "enabled": false
             },
-            "SP_Launch_TryLauncher": {
+            "GameLaunch_TryLauncher": {
               "enabled": true
             }
           }

@@ -146,20 +146,20 @@ func TestHostCustomComponentsPreflightSinkAndPretask(t *testing.T) {
 
 	recos, acts := rt.RegisteredComponentNames()
 	for _, wantReco := range []string{
-		"SP_WindowVisible", "SGStateClassifier", "SGBoardReader", "SGShopReader",
-		"SP_Gifting_InspectSlot", "SP_Gifting_MatchChar", "SP_TradePort_CheckBudget", "SP_Stamina_CheckBudget",
-		"SP_Hilbert_CheckQuota",
+		"Window_Visible", "SGStateClassifier", "SGBoardReader", "SGShopReader",
+		"GiftAccomplices_InspectSlot", "GiftAccomplices_MatchCharacter", "TradePortBuy_CheckBudget", "CombatStamina_CheckBudget",
+		"RunHilbert_CheckQuota",
 	} {
 		if !slices.Contains(recos, wantReco) {
 			t.Fatalf("missing registered CustomRecognition %q in %v", wantReco, recos)
 		}
 	}
 	for _, wantAct := range []string{
-		"SP_AriadneGoto", "SP_Arena_CombatKernel", "SP_Arena_RewardHoming",
-		"SP_Bounty_WalkToBoard", "SP_Bounty_WorldHomingAndEngage", "SP_Bounty_ClueObserve",
-		"SP_Hilbert_Init", "SP_Hilbert_RoomNav", "SP_Hilbert_SelectCard", "SP_Hilbert_CombatKernel",
-		"SP_Coffee_MatchLoop", "SGNavigationAction", "SGCardAction", "SGShopAction",
-		"SP_CloseGamePC", "SP_SubTask", "SP_FailureCollector", "SP_PipelineOverride",
+		"Scene_NavigateToTarget", "Arena_CombatKernel", "Arena_RewardHoming",
+		"RunBounties_WalkToBoard", "RunBounties_NavigateAndFight", "RunBounties_ObserveClues",
+		"RunHilbert_Init", "RunHilbert_NavigateRoom", "RunHilbert_SelectCard", "RunHilbert_CombatKernel",
+		"Coffeehouse_MatchLoop", "SGNavigationAction", "SGCardAction", "SGShopAction",
+		"CloseGame_CloseDesktop", "Task_RunSubtask", "Task_CollectFailures", "Pipeline_ApplyOverride",
 	} {
 		if !slices.Contains(acts, wantAct) {
 			t.Fatalf("missing registered CustomAction %q in %v", wantAct, acts)
@@ -199,18 +199,18 @@ func TestHostCustomComponentsPreflightSinkAndPretask(t *testing.T) {
 	_ = tasker.BindResource(res)
 	_ = tasker.BindController(ctrl)
 
-	// Test SP_PipelineOverride blocks unauthorized next-list topology tampering, allows benign attribute override,
-	// and SP_SubTask + SP_FailureCollector execute sub-nodes inside the live C++ tasker.
+	// Test Pipeline_ApplyOverride blocks unauthorized next-list topology tampering, allows benign attribute override,
+	// and Task_RunSubtask + Task_CollectFailures execute sub-nodes inside the live C++ tasker.
 	testPipe := map[string]map[string]any{
 		"Test_Host_SafeOverride": {
 			"recognition": map[string]any{"type": "DirectHit"},
 			"action": map[string]any{
 				"type": "Custom",
 				"param": map[string]any{
-					"custom_action": "SP_PipelineOverride",
+					"custom_action": "Pipeline_ApplyOverride",
 					"custom_action_param": map[string]any{
 						"override": map[string]any{
-							"SP_NoOp": map[string]any{"post_delay": 0},
+							"NoOp": map[string]any{"post_delay": 0},
 						},
 					},
 				},
@@ -222,8 +222,8 @@ func TestHostCustomComponentsPreflightSinkAndPretask(t *testing.T) {
 			"action": map[string]any{
 				"type": "Custom",
 				"param": map[string]any{
-					"custom_action":       "SP_SubTask",
-					"custom_action_param": map[string]any{"entry": "SP_NoOp"},
+					"custom_action":       "Task_RunSubtask",
+					"custom_action_param": map[string]any{"entry": "NoOp"},
 				},
 			},
 			"next": []string{"Test_Host_FailCollectorReset"},
@@ -233,7 +233,7 @@ func TestHostCustomComponentsPreflightSinkAndPretask(t *testing.T) {
 			"action": map[string]any{
 				"type": "Custom",
 				"param": map[string]any{
-					"custom_action":       "SP_FailureCollector",
+					"custom_action":       "Task_CollectFailures",
 					"custom_action_param": map[string]any{"mode": "reset"},
 				},
 			},
@@ -244,10 +244,10 @@ func TestHostCustomComponentsPreflightSinkAndPretask(t *testing.T) {
 			"action": map[string]any{
 				"type": "Custom",
 				"param": map[string]any{
-					"custom_action": "SP_PipelineOverride",
+					"custom_action": "Pipeline_ApplyOverride",
 					"custom_action_param": map[string]any{
 						"override": map[string]any{
-							"SP_NoOp": map[string]any{"next": []string{"SP_CloseGame"}},
+							"NoOp": map[string]any{"next": []string{"CloseGame_Start"}},
 						},
 					},
 				},
@@ -258,16 +258,16 @@ func TestHostCustomComponentsPreflightSinkAndPretask(t *testing.T) {
 
 	okJob, err := tasker.PostTask("Test_Host_SafeOverride", testPipe)
 	if err != nil || !okJob.Wait().Success() {
-		t.Fatalf("Test_Host_SafeOverride -> SP_SubTask -> SP_FailureCollector failed: %v", err)
+		t.Fatalf("Test_Host_SafeOverride -> Task_RunSubtask -> Task_CollectFailures failed: %v", err)
 	}
 
 	tamperJob, err := tasker.PostTask("Test_Host_TamperNextBlocked", testPipe)
 	if err != nil || !tamperJob.Wait().Success() {
 		t.Fatalf("Test_Host_TamperNextBlocked failed: %v", err)
 	}
-	noopJSON, err := res.GetNodeJSON("SP_NoOp")
-	if err != nil || strings.Contains(noopJSON, "SP_CloseGame") {
-		t.Fatalf("expected SP_PipelineOverride to strip unauthorized next-list tampering, got %s (err=%v)", noopJSON, err)
+	noopJSON, err := res.GetNodeJSON("NoOp")
+	if err != nil || strings.Contains(noopJSON, "CloseGame_Start") {
+		t.Fatalf("expected Pipeline_ApplyOverride to strip unauthorized next-list tampering, got %s (err=%v)", noopJSON, err)
 	}
 
 	// Verify unknown pretask fails closed with structured error while diag.jsonl captured preflight events.
@@ -397,31 +397,31 @@ func TestInterfaceR5RoutineOptionsAndRedlineSafety(t *testing.T) {
 		t.Fatalf("加载 base 资源包失败: %v", err)
 	}
 	for _, node := range []string{
-		"SP_Scene_RedlineGuard",
-		"SP_Stamina_SkipInsufficient",
-		"SP_Arena_Loop",
-		"SP_Arena_PostCombatLoop",
-		"SP_Arena_CombatNode",
-		"SP_Arena_RewardHomingNode",
-		"SP_Arena_ClaimModal",
-		"SP_Arena_Claim_1x",
-		"SP_Arena_Claim_2x",
-		"SP_Arena_VictoryScreen",
-		"SP_Arena_Victory_InsufficientExit",
-		"SP_Arena_Victory_ReserveExit",
-		"SP_Arena_Retry",
-		"SP_Arena_Exit",
-		"SP_Stamina_RefillGuard",
-		"SP_Stamina_RefillUseItem",
-		"SP_Stamina_RefillCrystalOrPaidAbort",
-		"SP_Stamina_RefillItemConfirm",
-		"SP_Coffee_RefillGuard",
-		"SP_Coffee_RefillUseItem",
-		"SP_Coffee_RefillCrystalOrPaidAbort",
-		"SP_Coffee_RefillConfirm",
-		"SG_State_RefillUseItem",
-		"SG_State_RefillCrystalOrPaidAbort",
-		"SG_State_RefillConfirm",
+		"Scene_RedlineGuard",
+		"CombatStamina_SkipInsufficient",
+		"CombatStamina_Loop",
+		"CombatStamina_PostCombatLoop",
+		"CombatStamina_CombatNode",
+		"CombatStamina_RewardHomingNode",
+		"CombatStamina_ClaimModal",
+		"CombatStamina_Claim1x",
+		"CombatStamina_Claim2x",
+		"CombatStamina_VictoryScreen",
+		"CombatStamina_VictoryInsufficientExit",
+		"CombatStamina_VictoryReserveExit",
+		"CombatStamina_Retry",
+		"CombatStamina_Exit",
+		"CombatStamina_RefillGuard",
+		"CombatStamina_RefillUseItem",
+		"CombatStamina_RefillCrystalOrPaidAbort",
+		"CombatStamina_RefillItemConfirm",
+		"Coffeehouse_RefillGuard",
+		"Coffeehouse_RefillUseItem",
+		"Coffeehouse_RefillCrystalOrPaidAbort",
+		"Coffeehouse_RefillConfirm",
+		"ScarletGambit_StateRefillUseItem",
+		"ScarletGambit_StateRefillCrystalOrPaidAbort",
+		"ScarletGambit_StateRefillConfirm",
 	} {
 		rawNode, gErr := res.GetNodeJSON(node)
 		if gErr != nil || rawNode == "" {

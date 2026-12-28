@@ -82,21 +82,21 @@ func TestGiftingRosterResolutionAndTargetCommittedPipelineNoFallback(t *testing.
 		t.Fatalf("parse gifting_flow.json: %v", err)
 	}
 	// Enforce R4.3 targetCommitted invariant: once target is clicked/entered, no downstream node
-	// may route back to SP_Gifting_SelectTargetLoop or SP_Gifting_RosterNextE.
+	// may route back to GiftAccomplices_SelectTargetLoop or GiftAccomplices_RosterNextE.
 	for _, committedNode := range []string{
-		"SP_Gifting_TargetCommittedWait",
-		"SP_Gifting_CommitTimeoutAbort",
-		"SP_Gifting_GiftDrawerReady",
-		"SP_Gifting_DrawerLoop",
-		"SP_Gifting_NoSelectableGift",
-		"SP_Gifting_QuotaExhausted",
+		"GiftAccomplices_TargetCommittedWait",
+		"GiftAccomplices_CommitTimeoutAbort",
+		"GiftAccomplices_GiftDrawerReady",
+		"GiftAccomplices_DrawerLoop",
+		"GiftAccomplices_NoSelectableGift",
+		"GiftAccomplices_QuotaExhausted",
 	} {
 		node, ok := pipe[committedNode]
 		if !ok {
 			t.Fatalf("missing required targetCommitted node %q in gifting_flow.json", committedNode)
 		}
 		nodeBytes, _ := json.Marshal(node)
-		if strings.Contains(string(nodeBytes), "SP_Gifting_RosterNextE") || strings.Contains(string(nodeBytes), "SP_Gifting_SelectTargetLoop") {
+		if strings.Contains(string(nodeBytes), "GiftAccomplices_RosterNextE") || strings.Contains(string(nodeBytes), "GiftAccomplices_SelectTargetLoop") {
 			t.Fatalf("R4.3 violation: committed node %q must never route back to roster/E advance: %s", committedNode, string(nodeBytes))
 		}
 	}

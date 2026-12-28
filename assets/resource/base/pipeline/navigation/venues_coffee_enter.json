@@ -1,6 +1,6 @@
 {
-  "SP_Goto_Coffeehouse": {
-    "desc": "HSM 子树挂载边：近处可交互优先（已在大厅 / 规则弹窗 / 柜台前 [F] / 近距走近），远端再走 SP_AriadneGoto 导航至 sp://minigame/coffeehouse 与城中动向兜底链",
+  "Scene_GotoCoffeehouse": {
+    "desc": "HSM 子树挂载边：近处可交互优先（已在大厅 / 规则弹窗 / 柜台前 [F] / 近距走近），远端再走 Scene_NavigateToTarget 导航至 sp://minigame/coffeehouse 与城中动向兜底链",
     "recognition": {
       "type": "DirectHit"
     },
@@ -9,26 +9,26 @@
     },
     "timeout": 45000,
     "next": [
-      "SP_Coffee_LobbyReached",
-      "[JumpBack]SP_Coffee_DismissRulesModal",
-      "SP_Coffee_InteractPrompt",
-      "SP_Coffee_WalkToCounter",
-      "[JumpBack]SP_Ariadne_GotoCoffee",
-      "SP_Coffee_MapPin_FastTravel",
-      "SP_Coffee_Affairs_ClickCoffeehouse",
-      "SP_Coffee_Trends_ClickAffairs",
-      "SP_Coffee_Menu_ClickCityTrends",
-      "[JumpBack]SP_StartGame_WaitLoading",
-      "[JumpBack]SP_EscMenu_Page2_Back",
-      "[JumpBack]SP_EscMenu_FromMainWorld",
-      "[JumpBack]SP_Overlay_Dismiss",
-      "[JumpBack]SP_EscMenu_PressEscFallback"
+      "Coffeehouse_LobbyReached",
+      "[JumpBack]Coffeehouse_DismissRulesModal",
+      "Coffeehouse_InteractPrompt",
+      "Coffeehouse_WalkToCounter",
+      "[JumpBack]Scene_GotoCoffee",
+      "Coffeehouse_MapPinFastTravel",
+      "Coffeehouse_AffairsClickCoffeehouse",
+      "Coffeehouse_TrendsClickAffairs",
+      "Coffeehouse_MenuClickCityTrends",
+      "[JumpBack]Wait_LoadingExit",
+      "[JumpBack]Scene_Page2Back",
+      "[JumpBack]Scene_FromMainWorld",
+      "[JumpBack]Popup_Dismiss",
+      "[JumpBack]Scene_PressEscFallback"
     ],
     "focus": {
       "Node.Action.Starting": "开始导航至「咖啡工坊」大厅"
     }
   },
-  "SP_Coffee_LobbyReached": {
+  "Coffeehouse_LobbyReached": {
     "desc": "已抵达 /minigames/coffeehouse/lobby（左上标题「咖啡工坊」+ 顶栏「日常营业 / 峰值营业」）",
     "recognition": {
       "type": "And",
@@ -75,7 +75,7 @@
       "Node.PipelineNode.Succeeded": "已进入「咖啡工坊」大厅"
     }
   },
-  "SP_Coffee_DismissRulesModal": {
+  "Coffeehouse_DismissRulesModal": {
     "desc": "作用域 [JumpBack] 中断：关闭「咖啡工坊规则说明」弹窗（右上 X 实测中心 903,224）",
     "recognition": {
       "type": "OCR",
@@ -105,7 +105,7 @@
       "Node.Action.Succeeded": "已关闭「咖啡工坊规则说明」弹窗"
     }
   },
-  "SP_Coffee_InteractPrompt": {
+  "Coffeehouse_InteractPrompt": {
     "desc": "位于咖啡柜台前识别交互提示 [F] 咖啡工坊（And 校验大世界锚点防止 2D 菜单误触发），按 F (vk=70) 进入大厅",
     "max_hit": 3,
     "recognition": {
@@ -154,19 +154,19 @@
     "post_delay": 3500,
     "timeout": 15000,
     "next": [
-      "SP_Coffee_LobbyReached",
-      "[JumpBack]SP_Coffee_DismissRulesModal",
-      "[JumpBack]SP_StartGame_WaitLoading",
-      "SP_Coffee_InteractPrompt"
+      "Coffeehouse_LobbyReached",
+      "[JumpBack]Coffeehouse_DismissRulesModal",
+      "[JumpBack]Wait_LoadingExit",
+      "Coffeehouse_InteractPrompt"
     ],
     "on_error": [
-      "SP_Goto_Coffeehouse"
+      "Scene_GotoCoffeehouse"
     ],
     "focus": {
       "Node.Action.Succeeded": "已在柜台按 [F] 进入「咖啡工坊」"
     }
   },
-  "SP_Coffee_WalkToCounter": {
+  "Coffeehouse_WalkToCounter": {
     "desc": "快速移动落地于咖啡柜台前方 1-2 步时识别大世界 HUD + 3D 悬浮标识「咖啡工坊」，通过短步直走 W (550ms) 走近 [F] 交互范围",
     "max_hit": 5,
     "recognition": {
@@ -216,17 +216,17 @@
     "post_delay": 350,
     "timeout": 8000,
     "next": [
-      "SP_Coffee_InteractPrompt",
-      "SP_Coffee_WalkToCounter"
+      "Coffeehouse_InteractPrompt",
+      "Coffeehouse_WalkToCounter"
     ],
     "on_error": [
-      "SP_Goto_Coffeehouse"
+      "Scene_GotoCoffeehouse"
     ],
     "focus": {
       "Node.Action.Succeeded": "已向前走近「咖啡工坊」柜台，等待 [F] 交互提示"
     }
   },
-  "SP_Coffee_Menu_ClickCityTrends": {
+  "Coffeehouse_MenuClickCityTrends": {
     "desc": "在 /menu/root/page1 点击「城中动向」",
     "recognition": {
       "type": "OCR",
@@ -253,10 +253,10 @@
     },
     "post_delay": 2200,
     "next": [
-      "SP_Coffee_Trends_ClickAffairs"
+      "Coffeehouse_TrendsClickAffairs"
     ]
   },
-  "SP_Coffee_Trends_ClickAffairs": {
+  "Coffeehouse_TrendsClickAffairs": {
     "desc": "在 /menu/city_trends 点击「万能事务」",
     "recognition": {
       "type": "OCR",
@@ -283,10 +283,10 @@
     },
     "post_delay": 1600,
     "next": [
-      "SP_Coffee_Affairs_ClickCoffeehouse"
+      "Coffeehouse_AffairsClickCoffeehouse"
     ]
   },
-  "SP_Coffee_Affairs_ClickCoffeehouse": {
+  "Coffeehouse_AffairsClickCoffeehouse": {
     "desc": "在 /menu/city_trends/universal_affairs 点击第 1 竖版横幅「咖啡工坊」(121,400)",
     "recognition": {
       "type": "OCR",
@@ -313,10 +313,10 @@
     },
     "post_delay": 1400,
     "next": [
-      "SP_Coffee_MapPin_FastTravel"
+      "Coffeehouse_MapPinFastTravel"
     ]
   },
-  "SP_Coffee_MapPin_FastTravel": {
+  "Coffeehouse_MapPinFastTravel": {
     "desc": "在 /menu/map_pin 确认定位「咖啡工坊」(爵区莫戈街临河区) 并点击「快速移动」(1077,658)",
     "recognition": {
       "type": "And",
@@ -369,18 +369,18 @@
     "post_delay": 4000,
     "timeout": 20000,
     "next": [
-      "SP_Coffee_InteractPrompt",
-      "SP_Coffee_WalkToCounter",
-      "[JumpBack]SP_StartGame_WaitLoading"
+      "Coffeehouse_InteractPrompt",
+      "Coffeehouse_WalkToCounter",
+      "[JumpBack]Wait_LoadingExit"
     ],
     "on_error": [
-      "SP_Goto_Coffeehouse"
+      "Scene_GotoCoffeehouse"
     ],
     "focus": {
       "Node.Action.Succeeded": "已点击「快速移动」前往咖啡工坊柜台"
     }
   },
-  "SP_Ariadne_GotoCoffee": {
+  "Scene_GotoCoffee": {
     "desc": "首选动态路由：调用 AriadneRouter 2D 优先最短路导航至 sp://minigame/coffeehouse；未达则经 max_hit=1 自动回退声明式兜底链",
     "max_hit": 1,
     "recognition": {
@@ -389,7 +389,7 @@
     "action": {
       "type": "Custom",
       "param": {
-        "custom_action": "SP_AriadneGoto",
+        "custom_action": "Scene_NavigateToTarget",
         "custom_action_param": {
           "target": "sp://minigame/coffeehouse",
           "fallback_on_failure": true

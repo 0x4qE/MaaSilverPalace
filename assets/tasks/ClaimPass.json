@@ -3,7 +3,7 @@
     {
       "name": "ClaimPass",
       "label": "$task.ClaimPass.label",
-      "entry": "SP_ClaimPass",
+      "entry": "ClaimPass_Start",
       "default_check": true,
       "description": "$task.ClaimPass.description",
       "group": [
@@ -22,19 +22,19 @@
         "MacOS-Front"
       ],
       "pipeline_override": {
-        "SP_Pass_Chronicles_Entry": {
+        "ClaimPass_ChroniclesEntry": {
           "enabled": false
         },
-        "SP_Pass_Daily_Entry": {
+        "ClaimPass_DailyEntry": {
           "enabled": false
         },
-        "SP_Pass_Rewards_Entry": {
+        "ClaimPass_RewardsEntry": {
           "enabled": false
         },
-        "SP_Pass_Season_Entry": {
+        "ClaimPass_SeasonEntry": {
           "enabled": false
         },
-        "SP_Pass_Weekly_Entry": {
+        "ClaimPass_WeeklyEntry": {
           "enabled": false
         }
       },
@@ -53,10 +53,10 @@
           "name": "daily_chronicles",
           "label": "$case.Pass_Scopes.daily_chronicles.label",
           "pipeline_override": {
-            "SP_Pass_Chronicles_Entry": {
+            "ClaimPass_ChroniclesEntry": {
               "enabled": true
             },
-            "SP_Pass_Daily_Entry": {
+            "ClaimPass_DailyEntry": {
               "enabled": true
             }
           }
@@ -65,10 +65,10 @@
           "name": "weekly_chronicles",
           "label": "$case.Pass_Scopes.weekly_chronicles.label",
           "pipeline_override": {
-            "SP_Pass_Chronicles_Entry": {
+            "ClaimPass_ChroniclesEntry": {
               "enabled": true
             },
-            "SP_Pass_Weekly_Entry": {
+            "ClaimPass_WeeklyEntry": {
               "enabled": true
             }
           }
@@ -77,10 +77,10 @@
           "name": "season_chronicles",
           "label": "$case.Pass_Scopes.season_chronicles.label",
           "pipeline_override": {
-            "SP_Pass_Chronicles_Entry": {
+            "ClaimPass_ChroniclesEntry": {
               "enabled": true
             },
-            "SP_Pass_Season_Entry": {
+            "ClaimPass_SeasonEntry": {
               "enabled": true
             }
           }
@@ -89,7 +89,7 @@
           "name": "level_rewards",
           "label": "$case.Pass_Scopes.level_rewards.label",
           "pipeline_override": {
-            "SP_Pass_Rewards_Entry": {
+            "ClaimPass_RewardsEntry": {
               "enabled": true
             }
           }

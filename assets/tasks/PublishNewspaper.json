@@ -3,7 +3,7 @@
     {
       "name": "PublishNewspaper",
       "label": "$task.PublishNewspaper.label",
-      "entry": "SP_PublishNewspaper",
+      "entry": "PublishNewspaper_Start",
       "default_check": true,
       "description": "$task.PublishNewspaper.description",
       "group": [
@@ -36,7 +36,7 @@
           "name": "auto_synergy",
           "label": "$case.Newspaper_Strategy.auto_synergy.label",
           "pipeline_override": {
-            "SP_Newspaper_Run": {
+            "PublishNewspaper_Run": {
               "attach": {
                 "strategy": "auto_synergy"
               }
@@ -47,7 +47,7 @@
           "name": "quick_fill",
           "label": "$case.Newspaper_Strategy.quick_fill.label",
           "pipeline_override": {
-            "SP_Newspaper_Run": {
+            "PublishNewspaper_Run": {
               "attach": {
                 "strategy": "quick_fill"
               }

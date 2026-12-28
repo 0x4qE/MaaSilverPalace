@@ -12,7 +12,7 @@ func TestLookupTaskAliasesAndDefaultProfile(t *testing.T) {
 	if !prof.ReturnWorld || len(prof.Tasks) == 0 {
 		t.Fatalf("DefaultProfile invalid: %+v", prof)
 	}
-	for _, alias := range []string{"mail", "SP_ClaimMail", "estate", "todo", "pass", "events", "stamina"} {
+	for _, alias := range []string{"mail", "ClaimMail_Start", "estate", "todo", "pass", "events", "stamina"} {
 		if _, ok := LookupTask(alias); !ok {
 			t.Fatalf("expected LookupTask(%q) to succeed", alias)
 		}
@@ -27,8 +27,8 @@ func TestLookupTaskAliasesAndDefaultProfile(t *testing.T) {
 		t.Fatalf("CompilePlan(DefaultProfile, allowStamina=true) failed: steps=%d err=%v", len(steps), err)
 	}
 	last := steps[len(steps)-1]
-	if last.Entry != "SP_EnsureMainWorld" {
-		t.Fatalf("expected trailing return_world step SP_EnsureMainWorld, got %+v", last)
+	if last.Entry != "Scene_EnsureMainWorld" {
+		t.Fatalf("expected trailing return_world step Scene_EnsureMainWorld, got %+v", last)
 	}
 }
 

@@ -1,5 +1,5 @@
 {
-  "SP_PublishNewspaper": {
+  "PublishNewspaper_Start": {
     "desc": "每日发报自动化入口（零体力）：纯 Pipeline 经 ESC 第 1 页翻至第 2 页点击「发报」，显式等待内容淡入后完成 4 栏拖拽排版并仅经右上关闭星退出",
     "recognition": {
       "type": "DirectHit"
@@ -11,18 +11,18 @@
     "post_delay": 0,
     "rate_limit": 0,
     "next": [
-      "SP_Newspaper_BoardReady",
-      "[JumpBack]SP_Newspaper_ClickEscTile",
-      "[JumpBack]SP_Newspaper_EscNextPage",
-      "[JumpBack]SP_EscMenu_FromMainWorld",
-      "[JumpBack]SP_Overlay_Dismiss",
-      "[JumpBack]SP_StartGame_WaitLoading"
+      "PublishNewspaper_BoardReady",
+      "[JumpBack]PublishNewspaper_ClickEscTile",
+      "[JumpBack]PublishNewspaper_EscNextPage",
+      "[JumpBack]Scene_FromMainWorld",
+      "[JumpBack]Popup_Dismiss",
+      "[JumpBack]Wait_LoadingExit"
     ],
     "focus": {
       "Node.Action.Starting": "开始执行「每日发报」"
     }
   },
-  "SP_Newspaper_EscNextPage": {
+  "PublishNewspaper_EscNextPage": {
     "desc": "位于 ESC 第 1 页时点击右侧箭头 (1125,348) 前往第 2 页（实证自 01_esc_p1.png）",
     "recognition": {
       "type": "OCR",
@@ -51,7 +51,7 @@
     "post_delay": 350,
     "rate_limit": 0
   },
-  "SP_Newspaper_ClickEscTile": {
+  "PublishNewspaper_ClickEscTile": {
     "desc": "在 ESC 第 2 页点击左下角「发报」(224,383)（实证自 02_esc_p2.png）",
     "recognition": {
       "type": "OCR",
@@ -72,7 +72,7 @@
     "post_delay": 400,
     "rate_limit": 0
   },
-  "SP_Newspaper_BoardReady": {
+  "PublishNewspaper_BoardReady": {
     "desc": "确认已处于「发报」界面（实证自 03_newspaper.png；注意右上无主页图标，仅有关闭星 X）",
     "recognition": {
       "type": "OCR",
@@ -93,13 +93,13 @@
     "post_delay": 0,
     "rate_limit": 0,
     "next": [
-      "SP_Newspaper_等待版面状态"
+      "PublishNewspaper_WaitForLayoutState"
     ],
     "focus": {
       "Node.PipelineNode.Succeeded": "已抵达「发报」界面，等待版面内容就绪"
     }
   },
-  "SP_Newspaper_等待版面状态": {
+  "PublishNewspaper_WaitForLayoutState": {
     "desc": "显式等待发报页入场动画结束，识别实证态「待选讯息 / 未完成版面选稿」或已发行态（待实机补图已发行态后启用判定）",
     "recognition": {
       "type": "DirectHit"
@@ -112,15 +112,15 @@
     "timeout": 8000,
     "rate_limit": 0,
     "next": [
-      "SP_Newspaper_AlreadyPublished",
-      "SP_Newspaper_版面内容就绪",
-      "[JumpBack]SP_StartGame_WaitLoading"
+      "PublishNewspaper_AlreadyPublished",
+      "PublishNewspaper_NewspaperLayoutReady",
+      "[JumpBack]Wait_LoadingExit"
     ],
     "on_error": [
-      "SP_Newspaper_关闭发报页"
+      "PublishNewspaper_CloseNewspaper"
     ]
   },
-  "SP_Newspaper_AlreadyPublished": {
+  "PublishNewspaper_AlreadyPublished": {
     "desc": "[待实机取证已发行态截图] 实测今日已发报界面词条与 ROI 后填入并启用",
     "enabled": false,
     "recognition": {
@@ -142,13 +142,13 @@
     "post_delay": 0,
     "rate_limit": 0,
     "next": [
-      "SP_Newspaper_关闭发报页"
+      "PublishNewspaper_CloseNewspaper"
     ],
     "focus": {
       "Node.PipelineNode.Succeeded": "今日报纸已发行，准备退出发报页面"
     }
   },
-  "SP_Newspaper_版面内容就绪": {
+  "PublishNewspaper_NewspaperLayoutReady": {
     "desc": "确认右侧「待选讯息」或右下「未完成版面选稿」已渲染（100% 实证自 03_newspaper.png）",
     "recognition": {
       "type": "Or",
@@ -194,10 +194,10 @@
     "post_delay": 0,
     "rate_limit": 0,
     "next": [
-      "SP_Newspaper_Run"
+      "PublishNewspaper_Run"
     ]
   },
-  "SP_Newspaper_Run": {
+  "PublishNewspaper_Run": {
     "desc": "发报策略配置与纯 Pipeline 编排分发节点（承接 interface.json Newspaper_Strategy 覆写）",
     "recognition": {
       "type": "DirectHit"
@@ -209,17 +209,17 @@
     "post_delay": 0,
     "rate_limit": 0,
     "next": [
-      "SP_Newspaper_暂无讯息",
-      "SP_Newspaper_需要拖拽排版",
-      "SP_Newspaper_点击交付印版",
-      "SP_Newspaper_关闭发报页"
+      "PublishNewspaper_NoNewsAvailable",
+      "PublishNewspaper_NeedsDragLayout",
+      "PublishNewspaper_SubmitNewspaper",
+      "PublishNewspaper_CloseNewspaper"
     ],
     "attach": {
       "strategy": "auto_synergy",
       "dry_run": false
     }
   },
-  "SP_Newspaper_暂无讯息": {
+  "PublishNewspaper_NoNewsAvailable": {
     "desc": "右侧待选区显示「暂无讯息」时立即停止拖放并关闭发报页（实证自 15c_newspaper_filled.png [1030,370,180,60]）",
     "recognition": {
       "type": "OCR",
@@ -240,13 +240,13 @@
     "post_delay": 0,
     "rate_limit": 0,
     "next": [
-      "SP_Newspaper_关闭发报页"
+      "PublishNewspaper_CloseNewspaper"
     ],
     "focus": {
       "Node.PipelineNode.Succeeded": "待选区已无更多讯息（暂无讯息），准备退出发报页"
     }
   },
-  "SP_Newspaper_需要拖拽排版": {
+  "PublishNewspaper_NeedsDragLayout": {
     "desc": "检测到右下「未完成版面选稿」时依次拖拽候选卡填入 4 个实测槽位（实证自 03_newspaper.png）",
     "recognition": {
       "type": "OCR",
@@ -267,10 +267,10 @@
     "post_delay": 0,
     "rate_limit": 0,
     "next": [
-      "SP_Newspaper_拖入栏位1"
+      "PublishNewspaper_FillSlot1"
     ]
   },
-  "SP_Newspaper_拖入栏位1": {
+  "PublishNewspaper_FillSlot1": {
     "desc": "将第 1 张候选卡 (1110,145) 拖入上方主槽位 (580,222)（实证自 03_newspaper.png）",
     "recognition": {
       "type": "DirectHit"
@@ -297,11 +297,11 @@
     "post_delay": 350,
     "rate_limit": 0,
     "next": [
-      "SP_Newspaper_暂无讯息",
-      "SP_Newspaper_拖入栏位2"
+      "PublishNewspaper_NoNewsAvailable",
+      "PublishNewspaper_FillSlot2"
     ]
   },
-  "SP_Newspaper_拖入栏位2": {
+  "PublishNewspaper_FillSlot2": {
     "desc": "将首位候选卡 (1110,145) 拖入左下槽位 (462,502)（实证自 03_newspaper.png）",
     "recognition": {
       "type": "DirectHit"
@@ -328,11 +328,11 @@
     "post_delay": 350,
     "rate_limit": 0,
     "next": [
-      "SP_Newspaper_暂无讯息",
-      "SP_Newspaper_拖入栏位3"
+      "PublishNewspaper_NoNewsAvailable",
+      "PublishNewspaper_FillSlot3"
     ]
   },
-  "SP_Newspaper_拖入栏位3": {
+  "PublishNewspaper_FillSlot3": {
     "desc": "将首位候选卡 (1110,145) 拖入中右槽位 (710,416)（实证自 03_newspaper.png）",
     "recognition": {
       "type": "DirectHit"
@@ -359,11 +359,11 @@
     "post_delay": 350,
     "rate_limit": 0,
     "next": [
-      "SP_Newspaper_暂无讯息",
-      "SP_Newspaper_拖入栏位4"
+      "PublishNewspaper_NoNewsAvailable",
+      "PublishNewspaper_FillSlot4"
     ]
   },
-  "SP_Newspaper_拖入栏位4": {
+  "PublishNewspaper_FillSlot4": {
     "desc": "将首位候选卡 (1110,145) 拖入右下槽位 (710,598)（实证自 03_newspaper.png）",
     "recognition": {
       "type": "DirectHit"
@@ -390,11 +390,11 @@
     "post_delay": 400,
     "rate_limit": 0,
     "next": [
-      "SP_Newspaper_点击交付印版",
-      "SP_Newspaper_关闭发报页"
+      "PublishNewspaper_SubmitNewspaper",
+      "PublishNewspaper_CloseNewspaper"
     ]
   },
-  "SP_Newspaper_点击交付印版": {
+  "PublishNewspaper_SubmitNewspaper": {
     "desc": "[待实机取证填满 4 栏后的交付按钮截图] 实测按钮真实文案与点击坐标后启用",
     "enabled": false,
     "recognition": {
@@ -416,14 +416,14 @@
     "post_delay": 1200,
     "rate_limit": 0,
     "next": [
-      "SP_Newspaper_等待完成工作",
-      "SP_Newspaper_关闭发报页"
+      "PublishNewspaper_WaitForNewspaperFinish",
+      "PublishNewspaper_CloseNewspaper"
     ],
     "focus": {
       "Node.Action.Succeeded": "已点击交付印版，等待发行确认"
     }
   },
-  "SP_Newspaper_等待完成工作": {
+  "PublishNewspaper_WaitForNewspaperFinish": {
     "desc": "[待实机取证交付后结算页截图] 等待发行确认按钮后结算退出",
     "enabled": false,
     "recognition": {
@@ -437,12 +437,12 @@
     "timeout": 8000,
     "rate_limit": 0,
     "next": [
-      "SP_Newspaper_点击完成工作",
-      "[JumpBack]SP_Overlay_Dismiss",
-      "SP_Newspaper_关闭发报页"
+      "PublishNewspaper_FinishNewspaper",
+      "[JumpBack]Popup_Dismiss",
+      "PublishNewspaper_CloseNewspaper"
     ]
   },
-  "SP_Newspaper_点击完成工作": {
+  "PublishNewspaper_FinishNewspaper": {
     "desc": "[待实机取证完成工作页面截图] 实测完成工作文案与坐标后启用",
     "enabled": false,
     "recognition": {
@@ -464,13 +464,13 @@
     "post_delay": 1200,
     "rate_limit": 0,
     "next": [
-      "SP_Newspaper_ReturnWorld"
+      "PublishNewspaper_ReturnWorld"
     ],
     "focus": {
       "Node.Action.Succeeded": "已完成每日发报工作，正在关闭奖励弹窗"
     }
   },
-  "SP_Newspaper_关闭发报页": {
+  "PublishNewspaper_CloseNewspaper": {
     "desc": "发报页右上无主页图标，仅可点击关闭星 X (1231,40) 离场（实证自 03_newspaper.png、03d_after_close_x.png）",
     "recognition": {
       "type": "DirectHit"
@@ -490,11 +490,11 @@
     "post_delay": 600,
     "rate_limit": 0,
     "next": [
-      "SP_Newspaper_ConfirmLeave",
-      "SP_Newspaper_ReturnWorld"
+      "PublishNewspaper_ConfirmLeave",
+      "PublishNewspaper_ReturnWorld"
     ]
   },
-  "SP_Newspaper_ConfirmLeave": {
+  "PublishNewspaper_ConfirmLeave": {
     "desc": "未完成版面按 X 弹出「离开印版」确认窗，点击「确认」(754,428) 离开（实证自 15b_after_newspaper.png）",
     "recognition": {
       "type": "OCR",
@@ -523,10 +523,10 @@
     "post_delay": 600,
     "rate_limit": 0,
     "next": [
-      "SP_Newspaper_ReturnWorld"
+      "PublishNewspaper_ReturnWorld"
     ]
   },
-  "SP_Newspaper_ReturnWorld": {
+  "PublishNewspaper_ReturnWorld": {
     "desc": "发报结束或异常后确定性复位至大世界 /world/idle",
     "recognition": {
       "type": "DirectHit"
@@ -539,18 +539,18 @@
     "timeout": 25000,
     "rate_limit": 0,
     "next": [
-      "SP_MainWorld_Reached",
-      "[JumpBack]SP_Newspaper_Ariadne_ReturnWorld",
-      "[JumpBack]SP_StartGame_WaitLoading",
-      "[JumpBack]SP_Overlay_Dismiss",
-      "[JumpBack]SP_EscMenu_ExitToWorld",
-      "[JumpBack]SP_PressEsc_Step"
+      "Scene_AnyEnterWorld",
+      "[JumpBack]PublishNewspaper_AriadneReturnWorld",
+      "[JumpBack]Wait_LoadingExit",
+      "[JumpBack]Popup_Dismiss",
+      "[JumpBack]Scene_ExitToWorld",
+      "[JumpBack]Scene_PressEsc"
     ],
     "focus": {
       "Node.Action.Starting": "发报流程结束，正在返回大世界"
     }
   },
-  "SP_Newspaper_Ariadne_ReturnWorld": {
+  "PublishNewspaper_AriadneReturnWorld": {
     "desc": "首选动态路由返回 sp://world/idle；未达则经 max_hit=1 回退声明式兜底链",
     "max_hit": 1,
     "recognition": {
@@ -559,7 +559,7 @@
     "action": {
       "type": "Custom",
       "param": {
-        "custom_action": "SP_AriadneGoto",
+        "custom_action": "Scene_NavigateToTarget",
         "custom_action_param": {
           "target": "sp://world/idle",
           "fallback_on_failure": true

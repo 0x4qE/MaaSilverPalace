@@ -101,7 +101,7 @@ func TestKeymapPipelineOverrideReachesActuators(t *testing.T) {
 		"dodge": "86", // 'V' via config.Input.Keymap
 	}
 	bus := platform.NewInputBus(cfg.Input, "", "")
-	if err := res.RegisterCustomAction("SP_Test_KeymapProbe", &keymapProbeAction{cfg: cfg, paths: paths, bus: bus}); err != nil {
+	if err := res.RegisterCustomAction("Test_KeymapProbe", &keymapProbeAction{cfg: cfg, paths: paths, bus: bus}); err != nil {
 		t.Fatalf("RegisterCustomAction: %v", err)
 	}
 
@@ -129,7 +129,7 @@ func TestKeymapPipelineOverrideReachesActuators(t *testing.T) {
 	override := map[string]any{
 		"__TestKeymapEntry": map[string]any{
 			"action":        "Custom",
-			"custom_action": "SP_Test_KeymapProbe",
+			"custom_action": "Test_KeymapProbe",
 		},
 		"__AutoFightActionSkill": map[string]any{
 			"action": "ClickKey",

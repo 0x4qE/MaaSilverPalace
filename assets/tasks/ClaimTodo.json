@@ -3,7 +3,7 @@
     {
       "name": "ClaimTodo",
       "label": "$task.ClaimTodo.label",
-      "entry": "SP_ClaimTodo",
+      "entry": "ClaimTodo_Start",
       "default_check": true,
       "description": "$task.ClaimTodo.description",
       "group": [
@@ -22,10 +22,10 @@
         "MacOS-Front"
       ],
       "pipeline_override": {
-        "SP_Todo_Milestones_Entry": {
+        "ClaimTodo_MilestonesEntry": {
           "enabled": false
         },
-        "SP_Todo_Tasks_Entry": {
+        "ClaimTodo_TasksEntry": {
           "enabled": false
         }
       },
@@ -44,7 +44,7 @@
           "name": "claim_tasks",
           "label": "$case.Todo_Actions.claim_tasks.label",
           "pipeline_override": {
-            "SP_Todo_Tasks_Entry": {
+            "ClaimTodo_TasksEntry": {
               "enabled": true
             }
           }
@@ -53,7 +53,7 @@
           "name": "claim_milestones",
           "label": "$case.Todo_Actions.claim_milestones.label",
           "pipeline_override": {
-            "SP_Todo_Milestones_Entry": {
+            "ClaimTodo_MilestonesEntry": {
               "enabled": true
             }
           }

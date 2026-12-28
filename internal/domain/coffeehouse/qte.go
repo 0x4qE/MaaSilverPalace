@@ -439,7 +439,7 @@ func hasRedSettlementCost(img *image.RGBA, lay UILayout) bool {
 	return redPx >= g.RedMinPixels
 }
 
-// MatchAction implements SP_Coffee_MatchLoop CustomAction.
+// MatchAction implements Coffeehouse_MatchLoop CustomAction.
 type MatchAction struct {
 	cfg   config.Snapshot
 	paths platform.Paths
@@ -1560,7 +1560,7 @@ func buttonPoint(m map[string]any, key string) (contract.Point, bool) {
 // finishSpending 把玩家需要的结算摘要同时交给框架节点通知和诊断记录。
 func (a *MatchAction) finishSpending(sess *platform.Session, completed, remaining, cost int) {
 	a.diag.Emit("coffeehouse", "runs_finished", map[string]any{"completed": completed, "remaining": remaining, "next_cost": cost, "reason": "insufficient_freetime"})
-	const node = "SP_Coffee_SpendingResult"
+	const node = "Coffeehouse_SpendingResult"
 	msg := fmt.Sprintf("咖啡工坊完成 %d 局，剩余 %d 点空闲行程，下一局需 %d 点。", completed, remaining, cost)
 	_, _ = sess.RunTask(node, map[string]any{node: map[string]any{"focus": map[string]any{"Node.Action.Succeeded": msg}}})
 }

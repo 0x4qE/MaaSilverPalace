@@ -3,7 +3,7 @@
     {
       "name": "GiftAccomplices",
       "label": "$task.GiftAccomplices.label",
-      "entry": "SP_GiftAccomplices",
+      "entry": "GiftAccomplices_Start",
       "default_check": false,
       "description": "$task.GiftAccomplices.description",
       "group": [
@@ -38,10 +38,10 @@
           "name": "1",
           "label": "$case.Gifting_Count.1.label",
           "pipeline_override": {
-            "SP_Gifting_AnotherGift": {
+            "GiftAccomplices_AnotherGift": {
               "enabled": false
             },
-            "SP_Gifting_Run": {
+            "GiftAccomplices_Run": {
               "attach": {
                 "count": 1
               }
@@ -52,11 +52,11 @@
           "name": "3",
           "label": "$case.Gifting_Count.3.label",
           "pipeline_override": {
-            "SP_Gifting_AnotherGift": {
+            "GiftAccomplices_AnotherGift": {
               "enabled": true,
               "max_hit": 2
             },
-            "SP_Gifting_Run": {
+            "GiftAccomplices_Run": {
               "attach": {
                 "count": 3
               }
@@ -67,11 +67,11 @@
           "name": "5",
           "label": "$case.Gifting_Count.5.label",
           "pipeline_override": {
-            "SP_Gifting_AnotherGift": {
+            "GiftAccomplices_AnotherGift": {
               "enabled": true,
               "max_hit": 4
             },
-            "SP_Gifting_Run": {
+            "GiftAccomplices_Run": {
               "attach": {
                 "count": 5
               }
@@ -90,7 +90,7 @@
           "name": "prefer_liked",
           "label": "$case.Gifting_Tier.prefer_liked.label",
           "pipeline_override": {
-            "SP_Gifting_Run": {
+            "GiftAccomplices_Run": {
               "attach": {
                 "tier": "prefer_liked"
               }
@@ -101,7 +101,7 @@
           "name": "low_only",
           "label": "$case.Gifting_Tier.low_only.label",
           "pipeline_override": {
-            "SP_Gifting_Run": {
+            "GiftAccomplices_Run": {
               "attach": {
                 "tier": "low_only"
               }
@@ -112,7 +112,7 @@
           "name": "high_only",
           "label": "$case.Gifting_Tier.high_only.label",
           "pipeline_override": {
-            "SP_Gifting_Run": {
+            "GiftAccomplices_Run": {
               "attach": {
                 "tier": "high_only"
               }
@@ -123,7 +123,7 @@
           "name": "any",
           "label": "$case.Gifting_Tier.any.label",
           "pipeline_override": {
-            "SP_Gifting_Run": {
+            "GiftAccomplices_Run": {
               "attach": {
                 "tier": "any"
               }
@@ -142,7 +142,7 @@
           "name": "any_liked",
           "label": "$case.Gifting_Target.any_liked.label",
           "pipeline_override": {
-            "SP_Gifting_Run": {
+            "GiftAccomplices_Run": {
               "attach": {
                 "target": "any_liked"
               }
@@ -153,7 +153,7 @@
           "name": "ashley",
           "label": "$case.Gifting_Target.ashley.label",
           "pipeline_override": {
-            "SP_Gifting_Run": {
+            "GiftAccomplices_Run": {
               "attach": {
                 "target": "ashley"
               }
@@ -164,7 +164,7 @@
           "name": "cynthia_ii",
           "label": "$case.Gifting_Target.cynthia_ii.label",
           "pipeline_override": {
-            "SP_Gifting_Run": {
+            "GiftAccomplices_Run": {
               "attach": {
                 "target": "cynthia_ii"
               }
@@ -175,7 +175,7 @@
           "name": "tinsley",
           "label": "$case.Gifting_Target.tinsley.label",
           "pipeline_override": {
-            "SP_Gifting_Run": {
+            "GiftAccomplices_Run": {
               "attach": {
                 "target": "tinsley"
               }
@@ -186,7 +186,7 @@
           "name": "gratia",
           "label": "$case.Gifting_Target.gratia.label",
           "pipeline_override": {
-            "SP_Gifting_Run": {
+            "GiftAccomplices_Run": {
               "attach": {
                 "target": "gratia"
               }
@@ -197,7 +197,7 @@
           "name": "feys",
           "label": "$case.Gifting_Target.feys.label",
           "pipeline_override": {
-            "SP_Gifting_Run": {
+            "GiftAccomplices_Run": {
               "attach": {
                 "target": "feys"
               }
@@ -208,7 +208,7 @@
           "name": "rex",
           "label": "$case.Gifting_Target.rex.label",
           "pipeline_override": {
-            "SP_Gifting_Run": {
+            "GiftAccomplices_Run": {
               "attach": {
                 "target": "rex"
               }
@@ -219,7 +219,7 @@
           "name": "alf",
           "label": "$case.Gifting_Target.alf.label",
           "pipeline_override": {
-            "SP_Gifting_Run": {
+            "GiftAccomplices_Run": {
               "attach": {
                 "target": "alf"
               }
@@ -230,7 +230,7 @@
           "name": "susan",
           "label": "$case.Gifting_Target.susan.label",
           "pipeline_override": {
-            "SP_Gifting_Run": {
+            "GiftAccomplices_Run": {
               "attach": {
                 "target": "susan"
               }
@@ -241,7 +241,7 @@
           "name": "bentham",
           "label": "$case.Gifting_Target.bentham.label",
           "pipeline_override": {
-            "SP_Gifting_Run": {
+            "GiftAccomplices_Run": {
               "attach": {
                 "target": "bentham"
               }
@@ -252,7 +252,7 @@
           "name": "cordelia",
           "label": "$case.Gifting_Target.cordelia.label",
           "pipeline_override": {
-            "SP_Gifting_Run": {
+            "GiftAccomplices_Run": {
               "attach": {
                 "target": "cordelia"
               }
@@ -263,7 +263,7 @@
           "name": "lorin",
           "label": "$case.Gifting_Target.lorin.label",
           "pipeline_override": {
-            "SP_Gifting_Run": {
+            "GiftAccomplices_Run": {
               "attach": {
                 "target": "lorin"
               }
@@ -274,7 +274,7 @@
           "name": "firtho",
           "label": "$case.Gifting_Target.firtho.label",
           "pipeline_override": {
-            "SP_Gifting_Run": {
+            "GiftAccomplices_Run": {
               "attach": {
                 "target": "firtho"
               }
@@ -285,7 +285,7 @@
           "name": "grimm",
           "label": "$case.Gifting_Target.grimm.label",
           "pipeline_override": {
-            "SP_Gifting_Run": {
+            "GiftAccomplices_Run": {
               "attach": {
                 "target": "grimm"
               }
@@ -296,7 +296,7 @@
           "name": "argos",
           "label": "$case.Gifting_Target.argos.label",
           "pipeline_override": {
-            "SP_Gifting_Run": {
+            "GiftAccomplices_Run": {
               "attach": {
                 "target": "argos"
               }
@@ -307,7 +307,7 @@
           "name": "captain_kaboom",
           "label": "$case.Gifting_Target.captain_kaboom.label",
           "pipeline_override": {
-            "SP_Gifting_Run": {
+            "GiftAccomplices_Run": {
               "attach": {
                 "target": "captain_kaboom"
               }
@@ -318,7 +318,7 @@
           "name": "skink",
           "label": "$case.Gifting_Target.skink.label",
           "pipeline_override": {
-            "SP_Gifting_Run": {
+            "GiftAccomplices_Run": {
               "attach": {
                 "target": "skink"
               }
@@ -329,7 +329,7 @@
           "name": "gucia",
           "label": "$case.Gifting_Target.gucia.label",
           "pipeline_override": {
-            "SP_Gifting_Run": {
+            "GiftAccomplices_Run": {
               "attach": {
                 "target": "gucia"
               }

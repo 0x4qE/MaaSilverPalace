@@ -73,11 +73,11 @@ func (rt *RuntimeTracker) recordSelection(kind string, smallIdx int) {
 	}
 }
 
-// DecodeRunParams 先读取 SP_Bounty_Run.attach 配置，再叠加叶子节点自定义参数。
+// DecodeRunParams 先读取 RunBounties_Run.attach 配置，再叠加叶子节点自定义参数。
 func DecodeRunParams(sess *platform.Session, paramJSON string) RunParams {
 	p := DefaultParams()
 	if sess != nil {
-		if rawNode, err := sess.GetNodeJSON("SP_Bounty_Run"); err == nil && rawNode != "" {
+		if rawNode, err := sess.GetNodeJSON("RunBounties_Run"); err == nil && rawNode != "" {
 			var wrapper struct {
 				Attach json.RawMessage `json:"attach"`
 			}
@@ -92,7 +92,7 @@ func DecodeRunParams(sess *platform.Session, paramJSON string) RunParams {
 	return p
 }
 
-// InitAction 实现 SP_Bounty_Init CustomAction：重置悬赏会话计数并记录当前 Bounty_Scope 与限额策略。
+// InitAction 实现 RunBounties_Init CustomAction：重置悬赏会话计数并记录当前 Bounty_Scope 与限额策略。
 type InitAction struct {
 	cfg     config.Snapshot
 	paths   platform.Paths
@@ -178,8 +178,8 @@ func chooseDetailTarget(p RunParams, lay Layout, cands []detailNodeCandidate, sm
 	return "", -1, [2]int{}, false
 }
 
-// SelectNodeRecognition 实现 SP_Bounty_SelectNode CustomRecognition：
-// 在悬赏详情页按 SP_Bounty_Run.attach.scope（"all" / "small_only"）与限额挑选可点击节点。
+// SelectNodeRecognition 实现 RunBounties_SelectNode CustomRecognition：
+// 在悬赏详情页按 RunBounties_Run.attach.scope（"all" / "small_only"）与限额挑选可点击节点。
 type SelectNodeRecognition struct {
 	cfg     config.Snapshot
 	paths   platform.Paths
@@ -283,7 +283,7 @@ func (r *SelectNodeRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognition
 	}, true
 }
 
-// WalkToBoardAction 实现 SP_Bounty_WalkToBoard CustomAction 原子动作：
+// WalkToBoardAction 实现 RunBounties_WalkToBoard CustomAction 原子动作：
 // 在大世界向「万事公契栏」前进步行并按 F 打开公契板（待补齐大世界公契栏交互实机截图）。
 type WalkToBoardAction struct {
 	cfg   config.Snapshot
@@ -349,7 +349,7 @@ func (a *WalkToBoardAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool
 	return false
 }
 
-// WorldHomingAndEngageAction 实现 SP_Bounty_WorldHomingAndEngage CustomAction 原子动作：
+// WorldHomingAndEngageAction 实现 RunBounties_NavigateAndFight CustomAction 原子动作：
 // 执行大世界 3C 目标趋近、主动开怪与有界战斗内核（CombatKernel）。
 type WorldHomingAndEngageAction struct {
 	cfg   config.Snapshot
@@ -455,7 +455,7 @@ func (a *WorldHomingAndEngageAction) Run(ctx *maa.Context, arg *maa.CustomAction
 	return interacted
 }
 
-// ClueObserveAction 实现 SP_Bounty_ClueObserve CustomAction 原子动作：
+// ClueObserveAction 实现 RunBounties_ObserveClues CustomAction 原子动作：
 // 基于模板匹配定位线索观察准星，未命中时前后微调站位推进观察进度（待补齐线索观察实机截图）。
 type ClueObserveAction struct {
 	cfg   config.Snapshot

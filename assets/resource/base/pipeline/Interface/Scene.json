@@ -8,10 +8,10 @@
       "type": "DoNothing"
     },
     "next": [
-      "SP_Scene_大世界主界面"
+      "Scene_MainWorld"
     ],
     "on_error": [
-      "FalseAction"
+      "Action_ReturnFalse"
     ]
   },
   "Interface_Scene_EscMenuPage1": {
@@ -23,10 +23,10 @@
       "type": "DoNothing"
     },
     "next": [
-      "SP_Scene_ESC菜单第一页"
+      "Scene_MenuPage1"
     ],
     "on_error": [
-      "FalseAction"
+      "Action_ReturnFalse"
     ]
   },
   "Interface_Scene_EscMenuPage2": {
@@ -38,10 +38,10 @@
       "type": "DoNothing"
     },
     "next": [
-      "SP_Scene_ESC菜单第二页"
+      "Scene_MenuPage2"
     ],
     "on_error": [
-      "FalseAction"
+      "Action_ReturnFalse"
     ]
   },
   "Interface_Scene_Todo": {
@@ -53,10 +53,10 @@
       "type": "DoNothing"
     },
     "next": [
-      "SP_Scene_待办事项"
+      "Scene_TodoMenu"
     ],
     "on_error": [
-      "FalseAction"
+      "Action_ReturnFalse"
     ]
   }
 }

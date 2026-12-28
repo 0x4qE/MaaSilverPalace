@@ -1,6 +1,6 @@
 {
-  "SP_EnsureMainWorld": {
-    "desc": "标准顶级复位锚定点 /world/idle：首选 SP_AriadneGoto (2D 优先最短路)，单次未达自动回退至通用主页图标 (1179,42) 与逐层 ESC 声明式兜底",
+  "Scene_EnsureMainWorld": {
+    "desc": "标准顶级复位锚定点 /world/idle：首选 Scene_NavigateToTarget (2D 优先最短路)，单次未达自动回退至通用主页图标 (1179,42) 与逐层 ESC 声明式兜底",
     "recognition": {
       "type": "DirectHit"
     },
@@ -8,17 +8,17 @@
       "type": "DoNothing"
     },
     "next": [
-      "SP_MainWorld_Reached",
-      "[JumpBack]SP_Ariadne_EnsureWorld",
-      "[JumpBack]SP_StartGame_WaitLoading",
-      "[JumpBack]SP_Overlay_Dismiss",
-      "[JumpBack]SP_Coffee_ConfirmExit",
-      "[JumpBack]SP_EscMenu_ExitToWorld",
-      "[JumpBack]SP_ReturnWorld_HomeIcon",
-      "[JumpBack]SP_PressEsc_Step"
+      "Scene_AnyEnterWorld",
+      "[JumpBack]Scene_EnsureWorld",
+      "[JumpBack]Wait_LoadingExit",
+      "[JumpBack]Popup_Dismiss",
+      "[JumpBack]Coffeehouse_ConfirmExit",
+      "[JumpBack]Scene_ExitToWorld",
+      "[JumpBack]Scene_ReturnHome",
+      "[JumpBack]Scene_PressEsc"
     ]
   },
-  "SP_MainWorld_Reached": {
+  "Scene_AnyEnterWorld": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -38,7 +38,7 @@
       "Node.PipelineNode.Succeeded": "已返回大世界主界面"
     }
   },
-  "SP_EscMenu_ExitToWorld": {
+  "Scene_ExitToWorld": {
     "desc": "位于 /menu/root 时按一次 ESC 直返 /world/idle",
     "recognition": {
       "type": "OCR",
@@ -60,7 +60,7 @@
     },
     "post_delay": 1200
   },
-  "SP_ReturnWorld_HomeIcon": {
+  "Scene_ReturnHome": {
     "desc": "O(1) 主页图标快速复位：处于任意深层菜单子页时点击右上角通用主页图标 (1179,42) 直返 /world/idle",
     "max_hit": 2,
     "recognition": {
@@ -91,7 +91,7 @@
       "Node.Action.Succeeded": "已点击通用主页图标 (1179,42) 一键返回 /world/idle"
     }
   },
-  "SP_Overlay_Dismiss": {
+  "Popup_Dismiss": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -117,7 +117,7 @@
     },
     "post_delay": 1000
   },
-  "SP_PressEsc_Step": {
+  "Scene_PressEsc": {
     "max_hit": 8,
     "recognition": {
       "type": "DirectHit"
@@ -130,7 +130,7 @@
     },
     "post_delay": 1400
   },
-  "SP_OpenEscMenu": {
+  "Scene_OpenMenu": {
     "desc": "确保位于 ESC 主菜单第一页（可见城中大事）",
     "recognition": {
       "type": "DirectHit"
@@ -139,15 +139,15 @@
       "type": "DoNothing"
     },
     "next": [
-      "SP_EscMenu_Page1_Ready",
-      "[JumpBack]SP_Ariadne_OpenEscMenu",
-      "[JumpBack]SP_EscMenu_Page2_Back",
-      "[JumpBack]SP_EscMenu_FromMainWorld",
-      "[JumpBack]SP_Overlay_Dismiss",
-      "[JumpBack]SP_EscMenu_PressEscFallback"
+      "Scene_Page1Ready",
+      "[JumpBack]Scene_OpenEscMenu",
+      "[JumpBack]Scene_Page2Back",
+      "[JumpBack]Scene_FromMainWorld",
+      "[JumpBack]Popup_Dismiss",
+      "[JumpBack]Scene_PressEscFallback"
     ]
   },
-  "SP_EscMenu_Page1_Ready": {
+  "Scene_Page1Ready": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -164,7 +164,7 @@
       "type": "DoNothing"
     }
   },
-  "SP_EscMenu_Page2_Back": {
+  "Scene_Page2Back": {
     "desc": "宽 ROI 匹配 ESC 第 2 页任一标志性瓷砖（兼容高进度账号侦探联盟右移至 [344, 311]），点击左侧 < (164,346) 返回第 1 页",
     "recognition": {
       "type": "OCR",
@@ -191,7 +191,7 @@
     },
     "post_delay": 1000
   },
-  "SP_EscMenu_FromMainWorld": {
+  "Scene_FromMainWorld": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -212,7 +212,7 @@
     },
     "post_delay": 2000
   },
-  "SP_EscMenu_PressEscFallback": {
+  "Scene_PressEscFallback": {
     "max_hit": 6,
     "recognition": {
       "type": "DirectHit"
@@ -225,7 +225,7 @@
     },
     "post_delay": 1400
   },
-  "SP_Ariadne_EnsureWorld": {
+  "Scene_EnsureWorld": {
     "desc": "首选动态路由：调用 AriadneRouter 2D 优先最短路直返 sp://world/idle；未达则经 max_hit=1 自动回退声明式兜底链",
     "max_hit": 1,
     "recognition": {
@@ -234,7 +234,7 @@
     "action": {
       "type": "Custom",
       "param": {
-        "custom_action": "SP_AriadneGoto",
+        "custom_action": "Scene_NavigateToTarget",
         "custom_action_param": {
           "target": "sp://world/idle",
           "fallback_on_failure": true
@@ -244,7 +244,7 @@
     "next": [],
     "on_error": []
   },
-  "SP_Ariadne_OpenEscMenu": {
+  "Scene_OpenEscMenu": {
     "desc": "首选动态路由：调用 AriadneRouter 导航至 sp://menu/root/p1；未达则经 max_hit=1 自动回退声明式兜底链",
     "max_hit": 1,
     "recognition": {
@@ -253,7 +253,7 @@
     "action": {
       "type": "Custom",
       "param": {
-        "custom_action": "SP_AriadneGoto",
+        "custom_action": "Scene_NavigateToTarget",
         "custom_action_param": {
           "target": "sp://menu/root/p1",
           "fallback_on_failure": true
@@ -263,7 +263,7 @@
     "next": [],
     "on_error": []
   },
-  "SP_AriadneGoto": {
+  "Scene_NavigateToTarget": {
     "desc": "通用 CLI / 动态跳转入口节点：通过 pipeline_override 传入目标 sp:// StateURI",
     "recognition": {
       "type": "DirectHit"
@@ -271,7 +271,7 @@
     "action": {
       "type": "Custom",
       "param": {
-        "custom_action": "SP_AriadneGoto",
+        "custom_action": "Scene_NavigateToTarget",
         "custom_action_param": {
           "target": "sp://world/idle",
           "fallback_on_failure": false

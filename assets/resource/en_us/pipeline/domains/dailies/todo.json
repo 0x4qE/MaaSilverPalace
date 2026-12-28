@@ -1,5 +1,5 @@
 {
-  "SP_Todo_OpenEscFromWorld": {
+  "ClaimTodo_OpenEscFromWorld": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -13,7 +13,7 @@
       }
     }
   },
-  "SP_Todo_SwitchToRoamTab": {
+  "ClaimTodo_SwitchToRoamTab": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -27,7 +27,7 @@
       }
     }
   },
-  "SP_Todo_RoamReady": {
+  "ClaimTodo_RoamReady": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -41,7 +41,7 @@
       }
     }
   },
-  "SP_Todo_ClaimTaskRow": {
+  "ClaimTodo_ClaimTaskRow": {
     "recognition": {
       "type": "OCR",
       "param": {

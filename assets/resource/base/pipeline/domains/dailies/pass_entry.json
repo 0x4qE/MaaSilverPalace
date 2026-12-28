@@ -1,5 +1,5 @@
 {
-  "SP_ClaimPass": {
+  "ClaimPass_Start": {
     "desc": "侦探行令：先领纪事（当日/本周/本期）经验，再领行录免费档位奖励；严格避开付费/买等级按钮",
     "recognition": {
       "type": "DirectHit"
@@ -7,12 +7,12 @@
     "action": {
       "type": "DoNothing"
     },
-    "next": ["SP_ClaimPass_Loop"],
+    "next": ["ClaimPass_Loop"],
     "focus": {
       "Node.Action.Starting": "开始检查「侦探行令」"
     }
   },
-  "SP_ClaimPass_Loop": {
+  "ClaimPass_Loop": {
     "recognition": {
       "type": "DirectHit"
     },
@@ -20,19 +20,19 @@
       "type": "DoNothing"
     },
     "next": [
-      "SP_Pass_PageReady",
-      "[JumpBack]SP_Pass_Ariadne_Enter",
-      "SP_Pass_EnterFromMenu",
-      "[JumpBack]SP_EscMenu_Page2_Back",
-      "[JumpBack]SP_EscMenu_FromMainWorld",
-      "[JumpBack]SP_StartGame_ClickMonthlyCard",
-      "[JumpBack]SP_StartGame_ClickToStart",
-      "[JumpBack]SP_StartGame_TitleIdleWake",
-      "[JumpBack]SP_Overlay_Dismiss",
-      "[JumpBack]SP_EscMenu_PressEscFallback"
+      "ClaimPass_PageReady",
+      "[JumpBack]ClaimPass_AriadneEnter",
+      "ClaimPass_EnterFromMenu",
+      "[JumpBack]Scene_Page2Back",
+      "[JumpBack]Scene_FromMainWorld",
+      "[JumpBack]StartGame_ClickMonthlyCard",
+      "[JumpBack]StartGame_ClickToStart",
+      "[JumpBack]StartGame_TitleIdleWake",
+      "[JumpBack]Popup_Dismiss",
+      "[JumpBack]Scene_PressEscFallback"
     ]
   },
-  "SP_Pass_EnterFromMenu": {
+  "ClaimPass_EnterFromMenu": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -49,9 +49,9 @@
       "type": "Click"
     },
     "post_delay": 3500,
-    "next": ["SP_Pass_PageReady"]
+    "next": ["ClaimPass_PageReady"]
   },
-  "SP_Pass_PageReady": {
+  "ClaimPass_PageReady": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -69,12 +69,12 @@
     },
     "timeout": 8000,
     "next": [
-      "[JumpBack]SP_Pass_Chronicles_Entry",
-      "SP_Pass_Rewards_Entry",
-      "SP_Pass_Exit"
+      "[JumpBack]ClaimPass_ChroniclesEntry",
+      "ClaimPass_RewardsEntry",
+      "ClaimPass_Exit"
     ]
   },
-  "SP_Pass_Chronicles_Entry": {
+  "ClaimPass_ChroniclesEntry": {
     "desc": "侦探行令「纪事」页签总开关节点（任一纪事范围启用时开启）",
     "enabled": true,
     "max_hit": 1,
@@ -84,9 +84,9 @@
     "action": {
       "type": "DoNothing"
     },
-    "next": ["SP_Pass_GoChroniclesTab"]
+    "next": ["ClaimPass_GoChroniclesTab"]
   },
-  "SP_Pass_GoChroniclesTab": {
+  "ClaimPass_GoChroniclesTab": {
     "desc": "切换到顶部第2个页签：纪事 (592, 42)",
     "recognition": {
       "type": "DirectHit"
@@ -104,10 +104,10 @@
     },
     "post_delay": 1200,
     "next": [
-      "SP_Pass_ChroniclesReady"
+      "ClaimPass_ChroniclesReady"
     ]
   },
-  "SP_Pass_ChroniclesReady": {
+  "ClaimPass_ChroniclesReady": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -125,50 +125,50 @@
     },
     "timeout": 4000,
     "next": [
-      "[JumpBack]SP_Pass_Daily_Entry",
-      "[JumpBack]SP_Pass_Weekly_Entry",
-      "[JumpBack]SP_Pass_Season_Entry",
-      "SP_NoOp"
+      "[JumpBack]ClaimPass_DailyEntry",
+      "[JumpBack]ClaimPass_WeeklyEntry",
+      "[JumpBack]ClaimPass_SeasonEntry",
+      "NoOp"
     ]
   },
-  "SP_Pass_Exit": {
+  "ClaimPass_Exit": {
     "recognition": {"type": "DirectHit"},
     "action": {"type": "DoNothing"},
     "next": [
-      "[JumpBack]SP_Pass_Ariadne_Exit",
-      "[JumpBack]SP_Overlay_Dismiss",
-      "[JumpBack]SP_ReturnWorld_HomeIcon",
-      "[JumpBack]SP_EscMenu_ExitToWorld",
-      "SP_Pass_Done"
+      "[JumpBack]ClaimPass_AriadneExit",
+      "[JumpBack]Popup_Dismiss",
+      "[JumpBack]Scene_ReturnHome",
+      "[JumpBack]Scene_ExitToWorld",
+      "ClaimPass_End"
     ]
   },
-  "SP_Pass_Done": {
+  "ClaimPass_End": {
     "recognition": {"type": "DirectHit"},
     "action": {"type": "DoNothing"},
     "focus": {"Node.PipelineNode.Succeeded": "侦探行令检查完成"}
   },
-  "SP_Pass_Ariadne_Enter": {
+  "ClaimPass_AriadneEnter": {
     "desc": "首选动态路由：调用 AriadneRouter 导航至 sp://menu/detective_pass；未达经 max_hit=1 回退声明式菜单路径",
     "max_hit": 1,
     "recognition": {"type": "DirectHit"},
     "action": {
       "type": "Custom",
       "param": {
-        "custom_action": "SP_AriadneGoto",
+        "custom_action": "Scene_NavigateToTarget",
         "custom_action_param": {"target": "sp://menu/detective_pass", "fallback_on_failure": true}
       }
     },
     "next": [],
     "on_error": []
   },
-  "SP_Pass_Ariadne_Exit": {
+  "ClaimPass_AriadneExit": {
     "desc": "首选动态路由：调用 AriadneRouter 返回 sp://world/idle；未达经 max_hit=1 回退主页图标/ESC 兜底",
     "max_hit": 1,
     "recognition": {"type": "DirectHit"},
     "action": {
       "type": "Custom",
       "param": {
-        "custom_action": "SP_AriadneGoto",
+        "custom_action": "Scene_NavigateToTarget",
         "custom_action_param": {"target": "sp://world/idle", "fallback_on_failure": true}
       }
     },

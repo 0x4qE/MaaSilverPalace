@@ -12,7 +12,7 @@ import (
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/platform"
 )
 
-// CloseGameAction implements SP_CloseGamePC CustomAction.
+// CloseGameAction implements CloseGame_CloseDesktop CustomAction.
 type CloseGameAction struct {
 	cfg   config.Snapshot
 	paths platform.Paths
@@ -33,7 +33,7 @@ func (a *CloseGameAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 		Channel       contract.ChannelID `json:"channel"`
 	}
 	param.ExitTimeoutS = 10.0
-	if rawCfg, nErr := sess.GetNodeJSON("SP_CloseGame_Cfg"); nErr == nil && rawCfg != "" {
+	if rawCfg, nErr := sess.GetNodeJSON("CloseGame_Cfg"); nErr == nil && rawCfg != "" {
 		var wrapper struct {
 			Attach struct {
 				CloseLauncher bool `json:"close_launcher"`
@@ -55,7 +55,7 @@ func (a *CloseGameAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 	return closed
 }
 
-// WindowVisibleRecognition implements MaaEnd-inspired SP_WindowVisible CustomRecognition,
+// WindowVisibleRecognition implements MaaEnd-inspired Window_Visible CustomRecognition,
 // preventing PrintWindow frozen-frame hangs when launchers minimize to tray after clicking Start.
 type WindowVisibleRecognition struct {
 	cfg   config.Snapshot
@@ -89,7 +89,7 @@ func (r *WindowVisibleRecognition) Run(_ *maa.Context, arg *maa.CustomRecognitio
 	return &maa.CustomRecognitionResult{Detail: string(detail)}, true
 }
 
-// SubTaskAction implements MaaEnd-inspired SP_SubTask dynamic subtask orchestration with Stopping() short-circuit.
+// SubTaskAction implements MaaEnd-inspired Task_RunSubtask dynamic subtask orchestration with Stopping() short-circuit.
 type SubTaskAction struct {
 	cfg   config.Snapshot
 	paths platform.Paths
@@ -128,7 +128,7 @@ func (a *SubTaskAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 	return allOK
 }
 
-// FailureCollectorAction implements MaaEnd-inspired SP_FailureCollector (reset / run_task / finish).
+// FailureCollectorAction implements MaaEnd-inspired Task_CollectFailures (reset / run_task / finish).
 type FailureCollectorAction struct {
 	cfg      config.Snapshot
 	paths    platform.Paths
@@ -186,7 +186,7 @@ func (a *FailureCollectorAction) Run(ctx *maa.Context, arg *maa.CustomActionArg)
 	}
 }
 
-// PipelineOverrideAction implements MaaEnd-inspired SP_PipelineOverride, rejecting topology next-list tampering by default.
+// PipelineOverrideAction implements MaaEnd-inspired Pipeline_ApplyOverride, rejecting topology next-list tampering by default.
 type PipelineOverrideAction struct {
 	cfg   config.Snapshot
 	paths platform.Paths

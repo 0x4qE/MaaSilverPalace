@@ -44,23 +44,23 @@ MaaFramework 在未命中 `next` 中任意节点时会持续轮询，直到某�
 
 ### 2.4 处理弹窗、加载与分层场景跳转
 
-好的流程把弹窗、加载与常见中间态视为正常分支，而非异常（可参考 MaaEnd `SceneManager` 双层门面，在 `navigation/scene/` 下通过 `SP_Scene_*` 与 `__ScenePrivate*` 组合挂载）：
+好的流程把弹窗、加载与常见中间态视为正常分支，可参考 MaaEnd `SceneManager` 双层门面，在 `navigation/scene/` 下通过 `Scene_*` 与 `__ScenePrivate*` 组合挂载。
 
 ```json
 {
-  "SP_ExampleTask": {
+  "ExampleTask_Start": {
     "next": [
-      "SP_Example_TargetReady",
-      "[JumpBack]SP_Example_ClickEntry",
-      "[JumpBack]SP_EscMenu_FromMainWorld",
-      "[JumpBack]SP_Overlay_Dismiss",
-      "[JumpBack]SP_StartGame_WaitLoading"
+      "ExampleTask_TargetReady",
+      "[JumpBack]ExampleTask_ClickEntry",
+      "[JumpBack]Scene_FromMainWorld",
+      "[JumpBack]Popup_Dismiss",
+      "[JumpBack]Wait_LoadingExit"
     ]
   }
 }
 ```
 
-- 2D 常规跳转（大世界 ↔ ESC 菜单 ↔ 各日常/玩法界面）优先使用纯 Pipeline `[JumpBack]` / `[Anchor]` 链完成；仅在跨复杂深层场景或 3D 接近边时，才借助 `SP_AriadneGoto`。
+- 2D 常规跳转（大世界 ↔ ESC 菜单 ↔ 各日常/玩法界面）优先使用纯 Pipeline `[JumpBack]` / `[Anchor]` 链完成；仅在跨复杂深层场景或 3D 接近边时，才借助 `Scene_NavigateToTarget`。
 
 ### 2.5 分辨率、截图、颜色与目录约定
 
