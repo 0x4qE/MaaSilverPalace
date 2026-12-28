@@ -40,7 +40,7 @@ jobs:
           - os: ubuntu-24.04
             platform_id: linux-x86_64
             lib_name: libsp_native.so
-          - os: macos-14
+          - os: macos-15
             platform_id: macos-arm64
             lib_name: libsp_native.dylib
           - os: windows-latest
