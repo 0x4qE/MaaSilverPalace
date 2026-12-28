@@ -34,7 +34,7 @@ jobs:
       channel: ${{ steps.version.outputs.channel }}
       version: ${{ steps.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Resolve release version
@@ -75,9 +75,9 @@ jobs:
             lib_name: sp_native.dll
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
-      - uses: astral-sh/setup-uv@v7
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
 
@@ -85,7 +85,7 @@ jobs:
         run: uv run python scripts/build_sp_native.py --out-dir "native/prebuilt/${{ matrix.platform_id }}"
 
       - name: Upload sp_native artifact (${{ matrix.platform_id }})
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: sp-native-${{ matrix.platform_id }}
           path: native/prebuilt/${{ matrix.platform_id }}/${{ matrix.lib_name }}
@@ -99,16 +99,16 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-go@v6
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
           cache: true
 
-      - uses: astral-sh/setup-uv@v7
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
 
@@ -116,7 +116,7 @@ jobs:
         run: uv sync
 
       - name: Download prebuilt sp_native binaries
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v8
         with:
           pattern: sp-native-*
           path: native/prebuilt
@@ -241,7 +241,7 @@ jobs:
           }
 
       - name: Upload core bundles and release notes
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: core-bundles
           path: |
@@ -257,12 +257,12 @@ jobs:
     needs: meta
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-go@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
           cache: true
-      - uses: astral-sh/setup-uv@v7
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
       - name: Build macOS native library and bundle
@@ -273,7 +273,7 @@ jobs:
           set -euo pipefail
           uv run python scripts/build_sp_native.py --out-dir native/prebuilt/macos-arm64
           uv run python scripts/bundle_release.py --platform macos-arm64 --bundle full --version "$VERSION" --channel "$CHANNEL" --prebuilt-native-dir native/prebuilt
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: macos-bundle
           path: dist/release/MaaSilverPalace-macos-arm64-${{ needs.meta.outputs.version }}.zip
@@ -306,11 +306,14 @@ jobs:
     if: needs.meta.outputs.channel == 'beta'
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/download-artifact@v5
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v8
         with:
           name: core-bundles
           path: release
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           name: macos-bundle
           path: release
@@ -331,8 +334,12 @@ jobs:
           mac="MaaSilverPalace-macos-arm64-$VERSION.zip"
           test -f "$mac"
           sha256sum ./*.zip | sed 's|  \./|  |' > SHA256SUMS.txt
+          python3 "$GITHUB_WORKSPACE/scripts/render_release_notes.py" --beta --version "$VERSION" \
+            --dist-dir "$PWD" --out "$PWD/RELEASE_NOTES.md"
           gh release upload "$VERSION" "$mac" SHA256SUMS.txt --clobber
+          gh release edit "$VERSION" --notes-file RELEASE_NOTES.md
           gh workflow run mirrorchyan_release.yml --ref "$REF" -f tag="$VERSION" -f platform=macos
+          gh workflow run mirrorchyan_release_note.yml --ref "$REF" -f tag="$VERSION"
 
   prune-betas:
     name: Keep Latest 3 Beta Releases

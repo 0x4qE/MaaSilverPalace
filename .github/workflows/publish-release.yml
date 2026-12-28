@@ -21,11 +21,11 @@ jobs:
   publish:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           name: core-bundles
           path: release
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         if: inputs.include-macos
         with:
           name: macos-bundle
@@ -46,7 +46,7 @@ jobs:
           fi
           sha256sum ./*.zip | sed 's|  \./|  |' > SHA256SUMS.txt
       - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ inputs.version }}
           target_commitish: ${{ github.sha }}

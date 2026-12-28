@@ -318,7 +318,10 @@ def render_release_notes(
     linux_full = dist_dir / f"MaaSilverPalace-linux-x86_64-{version}.zip"
     macos_full = dist_dir / f"MaaSilverPalace-macos-arm64-{version}.zip"
     sums_file = dist_dir / "SHA256SUMS.txt"
-    for required in (win_online, win_full, linux_full, macos_full, sums_file):
+    required_files = [win_online, win_full, linux_full, sums_file]
+    if not beta:
+        required_files.append(macos_full)
+    for required in required_files:
         if not required.is_file():
             raise FileNotFoundError(f"Missing release artifact: {required}")
 
@@ -338,7 +341,7 @@ def render_release_notes(
         "{{LINUX_FULL_URL}}": f"{base_dl}/{linux_full.name}",
         "{{LINUX_FULL_SIZE}}": _format_mb(linux_full),
         "{{MACOS_FULL_URL}}": f"{base_dl}/{macos_full.name}",
-        "{{MACOS_FULL_SIZE}}": _format_mb(macos_full),
+        "{{MACOS_FULL_SIZE}}": _format_mb(macos_full) if macos_full.is_file() else "",
         "{{SUMS_URL}}": f"{base_dl}/{sums_file.name}",
     }
 
@@ -348,6 +351,11 @@ def render_release_notes(
         replacements["{{BUILD_DATE}}"] = datetime.now(UTC).astimezone(CST).strftime("%Y-%m-%d %H:%M UTC+8")
         replacements["{{BETA_HIGHLIGHTS}}"] = highlights_md
         replacements["{{BETA_SUMMARY_LINE}}"] = summary_line
+        replacements["{{MACOS_ROW}}"] = (
+            f"| **macOS Apple Silicon** | [macOS 完整版]({base_dl}/{macos_full.name}) | {_format_mb(macos_full)} |"
+            if macos_full.is_file()
+            else "| **macOS Apple Silicon** | 构建完成后提供 | — |"
+        )
     else:
         body = _extract_version_body(root, version)
         compare_line = (
