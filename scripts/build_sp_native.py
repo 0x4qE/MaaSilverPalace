@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import os
 import platform
 import shutil
@@ -42,43 +44,55 @@ def shared_lib_name(sys_name: str | None = None) -> str:
     return "libsp_native.so"
 
 
-def detect_msvc_2022() -> str | None:
-    """Return Visual Studio 2022 installation path via vswhere.exe when available."""
+def detect_msvc() -> tuple[str, int] | None:
+    """通过 vswhere 查找安装了 x64 C++ 工具的 Visual Studio。"""
     for vswhere in VSWHERE_CANDIDATES:
         if not vswhere.is_file():
             continue
         proc = subprocess.run(
             [
                 str(vswhere),
+                "-products",
+                "*",
                 "-version",
-                "[17.0,18.0)",
+                "[17.0,)",
                 "-requires",
                 "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
                 "-latest",
-                "-property",
-                "installationPath",
+                "-format",
+                "json",
             ],
             capture_output=True,
             text=True,
             check=False,
         )
         if proc.returncode == 0:
-            found = proc.stdout.strip()
-            if found:
-                return found
+            installations = json.loads(proc.stdout or "[]")
+            if installations:
+                instance = installations[0]
+                return instance["installationPath"], int(instance["installationVersion"].split(".")[0])
     return None
 
 
 def cmake_configure_args(src_dir: Path, build_dir: Path, config: str = "Release") -> list[str]:
-    """Select MSVC 2022 x64 generator first on Windows so WASAPI headers always resolve."""
+    """根据实际安装的 Visual Studio 选择生成器。"""
     args = ["cmake", "-S", str(src_dir), "-B", str(build_dir)]
     if platform.system().lower().startswith("win"):
-        if detect_msvc_2022() is not None:
-            args.extend(["-G", "Visual Studio 17 2022", "-A", "x64"])
+        instance = detect_msvc()
+        if instance is not None:
+            path, major = instance
+            year = {17: "2022", 18: "2026"}.get(major)
+            if year is None:
+                msg = f"Unsupported Visual Studio major version: {major}"
+                raise RuntimeError(msg)
+            args.extend(
+                ["-G", f"Visual Studio {major} {year}", "-A", "x64", f"-DCMAKE_GENERATOR_INSTANCE={path}"]
+            )
         elif shutil.which("cl") and shutil.which("ninja"):
             args.extend(["-G", "Ninja", f"-DCMAKE_BUILD_TYPE={config}"])
         else:
-            args.extend(["-G", "Visual Studio 17 2022", "-A", "x64"])
+            msg = "Visual Studio C++ x64 tools or an initialized cl and Ninja environment are required."
+            raise RuntimeError(msg)
     else:
         args.append(f"-DCMAKE_BUILD_TYPE={config}")
     return args
@@ -99,6 +113,10 @@ def build_sp_native(out_dir: Path = DEFAULT_OUT_DIR) -> Path:
         cmake = shutil.which("cmake")
         if cmake:
             build_tmp = out_dir / "cmake_msvc"
+            cfg_cmd = cmake_configure_args(NATIVE_DIR, build_tmp, "Release")
+            # CMake 不允许在已有缓存中更换生成器。
+            toolchain = hashlib.sha256("\0".join(cfg_cmd).encode()).hexdigest()[:12]
+            build_tmp = out_dir / f"cmake_msvc_{toolchain}"
             cfg_cmd = cmake_configure_args(NATIVE_DIR, build_tmp, "Release")
             if subprocess.run(cfg_cmd, check=False).returncode == 0:
                 subprocess.run(
