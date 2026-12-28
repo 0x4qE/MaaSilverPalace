@@ -25,12 +25,42 @@ on:
 
 permissions:
   contents: write
-
-concurrency:
-  group: cd-release-${{ github.ref }}
-  cancel-in-progress: false
+  actions: write
 
 jobs:
+  meta:
+    runs-on: ubuntu-24.04
+    outputs:
+      channel: ${{ steps.version.outputs.channel }}
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Resolve release version
+        id: version
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_CHANNEL: ${{ inputs.release_channel }}
+          BUILD_LABEL: ${{ inputs.build_label }}
+        run: |
+          set -euo pipefail
+          if [[ "$REF_TYPE" == tag && "$REF_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            channel=stable
+            version=$REF_NAME
+          elif [[ "$INPUT_CHANNEL" == stable ]]; then
+            [[ "$BUILD_LABEL" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo 'Stable release requires N.N.N'; exit 1; }
+            channel=stable
+            version=$BUILD_LABEL
+          else
+            channel=beta
+            version=${BUILD_LABEL:-$(python3 scripts/render_release_notes.py --next-version)}
+          fi
+          [[ "$version" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || { echo 'Invalid release version'; exit 1; }
+          echo "channel=$channel" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
   build-native:
     name: Build sp_native (${{ matrix.platform_id }})
     strategy:
@@ -40,9 +70,6 @@ jobs:
           - os: ubuntu-24.04
             platform_id: linux-x86_64
             lib_name: libsp_native.so
-          - os: macos-15
-            platform_id: macos-arm64
-            lib_name: libsp_native.dylib
           - os: windows-latest
             platform_id: win-x86_64
             lib_name: sp_native.dll
@@ -66,14 +93,11 @@ jobs:
           retention-days: 7
 
   package:
-    name: Build & Publish Pure-Go Bundles
-    needs: build-native
+    name: Package Windows and Linux
+    needs: [meta, build-native]
     runs-on: windows-latest
     permissions:
-      contents: write
-      actions: write
-    outputs:
-      channel: ${{ steps.meta.outputs.channel }}
+      contents: read
     steps:
       - uses: actions/checkout@v6
         with:
@@ -101,7 +125,7 @@ jobs:
       - name: Organize prebuilt sp_native directory layout
         shell: pwsh
         run: |
-          foreach ($plat in @("linux-x86_64", "macos-arm64", "win-x86_64")) {
+          foreach ($plat in @("linux-x86_64", "win-x86_64")) {
             $srcDir = Join-Path "native/prebuilt" "sp-native-$plat"
             $dstDir = Join-Path "native/prebuilt" $plat
             if (Test-Path $srcDir) {
@@ -117,54 +141,26 @@ jobs:
       - name: Compute build metadata
         id: meta
         shell: pwsh
+        env:
+          VERSION: ${{ needs.meta.outputs.version }}
+          CHANNEL: ${{ needs.meta.outputs.channel }}
         run: |
-          $shortSha = $env:GITHUB_SHA.Substring(0, 7)
-          $tz = [TimeZoneInfo]::FindSystemTimeZoneById("China Standard Time")
-          $now = [TimeZoneInfo]::ConvertTimeFromUtc([DateTime]::UtcNow, $tz)
-          $buildTs = $now.ToString("yyyy-MM-ddTHH:mm:ss+08:00")
-          $refType = "${{ github.ref_type }}"
-          $refName = "${{ github.ref_name }}"
-          $inputChannel = "${{ inputs.release_channel }}".Trim()
-          $customLabel = "${{ inputs.build_label }}".Trim()
-
-          if ($refType -eq "tag" -and $refName -match '^\d+\.\d+\.\d+$') {
-            $channel = "stable"
-            $buildVersion = $refName
-          } elseif ($inputChannel -eq "stable") {
-            if (-not ($customLabel -match '^\d+\.\d+\.\d+$')) {
-              throw "Stable release requires an explicit N.N.N build_label (e.g. 0.1.1)."
-            }
-            $channel = "stable"
-            $buildVersion = $customLabel
-          } else {
-            $channel = "beta"
-            if ($customLabel) {
-              $buildVersion = $customLabel
-            } else {
-              $buildVersion = (uv run python scripts/render_release_notes.py --next-version).Trim()
-            }
-          }
-
-          $isPrerelease = if ($channel -eq "stable") { "false" } else { "true" }
+          $channel = $env:CHANNEL
+          $buildVersion = $env:VERSION
 
           @(
-            "short_sha=$shortSha"
-            "build_ts=$buildTs"
             "channel=$channel"
-            "is_prerelease=$isPrerelease"
             "build_version=$buildVersion"
             "win_full=MaaSilverPalace-win-x86_64-$buildVersion.zip"
             "win_online=MaaSilverPalace-win-x86_64-$buildVersion-online.zip"
             "linux_full=MaaSilverPalace-linux-x86_64-$buildVersion.zip"
-            "macos_full=MaaSilverPalace-macos-arm64-$buildVersion.zip"
           ) | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
 
-      - name: Build Windows, Linux, and macOS pure-Go release bundles
+      - name: Build Windows and Linux pure-Go release bundles
         shell: pwsh
         run: |
           uv run python scripts/bundle_release.py --platform win-x86_64 --bundle both --version "${{ steps.meta.outputs.build_version }}" --channel "${{ steps.meta.outputs.channel }}" --prebuilt-native-dir native/prebuilt
           uv run python scripts/bundle_release.py --platform linux-x86_64 --bundle full --version "${{ steps.meta.outputs.build_version }}" --channel "${{ steps.meta.outputs.channel }}" --prebuilt-native-dir native/prebuilt
-          uv run python scripts/bundle_release.py --platform macos-arm64 --bundle full --version "${{ steps.meta.outputs.build_version }}" --channel "${{ steps.meta.outputs.channel }}" --prebuilt-native-dir native/prebuilt
 
       - name: Render release notes
         shell: pwsh
@@ -244,48 +240,104 @@ jobs:
             Remove-Item -Recurse -Force $smokeRoot -ErrorAction SilentlyContinue
           }
 
-      - name: Upload dated workflow artifacts
+      - name: Upload core bundles and release notes
         uses: actions/upload-artifact@v6
         with:
-          name: ${{ steps.meta.outputs.build_version }}
+          name: core-bundles
           path: |
             dist/release/${{ steps.meta.outputs.win_full }}
             dist/release/${{ steps.meta.outputs.win_online }}
             dist/release/${{ steps.meta.outputs.linux_full }}
-            dist/release/${{ steps.meta.outputs.macos_full }}
-            dist/release/SHA256SUMS.txt
+            dist/release/RELEASE_NOTES.md
+          if-no-files-found: error
           retention-days: 14
 
-      - name: Publish versioned GitHub Release (Stable or Beta)
-        uses: softprops/action-gh-release@v2
+  package-macos:
+    name: Package macOS ARM64
+    needs: meta
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
         with:
-          tag_name: ${{ steps.meta.outputs.build_version }}
-          target_commitish: ${{ github.sha }}
-          name: ${{ steps.meta.outputs.build_version }}
-          prerelease: ${{ steps.meta.outputs.is_prerelease == 'true' }}
-          make_latest: ${{ steps.meta.outputs.channel == 'stable' && 'true' || 'false' }}
-          overwrite_files: true
-          body_path: dist/release/RELEASE_NOTES.md
-          files: |
-            dist/release/${{ steps.meta.outputs.win_full }}
-            dist/release/${{ steps.meta.outputs.win_online }}
-            dist/release/${{ steps.meta.outputs.linux_full }}
-            dist/release/${{ steps.meta.outputs.macos_full }}
-            dist/release/SHA256SUMS.txt
-
-      - name: Trigger MirrorChyanUploading
-        shell: bash
-        run: |
-          gh workflow run --repo "$GITHUB_REPOSITORY" mirrorchyan_release.yml -f tag="$TAG"
-          gh workflow run --repo "$GITHUB_REPOSITORY" mirrorchyan_release_note.yml -f tag="$TAG"
+          go-version-file: go.mod
+          cache: true
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - name: Build macOS native library and bundle
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ steps.meta.outputs.build_version }}
+          VERSION: ${{ needs.meta.outputs.version }}
+          CHANNEL: ${{ needs.meta.outputs.channel }}
+        run: |
+          set -euo pipefail
+          uv run python scripts/build_sp_native.py --out-dir native/prebuilt/macos-arm64
+          uv run python scripts/bundle_release.py --platform macos-arm64 --bundle full --version "$VERSION" --channel "$CHANNEL" --prebuilt-native-dir native/prebuilt
+      - uses: actions/upload-artifact@v6
+        with:
+          name: macos-bundle
+          path: dist/release/MaaSilverPalace-macos-arm64-${{ needs.meta.outputs.version }}.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  publish-beta:
+    name: Publish Beta for Windows and Linux
+    needs: [meta, package]
+    if: needs.meta.outputs.channel == 'beta'
+    uses: ./.github/workflows/publish-release.yml
+    with:
+      version: ${{ needs.meta.outputs.version }}
+      channel: beta
+      include-macos: false
+
+  publish-stable:
+    name: Publish complete stable release
+    needs: [meta, package, package-macos]
+    if: needs.meta.outputs.channel == 'stable'
+    uses: ./.github/workflows/publish-release.yml
+    with:
+      version: ${{ needs.meta.outputs.version }}
+      channel: stable
+      include-macos: true
+
+  supplement-beta-macos:
+    name: Add macOS to published Beta
+    needs: [meta, publish-beta, package-macos]
+    if: needs.meta.outputs.channel == 'beta'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: core-bundles
+          path: release
+      - uses: actions/download-artifact@v5
+        with:
+          name: macos-bundle
+          path: release
+      - name: Upload macOS and refresh checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.meta.outputs.version }}
+          REF: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          # A newer Beta may already have pruned this release.
+          if ! gh release view "$VERSION" --json tagName > /dev/null; then
+            echo "::error::Beta release $VERSION is unavailable"
+            exit 1
+          fi
+          cd release
+          mac="MaaSilverPalace-macos-arm64-$VERSION.zip"
+          test -f "$mac"
+          sha256sum ./*.zip | sed 's|  \./|  |' > SHA256SUMS.txt
+          gh release upload "$VERSION" "$mac" SHA256SUMS.txt --clobber
+          gh workflow run mirrorchyan_release.yml --ref "$REF" -f tag="$VERSION" -f platform=macos
 
   prune-betas:
     name: Keep Latest 3 Beta Releases
-    needs: package
-    if: always() && needs.package.result == 'success' && needs.package.outputs.channel == 'beta'
+    needs: publish-beta
+    if: always() && needs.publish-beta.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Prune older beta releases beyond retention limit (3)

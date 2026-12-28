@@ -1,0 +1,72 @@
+name: Publish release bundles
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+      channel:
+        type: string
+        required: true
+      include-macos:
+        type: boolean
+        required: true
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: core-bundles
+          path: release
+      - uses: actions/download-artifact@v5
+        if: inputs.include-macos
+        with:
+          name: macos-bundle
+          path: release
+      - name: Check bundles and write checksums
+        env:
+          VERSION: ${{ inputs.version }}
+          INCLUDE_MACOS: ${{ inputs.include-macos }}
+        run: |
+          set -euo pipefail
+          cd release
+          test -f "MaaSilverPalace-win-x86_64-$VERSION.zip"
+          test -f "MaaSilverPalace-win-x86_64-$VERSION-online.zip"
+          test -f "MaaSilverPalace-linux-x86_64-$VERSION.zip"
+          test -f RELEASE_NOTES.md
+          if [[ "$INCLUDE_MACOS" == true ]]; then
+            test -f "MaaSilverPalace-macos-arm64-$VERSION.zip"
+          fi
+          sha256sum ./*.zip | sed 's|  \./|  |' > SHA256SUMS.txt
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: ${{ inputs.version }}
+          prerelease: ${{ inputs.channel == 'beta' }}
+          make_latest: ${{ inputs.channel == 'stable' && 'true' || 'false' }}
+          overwrite_files: true
+          body_path: release/RELEASE_NOTES.md
+          fail_on_unmatched_files: true
+          files: |
+            release/*.zip
+            release/SHA256SUMS.txt
+      - name: Trigger Mirror酱 synchronization
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+          REF: ${{ github.ref_name }}
+          PLATFORM: ${{ inputs.include-macos && 'all' || 'core' }}
+        run: |
+          set -euo pipefail
+          gh workflow run mirrorchyan_release.yml --ref "$REF" -f tag="$VERSION" -f platform="$PLATFORM"
+          gh workflow run mirrorchyan_release_note.yml --ref "$REF" -f tag="$VERSION"

@@ -6,6 +6,17 @@ on:
       tag:
         default: ''
         required: false
+      platform:
+        description: Platforms to synchronize
+        type: choice
+        options:
+          - all
+          - core
+          - win
+          - linux
+          - macos
+        default: all
+        required: false
 
 jobs:
   mirrorchyan:
@@ -17,13 +28,13 @@ jobs:
         include:
           - os: win
             arch: x86_64
-            filename: 'MaaSilverPalace-win-x86_64-!(*-online).zip'
+            filename: MaaSilverPalace-win-x86_64
           - os: linux
             arch: x86_64
-            filename: 'MaaSilverPalace-linux-x86_64-*.zip'
+            filename: MaaSilverPalace-linux-x86_64
           - os: macos
             arch: aarch64
-            filename: 'MaaSilverPalace-macos-arm64-*.zip'
+            filename: MaaSilverPalace-macos-arm64
     steps:
       - name: Resolve release and MirrorChyan channel
         id: release
@@ -34,11 +45,44 @@ jobs:
           gh release view ${TAG:+"$TAG"} --repo ArsvineZhu/MaaSilverPalace \
             --json tagName,isPrerelease \
             --jq '"tag=\(.tagName)", "channel=\(if .isPrerelease then "beta" else "stable" end)"' >> "$GITHUB_OUTPUT"
+      - name: Check published platform bundle
+        id: bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag }}
+          CHANNEL: ${{ steps.release.outputs.channel }}
+          PLATFORM: ${{ inputs.platform || 'all' }}
+          OS: ${{ matrix.os }}
+        run: |
+          set -euo pipefail
+          selected=false
+          if [[ "$PLATFORM" == all || "$PLATFORM" == "$OS" || ( "$PLATFORM" == core && "$OS" != macos ) ]]; then
+            selected=true
+          fi
+          if [[ "$selected" == true ]]; then
+            case "$OS" in
+              win) file="MaaSilverPalace-win-x86_64-$TAG.zip" ;;
+              linux) file="MaaSilverPalace-linux-x86_64-$TAG.zip" ;;
+              macos) file="MaaSilverPalace-macos-arm64-$TAG.zip" ;;
+            esac
+            assets=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
+            if ! grep -Fxq "$file" <<< "$assets"; then
+              if [[ "$CHANNEL" == beta && "$OS" == macos && "$PLATFORM" == all ]]; then
+                echo "::notice::macOS bundle has not been published yet"
+                selected=false
+              else
+                echo "::error::Missing release asset: $file"
+                exit 1
+              fi
+            fi
+          fi
+          echo "selected=$selected" >> "$GITHUB_OUTPUT"
 
       - uses: MirrorChyan/uploading-action@v1
+        if: steps.bundle.outputs.selected == 'true'
         with:
           filetype: latest-release
-          filename: ${{ matrix.filename }}
+          filename: ${{ matrix.filename }}-${{ steps.release.outputs.tag }}.zip
           mirrorchyan_rid: MaaSilverPalace
           tag: ${{ steps.release.outputs.tag }}
           channel: ${{ steps.release.outputs.channel }}
