@@ -17,6 +17,27 @@ import (
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/vision"
 )
 
+// paintTestSquadWheel paints a realistic 4-slot radial squad wheel (dark center disc + 4 bright portrait slots)
+// on synthetic 1280x720 test frames so strengthened HasRadialWheel / InCombatHUD checks match live gameplay.
+func paintTestSquadWheel(img *image.RGBA) {
+	for dy := -14; dy <= 14; dy++ {
+		for dx := -14; dx <= 14; dx++ {
+			if dx*dx+dy*dy <= 14*14 {
+				img.SetRGBA(138+dx, 595+dy, color.RGBA{R: 20, G: 22, B: 26, A: 255})
+			}
+		}
+	}
+	for _, sl := range DefaultLayout().CombatHUD.RadialSlots {
+		for dy := -12; dy <= 12; dy++ {
+			for dx := -12; dx <= 12; dx++ {
+				if dx*dx+dy*dy <= 12*12 {
+					img.SetRGBA(sl[0]+dx, sl[1]+dy, color.RGBA{R: 205, G: 190, B: 175, A: 255})
+				}
+			}
+		}
+	}
+}
+
 func TestCombatHUDSensor_HPBarAndUltGlow(t *testing.T) {
 	lay := DefaultLayout()
 	vp := platform.NewViewport(config.Default().Viewport)
@@ -28,6 +49,7 @@ func TestCombatHUDSensor_HPBarAndUltGlow(t *testing.T) {
 			frame.SetRGBA(x, y, color.RGBA{R: 25, G: 25, B: 30, A: 255})
 		}
 	}
+	paintTestSquadWheel(frame)
 	// Paint bottom-center HP bar [524, 668, 232, 6]: 50% filled left half (bright white), right half dark red/brown.
 	for y := 668; y < 674; y++ {
 		for x := 524; x < 756; x++ {
@@ -410,8 +432,9 @@ func TestCombatFixes_LockOnRetry_InstantHighConfParry_NonBlockingHold_AndZeroMid
 	act := NewActuators(bus, def.C3, lay)
 	radar := NewRadarSensor(lay)
 
-	// Frame with inner orange enemy dot (dist < RimInnerRadiusPx) + HP bar (InCombatHUD=true).
+	// Frame with inner orange enemy dot (dist < RimInnerRadiusPx) + HP bar + radial squad wheel (InCombatHUD=true).
 	combatImg := image.NewRGBA(image.Rect(0, 0, 1280, 720))
+	paintTestSquadWheel(combatImg)
 	for y := 668; y < 674; y++ {
 		for x := 524; x < 756; x++ {
 			combatImg.SetRGBA(x, y, color.RGBA{R: 235, G: 235, B: 235, A: 255})
@@ -763,8 +786,9 @@ func TestCombatKernel_SlowTerminalCheckOnWeeklyBossKillWithPersistentHPBar(t *te
 	qte := NewQTESensor(nil, lay)
 
 	// Synthesize weekly-boss post-kill frame (16h_combat_weekly_boss_fixed.png):
-	// bottom HP bar stays visible (InCombatHUD=true) while minimap/enemy disappears (!rd.HasEnemy).
+	// bottom HP bar + squad wheel stay visible (InCombatHUD=true) while minimap/enemy disappears (!rd.HasEnemy).
 	postKillFrame := image.NewRGBA(image.Rect(0, 0, 1280, 720))
+	paintTestSquadWheel(postKillFrame)
 	for y := 668; y < 674; y++ {
 		for x := 524; x < 756; x++ {
 			postKillFrame.SetRGBA(x, y, color.RGBA{R: 235, G: 235, B: 235, A: 255})

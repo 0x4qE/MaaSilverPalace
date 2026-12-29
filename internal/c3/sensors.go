@@ -303,7 +303,10 @@ func (rs *RadarSensor) ReadMode(img *image.RGBA, vp interface {
 	minDist2 := chromaticMinDist * chromaticMinDist
 	rimInner2 := spec.RimInnerRadiusPx * spec.RimInnerRadiusPx
 	rimOuter2 := spec.RimOuterRadiusPx * spec.RimOuterRadiusPx
+	const bgInner2 = 18.0 * 18.0
+	const bgOuter2 = 50.0 * 50.0
 	var rimRedCnt, rimOrangeCnt, innerRedCnt, innerYellowCnt, rimYellowCnt int
+	var bgSumV, bgDarkCnt, bgCnt int
 
 	for y := range side {
 		sy := center.Y - rad + y
@@ -326,6 +329,13 @@ func (rs *RadarSensor) ReadMode(img *image.RGBA, vp interface {
 			}
 			p := off + sx*4
 			h, s, v := vision.RGBToHSV(img.Pix[p], img.Pix[p+1], img.Pix[p+2])
+			if d2 >= bgInner2 && d2 <= bgOuter2 {
+				bgSumV += int(v)
+				bgCnt++
+				if v <= 60 {
+					bgDarkCnt++
+				}
+			}
 			idx := rowIdx + x
 			isRed := matchHSV(h, s, v, spec.DodgeRed, true)
 			isOrange := !isRed && spec.ParryOrange.MinPixels > 0 && matchHSV(h, s, v, spec.ParryOrange, false)
@@ -351,15 +361,24 @@ func (rs *RadarSensor) ReadMode(img *image.RGBA, vp interface {
 		}
 	}
 
+	// 大世界彩色地形小地图（meanV>=68 且暗底占比<=42%）不是暗底战斗雷达：
+	// 直接拒绝黄/橙色街道、金色任务图标与外环暖色背景，彻底杜绝非战斗态误报 HasEnemy / RadarCueParryAlert。
+	if bgCnt > 0 && isOverworldMinimapStats(float64(bgSumV)/float64(bgCnt), bgDarkCnt*100/bgCnt) {
+		return RadarReading{Cue: RadarCueNone}
+	}
+	return rs.selectRadarReading(side, rad, spec, rimRedCnt, rimOrangeCnt, innerRedCnt, innerYellowCnt, rimYellowCnt)
+}
+
+func (rs *RadarSensor) selectRadarReading(side, rad int, spec RadarSpec, rimRedCnt, rimOrangeCnt, innerRedCnt, innerYellowCnt, rimYellowCnt int) RadarReading {
 	if rimRedCnt >= max(spec.DodgeRed.MinPixels, 1) {
-		if c := vision.ConnectedComponents8Into(&rs.ccWS, rimRedMask, side, side, spec.DodgeRed.MinPixels); len(c) > 0 {
+		if c := vision.ConnectedComponents8Into(&rs.ccWS, rs.rimRedMask, side, side, spec.DodgeRed.MinPixels); len(c) > 0 {
 			rd := componentToRadar(c[0], float64(rad), spec.MeleeRadiusPx, RadarCueAttackAlert)
 			rd.Attacking, rd.InMelee = true, false
 			return rd
 		}
 	}
 	if spec.ParryOrange.MinPixels > 0 && rimOrangeCnt >= spec.ParryOrange.MinPixels {
-		if c := vision.ConnectedComponents8Into(&rs.ccWS, rimOrangeMask, side, side, spec.ParryOrange.MinPixels); len(c) > 0 {
+		if c := vision.ConnectedComponents8Into(&rs.ccWS, rs.rimOrangeMask, side, side, spec.ParryOrange.MinPixels); len(c) > 0 {
 			rd := componentToRadar(c[0], float64(rad), spec.MeleeRadiusPx, RadarCueParryAlert)
 			rd.Attacking, rd.ParryAlert, rd.InMelee = true, true, false
 			return rd
@@ -367,19 +386,19 @@ func (rs *RadarSensor) ReadMode(img *image.RGBA, vp interface {
 	}
 	innerRedMin := max(spec.DodgeRed.MinPixels, 24)
 	if innerRedCnt >= innerRedMin {
-		if c := vision.ConnectedComponents8Into(&rs.ccWS, innerRedMask, side, side, innerRedMin); len(c) > 0 {
+		if c := vision.ConnectedComponents8Into(&rs.ccWS, rs.innerRedMask, side, side, innerRedMin); len(c) > 0 {
 			rd := componentToRadar(c[0], float64(rad), spec.MeleeRadiusPx, RadarCueTarget)
 			rd.Attacking = true
 			return rd
 		}
 	}
 	if innerYellowCnt >= max(spec.CalmYellow.MinPixels, 1) {
-		if c := vision.ConnectedComponents8Into(&rs.ccWS, innerYellowMask, side, side, spec.CalmYellow.MinPixels); len(c) > 0 {
+		if c := vision.ConnectedComponents8Into(&rs.ccWS, rs.innerYellowMask, side, side, spec.CalmYellow.MinPixels); len(c) > 0 {
 			return componentToRadar(c[0], float64(rad), spec.MeleeRadiusPx, RadarCueTarget)
 		}
 	}
 	if rimYellowCnt >= max(spec.RimArcGold.MinPixels, 1) {
-		if c := vision.ConnectedComponents8Into(&rs.ccWS, rimYellowMask, side, side, spec.RimArcGold.MinPixels); len(c) > 0 {
+		if c := vision.ConnectedComponents8Into(&rs.ccWS, rs.rimYellowMask, side, side, spec.RimArcGold.MinPixels); len(c) > 0 {
 			rd := componentToRadar(c[0], float64(rad), spec.MeleeRadiusPx, RadarCueTarget)
 			rd.HasDistantEnemy, rd.InMelee = true, false
 			return rd

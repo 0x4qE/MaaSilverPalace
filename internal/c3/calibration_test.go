@@ -218,9 +218,10 @@ func TestEngageCombatSkill_BehindEnemyOpeningStrike(t *testing.T) {
 	servo := NewCameraServo(act, compass, def.C3.Camera, t.TempDir())
 	radar := NewRadarSensor(lay)
 
-	// Simulate frame 0 (world idle, no combat HUD) -> frame 1 (after opening strike, HP bar appears).
+	// Simulate frame 0 (world idle, no combat HUD) -> frame 1 (after opening strike, HP bar + squad wheel appear).
 	idleFrame := image.NewRGBA(image.Rect(0, 0, 1280, 720))
 	combatFrame := image.NewRGBA(image.Rect(0, 0, 1280, 720))
+	paintTestSquadWheel(combatFrame)
 	for y := 668; y < 674; y++ {
 		for x := 524; x < 756; x++ {
 			combatFrame.SetRGBA(x, y, color.RGBA{R: 235, G: 235, B: 235, A: 255})

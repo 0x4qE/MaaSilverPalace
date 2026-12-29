@@ -71,6 +71,7 @@ type CombatKernelConfig struct {
 	Diag               *platform.DiagStream
 	CheckTerminal      func(img *image.RGBA, tick int) (CombatOutcome, bool)
 	FastTerminalCheck  bool
+	AllowSingleCharHUD bool
 }
 
 // CombatKernel 运行非阻塞高频事件驱动战斗状态树，协同简化模式（或经典轮切），
@@ -247,7 +248,7 @@ func (ck *CombatKernel) Run(sess *platform.Session, kcfg CombatKernelConfig) (Co
 				vp = sess.Viewport()
 			}
 			ck.refreshActiveChar(img, vp, tick, kcfg, &st)
-			ck.observeHUD(img, vp, &st)
+			ck.observeHUD(img, vp, kcfg, &st)
 			if out, done := ck.checkTerminalDue(sess, img, tick, kcfg, diag, &st); done {
 				tickSpan.End(string(out))
 				outcome = out
@@ -265,9 +266,20 @@ func (ck *CombatKernel) Run(sess *platform.Session, kcfg CombatKernelConfig) (Co
 	return outcome, body()
 }
 
-// observeHUD 记录界面变化。切人和演出都可能短暂遮挡 HUD。
-func (ck *CombatKernel) observeHUD(img *image.RGBA, vp viewportMapper, st *combatTickState) {
+func (ck *CombatKernel) inCombatHUD(img *image.RGBA, vp viewportMapper, kcfg CombatKernelConfig) bool {
 	if ck.hud.InCombatHUD(img, vp) {
+		return true
+	}
+	if kcfg.AllowSingleCharHUD {
+		_, hasHP := ck.hud.ReadHPPercent(img, vp)
+		return hasHP
+	}
+	return false
+}
+
+// observeHUD 记录界面变化。切人和演出都可能短暂遮挡 HUD。
+func (ck *CombatKernel) observeHUD(img *image.RGBA, vp viewportMapper, kcfg CombatKernelConfig, st *combatTickState) {
+	if ck.inCombatHUD(img, vp, kcfg) {
 		st.hudMissStreak = 0
 		return
 	}
@@ -441,7 +453,7 @@ func (ck *CombatKernel) stepGapCloseAndLockOn(sess *platform.Session, img *image
 	}
 	// 闭环重锁：雷达有敌人每 900ms 补锁，雷达瞬时遮挡但仍处于战斗 HUD 时每 1400ms 兜底重锁。
 	needRetry := (rd.HasEnemy && now.Sub(st.lastLockAttempt) >= 900*time.Millisecond) ||
-		(!rd.HasEnemy && ck.hud.InCombatHUD(img, vp) && now.Sub(st.lastLockAttempt) >= 1400*time.Millisecond)
+		(!rd.HasEnemy && ck.inCombatHUD(img, vp, kcfg) && now.Sub(st.lastLockAttempt) >= 1400*time.Millisecond)
 	if (sess != nil || ck.lockOnFn != nil) && needRetry && !ck.isLockedOn(img, vp) {
 		if rd.HasEnemy && sess != nil && ck.servo != nil && ck.servo.compass != nil {
 			if yaw, _, ok := ck.servo.compass.ReadYawMode(img, vp, kcfg.ArenaMinimap); ok {

@@ -63,8 +63,13 @@ func (r *assist) findInteractionKey(img *image.RGBA) (contract.Rect, error) {
 }
 
 func (r *assist) isInWorldHUD(img *image.RGBA, now time.Time) (bool, error) {
-	// 优先走纯 Go 内存本地匹配（<0.5ms，零 GPU OCR 开销）：
-	// 右下 Tab 键帽 + 右上 Alt 键帽同时命中即可确认处于大世界探索界面。
+	// 优先走零 OCR 统一 HUD 状态机（<0.1ms，跨语系免疫）：
+	// 大世界彩色地形小地图 + 左下四人轮盘 + 无血条即可确定处于大世界漫游。
+	if r.hud.ObserveHUD(img, r.sess.Viewport(), false).State == c3.HUDOverworld {
+		r.worldOKUntil = now.Add(400 * time.Millisecond)
+		return true, nil
+	}
+	// 序章早期单人阶段尚未解锁四人轮盘：走纯 Go 内存键帽匹配（右下 Tab + 右上 Alt）。
 	tab, err := r.matchAt(img, r.tuning.WorldTab, contract.AnchorRight, false, "world_tab")
 	if err != nil {
 		return false, err
@@ -147,9 +152,7 @@ func (r *assist) interaction(img *image.RGBA, now time.Time) (time.Duration, err
 	return milliseconds(r.tuning.InteractionDelayMS), r.sess.ClickKey(r.layout.Keymap.Interact)
 }
 
-func (r *assist) detectCombatHUD(img *image.RGBA) (earlySkill, fullSkill, hasHP bool) {
-	vp := r.sess.Viewport()
-	_, hasHP = r.hud.ReadHPPercent(img, vp)
+func (r *assist) detectSkillBadges(img *image.RGBA) (earlySkill, fullSkill bool) {
 	if box, err := r.match(img, "combat_e_icon", r.tuning.EarlySkillIcon, false); err == nil && !box.Empty() {
 		earlySkill = true
 	}
@@ -158,33 +161,31 @@ func (r *assist) detectCombatHUD(img *image.RGBA) (earlySkill, fullSkill, hasHP 
 			fullSkill = true
 		}
 	}
-	return earlySkill, fullSkill, hasHP
+	return earlySkill, fullSkill
 }
 
-// combat 接入统一战斗内核 c3.CombatKernel（复用 SilverCue 音画融合预警、PreemptiveExecutor、
-// SingleConsumerArbiter、ComboScheme 与主 C/切人逻辑），并通过纯 Go 内存 FastTerminalCheck
-// 在剧情、教程或脱战/出现宝箱交互时即时让出控制权。
+// combat 接入统一战斗内核 c3.CombatKernel（复用 SilverCue 音画融合预警、SingleConsumerArbiter、
+// ComboScheme 与主 C/切人逻辑），以统一零 OCR HUD 状态机（c3.HUDCombat）作为严格入战门控，
+// 杜绝大世界彩色小地图/2D 菜单/非战走廊误入战点按左键，并在脱战回大世界或弹出剧情/教程/宝箱交互时即时让出控制权。
 func (r *assist) combat(img *image.RGBA, now time.Time) (bool, time.Duration, error) {
 	if r.combatKernel == nil {
 		return false, milliseconds(r.tuning.IdlePollMS), nil
 	}
 	vp := r.sess.Viewport()
-	earlySkill, fullSkill, hasHP := r.detectCombatHUD(img)
-	inHUD := r.hud.InCombatHUD(img, vp) || earlySkill || fullSkill
-	rd := r.radar.ReadMode(img, vp, false)
-	if !inHUD && !rd.HasEnemy {
+	earlySkill, fullSkill := r.detectSkillBadges(img)
+	snap := r.hud.ObserveHUD(img, vp, earlySkill || fullSkill)
+	if snap.State != c3.HUDCombat {
 		return false, milliseconds(r.tuning.IdlePollMS), nil
 	}
+	rd := r.radar.ReadMode(img, vp, false)
 	reaction := r.qte.Detect(img)
-	// 开荒漫游防误入战：存在真实敌人或 QTE 信号时立即入战；早期单人序章仅在具备血条、早期 E 技能图标
-	// 且未出现 [F] 交互提示时入战，避免站在宝箱前误平 A 抢占交互。
-	earlyEngagement := earlySkill && hasHP
-	if earlyEngagement && (r.opts.Interact || r.opts.Grapple) {
+	// 开荒防抢占宝箱/NPC 交互：仅靠技能图标无雷达/QTE 信号时，若同屏出现 [F] 交互提示则让给交互。
+	if !rd.HasEnemy && reaction == c3.QTENone && (r.opts.Interact || r.opts.Grapple) {
 		if box, err := r.findInteractionKey(img); err == nil && !box.Empty() {
-			earlyEngagement = false
+			return false, milliseconds(r.tuning.IdlePollMS), nil
 		}
 	}
-	if !rd.HasEnemy && reaction == c3.QTENone && !earlyEngagement {
+	if !rd.HasEnemy && reaction == c3.QTENone && !earlySkill && !fullSkill {
 		return false, milliseconds(r.tuning.IdlePollMS), nil
 	}
 
@@ -198,27 +199,36 @@ func (r *assist) combat(img *image.RGBA, now time.Time) (bool, time.Duration, er
 
 	mode := r.opts.resolvedCombatMode()
 	r.sess.Diag().Emit("prologue", "combat_kernel_enter", map[string]any{
-		"mode":        mode,
-		"has_enemy":   rd.HasEnemy,
-		"early_skill": earlySkill,
-		"qte":         reaction,
-		"silver_cue":  cue != nil,
+		"mode":              mode,
+		"hud_state":         snap.State,
+		"has_hp":            snap.HasHP,
+		"has_combat_radar":  snap.HasCombatRadar,
+		"has_world_minimap": snap.HasWorldMinimap,
+		"minimap_mean_v":    snap.MinimapMeanV,
+		"minimap_dark_pct":  snap.MinimapDarkPct,
+		"has_enemy":         rd.HasEnemy,
+		"radar_cue":         rd.Cue,
+		"early_skill":       earlySkill,
+		"full_skill":        fullSkill,
+		"qte":               reaction,
+		"silver_cue":        cue != nil,
 	})
 
 	lastActive := now
 	const disengageGrace = 1200 * time.Millisecond
 	out, err := r.combatKernel.Run(r.sess, c3.CombatKernelConfig{
-		Timeout:           3 * time.Minute,
-		Mode:              mode,
-		ArenaMinimap:      false,
-		MainDPSSlot:       r.opts.MainDPSSlot,
-		AvatarMatcher:     r.avatarMatcher,
-		IncludeSkill:      true,
-		IncludeUltimate:   true,
-		SilverCue:         cue,
-		Scheme:            r.combatScheme,
-		Diag:              r.sess.Diag(),
-		FastTerminalCheck: true,
+		Timeout:            3 * time.Minute,
+		Mode:               mode,
+		ArenaMinimap:       false,
+		MainDPSSlot:        r.opts.MainDPSSlot,
+		AvatarMatcher:      r.avatarMatcher,
+		IncludeSkill:       true,
+		IncludeUltimate:    true,
+		SilverCue:          cue,
+		Scheme:             r.combatScheme,
+		Diag:               r.sess.Diag(),
+		FastTerminalCheck:  true,
+		AllowSingleCharHUD: true,
 		CheckTerminal: func(frame *image.RGBA, tick int) (c3.CombatOutcome, bool) {
 			if tick == 0 {
 				return "", false
@@ -226,14 +236,18 @@ func (r *assist) combat(img *image.RGBA, now time.Time) (bool, time.Duration, er
 			if r.hasStoryOrTutorialPrompt(frame) {
 				return c3.CombatPaused, true
 			}
-			fEarly, fFull, fHP := r.detectCombatHUD(frame)
-			fHUD := r.hud.InCombatHUD(frame, vp) || fEarly || fFull
-			fRD := r.radar.ReadMode(frame, vp, false)
-			fQTE := r.qte.Detect(frame)
-			if !fHUD && !fHP && !fRD.HasEnemy && fQTE == c3.QTENone {
+			fEarly, fFull := r.detectSkillBadges(frame)
+			fSnap := r.hud.ObserveHUD(frame, vp, fEarly || fFull)
+			// 大世界漫游 HUD 一旦回归立刻脱战，避免战后原地挥空 1.2s。
+			if fSnap.State == c3.HUDOverworld {
 				return c3.CombatVictory, true
 			}
-			if fRD.HasEnemy || fQTE != c3.QTENone || (fEarly && fHP) {
+			fRD := r.radar.ReadMode(frame, vp, false)
+			fQTE := r.qte.Detect(frame)
+			if fSnap.State != c3.HUDCombat && !fRD.HasEnemy && fQTE == c3.QTENone {
+				return c3.CombatVictory, true
+			}
+			if fRD.HasEnemy || fQTE != c3.QTENone || fEarly || fFull {
 				lastActive = time.Now()
 				return "", false
 			}
