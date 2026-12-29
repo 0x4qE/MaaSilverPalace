@@ -21,64 +21,10 @@
         "MacOS-Background",
         "MacOS-Front"
       ],
-      "pipeline_override": {
-        "GameLaunch_TryDirectClient": {
-          "enabled": false
-        },
-        "GameLaunch_TryLauncher": {
-          "enabled": false
-        }
-      },
       "option": [
-        "StartGame_LaunchMode",
         "StartGame_Channel"
       ]
     }
   ],
-  "option": {
-    "StartGame_LaunchMode": {
-      "type": "select",
-      "label": "$option.StartGame_LaunchMode.label",
-      "description": "$option.StartGame_LaunchMode.description",
-      "cases": [
-        {
-          "name": "attach_existing",
-          "label": "$case.StartGame_LaunchMode.attach_existing.label",
-          "pipeline_override": {
-            "GameLaunch_TryDirectClient": {
-              "enabled": false
-            },
-            "GameLaunch_TryLauncher": {
-              "enabled": false
-            }
-          }
-        },
-        {
-          "name": "launch_client",
-          "label": "$case.StartGame_LaunchMode.launch_client.label",
-          "pipeline_override": {
-            "GameLaunch_TryDirectClient": {
-              "enabled": true
-            },
-            "GameLaunch_TryLauncher": {
-              "enabled": false
-            }
-          }
-        },
-        {
-          "name": "launch_launcher",
-          "label": "$case.StartGame_LaunchMode.launch_launcher.label",
-          "pipeline_override": {
-            "GameLaunch_TryDirectClient": {
-              "enabled": false
-            },
-            "GameLaunch_TryLauncher": {
-              "enabled": true
-            }
-          }
-        }
-      ],
-      "default_case": "attach_existing"
-    }
-  }
+  "option": {}
 }

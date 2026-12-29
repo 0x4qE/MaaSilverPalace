@@ -9,8 +9,6 @@
   "esc_settings_gear_anchor": "center",
   "home_exit_xy": [1179, 42],
   "home_exit_anchor": "right",
-  "neutral_dismiss_xy": [500, 144],
-  "neutral_dismiss_anchor": "center",
   "tab_header_roi": [50, 15, 160, 60],
   "tab_header_anchor": "left",
   "esc_menu_roi": [200, 280, 920, 200],
@@ -151,10 +149,6 @@
     "state_h": 44,
     "toggle_x": 1115,
     "state_anchor": "right",
-    "on_terms": {
-      "zh_cn": ["开", "开启"],
-      "en_us": ["on", "enabled"]
-    },
     "off_terms": {
       "zh_cn": ["关", "关闭"],
       "en_us": ["off", "disabled"]

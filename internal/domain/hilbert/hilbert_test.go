@@ -18,12 +18,12 @@ func TestLoadHilbertLayoutAndDefaultDryRun(t *testing.T) {
 			t.Fatalf("missing required Hilbert ROI %q in data/hilbert/layout.json", requiredROI)
 		}
 	}
-	if len(lay.CardPositions) == 0 || len(lay.TierPositions) == 0 || len(lay.DifficultyPositions) == 0 {
-		t.Fatalf("expected non-empty tier, difficulty, and card coordinates in Hilbert layout: %+v", lay)
+	if len(lay.CardPositions) == 0 {
+		t.Fatalf("expected non-empty card coordinates in Hilbert layout: %+v", lay)
 	}
 
 	p := DefaultParams()
-	if p.Tier < 1 || p.Difficulty < 1 || p.MaxRooms < 1 || !p.UseSettingsGuard || !p.RestoreSettingsOnExit || !p.UseCatalystRefresh {
+	if p.Tier < 1 || p.Difficulty < 1 || p.MaxRooms < 1 || !p.UseCatalystRefresh {
 		t.Fatalf("DefaultParams invalid defaults: %+v", p)
 	}
 }

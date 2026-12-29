@@ -314,3 +314,61 @@ func TestDailyPlanPresetsResolveWithoutKeymapPlaceholders(t *testing.T) {
 		})
 	}
 }
+
+func TestFeatureCLITaskProjectionAndRemovedCompileInterface(t *testing.T) {
+	repoRoot := filepath.Clean(filepath.Join("..", ".."))
+	doc, err := catalog.LoadProject(filepath.Join(repoRoot, "assets", "interface.json"))
+	if err != nil {
+		t.Fatalf("LoadProject failed: %v", err)
+	}
+
+	// Verify removed dev compile-interface is rejected as unknown subcommand.
+	var outBuf, errBuf bytes.Buffer
+	if code := Execute([]string{"dev", "compile-interface"}, &outBuf, &errBuf); code != contract.ExitUsage {
+		t.Fatalf("expected dev compile-interface exit %d, got %d (out=%s err=%s)", contract.ExitUsage, code, outBuf.String(), errBuf.String())
+	}
+
+	// Verify removed options are absent from loaded PI document.
+	for _, removed := range []string{"StartGame_LaunchMode", "Newspaper_Strategy", "SG_ReorderInformants"} {
+		if _, exists := doc.Option[removed]; exists {
+			t.Fatalf("removed option %q should not exist in assets/interface.json", removed)
+		}
+	}
+
+	// Verify PublishNewspaper, GiftAccomplices, ClaimMilestones, and TradePortBuy project cleanly.
+	if entry, _, _, err := doc.ResolveTask("PublishNewspaper", "Win32-Background", "CN", nil); err != nil || entry != "PublishNewspaper_Start" {
+		t.Fatalf("ResolveTask(PublishNewspaper) failed: entry=%q err=%v", entry, err)
+	}
+
+	gChoices, gPatch := buildGiftingChoicesAndPatch(2, "high_only", "ashley")
+	gEntry, _, gOv, err := doc.ResolveTask("GiftAccomplices", "Win32-Background", "CN", gChoices)
+	if err != nil || gEntry != "GiftAccomplices_Start" {
+		t.Fatalf("ResolveTask(GiftAccomplices) failed: entry=%q err=%v", gEntry, err)
+	}
+	catalog.MergeOverrides(gOv, gPatch)
+	if gOv["GiftAccomplices_Run"].(map[string]any)["attach"].(map[string]any)["count"] != 2 {
+		t.Fatalf("expected custom gifting count=2 override, got %+v", gOv["GiftAccomplices_Run"])
+	}
+
+	mChoices := buildMilestonesChoices(false, true, false, true)
+	mEntry, _, mOv, err := doc.ResolveTask("ClaimMilestones", "Win32-Background", "CN", mChoices)
+	if err != nil || mEntry != "ClaimMilestones_Start" {
+		t.Fatalf("ResolveTask(ClaimMilestones) failed: entry=%q err=%v", mEntry, err)
+	}
+	if mOv["ClaimMilestones_ReputationEntry"].(map[string]any)["enabled"] != false ||
+		mOv["ClaimMilestones_ExplorationEntry"].(map[string]any)["enabled"] != true ||
+		mOv["ClaimMilestones_AchievementsEntry"].(map[string]any)["enabled"] != true {
+		t.Fatalf("unexpected ClaimMilestones scope overrides: %+v", mOv)
+	}
+
+	tpChoices, tpPatch := buildTradePortChoicesAndPatch([]string{"reactor_crystals", "keys", "gifts"}, 150000)
+	tpEntry, _, tpOv, err := doc.ResolveTask("TradePortBuy", "Win32-Background", "CN", tpChoices)
+	if err != nil || tpEntry != "TradePortBuy_Start" {
+		t.Fatalf("ResolveTask(TradePortBuy) failed: entry=%q err=%v", tpEntry, err)
+	}
+	catalog.MergeOverrides(tpOv, tpPatch)
+	tpAttach := tpOv["TradePortBuy_Run"].(map[string]any)["attach"].(map[string]any)
+	if tpAttach["min_silver_reserve"] != 150000 {
+		t.Fatalf("expected custom min_silver_reserve=150000, got %+v", tpAttach)
+	}
+}

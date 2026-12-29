@@ -1,7 +1,6 @@
 package platform
 
 import (
-	"encoding/binary"
 	"fmt"
 	"image"
 	"os"
@@ -9,7 +8,6 @@ import (
 	"runtime"
 	"strings"
 	"sync"
-	"unsafe"
 )
 
 // SilverCueColor 表示 SilverCue 识别到的闪光/提示音颜色类别。
@@ -78,8 +76,6 @@ type spNativeTable struct {
 	cuePushPCM               func(handle uintptr, samples *float32, count int32) int32
 	cueHopScores             func(handle uintptr, hop240 *float32, outScores *float32) int32
 	cuePushRGBA              func(handle uintptr, rgba *byte, w, h, stride int32) int32
-	cueResizeRGBA            func(rgba *byte, w, h, stride int32, outRGB *byte)
-	cueExtractLines          func(rgb *byte, stride int32, outLines *int32)
 	cueClassifyLevels        func(lines *int32, outLevels *int32)
 	cueFusionStep            func(handle uintptr, ms int64, hasAudio int32, scores *float32, hasVisual int32, levels *int32, outEvents *SilverCueEvent) int32
 	cuePopEvents             func(handle uintptr, outEvents *SilverCueEvent, maxEvents int32) int32
@@ -167,8 +163,6 @@ func ensureNativeLoaded(paths Paths) (*spNativeTable, error) {
 			{&tbl.cuePushPCM, "sp_cue_push_pcm"},
 			{&tbl.cueHopScores, "sp_cue_hop_scores"},
 			{&tbl.cuePushRGBA, "sp_cue_push_rgba"},
-			{&tbl.cueResizeRGBA, "sp_cue_resize_rgba_to_rgb320x180"},
-			{&tbl.cueExtractLines, "sp_cue_extract_lines_rgb320x180"},
 			{&tbl.cueClassifyLevels, "sp_cue_classify_levels"},
 			{&tbl.cueFusionStep, "sp_cue_fusion_step"},
 			{&tbl.cuePopEvents, "sp_cue_pop_events"},
@@ -348,17 +342,6 @@ func (s *SilverCueHandle) StartProcessAudio(pid uint32) bool {
 	return s.api.cueStartProcessAudio(s.handle, pid) != 0
 }
 
-func (s *SilverCueHandle) StopProcessAudio() {
-	if s == nil {
-		return
-	}
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	if s.handle != 0 && s.api != nil {
-		s.api.cueStopProcessAudio(s.handle)
-	}
-}
-
 func (s *SilverCueHandle) FusionStepOffline(ms int64, audio *[2]float32, visual *[2]int32) []SilverCueEvent {
 	if s == nil {
 		return nil
@@ -481,13 +464,6 @@ func StartProcessAudioTapWithPaths(paths Paths, pid uint32) (*ProcessAudioTap, e
 
 func (t *ProcessAudioTap) SampleRate() int { return 48000 }
 
-func (t *ProcessAudioTap) Cue() *SilverCueHandle {
-	if t == nil {
-		return nil
-	}
-	return t.cue
-}
-
 func (t *ProcessAudioTap) TotalSamples() int64 {
 	if t == nil || t.cue == nil {
 		return 0
@@ -538,37 +514,4 @@ func (t *ProcessAudioTap) Close() {
 	if t != nil && t.cue != nil {
 		t.cue.Close()
 	}
-}
-
-// WriteMonoWAV16 将单声道 16-bit PCM 样本写入标准 RIFF WAV 文件。
-func WriteMonoWAV16(path string, sampleRate int, pcm []int16) error {
-	f, err := os.Create(path)
-	if err != nil {
-		return err
-	}
-	defer func() { _ = f.Close() }()
-	dataBytes := uint32(len(pcm) * 2)
-	var hdr [44]byte
-	copy(hdr[0:4], "RIFF")
-	binary.LittleEndian.PutUint32(hdr[4:8], 36+dataBytes)
-	copy(hdr[8:12], "WAVE")
-	copy(hdr[12:16], "fmt ")
-	binary.LittleEndian.PutUint32(hdr[16:20], 16)
-	binary.LittleEndian.PutUint16(hdr[20:22], 1)
-	binary.LittleEndian.PutUint16(hdr[22:24], 1)
-	binary.LittleEndian.PutUint32(hdr[24:28], uint32(sampleRate))
-	binary.LittleEndian.PutUint32(hdr[28:32], uint32(sampleRate*2))
-	binary.LittleEndian.PutUint16(hdr[32:34], 2)
-	binary.LittleEndian.PutUint16(hdr[34:36], 16)
-	copy(hdr[36:40], "data")
-	binary.LittleEndian.PutUint32(hdr[40:44], dataBytes)
-	if _, err := f.Write(hdr[:]); err != nil {
-		return err
-	}
-	if len(pcm) == 0 {
-		return nil
-	}
-	raw := unsafe.Slice((*byte)(unsafe.Pointer(&pcm[0])), len(pcm)*2)
-	_, err = f.Write(raw)
-	return err
 }

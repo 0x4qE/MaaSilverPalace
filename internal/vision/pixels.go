@@ -5,7 +5,6 @@ import (
 	"image"
 	"image/draw"
 	_ "image/jpeg" // Register JPEG decoder for image.Decode.
-	"image/png"
 	"math"
 	"os"
 
@@ -198,13 +197,4 @@ func LoadImageRGBA(path string) (*image.RGBA, error) {
 		return nil, fmt.Errorf("decode image %s: %w", path, err)
 	}
 	return ToRGBA(img), nil
-}
-
-func SavePNG(path string, img image.Image) error {
-	f, err := os.Create(path)
-	if err != nil {
-		return err
-	}
-	defer func() { _ = f.Close() }()
-	return png.Encode(f, img)
 }

@@ -17,14 +17,12 @@ const (
 	MoveRight    MoveDir = "right"
 )
 
-// Actuators 负责 3D 角色移动、视角旋转与战斗按键/鼠标执行。
-// 战斗路径强制使用纯键鼠（KBM）方案；仅当显式启用且非强制 KBM 时允许大世界使用虚拟手柄。
+// Actuators 负责 3D 角色移动、视角旋转与战斗纯键鼠（KBM）按键/鼠标执行。
 type Actuators struct {
 	bus        *platform.InputBus
 	layout     Layout
 	cfg        config.C3Config
 	combatMode CombatMode
-	forceKBM   bool
 }
 
 func NewActuators(bus *platform.InputBus, cfg config.C3Config, layout Layout) *Actuators {
@@ -33,10 +31,6 @@ func NewActuators(bus *platform.InputBus, cfg config.C3Config, layout Layout) *A
 
 func (a *Actuators) Layout() Layout             { return a.layout }
 func (a *Actuators) SetCombatMode(m CombatMode) { a.combatMode = m }
-func (a *Actuators) SetForceKBM(v bool)         { a.forceKBM = v }
-func (a *Actuators) UsingGamepad() bool {
-	return false
-}
 
 // WithKBMLease 为战斗与纯键鼠 3C 阶段强制申请键鼠前台租约。
 func (a *Actuators) WithKBMLease(sess *platform.Session, fn func() error) error {
@@ -55,10 +49,6 @@ func (a *Actuators) clickKBM(sess *platform.Session, mouseBtn string, holdMs int
 	return a.bus.WithForegroundLease(sess, func() error {
 		return a.bus.ClickMouseButton(sess, platform.MouseButton(mouseBtn), holdMs)
 	})
-}
-
-func (a *Actuators) tapKeyOrPad(sess *platform.Session, _ string, vk, holdMs int) error {
-	return a.tapKBM(sess, vk, holdMs)
 }
 
 func (a *Actuators) BeginMoveHold(sess *platform.Session, dir MoveDir) error {
@@ -84,15 +74,6 @@ func (a *Actuators) StepMove(sess *platform.Session, dir MoveDir, holdMs int) er
 	})
 }
 
-// MoveAngle drives 360-degree locomotion relative to camera heading using KBM 8-chord WASD.
-func (a *Actuators) MoveAngle(sess *platform.Session, relDeg, _ float64, holdMs int) error {
-	if holdMs <= 0 {
-		holdMs = a.cfg.Locomotion.StepHoldMs
-	}
-	dirs := ChordForRelAngle(relDeg)
-	return a.StepChord(sess, dirs, holdMs)
-}
-
 // StepChord holds a 1-key cardinal or 2-key diagonal WASD chord cleanly without 60Hz PWM oscillation.
 func (a *Actuators) StepChord(sess *platform.Session, dirs []MoveDir, holdMs int) error {
 	if len(dirs) == 0 {
@@ -107,86 +88,6 @@ func (a *Actuators) StepChord(sess *platform.Session, dirs []MoveDir, holdMs int
 	return a.bus.WithForegroundLease(sess, func() error {
 		return a.bus.HoldChord(sess, a.vkForDir(dirs[0]), a.vkForDir(dirs[1]), time.Duration(holdMs)*time.Millisecond)
 	})
-}
-
-// ChordForRelAngle maps a camera-relative heading (-180..+180 deg) to the nearest 45-deg WASD chord.
-func ChordForRelAngle(relDeg float64) []MoveDir {
-	norm := ShortestAngleDiff(0, relDeg)
-	idx := int(math.Round(norm/45.0)) % 8
-	if idx < 0 {
-		idx += 8
-	}
-	switch idx {
-	case 0:
-		return []MoveDir{MoveForward}
-	case 1:
-		return []MoveDir{MoveForward, MoveRight}
-	case 2:
-		return []MoveDir{MoveRight}
-	case 3:
-		return []MoveDir{MoveBackward, MoveRight}
-	case 4:
-		return []MoveDir{MoveBackward}
-	case 5:
-		return []MoveDir{MoveBackward, MoveLeft}
-	case 6:
-		return []MoveDir{MoveLeft}
-	default:
-		return []MoveDir{MoveForward, MoveLeft}
-	}
-}
-
-// GazeAssisted8Chord solves the UE5 zero-RMSE keyboard allocation law: picks the discrete 45-deg
-// WASD chord whose required camera yaw offset from idealGazeDeg is smallest (<= 22.5 deg),
-// yielding exact continuous heading tracking with 0 Hz key switching.
-func GazeAssisted8Chord(desiredWorldDeg, idealGazeDeg float64) (targetCamYawDeg float64, chord []MoveDir, gazeOffsetDeg float64) {
-	bestAbs := 999.0
-	bestK := 0
-	for k := range 8 {
-		chordDeg := float64(k * 45)
-		camYaw := math.Mod(desiredWorldDeg-chordDeg+360.0, 360.0)
-		off := ShortestAngleDiff(idealGazeDeg, camYaw)
-		if math.Abs(off) < bestAbs {
-			bestAbs = math.Abs(off)
-			bestK = k
-			targetCamYawDeg = camYaw
-			gazeOffsetDeg = off
-		}
-	}
-	return targetCamYawDeg, ChordForRelAngle(float64(bestK * 45)), gazeOffsetDeg
-}
-
-// HysteresisWalkAllocator enforces min-dwell (>=140ms) and deadband hysteresis when gaze is rigidly locked.
-type HysteresisWalkAllocator struct {
-	dwell     time.Duration
-	lastChord int
-	hasChord  bool
-	lastAt    time.Time
-}
-
-func NewHysteresisWalkAllocator(dwellMs int) *HysteresisWalkAllocator {
-	if dwellMs <= 0 {
-		dwellMs = 140
-	}
-	return &HysteresisWalkAllocator{dwell: time.Duration(dwellMs) * time.Millisecond}
-}
-
-func (ha *HysteresisWalkAllocator) Select(relDeg float64, now time.Time) []MoveDir {
-	norm := ShortestAngleDiff(0, relDeg)
-	rawIdx := (int(math.Round(norm/45.0))%8 + 8) % 8
-	if !ha.hasChord {
-		ha.lastChord, ha.hasChord, ha.lastAt = rawIdx, true, now
-		return ChordForRelAngle(float64(rawIdx * 45))
-	}
-	if rawIdx == ha.lastChord {
-		return ChordForRelAngle(float64(ha.lastChord * 45))
-	}
-	curCenter := float64(ha.lastChord * 45)
-	if math.Abs(ShortestAngleDiff(curCenter, relDeg)) < 30.0 || now.Sub(ha.lastAt) < ha.dwell {
-		return ChordForRelAngle(curCenter)
-	}
-	ha.lastChord, ha.lastAt = rawIdx, now
-	return ChordForRelAngle(float64(rawIdx * 45))
 }
 
 func (a *Actuators) SprintForward(sess *platform.Session, holdMs int) error {
@@ -219,7 +120,7 @@ func (a *Actuators) Vault(sess *platform.Session) error {
 }
 
 func (a *Actuators) TapInteract(sess *platform.Session) error {
-	return a.tapKeyOrPad(sess, a.layout.GamepadKeymap.Overworld.Interact, a.layout.Keymap.Interact, a.layout.Timing.InteractHoldMs)
+	return a.tapKBM(sess, a.layout.Keymap.Interact, a.layout.Timing.InteractHoldMs)
 }
 func (a *Actuators) TapExecute(sess *platform.Session) error {
 	return a.tapKBM(sess, a.layout.Keymap.Interact, a.layout.Timing.InteractHoldMs)
@@ -238,12 +139,9 @@ func (a *Actuators) TapUlt(sess *platform.Session) error {
 	return a.tapKBM(sess, a.layout.Keymap.Ult, a.layout.Timing.UltHoldMs)
 }
 func (a *Actuators) ToggleMount(sess *platform.Session) error {
-	return a.tapKeyOrPad(sess, a.layout.GamepadKeymap.Overworld.Mount, a.layout.Keymap.Mount, a.layout.Timing.InteractHoldMs)
+	return a.tapKBM(sess, a.layout.Keymap.Mount, a.layout.Timing.InteractHoldMs)
 }
 func (a *Actuators) ToggleWalk(sess *platform.Session) error {
-	if a.UsingGamepad() {
-		return nil
-	}
 	return a.tapKBM(sess, a.layout.Keymap.WalkToggle, a.layout.Timing.InteractHoldMs)
 }
 func (a *Actuators) TapParry(sess *platform.Session) error {
@@ -281,13 +179,6 @@ func (a *Actuators) EndAttackHold(sess *platform.Session) error {
 }
 
 func (a *Actuators) RotateCamera(sess *platform.Session, dx, dy int) error {
-	if a.UsingGamepad() {
-		rate := a.cfg.Calibration.DefaultYawDegPerPx
-		if rate <= 0 {
-			rate = 0.0445
-		}
-		return a.RotateCameraDeg(sess, float64(dx)*rate, -float64(dy)*rate*0.65)
-	}
 	return a.bus.WithForegroundLease(sess, func() error {
 		if err := a.bus.RotateCameraDelta(sess, dx, dy); err != nil {
 			return err

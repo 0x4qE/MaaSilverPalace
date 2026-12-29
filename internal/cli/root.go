@@ -13,7 +13,6 @@ import (
 	"time"
 
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/ariadne"
-	"github.com/ArsvineZhu/MaaSilverPalace/internal/catalog"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/contract"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/domain/coffeehouse"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/domain/combat"
@@ -552,17 +551,13 @@ func runCombatNoun(args []string, stdout, stderr io.Writer) int {
 			result, e := rt.RunLiveTask(req)
 			return emitResult(stdout, *asJSON, "combat.bounties", result, e)
 		}
-		stopReason := "dry_run"
-		if !*dryRun {
-			stopReason = "pipeline_entry_ready"
-		}
 		return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "combat.bounties", map[string]any{
 			"succeeded":    true,
 			"mode":         "pure_pipeline",
 			"entry":        "RunBounties_Start",
 			"scope":        scope,
 			"max_bounties": *maxBounties,
-			"stop_reason":  stopReason,
+			"stop_reason":  "dry_run",
 		}, nil)
 
 	case "hilbert":
@@ -587,10 +582,6 @@ func runCombatNoun(args []string, stdout, stderr io.Writer) int {
 			result, e := rt.RunLiveTask(req)
 			return emitResult(stdout, *asJSON, "combat.hilbert", result, e)
 		}
-		stopReason := "dry_run"
-		if !*dryRun {
-			stopReason = "pipeline_entry_ready"
-		}
 		return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "combat.hilbert", map[string]any{
 			"succeeded":   true,
 			"mode":        "pure_pipeline",
@@ -598,7 +589,7 @@ func runCombatNoun(args []string, stdout, stderr io.Writer) int {
 			"tier":        *tier,
 			"difficulty":  *diff,
 			"max_rooms":   *maxRooms,
-			"stop_reason": stopReason,
+			"stop_reason": "dry_run",
 		}, nil)
 
 	default:
@@ -608,7 +599,7 @@ func runCombatNoun(args []string, stdout, stderr io.Writer) int {
 
 func runDevNoun(args []string, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
-		return emitResult(stderr, false, "dev", nil, contract.NewFault(contract.ErrConfigInvalid, "expected: agent-server | compile-interface | diag | snap | capture-av | run-task"))
+		return emitResult(stderr, false, "dev", nil, contract.NewFault(contract.ErrConfigInvalid, "expected: agent-server | diag | snap | capture-av | run-task"))
 	}
 	verb := args[0]
 	rest := args[1:]
@@ -619,19 +610,6 @@ func runDevNoun(args []string, stdout, stderr io.Writer) int {
 			return emitResult(stderr, false, "dev.agent-server", nil, contract.NewFault(contract.ErrConfigInvalid, "usage: maasp dev agent-server <socket_id>"))
 		}
 		return runAgentMode(rest[0], stderr)
-
-	case "compile-interface":
-		fs := flag.NewFlagSet("dev compile-interface", flag.ContinueOnError)
-		srcPath := fs.String("path", "assets/interface.json", "input interface.json")
-		outPath := fs.String("output", "", "optional output path")
-		release := fs.Bool("release", false, "render flattened release root paths")
-		check := fs.Bool("check", false, "check zero drift")
-		asJSON := fs.Bool("json", false, "output JSON envelope")
-		if err := fs.Parse(rest); err != nil {
-			return contract.ExitUsage
-		}
-		_, err := catalog.LoadProject(*srcPath)
-		return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "dev.compile-interface", map[string]any{"path": *srcPath, "checked": *check, "release": *release, "output": *outPath}, err)
 
 	case "diag":
 		fs := flag.NewFlagSet("dev diag", flag.ContinueOnError)
@@ -777,7 +755,7 @@ Usage:
   maasp minigame <scarlet-gambit|coffeehouse> [flags]
   maasp combat <list|run|bounties|hilbert> [flags]
   maasp <newspaper|gifting|milestones|tradeport> [flags]
-  maasp dev <agent-server|compile-interface|diag> [flags]
+  maasp dev <agent-server|diag|snap|capture-av|run-task> [flags]
 
 Exit Codes:
   0  Success

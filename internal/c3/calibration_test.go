@@ -168,17 +168,6 @@ func TestCameraServo_FOVNormalizedAndPitchClamp(t *testing.T) {
 	if aimClose := servo.OverShoulderAimX(1280, 720, 3.0); aimClose >= 600 || aimClose <= 480 {
 		t.Fatalf("OverShoulderAimX(3.0m) = %.1f, want left-shifted in (480,600)", aimClose)
 	}
-	// Verify GazeAssisted8Chord keeps gaze offset <= 22.5 deg and BeliefFilter6D tracks yaw.
-	_, chord, off := GazeAssisted8Chord(20.0, 0.0)
-	if len(chord) == 0 || math.Abs(off) > 22.51 {
-		t.Fatalf("GazeAssisted8Chord(20,0) = chord=%v off=%.2f, want |off|<=22.5", chord, off)
-	}
-	bf := NewBeliefFilter6D()
-	bf.UpdateCameraYaw(120.0, 6.0)
-	bf.Predict(100*time.Millisecond, 0, 0, 15.0, 0)
-	if math.Abs(ShortestAngleDiff(bf.State.YawCamDeg, 135.0)) > 1.0 {
-		t.Fatalf("BeliefFilter6D yaw = %.2f, want 135.0", bf.State.YawCamDeg)
-	}
 
 	// Verify asymmetric pitch clamping (+1500 down / -2000 up).
 	servo.pitchAccumPx = 1400

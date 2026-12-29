@@ -3,6 +3,7 @@ package combat
 import (
 	"encoding/json"
 	"image"
+	"regexp"
 	"strconv"
 	"strings"
 	"sync"
@@ -15,6 +16,8 @@ import (
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/platform"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/vision"
 )
+
+var reStaminaSlash = regexp.MustCompile(`(\d{1,3})\s*/\s*\d{2,3}`)
 
 // StaminaTracker 跨节点追踪本轮历练领奖后的预计剩余精力，用于胜利结算页（无右上角计数器）执行保留精力下限判断。
 type StaminaTracker struct {
@@ -40,17 +43,6 @@ func (t *StaminaTracker) Reset() {
 	t.postClaimStamina = 0
 	t.updatedAt = time.Time{}
 	t.hasPending = false
-}
-
-func (t *StaminaTracker) RecordPostClaim(remaining int) {
-	if t == nil {
-		return
-	}
-	t.mu.Lock()
-	defer t.mu.Unlock()
-	t.hasPostClaimEst = true
-	t.postClaimStamina = max(remaining, 0)
-	t.updatedAt = time.Now()
 }
 
 func (t *StaminaTracker) Estimate() (int, bool) {

@@ -8,10 +8,7 @@
       "task": [
         {
           "name": "StartGame",
-          "enabled": true,
-          "option": {
-            "StartGame_LaunchMode": "attach_existing"
-          }
+          "enabled": true
         },
         {
           "name": "ScarletGambit",

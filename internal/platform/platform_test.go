@@ -127,6 +127,14 @@ func TestDiagStreamRotationAndPanicCapture(t *testing.T) {
 
 func TestClientInspectionDistinguishesOfficialAndBilibiliSDK(t *testing.T) {
 	cfg := config.Default()
+	inspectDir := func(ch contract.ChannelID, p string) ClientInspection {
+		spec, _ := cfg.ChannelByID(string(ch))
+		return inspectInstallSpec(spec, cfg, ClientInspection{
+			Channel:        contract.ChannelID(spec.ID),
+			Elevated:       IsElevated(),
+			HasBilibiliSDK: spec.HasBilibiliSDK,
+		}, p)
+	}
 
 	// Case 1: Official CN directory (no PCGameSDK.dll).
 	offDir := t.TempDir()
@@ -134,7 +142,7 @@ func TestClientInspectionDistinguishesOfficialAndBilibiliSDK(t *testing.T) {
 	if err := os.WriteFile(offExe, []byte("MZ"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	offInfo := inspectClientInstall(cfg, contract.ChannelOfficialCN, offExe)
+	offInfo := inspectDir(contract.ChannelOfficialCN, offExe)
 	if offInfo.Channel != contract.ChannelOfficialCN || offInfo.HasBilibiliSDK {
 		t.Fatalf("Official client misclassified: %+v", offInfo)
 	}
@@ -148,7 +156,7 @@ func TestClientInspectionDistinguishesOfficialAndBilibiliSDK(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(biliDir, "PCGameSDK.dll"), []byte("SDK"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	biliInfo := inspectClientInstall(cfg, contract.ChannelOfficialCN, biliExe)
+	biliInfo := inspectDir(contract.ChannelOfficialCN, biliExe)
 	if biliInfo.Channel != contract.ChannelBilibiliCN || !biliInfo.HasBilibiliSDK {
 		t.Fatalf("Bilibili client not auto-detected from PCGameSDK.dll: %+v", biliInfo)
 	}
@@ -174,7 +182,7 @@ func TestClientInspectionDistinguishesOfficialAndBilibiliSDK(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(cnVer, "app.conf.dat"), []byte(confJSON), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	cnInfo := inspectClientInstall(cfg, contract.ChannelOfficialCN, cnRoot)
+	cnInfo := inspectDir(contract.ChannelOfficialCN, cnRoot)
 	if cnInfo.LauncherPath != cnLauncher || cnInfo.ClientPath != cnClient || cnInfo.HasBilibiliSDK {
 		t.Fatalf("Official CN layout mismatch: %+v", cnInfo)
 	}
@@ -192,7 +200,7 @@ func TestClientInspectionDistinguishesOfficialAndBilibiliSDK(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	biliLayout := inspectClientInstall(cfg, contract.ChannelBilibiliCN, biliRoot)
+	biliLayout := inspectDir(contract.ChannelBilibiliCN, biliRoot)
 	if biliLayout.LauncherPath != biliLauncher || biliLayout.ClientPath != biliClient || !biliLayout.HasBilibiliSDK {
 		t.Fatalf("Bilibili CN layout mismatch: %+v", biliLayout)
 	}

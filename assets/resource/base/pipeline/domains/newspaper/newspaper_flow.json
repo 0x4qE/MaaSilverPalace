@@ -198,7 +198,7 @@
     ]
   },
   "PublishNewspaper_Run": {
-    "desc": "发报策略配置与纯 Pipeline 编排分发节点（承接 interface.json Newspaper_Strategy 覆写）",
+    "desc": "每日发报纯 Pipeline 编排分发节点",
     "recognition": {
       "type": "DirectHit"
     },
@@ -215,7 +215,6 @@
       "PublishNewspaper_CloseNewspaper"
     ],
     "attach": {
-      "strategy": "auto_synergy",
       "dry_run": false
     }
   },

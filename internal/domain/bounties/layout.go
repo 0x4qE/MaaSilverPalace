@@ -50,7 +50,6 @@ type RunParams struct {
 	UseSettingsGuard      bool    `json:"use_settings_guard"`
 	RestoreSettingsOnExit bool    `json:"restore_settings_on_exit"`
 	CombatTimeoutS        float64 `json:"combat_timeout_s"`
-	SessionTimeoutS       float64 `json:"session_timeout_s"`
 	AttackHoldMs          int     `json:"attack_hold_ms"`
 	DryRun                bool    `json:"dry_run"`
 }
@@ -65,7 +64,6 @@ func DefaultParams() RunParams {
 		UseSettingsGuard:      true,
 		RestoreSettingsOnExit: true,
 		CombatTimeoutS:        120.0,
-		SessionTimeoutS:       480.0,
 		AttackHoldMs:          70,
 	}
 }

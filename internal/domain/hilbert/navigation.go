@@ -95,59 +95,6 @@ func ScanDoorLabels(eng *vision.Engine, img *image.RGBA, lay Layout, strategy st
 	return out
 }
 
-// PortalTracker maintains short-term doorway tracking enforcing BOTH
-// time.Since(lastSeen) <= 1*time.Second AND missedFrames <= 12.
-type PortalTracker struct {
-	MaxAge       time.Duration
-	MaxMisses    int
-	lastPortal   PortalCluster
-	hasPortal    bool
-	lastSeen     time.Time
-	missedFrames int
-}
-
-func NewPortalTracker() *PortalTracker {
-	return &PortalTracker{
-		MaxAge:    1 * time.Second,
-		MaxMisses: 12,
-	}
-}
-
-func (pt *PortalTracker) Reset() {
-	pt.hasPortal = false
-	pt.lastSeen = time.Time{}
-	pt.missedFrames = 0
-	pt.lastPortal = PortalCluster{}
-}
-
-// Update records the latest detection (or miss) and returns the active tracked portal if still valid.
-func (pt *PortalTracker) Update(now time.Time, current *PortalCluster) (PortalCluster, bool) {
-	if current != nil {
-		pt.lastPortal = *current
-		pt.hasPortal = true
-		pt.lastSeen = now
-		pt.missedFrames = 0
-		return pt.lastPortal, true
-	}
-	if !pt.hasPortal {
-		return PortalCluster{}, false
-	}
-	pt.missedFrames++
-	maxAge := pt.MaxAge
-	if maxAge <= 0 {
-		maxAge = 1 * time.Second
-	}
-	maxMiss := pt.MaxMisses
-	if maxMiss <= 0 {
-		maxMiss = 12
-	}
-	if now.Sub(pt.lastSeen) > maxAge || pt.missedFrames > maxMiss {
-		pt.Reset()
-		return PortalCluster{}, false
-	}
-	return pt.lastPortal, true
-}
-
 // BindDoorLabelToPortal spatially binds a room target label ("战斗", "事件", "支援", "12/12")
 // to the matching doorway directly below/aligned in X so multi-door + middle-grapple rooms
 // never pick the middle grapple hook or wrong door. Optional heading-hint-only entries

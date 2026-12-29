@@ -11,29 +11,23 @@ import (
 type Mode string
 
 const (
-	ModeDaily    Mode = "daily"
-	ModePeak     Mode = "peak"
-	ModeFastFarm Mode = "fast_farm"
+	ModeDaily Mode = "daily"
+	ModePeak  Mode = "peak"
 )
 
 type State string
 
 const (
-	StateUnknown            State = "unknown"
-	StateLobbyDaily         State = "lobby_daily"
-	StateLobbyPeak          State = "lobby_peak"
-	StateRulesModal         State = "rules_modal"
-	StateMatchStepBeans     State = "match_step_beans"
-	StateMatchStepMix       State = "match_step_mix"
-	StateMatchQTEHeat       State = "match_qte_heat"
-	StateMatchQTEFoam       State = "match_qte_foam"
-	StateMatchPaused        State = "match_paused"
-	StateMatchEndConfirm    State = "match_end_confirm"
-	StateRatingSummary      State = "rating_summary"
-	StateSettlementReward   State = "settlement_reward"
-	StateSettlementReceived State = "settlement_received"
-	StateSettlementFailed   State = "settlement_failed"
-	StateRefillGuard        State = "refill_guard"
+	StateUnknown          State = "unknown"
+	StateLobbyDaily       State = "lobby_daily"
+	StateLobbyPeak        State = "lobby_peak"
+	StateMatchStepBeans   State = "match_step_beans"
+	StateMatchStepMix     State = "match_step_mix"
+	StateMatchQTEHeat     State = "match_qte_heat"
+	StateMatchQTEFoam     State = "match_qte_foam"
+	StateMatchEndConfirm  State = "match_end_confirm"
+	StateSettlementReward State = "settlement_reward"
+	StateRefillGuard      State = "refill_guard"
 )
 
 type DecisionKind string
@@ -90,27 +84,23 @@ type QueuedOrderHint struct {
 }
 
 type SessionParams struct {
-	Mode                  Mode   `json:"mode"`
-	StageIndex            int    `json:"stage_index"`
-	AutoMaxStage          bool   `json:"auto_max_stage"`
-	Runs                  int    `json:"runs"`
-	SpendRemaining        bool   `json:"spend_remaining"`
-	FastQuitCups          int    `json:"fast_quit_cups"`
-	ClaimRewards          bool   `json:"claim_rewards"`
-	FreeTimeRefill        string `json:"free_time_refill"`
-	AllowExtraIngredients bool   `json:"allow_extra_ingredients"`
-	DryRun                bool   `json:"dry_run"`
+	Mode           Mode   `json:"mode"`
+	StageIndex     int    `json:"stage_index"`
+	AutoMaxStage   bool   `json:"auto_max_stage"`
+	Runs           int    `json:"runs"`
+	SpendRemaining bool   `json:"spend_remaining"`
+	ClaimRewards   bool   `json:"claim_rewards"`
+	FreeTimeRefill string `json:"free_time_refill"`
+	DryRun         bool   `json:"dry_run"`
 }
 
 func DefaultSessionParams() SessionParams {
 	return SessionParams{
-		Mode:                  ModeDaily,
-		StageIndex:            0,
-		Runs:                  1,
-		FastQuitCups:          1,
-		ClaimRewards:          true,
-		FreeTimeRefill:        "none",
-		AllowExtraIngredients: true,
+		Mode:           ModeDaily,
+		StageIndex:     0,
+		Runs:           1,
+		ClaimRewards:   true,
+		FreeTimeRefill: "none",
 	}
 }
 

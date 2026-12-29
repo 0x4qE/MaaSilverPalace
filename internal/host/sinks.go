@@ -108,22 +108,3 @@ func (s *PreflightTaskerSink) clearSleepGuard() {
 		rel()
 	}
 }
-
-// FalseAction is a reusable CustomAction that emits an optional focus/diag reason and returns false.
-type FalseAction struct {
-	diag *platform.DiagStream
-}
-
-func (a *FalseAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
-	reason := ""
-	if arg != nil && arg.CustomActionParam != "" {
-		reason = arg.CustomActionParam
-	}
-	if ctx != nil && reason != "" {
-		platform.EmitFocus(ctx, reason)
-	}
-	if a.diag != nil {
-		a.diag.Emit("host", "false_action", map[string]any{"reason": reason})
-	}
-	return false
-}

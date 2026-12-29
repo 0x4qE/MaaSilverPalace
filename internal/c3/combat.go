@@ -83,7 +83,6 @@ type CombatKernel struct {
 	hud                       *CombatHUDSensor
 	silverCue                 *SilverCueSensor
 	arbiter                   *SingleConsumerArbiter
-	executor                  *PreemptiveExecutor
 	exitGuard                 *ExitGuard
 	scheme                    *ComboScheme
 	cfg                       config.C3CombatConfig
@@ -120,7 +119,6 @@ func NewCombatKernel(act *Actuators, qte *QTESensor, radar *RadarSensor, servo *
 		servo:     servo,
 		hud:       NewCombatHUDSensor(lay),
 		arbiter:   NewSingleConsumerArbiter(DefaultWarningMergeWindow),
-		executor:  NewPreemptiveExecutor(nil),
 		exitGuard: NewExitGuard(DefaultExitGuardConfig()),
 		cfg:       cfg,
 	}
@@ -210,14 +208,6 @@ func (ck *CombatKernel) Run(sess *platform.Session, kcfg CombatKernelConfig) (Co
 	if ck.arbiter == nil {
 		ck.arbiter = NewSingleConsumerArbiter(DefaultWarningMergeWindow)
 	}
-	if ck.executor == nil {
-		ck.executor = NewPreemptiveExecutor(nil)
-	}
-	if sess != nil && ck.act != nil && ck.act.bus != nil {
-		ck.executor.SetReleaseKeyFunc(func(vk int) error {
-			return ck.act.bus.ReleaseKey(vk)
-		})
-	}
 	if ck.exitGuard == nil {
 		ck.exitGuard = NewExitGuard(DefaultExitGuardConfig())
 	}
@@ -225,11 +215,6 @@ func (ck *CombatKernel) Run(sess *platform.Session, kcfg CombatKernelConfig) (Co
 
 	outcome := CombatTimeout
 	body := func() error {
-		defer func() {
-			if ck.executor != nil {
-				ck.executor.ReleaseOwnedKeys()
-			}
-		}()
 		if ck.act != nil {
 			ck.act.SetCombatMode(mode)
 		}
@@ -273,10 +258,6 @@ func (ck *CombatKernel) Run(sess *platform.Session, kcfg CombatKernelConfig) (Co
 			tickSpan.End(label)
 		}
 		return nil
-	}
-	if ck.act != nil {
-		ck.act.SetForceKBM(true)
-		defer ck.act.SetForceKBM(false)
 	}
 	if sess != nil && ck.act != nil {
 		return outcome, ck.act.WithKBMLease(sess, body)

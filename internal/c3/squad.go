@@ -47,31 +47,6 @@ func ScanSquadWheel(img *image.RGBA, matcher *vision.AvatarMatcher, layout Layou
 	return out
 }
 
-// MatchActivePortrait identifies only the top active-character circle (index 0) on the radial wheel (<1ms).
-func MatchActivePortrait(img *image.RGBA, matcher *vision.AvatarMatcher, layout Layout) vision.AvatarMatch {
-	if img == nil || matcher == nil {
-		return vision.AvatarMatch{}
-	}
-	b := img.Bounds()
-	w, h := b.Dx(), b.Dy()
-	refW := max(layout.ReferenceResolution[0], 1280)
-	refH := max(layout.ReferenceResolution[1], 720)
-	cx, cy, r := layout.CombatHUD.RadialCircles[0][0], layout.CombatHUD.RadialCircles[0][1], layout.CombatHUD.RadialCircles[0][2]
-	if cx <= 0 && cy <= 0 {
-		cx, cy = layout.CombatHUD.RadialSlots[0][0], layout.CombatHUD.RadialSlots[0][1]
-	}
-	if r <= 0 {
-		r = 25
-	}
-	if cx <= 0 || cy <= 0 {
-		return vision.AvatarMatch{}
-	}
-	sx := int(math.Round(float64(cx) * float64(w) / float64(refW)))
-	sy := int(math.Round(float64(cy) * float64(h) / float64(refH)))
-	sr := max(int(math.Round(float64(r)*float64(h)/float64(refH))), 8)
-	return matcher.MatchCircle(img, sx, sy, sr)
-}
-
 // AnalyzeSquad selects the active character (slot 1) and highest carry_priority MainDPSSlot (1..4).
 func AnalyzeSquad(matches [4]vision.AvatarMatch, priorities map[string]int) SquadPlan {
 	plan := SquadPlan{Slots: matches, MainDPSSlot: 1}

@@ -131,18 +131,11 @@ func TestFourStepScoringPipelineOrderAndTurnSearch(t *testing.T) {
 		InsiderInfo:  27,
 		HandLevels:   map[HandTypeID]int{HandOnePair: 3},
 		Informants: []ActiveInformant{
-			{ID: "wax_seal_collector", AccXIntegrity: 1.5},
 			{ID: "higher_education", AccChips: 20},
+			{ID: "wax_seal_collector", AccXIntegrity: 1.5},
 		},
 		WaxSealsUsed: 5,
 	}
-
-	// Informant panel ordering must put additive (+Chips / +Int) before multiplicative (xInt).
-	ordered := RecommendInformantOrder(rc.Informants, cat)
-	if ordered[0].ID != "higher_education" || ordered[1].ID != "wax_seal_collector" {
-		t.Fatalf("RecommendInformantOrder failed to place additive before xIntegrity: %+v", ordered)
-	}
-	rc.Informants = ordered
 
 	sb := EvaluatePlay(hand, []int{0, 1}, rc, cat)
 	if sb.HandType != HandOnePair || sb.TotalScore <= 100 {
@@ -481,8 +474,8 @@ func TestProgressionCursorsSkipClearedAndDefeatRetries(t *testing.T) {
 		SkipCleared:        true,
 		MaxRetriesOnDefeat: 2,
 	})
-	if rt.CurrentCharacterMaxDifficulty() != 3 || rt.CurrentTargetDifficulty() != 2 {
-		t.Fatalf("expected 02_alf max=3 start=2, got max=%d diff=%d", rt.CurrentCharacterMaxDifficulty(), rt.CurrentTargetDifficulty())
+	if rt.charMaxDifficulty != 3 || rt.CurrentTargetDifficulty() != 2 {
+		t.Fatalf("expected 02_alf max=3 start=2, got max=%d diff=%d", rt.charMaxDifficulty, rt.CurrentTargetDifficulty())
 	}
 	// 连续失败 2 次均原地重试，第 3 次耗尽上限。
 	if ok, n := rt.TryConsumeDefeatRetry(); !ok || n != 1 {
@@ -518,8 +511,8 @@ func TestProgressionCursorsSkipClearedAndDefeatRetries(t *testing.T) {
 	if !rtAll.OnProgressionVictory() || !rtAll.NeedsCharacterSwitch() || rtAll.CurrentTargetCharacter() != "02_alf" {
 		t.Fatalf("expected switch to 02_alf after 01_red_rose diff 8, got char=%q switch=%v", rtAll.CurrentTargetCharacter(), rtAll.NeedsCharacterSwitch())
 	}
-	if rtAll.CurrentTargetDifficulty() != 2 || rtAll.CurrentCharacterMaxDifficulty() != 3 {
-		t.Fatalf("expected replay mode to start 02_alf at diff 2 (max 3), got diff=%d max=%d", rtAll.CurrentTargetDifficulty(), rtAll.CurrentCharacterMaxDifficulty())
+	if rtAll.CurrentTargetDifficulty() != 2 || rtAll.charMaxDifficulty != 3 {
+		t.Fatalf("expected replay mode to start 02_alf at diff 2 (max 3), got diff=%d max=%d", rtAll.CurrentTargetDifficulty(), rtAll.charMaxDifficulty)
 	}
 	// 大厅完成切人并识别到目标角色后必须清除 NeedsCharacterSwitch，避免进入新角色关卡选择页后反复退回大厅。
 	rtAll.SetDetectedCharacter("02_alf")

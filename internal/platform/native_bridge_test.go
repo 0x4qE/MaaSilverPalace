@@ -482,7 +482,6 @@ func TestSilverCueProcessAudioLifecycleNoDanglingWrite(t *testing.T) {
 		}
 		// Non-Windows stub immediately signals failure and joins cleanly through heap CaptureSync.
 		_ = cue.StartProcessAudio(12345)
-		cue.StopProcessAudio()
 		cue.Close()
 	}
 }

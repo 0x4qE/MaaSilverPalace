@@ -1,10 +1,6 @@
 package platform
 
 import (
-	"context"
-	"errors"
-	"image"
-	"image/color"
 	"os"
 	"path/filepath"
 	"sync"
@@ -14,38 +10,6 @@ import (
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/config"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/contract"
 )
-
-func TestCloneROIPreventsBufferReuseAliasing(t *testing.T) {
-	// Simulate CacheImageInto's reused backing buffer.
-	backing := image.NewRGBA(image.Rect(0, 0, 100, 100))
-	for y := 0; y < 100; y++ {
-		for x := 0; x < 100; x++ {
-			backing.SetRGBA(x, y, color.RGBA{R: 10, G: 20, B: 30, A: 255})
-		}
-	}
-	roi := image.Rect(10, 20, 40, 50)
-	snapROI := CloneROI(backing, roi)
-	snapFull := CloneRGBA(backing)
-
-	// Mutate backing buffer as next screencap would do.
-	for y := 0; y < 100; y++ {
-		for x := 0; x < 100; x++ {
-			backing.SetRGBA(x, y, color.RGBA{R: 250, G: 240, B: 230, A: 255})
-		}
-	}
-
-	if snapROI.Bounds() != image.Rect(0, 0, 30, 30) {
-		t.Fatalf("CloneROI bounds = %v, want (0,0)-(30,30)", snapROI.Bounds())
-	}
-	gotROI := snapROI.RGBAAt(5, 5)
-	if gotROI != (color.RGBA{R: 10, G: 20, B: 30, A: 255}) {
-		t.Fatalf("CloneROI aliased backing buffer: got %+v", gotROI)
-	}
-	gotFull := snapFull.RGBAAt(15, 25)
-	if gotFull != (color.RGBA{R: 10, G: 20, B: 30, A: 255}) {
-		t.Fatalf("CloneRGBA aliased backing buffer: got %+v", gotFull)
-	}
-}
 
 func TestLocalStateAtomicUpdateAndPartialTeamGuard(t *testing.T) {
 	userDir := t.TempDir()
@@ -82,26 +46,6 @@ func TestLocalStateAtomicUpdateAndPartialTeamGuard(t *testing.T) {
 		t.Fatalf("ClearVerifiedSettings failed: %v", err)
 	}
 
-	// Monotonic RaiseUnlockedHint never lowers higher tiers.
-	if err := store.RaiseUnlockedHint("trial", "gold", 4); err != nil {
-		t.Fatal(err)
-	}
-	if err := store.RaiseUnlockedHint("trial", "gold", 2); err != nil {
-		t.Fatal(err)
-	}
-	if err := store.RaiseUnlockedHint("coffee", "", 3); err != nil {
-		t.Fatal(err)
-	}
-	if err := store.RaiseUnlockedHint("coffee", "", 1); err != nil {
-		t.Fatal(err)
-	}
-	if err := store.RaiseUnlockedHint("scarlet", "", 5); err != nil {
-		t.Fatal(err)
-	}
-	if err := store.RaiseUnlockedHint("scarlet", "", 3); err != nil {
-		t.Fatal(err)
-	}
-
 	st, err := store.Load()
 	if err != nil {
 		t.Fatalf("Load failed: %v", err)
@@ -111,9 +55,6 @@ func TestLocalStateAtomicUpdateAndPartialTeamGuard(t *testing.T) {
 	}
 	if st.VerifiedSettings.NorthLocked != nil || st.VerifiedSettings.SimplifiedCombat != nil {
 		t.Fatalf("VerifiedSettings not cleared: %+v", st.VerifiedSettings)
-	}
-	if st.UnlockedHints.TrialTier["gold"] != 4 || st.UnlockedHints.CoffeeHall != 3 || st.UnlockedHints.ScarletDiff != 5 {
-		t.Fatalf("UnlockedHints not monotonic: %+v", st.UnlockedHints)
 	}
 	// No stray lockfile left behind.
 	if _, err := os.Stat(filepath.Join(userDir, "state", "local_state.lock")); !os.IsNotExist(err) {
@@ -130,6 +71,7 @@ func TestInputBusReleaseOwnedOnlyReleasesHeldKeys(t *testing.T) {
 	var upMouse []MouseButton
 
 	bus.foregroundFn = func() bool { return true }
+	bus.acquireFGFn = func(_, _ string, _ time.Duration) func() { return func() {} }
 	bus.keyDownFn = func(vk int) bool {
 		mu.Lock()
 		downKeys = append(downKeys, vk)
@@ -149,22 +91,34 @@ func TestInputBusReleaseOwnedOnlyReleasesHeldKeys(t *testing.T) {
 		return true
 	}
 
-	// Only hold W and left mouse button.
-	if err := bus.HoldKey(VKW); err != nil {
-		t.Fatalf("HoldKey(W) failed: %v", err)
-	}
-	bus.mu.Lock()
-	bus.heldMouse[string(MouseLeft)] = struct{}{}
-	bus.mu.Unlock()
+	err := bus.WithForegroundLease(nil, func() error {
+		// Only hold W and left mouse button.
+		if err := bus.BeginHoldKey(nil, VKW); err != nil {
+			t.Fatalf("BeginHoldKey(W) failed: %v", err)
+		}
+		bus.mu.Lock()
+		bus.heldMouse[string(MouseLeft)] = struct{}{}
+		bus.mu.Unlock()
 
-	// Releasing an unheld key (VKA) must not send KeyUp.
-	if err := bus.ReleaseKey(VKA); err != nil {
-		t.Fatalf("ReleaseKey(A) failed: %v", err)
-	}
+		// Releasing an unheld key (VKA) must not send KeyUp.
+		if err := bus.ReleaseKey(VKA); err != nil {
+			t.Fatalf("ReleaseKey(A) failed: %v", err)
+		}
 
-	// ReleaseOwned must release ONLY W and MouseLeft (never unheld A/S/D/Shift/Alt).
-	bus.ReleaseOwned()
-	bus.ReleaseOwned() // idempotent
+		// ReleaseOwned must release ONLY W and MouseLeft (never unheld A/S/D/Shift/Alt).
+		bus.ReleaseOwned()
+		bus.ReleaseOwned() // idempotent
+
+		// When foreground focus is lost, BeginHoldKey must abort and release any owned keys without stealing focus.
+		bus.foregroundFn = func() bool { return false }
+		if err := bus.BeginHoldKey(nil, VKW); err == nil {
+			t.Fatal("expected BeginHoldKey to fail when foreground focus is lost")
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatalf("WithForegroundLease failed: %v", err)
+	}
 
 	mu.Lock()
 	defer mu.Unlock()
@@ -176,55 +130,6 @@ func TestInputBusReleaseOwnedOnlyReleasesHeldKeys(t *testing.T) {
 	}
 	if len(upMouse) != 1 || upMouse[0] != MouseLeft {
 		t.Fatalf("upMouse = %v, want strictly [%s]", upMouse, MouseLeft)
-	}
-
-	// When foreground focus is lost, HoldKey must abort and release any owned keys without stealing focus.
-	bus.foregroundFn = func() bool { return false }
-	if err := bus.HoldKey(VKW); err == nil {
-		t.Fatal("expected HoldKey to fail when foreground focus is lost")
-	}
-}
-
-func TestPressKeyContextPreemption(t *testing.T) {
-	t.Setenv("MAASP_DISABLE_OS_INPUT", "0")
-	bus := NewInputBus(config.Default().Input, "^UnrealWindow$", "^SilverPalace$")
-
-	var mu sync.Mutex
-	var downCount, upCount int
-	bus.foregroundFn = func() bool { return true }
-	bus.keyDownFn = func(vk int) bool {
-		mu.Lock()
-		downCount++
-		mu.Unlock()
-		return true
-	}
-	bus.keyUpFn = func(vk int) bool {
-		mu.Lock()
-		upCount++
-		mu.Unlock()
-		return true
-	}
-
-	ctx, cancel := context.WithCancel(context.Background())
-	go func() {
-		time.Sleep(25 * time.Millisecond)
-		cancel()
-	}()
-
-	start := time.Now()
-	err := bus.PressKeyContext(ctx, VKW, 2*time.Second)
-	elapsed := time.Since(start)
-	if !errors.Is(err, context.Canceled) {
-		t.Fatalf("PressKeyContext err = %v, want context.Canceled", err)
-	}
-	if elapsed > 400*time.Millisecond {
-		t.Fatalf("PressKeyContext did not preempt promptly: %v", elapsed)
-	}
-
-	mu.Lock()
-	defer mu.Unlock()
-	if downCount != 1 || upCount != 1 {
-		t.Fatalf("expected balanced key down/up (1/1), got %d/%d", downCount, upCount)
 	}
 }
 

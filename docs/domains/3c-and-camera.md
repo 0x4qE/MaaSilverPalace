@@ -5,7 +5,7 @@
 - **设置保护（Settings Guard）**：`internal/ariadne/settings_guard.go`（L2）— `snapshot -> apply -> restore` 临时接管与确定性还原，并在 `Restore` 完成时立即将 `VerifiedSettings`（`NorthLocked` / `SimplifiedCombat`）同步回 `platform.LocalStateStore`（避免跨任务重复进出设置页）。
 - **镜头闭环标定（`/world/camera_calibrated`）**：`internal/c3/minimap.go`、`internal/c3/servo.go`（L1）与 C++20 `sp_native` `LocateMinimapLCN` — 北向固定小地图视锥角提取、4 槽 LRU 底图 LCN 缓存 + `d8 -> d4 -> full` 金字塔 + `{1.00, 1.05, 1.10}` 冲刺缩放尺度（`r=90` 实测 `~5.9ms`）与抗人工鼠标干扰的对称灵敏度标定。
 - **寻路与导航控制（`c3.FindNavigator`）**：`internal/c3/find_navigator.go`（L1）— 支持 `|offsetBasePx| <= 180` 边走边转向（steer-while-walking）、`lastSeenSide` 镜头背后回扫、以及仅基于物理位移的卡死计数重置（physical-motion-only stall reset）。
-- **3C 基础操作、热键与战斗内核**：`internal/c3/`（`actuators.go`、`layout.go`、`sensors.go`、`skills.go`、`alerts.go`、`battle_state.go`、`combat.go`、`preempt_executor.go`、`exit_guard.go`、`silver_cue_sensor.go`、`hud_sensor.go`）— 通过 `c3.ResolveLayout(sess)` 运行时统一解析 `Interface/AutoFight.json` 17 个扁平热键，并以 `SingleConsumerArbiter` + `PreemptiveExecutor` + `ExitGuard` + `SilverCue`（48kHz WASAPI + 320×180 十字闪光因果融合，实测 `AV=62/62`）驱动安全移动/技能/战斗原语。
+- **3C 基础操作、热键与战斗内核**：`internal/c3/`（`actuators.go`、`layout.go`、`sensors.go`、`skills.go`、`battle_state.go`、`combat.go`、`preempt_executor.go`、`exit_guard.go`、`silver_cue_sensor.go`、`hud_sensor.go`）— 通过 `c3.ResolveLayout(sess)` 运行时统一解析 `Interface/AutoFight.json` 17 个扁平热键，并以 `SingleConsumerArbiter` + `PreemptiveExecutor` + `ExitGuard` + `SilverCue`（48kHz WASAPI + 320×180 十字闪光因果融合，实测 `AV=62/62`）驱动安全移动/技能/战斗原语。
 
 所有模块严格遵守 `tools/archgate` 边界：L1 `c3` 仅依赖 L0 与 `internal/vision`；L2 `ariadne` 仅依赖 L0/L1；严禁导入 `internal/domain/*` 或 `internal/cli`。
 
@@ -92,7 +92,7 @@ back_in_world_idle     = True
 
 > 该模式的伤害只有经典模式的 92.0%，但短按或长按普通攻击可让角色按预设手法顺序进行攻击，且敌方攻击即将命中时将会触发时间缓速效果，并显示本次攻击的应对提示。操作模式可在后续游戏中随时切换。
 
-配合 Tab 7 下半区默认开启的 `自动释放切人 = 开`、`自动释放大招 = 开`、`索敌偏好 = 智能推荐`、`受击时镜头转向攻击目标 = 开`、`屏幕内无敌人时相机自动转向屏幕外敌人 = 开` 与 `辅助瞄准 = 开`，Go 战斗内核 `CombatKernel`（`internal/c3/combat.go` + `alerts.go` + `battle_state.go` + `preempt_executor.go` + `exit_guard.go` + `silver_cue_sensor.go`）在简化模式下持续长按 `LMB` 维持连贯预设手法，通过 `SingleConsumerArbiter` + `PreemptiveExecutor` 仲裁 `SilverCue`（48kHz WASAPI + 320×180 十字金/红光因果融合，实测 `AV=62/62`）与紧致 `(632,458)` QTE 检测即时化解/闪避/处决，`ExitGuard` 统一节流退出/暂停识别，并在退出租约或停止时确定性释放所有键鼠按住态。
+配合 Tab 7 下半区默认开启的 `自动释放切人 = 开`、`自动释放大招 = 开`、`索敌偏好 = 智能推荐`、`受击时镜头转向攻击目标 = 开`、`屏幕内无敌人时相机自动转向屏幕外敌人 = 开` 与 `辅助瞄准 = 开`，Go 战斗内核 `CombatKernel`（`internal/c3/combat.go` + `battle_state.go` + `preempt_executor.go` + `exit_guard.go` + `silver_cue_sensor.go`）在简化模式下持续长按 `LMB` 维持连贯预设手法，通过 `SingleConsumerArbiter` + `PreemptiveExecutor` 仲裁 `SilverCue`（48kHz WASAPI + 320×180 十字金/红光因果融合，实测 `AV=62/62`）与紧致 `(632,458)` QTE 检测即时化解/闪避/处决，`ExitGuard` 统一节流退出/暂停识别，并在退出租约或停止时确定性释放所有键鼠按住态。
 
 ---
 

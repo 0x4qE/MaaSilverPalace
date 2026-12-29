@@ -4,7 +4,6 @@ import (
 	"image"
 	"image/color"
 	"testing"
-	"time"
 
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/contract"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/vision"
@@ -28,33 +27,6 @@ func TestBindDoorLabelToPortal_MultiDoorAndMiddleGrapple(t *testing.T) {
 	}
 	if bound.CenterX != 345 || bound.CenterY != 410 {
 		t.Fatalf("expected left doorway (345,410), got (%d,%d)", bound.CenterX, bound.CenterY)
-	}
-}
-
-func TestPortalTracker_ExpiresAfter1sAnd12MissedFrames(t *testing.T) {
-	pt := NewPortalTracker()
-	t0 := time.Date(2026, 12, 28, 12, 0, 0, 0, time.UTC)
-
-	p := PortalCluster{CenterX: 640, CenterY: 380, Pixels: 300}
-	if got, ok := pt.Update(t0, &p); !ok || got.CenterX != 640 {
-		t.Fatalf("expected initial portal tracked, got ok=%v p=%+v", ok, got)
-	}
-
-	// Within 1s and <= 12 misses: still valid.
-	for i := 1; i <= 12; i++ {
-		if _, ok := pt.Update(t0.Add(time.Duration(i*50)*time.Millisecond), nil); !ok {
-			t.Fatalf("miss %d within 1s should remain valid", i)
-		}
-	}
-	// 13th missed frame expires even though elapsed < 1s.
-	if _, ok := pt.Update(t0.Add(650*time.Millisecond), nil); ok {
-		t.Fatal("expected tracker to expire after 13th missed frame (>12)")
-	}
-
-	// Re-seed and test > 1.0s expiry with only 1 missed frame.
-	pt.Update(t0, &p)
-	if _, ok := pt.Update(t0.Add(1100*time.Millisecond), nil); ok {
-		t.Fatal("expected tracker to expire after >1.0s even with 1 missed frame")
 	}
 }
 

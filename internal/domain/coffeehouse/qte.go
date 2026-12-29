@@ -179,12 +179,6 @@ func DetectHeatFillTopY(img *image.RGBA, lay UILayout) (topY, ratio float64, ok 
 	return float64(highest), float64(y1-highest) / float64(y1-y0), true
 }
 
-// DetectHeatRedTopY 兼容旧名：返回火候竖槽自底向上连续蓄力前沿 Y。
-func DetectHeatRedTopY(img *image.RGBA, lay UILayout) (float64, bool) {
-	topY, _, ok := DetectHeatFillTopY(img, lay)
-	return topY, ok
-}
-
 // PlanHeatRelease 基于当前蓄力前沿 Y、实时上升速度（px/s）与截屏/松键延迟预测精确松手时机：
 // 若已到达或越过目标中心则返回立即松手；若距目标不足 1 帧采样周期则返回精确亚帧等待时长以命中目标带中心。
 func PlanHeatRelease(curTopY, goalY, velPxPerSec, captureDurS float64) (releaseNow bool, subFrameWait time.Duration) {

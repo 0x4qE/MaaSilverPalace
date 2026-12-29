@@ -96,19 +96,6 @@ func inspectInstallSpec(spec config.ChannelSpec, cfg config.Snapshot, res Client
 	return res
 }
 
-func inspectClientInstall(cfg config.Snapshot, requested contract.ChannelID, explicitPath string) ClientInspection {
-	spec, ok := cfg.ChannelByID(string(requested))
-	if !ok && len(cfg.Channels) > 0 {
-		spec = cfg.Channels[0]
-	}
-	res := ClientInspection{
-		Channel:        contract.ChannelID(spec.ID),
-		Elevated:       IsElevated(),
-		HasBilibiliSDK: spec.HasBilibiliSDK,
-	}
-	return inspectInstallSpec(spec, cfg, res, explicitPath)
-}
-
 // LaunchOrAttach enforces UIPI elevation on Windows and attaches to or launches the target channel client.
 func LaunchOrAttach(cfg config.Snapshot, ch contract.ChannelID, mode LaunchMode, explicitPath string, dryRun bool) (ClientInspection, error) {
 	info := InspectClient(cfg, ch, explicitPath)

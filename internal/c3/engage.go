@@ -113,8 +113,6 @@ func (ec *EngageCombatSkill) Engage(sess *platform.Session, opts EngageOptions) 
 		return nil
 	}
 	if ec.act != nil && sess != nil {
-		ec.act.SetForceKBM(true)
-		defer ec.act.SetForceKBM(false)
 		res.Err = ec.act.WithKBMLease(sess, body)
 	} else {
 		res.Err = body()

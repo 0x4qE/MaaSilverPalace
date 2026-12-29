@@ -88,9 +88,6 @@
               "attach": {
                 "mode": "daily"
               }
-            },
-            "Coffeehouse_TabPeak": {
-              "enabled": false
             }
           }
         },
@@ -105,9 +102,6 @@
               "attach": {
                 "mode": "peak"
               }
-            },
-            "Coffeehouse_TabPeak": {
-              "enabled": true
             }
           }
         }

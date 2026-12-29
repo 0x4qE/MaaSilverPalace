@@ -19,17 +19,6 @@
     "parry_button": "right",
     "lock_on_button": "middle"
   },
-  "gamepad_keymap": {
-    "party": ["DPAD_UP", "DPAD_LEFT", "DPAD_DOWN", "DPAD_RIGHT"],
-    "overworld": {
-      "interact": "X",
-      "jump": "A",
-      "sprint": "RB",
-      "mount": "Y",
-      "observe": "LT",
-      "grapple": "RT"
-    }
-  },
   "camera_rig": {
     "hfov_deg": 93.48,
     "focal_px_720": 602.27,
@@ -132,8 +121,7 @@
     "skill_roi": [1182, 564, 36, 36],
     "skill_ready_v_min": 240,
     "radial_slots": [[130, 533], [81, 608], [151, 657], [198, 592]],
-    "radial_circles": [[130, 533, 25], [81, 608, 21], [151, 657, 21], [198, 592, 21]],
-    "assist_strip_roi": [1120, 310, 155, 145]
+    "radial_circles": [[130, 533, 25], [81, 608, 21], [151, 657, 21], [198, 592, 21]]
   },
   "hud_rois": {
     "world_wheel": {
@@ -142,43 +130,6 @@
       "terms": {
         "zh_cn": ["功能轮盘"],
         "en_us": ["Function Wheel", "Wheel"]
-      }
-    },
-    "stamina_counter": {
-      "box": [1120, 75, 145, 45],
-      "anchor": "right",
-      "terms": {}
-    },
-    "center_interact": {
-      "box": [510, 250, 540, 230],
-      "anchor": "center",
-      "terms": {}
-    },
-    "combat_status": {
-      "box": [20, 160, 320, 160],
-      "anchor": "left",
-      "terms": {
-        "zh_cn": ["击败"],
-        "en_us": ["Defeat"]
-      }
-    },
-    "combat_banner": {
-      "box": [380, 30, 520, 120],
-      "anchor": "center",
-      "terms": {}
-    },
-    "center_combat_cue": {
-      "box": [480, 420, 320, 140],
-      "anchor": "center",
-      "terms": {},
-      "ignore_x_gte_ref": 950,
-      "parry_terms": {
-        "zh_cn": ["化解"],
-        "en_us": ["Parry", "Counter"]
-      },
-      "dodge_terms": {
-        "zh_cn": ["闪避"],
-        "en_us": ["Dodge", "Evade"]
       }
     },
     "loco_walk_state": {

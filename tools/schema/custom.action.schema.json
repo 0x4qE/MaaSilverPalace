@@ -5,7 +5,6 @@
   "properties": {
     "custom_action": {
       "enum": [
-        "FalseAction",
         "SGCardAction",
         "SGNavigationAction",
         "SGShopAction",

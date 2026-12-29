@@ -2,7 +2,6 @@ package c3
 
 import (
 	"image"
-	"strings"
 	"time"
 )
 
@@ -48,51 +47,6 @@ func DefaultExitGuardConfig() ExitGuardConfig {
 
 // PauseExitCheckFunc runs lightweight/OCR inspection for PauseExitNodes only when due.
 type PauseExitCheckFunc func(img *image.RGBA, inFightSpace bool) (PauseExitKind, string)
-
-// Weekly boss / combat victory phrases matched by ClassifyPauseExitText.
-var (
-	weeklyBossTitles = []string{"永恒与瞬息", "告别与焚毁"}
-	victoryPhrases   = []string{"历练完成", "历练成功", "战斗胜利", "挑战成功", "VICTORY", "TRIAL COMPLETE", "CHALLENGE COMPLETE"}
-	defeatPhrases    = []string{"挑战失败", "历练失败", "队伍全灭", "DEFEAT", "FAILED"}
-	pausePhrases     = []string{"继续", "RESUME", "CONTINUE"}
-)
-
-// ClassifyPauseExitText maps OCR text from PauseExitNodes to a canonical PauseExitKind and node name.
-func ClassifyPauseExitText(text string) (PauseExitKind, string) {
-	t := strings.TrimSpace(text)
-	if t == "" {
-		return ExitNone, ""
-	}
-	upper := strings.ToUpper(t)
-	for _, title := range weeklyBossTitles {
-		if strings.Contains(t, title) {
-			for _, vp := range victoryPhrases {
-				if strings.Contains(t, vp) || strings.Contains(upper, vp) {
-					return ExitVictory, "Arena_BossCompleteBanner"
-				}
-			}
-		}
-	}
-	for _, vp := range victoryPhrases {
-		if strings.Contains(t, vp) || strings.Contains(upper, vp) {
-			if strings.Contains(t, "历练完成") || strings.Contains(t, "历练成功") {
-				return ExitVictory, "Arena_BossCompleteBanner"
-			}
-			return ExitVictory, "Combat_VictoryBanner"
-		}
-	}
-	for _, dp := range defeatPhrases {
-		if strings.Contains(t, dp) || strings.Contains(upper, dp) {
-			return ExitDefeat, "Combat_DefeatBanner"
-		}
-	}
-	for _, pp := range pausePhrases {
-		if strings.Contains(t, pp) || strings.Contains(upper, pp) {
-			return ExitPauseResume, "Combat_PauseMenu"
-		}
-	}
-	return ExitNone, ""
-}
 
 // ExitGuard implements MaaEnd-style throttled exit recognition and Weekly Boss state separation:
 //   - While combat HUD is active (inFightSpace == true), fallback exit OCR runs at most once per 5s.

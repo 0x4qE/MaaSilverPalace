@@ -1,12 +1,9 @@
 package c3
 
 import (
-	"context"
 	"image"
 	"image/color"
 	"path/filepath"
-	"sync"
-	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -52,65 +49,6 @@ func TestSingleConsumerArbiter_Merges210msWindowNoDoubleParry(t *testing.T) {
 	}
 }
 
-func TestPreemptiveExecutor_Cancels80msHoldUnder15msAndReleasesKeys(t *testing.T) {
-	var mu sync.Mutex
-	var released []int
-	var downCount atomic.Int32
-
-	exec := NewPreemptiveExecutor(func(vk int) error {
-		mu.Lock()
-		released = append(released, vk)
-		mu.Unlock()
-		return nil
-	})
-
-	const vkAttack = 0x01
-	started := make(chan struct{})
-	done := make(chan error, 1)
-
-	go func() {
-		_, err := exec.ExecStep(context.Background(), PriorityRotation, "normal_attack_hold", func(ctx context.Context) error {
-			return exec.HoldKeyContext(ctx, vkAttack, 80*time.Millisecond,
-				func(vk int) error {
-					downCount.Add(1)
-					close(started)
-					return nil
-				},
-				func(vk int) error {
-					mu.Lock()
-					released = append(released, vk)
-					mu.Unlock()
-					return nil
-				},
-			)
-		})
-		done <- err
-	}()
-
-	<-started
-	tPreempt := time.Now()
-	if !exec.Preempt(PriorityParry) {
-		t.Fatal("expected Preempt(PriorityParry) to cancel PriorityRotation step")
-	}
-	err := <-done
-	elapsed := time.Since(tPreempt)
-
-	if err == nil {
-		t.Fatal("expected context cancellation error from interrupted 80ms hold")
-	}
-	if elapsed >= 15*time.Millisecond {
-		t.Fatalf("preemption took %v, expected <15ms", elapsed)
-	}
-	mu.Lock()
-	defer mu.Unlock()
-	if len(released) == 0 {
-		t.Fatal("expected held combat key to be released on preemption")
-	}
-	if released[0] != vkAttack {
-		t.Fatalf("expected vk %#x to be released, got %#v", vkAttack, released)
-	}
-}
-
 func TestExitGuard_WeeklyBossStateSeparationAnd5sThrottle(t *testing.T) {
 	guard := NewExitGuard(DefaultExitGuardConfig())
 	t0 := time.Date(2026, 12, 28, 12, 0, 0, 0, time.UTC)
@@ -153,7 +91,7 @@ func TestExitGuard_WeeklyBossStateSeparationAnd5sThrottle(t *testing.T) {
 
 	// Weekly Boss victory banner ("永恒与瞬息 历练完成") stops combat cleanly.
 	winCheck := func(_ *image.RGBA, _ bool) (PauseExitKind, string) {
-		return ClassifyPauseExitText("永恒与瞬息 历练完成")
+		return ExitVictory, "Arena_BossCompleteBanner"
 	}
 	win := guard.Evaluate(t0.Add(7000*time.Millisecond), false, false, nil, winCheck)
 	if win.Kind != ExitVictory || win.Node != "Arena_BossCompleteBanner" {

@@ -18,6 +18,112 @@ type CalibrationRecord struct {
 	LayoutDigest string  `json:"layout_digest"`
 }
 
+// ControlEvent records an issued camera rotation for OOSM / in-flight latency compensation.
+type ControlEvent struct {
+	At            time.Time
+	YawDeltaDeg   float64
+	PitchDeltaDeg float64
+}
+
+// ControlHistory is a fixed 64-slot ring buffer of issued camera deltas.
+type ControlHistory struct {
+	ring  [64]ControlEvent
+	head  int
+	count int
+}
+
+func (h *ControlHistory) Reset() {
+	h.head, h.count = 0, 0
+}
+
+func (h *ControlHistory) Record(at time.Time, yawDeg, pitchDeg float64) {
+	if at.IsZero() {
+		at = time.Now()
+	}
+	h.ring[h.head] = ControlEvent{At: at, YawDeltaDeg: yawDeg, PitchDeltaDeg: pitchDeg}
+	h.head = (h.head + 1) % len(h.ring)
+	if h.count < len(h.ring) {
+		h.count++
+	}
+}
+
+// PendingYawSince returns the cumulative yaw rotation already dispatched after frameTime
+// (bounded to the last 600ms so stale commands never over-compensate).
+func (h *ControlHistory) PendingYawSince(frameTime time.Time) float64 {
+	if frameTime.IsZero() || h.count == 0 {
+		return 0
+	}
+	cutoff := time.Now().Add(-600 * time.Millisecond)
+	if frameTime.After(cutoff) {
+		cutoff = frameTime
+	}
+	var sum float64
+	for i := range h.count {
+		idx := (h.head - 1 - i + len(h.ring)) % len(h.ring)
+		ev := h.ring[idx]
+		if !ev.At.After(cutoff) {
+			break
+		}
+		sum += ev.YawDeltaDeg
+	}
+	return sum
+}
+
+// ExcitationCalibrator updates k_yaw only when cumulative stationary mouse excitation > 100 counts
+// and applies overshoot damping whenever consecutive servo errors flip sign.
+type ExcitationCalibrator struct {
+	cumDxAbs   int
+	prevErrDeg float64
+	hasPrevErr bool
+	gainScale  float64
+}
+
+func NewExcitationCalibrator() *ExcitationCalibrator {
+	return &ExcitationCalibrator{gainScale: 1.0}
+}
+
+func (ec *ExcitationCalibrator) Reset() {
+	ec.cumDxAbs = 0
+	ec.prevErrDeg = 0
+	ec.hasPrevErr = false
+	ec.gainScale = 1.0
+}
+
+// ObserveServoError halves transient proportional gain on sign-flip overshoot and recovers smoothly.
+func (ec *ExcitationCalibrator) ObserveServoError(errDeg float64) float64 {
+	if ec.gainScale <= 0 {
+		ec.gainScale = 1.0
+	}
+	if ec.hasPrevErr {
+		if ec.prevErrDeg*errDeg < 0 && math.Abs(ec.prevErrDeg) > 4.0 && math.Abs(errDeg) > 4.0 {
+			ec.gainScale = max(ec.gainScale*0.5, 0.35)
+		} else {
+			ec.gainScale = min(ec.gainScale+0.10, 1.0)
+		}
+	}
+	ec.prevErrDeg = errDeg
+	ec.hasPrevErr = true
+	return ec.gainScale
+}
+
+// TryUpdateYawGain gates online k_yaw updates on stationary excitation (|dx| >= 100 counts).
+func (ec *ExcitationCalibrator) TryUpdateYawGain(dx int, stationary bool, observedDYawDeg, curRate float64) (float64, bool) {
+	if !stationary || dx == 0 {
+		return curRate, false
+	}
+	absDx := absInt(dx)
+	ec.cumDxAbs += absDx
+	if ec.cumDxAbs < 100 || math.Abs(observedDYawDeg) < 6.0 || math.Abs(observedDYawDeg) > 165.0 {
+		return curRate, false
+	}
+	sample := math.Abs(observedDYawDeg) / float64(absDx)
+	if sample <= 0.008 || sample >= 1.0 {
+		return curRate, false
+	}
+	ec.cumDxAbs = 0
+	return 0.75*curRate + 0.25*sample, true
+}
+
 // CameraServo converts yaw errors and 2D screen offsets into exact pinhole perspective turns
 // with over-shoulder aim compensation u*(Z), in-flight pending-turn deduction, overshoot damping,
 // and 150/120 deg behind-target hysteresis latching.
@@ -32,7 +138,6 @@ type CameraServo struct {
 	behindLatch  int // -1 = committed left, +1 = committed right, 0 = unlocked
 	history      ControlHistory
 	excCal       *ExcitationCalibrator
-	belief       *BeliefFilter6D
 }
 
 func (cs *CameraServo) ResetTracking() {
@@ -54,15 +159,12 @@ func NewCameraServo(act *Actuators, compass *CompassSensor, cfg config.C3CameraC
 		cfg:      cfg,
 		degPerPx: defRate,
 		excCal:   NewExcitationCalibrator(),
-		belief:   NewBeliefFilter6D(),
 	}
 	if userDataDir != "" {
 		cs.loadCached(filepath.Join(userDataDir, "config", "camera_calibration.json"))
 	}
 	return cs
 }
-
-func (cs *CameraServo) Belief() *BeliefFilter6D { return cs.belief }
 
 // FocalPx returns the exact pinhole horizontal focal length for the given frame height (602.27 @ 720p).
 func (cs *CameraServo) FocalPx(frameH int) float64 {
@@ -153,12 +255,6 @@ func (cs *CameraServo) TurnByDeg(sess *platform.Session, deg float64) error {
 		return nil
 	}
 	cs.history.Record(time.Now(), deg, 0)
-	if cs.belief != nil {
-		cs.belief.Predict(0, 0, 0, deg, 0)
-	}
-	if cs.act.UsingGamepad() {
-		return cs.act.RotateCameraDeg(sess, deg, 0)
-	}
 	dx := cs.PxForDeg(deg)
 	if dx == 0 {
 		return nil
@@ -191,24 +287,12 @@ func (cs *CameraServo) RotateToYaw(sess *platform.Session, targetYawDeg float64)
 		if math.Abs(errDeg) <= cs.cfg.YawToleranceDeg {
 			return true
 		}
-		if cs.act.UsingGamepad() {
-			if cs.act.RotateCameraDeg(sess, errDeg*cs.cfg.ServoGain, 0) != nil {
-				return false
-			}
-			continue
-		}
 		dx := clampStep(int(math.Round((errDeg/max(cs.degPerPx, 0.008))*cs.cfg.ServoGain)), maxStep)
 		if cs.act.RotateCamera(sess, dx, 0) != nil {
 			return false
 		}
 	}
 	return false
-}
-
-// StepScreenTracking2D turns strictly in place using exact pinhole perspective atan2((u - u*)/fx),
-// in-flight pending-turn deduction, and zero vertical pitch chasing (dy=0). Never fakes alignment on turn streak.
-func (cs *CameraServo) StepScreenTracking2D(sess *platform.Session, targetPt, aimPt contract.Point, cal config.C3CalibrationConfig) (bool, error) {
-	return cs.StepScreenTrackingWithDist(sess, targetPt, aimPt, -1, false, time.Time{}, cal)
 }
 
 // StepScreenTrackingWithDist tracks targetPt with optional distance-coupled over-shoulder aim u*(Z),
@@ -277,12 +361,6 @@ func (cs *CameraServo) StepScreenTrackingWithDist(
 		return aligned, nil
 	}
 	cs.history.Record(time.Now(), cmdDeg, 0)
-	if cs.belief != nil {
-		cs.belief.Predict(0, 0, 0, cmdDeg, 0)
-	}
-	if cs.act.UsingGamepad() {
-		return aligned, cs.act.RotateCameraDeg(sess, cmdDeg, 0)
-	}
 	dx := cs.computeDeltaXFromDeg(cmdDeg)
 	if dx == 0 {
 		return aligned, nil

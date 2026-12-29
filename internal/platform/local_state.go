@@ -166,37 +166,6 @@ func (s *LocalStateStore) SetConfirmedTeam(slots [4]string, mainDpsSlot int) err
 	return err
 }
 
-// RaiseUnlockedHint monotonically records observed unlocked tiers as starting hints
-// without ever lowering or capping previously discovered higher tiers.
-func (s *LocalStateStore) RaiseUnlockedHint(kind, key string, tier int) error {
-	if tier <= 0 {
-		return nil
-	}
-	_, err := s.Update(func(st *LocalState) error {
-		switch strings.ToLower(strings.TrimSpace(kind)) {
-		case "trial", "trial_tier":
-			if key == "" {
-				return fmt.Errorf("trial_tier hint requires non-empty key")
-			}
-			if tier > st.UnlockedHints.TrialTier[key] {
-				st.UnlockedHints.TrialTier[key] = tier
-			}
-		case "coffee", "coffee_hall":
-			if tier > st.UnlockedHints.CoffeeHall {
-				st.UnlockedHints.CoffeeHall = tier
-			}
-		case "scarlet", "scarlet_diff":
-			if tier > st.UnlockedHints.ScarletDiff {
-				st.UnlockedHints.ScarletDiff = tier
-			}
-		default:
-			return fmt.Errorf("unknown unlocked hint kind %q", kind)
-		}
-		return nil
-	})
-	return err
-}
-
 type lockFilePayload struct {
 	PID  int   `json:"pid"`
 	TsMs int64 `json:"ts_ms"`

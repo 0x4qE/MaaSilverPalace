@@ -47,24 +47,41 @@ func TestIntegralImageNCCWithMaskExclusion(t *testing.T) {
 	}
 }
 
-func TestHSVHistogramAndConnectedComponents8(t *testing.T) {
-	imgA := image.NewRGBA(image.Rect(0, 0, 40, 40))
-	imgB := image.NewRGBA(image.Rect(0, 0, 40, 40))
-	for y := range 40 {
-		for x := range 40 {
-			imgA.SetRGBA(x, y, color.RGBA{R: 230, G: 140, B: 25, A: 255})
-			imgB.SetRGBA(x, y, color.RGBA{R: 25, G: 120, B: 235, A: 255})
+func TestHSVAndConnectedComponents8(t *testing.T) {
+	hO, sO, vO := RGBToHSV(230, 140, 25)
+	hB, sB, vB := RGBToHSV(25, 120, 235)
+	if sO < 200 || vO != 230 || sB < 200 || vB != 235 || hO == hB {
+		t.Fatalf("unexpected RGBToHSV results: orange=(%d,%d,%d) blue=(%d,%d,%d)", hO, sO, vO, hB, sB, vB)
+	}
+	var histA, histB [144]float32
+	histA[0], histA[1] = 1, 0
+	histB[0], histB[1] = 0, 1
+	if CorrelateHist(histA, histA) < 0.999 || CorrelateHist(histA, histB) > 0.001 {
+		t.Fatalf("unexpected CorrelateHist: self=%.4f ortho=%.4f", CorrelateHist(histA, histA), CorrelateHist(histA, histB))
+	}
+
+	// Verify CloneRGBA and CropRGBA never alias a reused screencap backing buffer.
+	backing := image.NewRGBA(image.Rect(0, 0, 100, 100))
+	for y := range 100 {
+		for x := range 100 {
+			backing.SetRGBA(x, y, color.RGBA{R: 10, G: 20, B: 30, A: 255})
 		}
 	}
-	roi := contract.Rect{X: 0, Y: 0, W: 40, H: 40}
-	hA, satA := Hist2DHSV18x8(imgA, roi)
-	hA2, _ := Hist2DHSV18x8(CloneRGBA(imgA), roi)
-	hB, _ := Hist2DHSV18x8(imgB, roi)
-	if satA < 100 || CorrelateHist(hA, hA2) < 0.999 {
-		t.Fatalf("identical HSV histograms should correlate ~1.0, sat=%.1f corr=%.4f", satA, CorrelateHist(hA, hA2))
+	snapFull := CloneRGBA(backing)
+	snapROI := CropRGBA(backing, contract.Rect{X: 10, Y: 20, W: 30, H: 30})
+	for y := range 100 {
+		for x := range 100 {
+			backing.SetRGBA(x, y, color.RGBA{R: 250, G: 240, B: 230, A: 255})
+		}
 	}
-	if CorrelateHist(hA, hB) > 0.1 {
-		t.Fatalf("opposite hues should have low correlation, got %.4f", CorrelateHist(hA, hB))
+	if snapROI.Bounds() != image.Rect(0, 0, 30, 30) {
+		t.Fatalf("CropRGBA bounds = %v, want (0,0)-(30,30)", snapROI.Bounds())
+	}
+	if got := snapROI.RGBAAt(5, 5); got != (color.RGBA{R: 10, G: 20, B: 30, A: 255}) {
+		t.Fatalf("CropRGBA aliased backing buffer: got %+v", got)
+	}
+	if got := snapFull.RGBAAt(15, 25); got != (color.RGBA{R: 10, G: 20, B: 30, A: 255}) {
+		t.Fatalf("CloneRGBA aliased backing buffer: got %+v", got)
 	}
 
 	mask := make([]uint8, 10*10)

@@ -26,81 +26,15 @@
       "cases": [
         {
           "name": "official_cn",
-          "label": "$case.StartGame_Channel.official_cn.label",
-          "pipeline_override": {
-            "GameLaunch_StartLauncher": {
-              "action": {
-                "param": {
-                  "package": "SilverPalaceLauncherCN.exe"
-                }
-              },
-              "attach": {
-                "channel": "official_cn"
-              }
-            },
-            "GameLaunch_StartClient": {
-              "action": {
-                "param": {
-                  "package": "SilverPalaceClient.exe"
-                }
-              },
-              "attach": {
-                "channel": "official_cn"
-              }
-            }
-          }
+          "label": "$case.StartGame_Channel.official_cn.label"
         },
         {
           "name": "bilibili_cn",
-          "label": "$case.StartGame_Channel.bilibili_cn.label",
-          "pipeline_override": {
-            "GameLaunch_StartLauncher": {
-              "action": {
-                "param": {
-                  "package": "SilverPalaceBiliLauncher.exe"
-                }
-              },
-              "attach": {
-                "channel": "bilibili_cn"
-              }
-            },
-            "GameLaunch_StartClient": {
-              "action": {
-                "param": {
-                  "package": "SilverPalaceClient.exe"
-                }
-              },
-              "attach": {
-                "channel": "bilibili_cn"
-              }
-            }
-          }
+          "label": "$case.StartGame_Channel.bilibili_cn.label"
         },
         {
           "name": "global",
-          "label": "$case.StartGame_Channel.global.label",
-          "pipeline_override": {
-            "GameLaunch_StartLauncher": {
-              "action": {
-                "param": {
-                  "package": "SilverPalaceLauncher.exe"
-                }
-              },
-              "attach": {
-                "channel": "global"
-              }
-            },
-            "GameLaunch_StartClient": {
-              "action": {
-                "param": {
-                  "package": "SilverPalaceGlobal.exe"
-                }
-              },
-              "attach": {
-                "channel": "global"
-              }
-            }
-          }
+          "label": "$case.StartGame_Channel.global.label"
         }
       ],
       "default_case": "official_cn"

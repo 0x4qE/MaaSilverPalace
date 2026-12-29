@@ -146,12 +146,17 @@ func TestHostCustomComponentsPreflightSinkAndPretask(t *testing.T) {
 
 	recos, acts := rt.RegisteredComponentNames()
 	for _, wantReco := range []string{
-		"Window_Visible", "SGStateClassifier", "SGBoardReader", "SGShopReader",
+		"SGStateClassifier",
 		"GiftAccomplices_InspectSlot", "GiftAccomplices_MatchCharacter", "TradePortBuy_CheckBudget", "CombatStamina_CheckBudget",
-		"RunHilbert_CheckQuota",
+		"RunBounties_SelectNode", "RunHilbert_CheckQuota",
 	} {
 		if !slices.Contains(recos, wantReco) {
 			t.Fatalf("missing registered CustomRecognition %q in %v", wantReco, recos)
+		}
+	}
+	for _, removedReco := range []string{"Window_Visible", "SGBoardReader", "SGShopReader"} {
+		if slices.Contains(recos, removedReco) {
+			t.Fatalf("removed CustomRecognition %q should not be registered: %v", removedReco, recos)
 		}
 	}
 	for _, wantAct := range []string{
@@ -159,14 +164,19 @@ func TestHostCustomComponentsPreflightSinkAndPretask(t *testing.T) {
 		"RunBounties_WalkToBoard", "RunBounties_NavigateAndFight", "RunBounties_ObserveClues",
 		"RunHilbert_Init", "RunHilbert_NavigateRoom", "RunHilbert_SelectCard", "RunHilbert_CombatKernel",
 		"Coffeehouse_MatchLoop", "SGNavigationAction", "SGCardAction", "SGShopAction",
-		"CloseGame_CloseDesktop", "Task_RunSubtask", "Task_CollectFailures", "Pipeline_ApplyOverride",
+		"CloseGame_CloseDesktop",
 	} {
 		if !slices.Contains(acts, wantAct) {
 			t.Fatalf("missing registered CustomAction %q in %v", wantAct, acts)
 		}
 	}
+	for _, removedAct := range []string{"Task_RunSubtask", "Task_CollectFailures", "Pipeline_ApplyOverride", "Action_ReturnFalse"} {
+		if slices.Contains(acts, removedAct) {
+			t.Fatalf("removed CustomAction %q should not be registered: %v", removedAct, acts)
+		}
+	}
 
-	// Verify PreflightTaskerSink lifecycle (sleep guard + Stopping() filter) + dynamic custom actions in C++.
+	// Verify PreflightTaskerSink lifecycle (sleep guard + Stopping() filter) inside the live C++ tasker.
 	res, err := maa.NewResource()
 	if err != nil {
 		t.Fatal(err)
@@ -199,75 +209,9 @@ func TestHostCustomComponentsPreflightSinkAndPretask(t *testing.T) {
 	_ = tasker.BindResource(res)
 	_ = tasker.BindController(ctrl)
 
-	// Test Pipeline_ApplyOverride blocks unauthorized next-list topology tampering, allows benign attribute override,
-	// and Task_RunSubtask + Task_CollectFailures execute sub-nodes inside the live C++ tasker.
-	testPipe := map[string]map[string]any{
-		"Test_Host_SafeOverride": {
-			"recognition": map[string]any{"type": "DirectHit"},
-			"action": map[string]any{
-				"type": "Custom",
-				"param": map[string]any{
-					"custom_action": "Pipeline_ApplyOverride",
-					"custom_action_param": map[string]any{
-						"override": map[string]any{
-							"NoOp": map[string]any{"post_delay": 0},
-						},
-					},
-				},
-			},
-			"next": []string{"Test_Host_SubTask"},
-		},
-		"Test_Host_SubTask": {
-			"recognition": map[string]any{"type": "DirectHit"},
-			"action": map[string]any{
-				"type": "Custom",
-				"param": map[string]any{
-					"custom_action":       "Task_RunSubtask",
-					"custom_action_param": map[string]any{"entry": "NoOp"},
-				},
-			},
-			"next": []string{"Test_Host_FailCollectorReset"},
-		},
-		"Test_Host_FailCollectorReset": {
-			"recognition": map[string]any{"type": "DirectHit"},
-			"action": map[string]any{
-				"type": "Custom",
-				"param": map[string]any{
-					"custom_action":       "Task_CollectFailures",
-					"custom_action_param": map[string]any{"mode": "reset"},
-				},
-			},
-			"next": []string{},
-		},
-		"Test_Host_TamperNextBlocked": {
-			"recognition": map[string]any{"type": "DirectHit"},
-			"action": map[string]any{
-				"type": "Custom",
-				"param": map[string]any{
-					"custom_action": "Pipeline_ApplyOverride",
-					"custom_action_param": map[string]any{
-						"override": map[string]any{
-							"NoOp": map[string]any{"next": []string{"CloseGame_Start"}},
-						},
-					},
-				},
-			},
-			"next": []string{},
-		},
-	}
-
-	okJob, err := tasker.PostTask("Test_Host_SafeOverride", testPipe)
+	okJob, err := tasker.PostTask("NoOp", nil)
 	if err != nil || !okJob.Wait().Success() {
-		t.Fatalf("Test_Host_SafeOverride -> Task_RunSubtask -> Task_CollectFailures failed: %v", err)
-	}
-
-	tamperJob, err := tasker.PostTask("Test_Host_TamperNextBlocked", testPipe)
-	if err != nil || !tamperJob.Wait().Success() {
-		t.Fatalf("Test_Host_TamperNextBlocked failed: %v", err)
-	}
-	noopJSON, err := res.GetNodeJSON("NoOp")
-	if err != nil || strings.Contains(noopJSON, "CloseGame_Start") {
-		t.Fatalf("expected Pipeline_ApplyOverride to strip unauthorized next-list tampering, got %s (err=%v)", noopJSON, err)
+		t.Fatalf("NoOp task with PreflightTaskerSink failed: %v", err)
 	}
 
 	// Verify unknown pretask fails closed with structured error while diag.jsonl captured preflight events.

@@ -80,7 +80,6 @@ func (a *Action) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 	lay.QTEIcons.ExecuteTemplate = "prologue/qte_f.png"
 	lay.QTEIcons.ExecuteThreshold = tuning.ExecuteThreshold
 	act := c3.NewActuators(a.bus, a.cfg.C3, lay)
-	act.SetForceKBM(true)
 	templates := loadTemplateBank(a.paths.ResourceRoot(), string(a.paths.ActiveLocale()))
 
 	run := assist{

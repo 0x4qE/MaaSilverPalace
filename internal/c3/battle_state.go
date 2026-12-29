@@ -94,9 +94,6 @@ func (ck *CombatKernel) handleP0Defensive(sess *platform.Session, fc BattleFrame
 			})
 		}
 		if win, ok := ck.arbiter.ConsumeBatch(batch); ok {
-			if ck.executor != nil {
-				ck.executor.Preempt(win.Priority)
-			}
 			if win.Action == "parry" {
 				ck.emitDefensiveAction(sess, diag, fc, st, "silver_cue_parry", func() error {
 					return ck.callOr(ck.parryFn, func() error { return ck.act.TapParry(sess) })
@@ -171,9 +168,6 @@ func (ck *CombatKernel) handleP0Defensive(sess *platform.Session, fc BattleFrame
 func (ck *CombatKernel) emitDefensiveAction(sess *platform.Session, diag *platform.DiagStream, fc BattleFrameContext, st *combatTickState, kind string, exec func() error) {
 	span := platform.StartPerfSpan(diag, "combat.qte_latency")
 	span.AddCapture(fc.CapDur)
-	if ck.executor != nil {
-		ck.executor.Preempt(PriorityParry)
-	}
 	ck.stopAttackHold(sess, st)
 	ck.stopMoveHold(sess, st)
 	_ = exec()

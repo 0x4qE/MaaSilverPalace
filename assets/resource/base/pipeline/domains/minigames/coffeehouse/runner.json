@@ -87,8 +87,7 @@
       "stage_index": -1,
       "runs": 1,
       "claim_rewards": false,
-      "free_time_refill": "none",
-      "allow_extra_ingredients": true
+      "free_time_refill": "none"
     }
   },
   "Coffeehouse_RefillGuard": {

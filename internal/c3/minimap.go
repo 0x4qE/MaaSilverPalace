@@ -52,11 +52,6 @@ func newMinimapDecoder(layout Layout) *minimapDecoder {
 	return d
 }
 
-func (d *minimapDecoder) ResetBackground() {
-	d.minBg = nil
-	d.bgSamples = 0
-}
-
 // initDartKernels builds 72 zero-mean unit-norm twin-wing dart templates (5 deg step)
 // matching Silver Palace's bright white core + swallowtail notch player marker.
 func (d *minimapDecoder) initDartKernels() {
@@ -512,71 +507,6 @@ func sampleInnerRingMeanV(img *image.RGBA, center contract.Point, rIn, rOut floa
 		return 0
 	}
 	return sum / float64(cnt)
-}
-
-// MinimapTextureValid enforces the 4-quadrant variance gate (overall std >= 0.65, >= 3 quadrants > 0.45)
-// before trusting minimap terrain odometry.
-func MinimapTextureValid(img *image.RGBA, center contract.Point, rIn, rOut float64) bool {
-	if img == nil {
-		return false
-	}
-	b := img.Bounds()
-	w, h := b.Dx(), b.Dy()
-	rad := int(math.Ceil(rOut))
-	rIn2, rOut2 := rIn*rIn, rOut*rOut
-	var sum, sq, cnt [4]float64
-	var allSum, allSq, allCnt float64
-	for dy := -rad; dy <= rad; dy += 2 {
-		sy := center.Y + dy
-		if sy < 0 || sy >= h {
-			continue
-		}
-		off := sy * img.Stride
-		for dx := -rad; dx <= rad; dx += 2 {
-			d2 := float64(dx*dx + dy*dy)
-			if d2 < rIn2 || d2 > rOut2 {
-				continue
-			}
-			sx := center.X + dx
-			if sx < 0 || sx >= w {
-				continue
-			}
-			p := off + sx*4
-			v := (0.299*float64(img.Pix[p]) + 0.587*float64(img.Pix[p+1]) + 0.114*float64(img.Pix[p+2])) / 255.0 * 16.0
-			q := 0
-			if dx >= 0 {
-				q |= 1
-			}
-			if dy >= 0 {
-				q |= 2
-			}
-			sum[q] += v
-			sq[q] += v * v
-			cnt[q]++
-			allSum += v
-			allSq += v * v
-			allCnt++
-		}
-	}
-	if allCnt < 32 {
-		return false
-	}
-	allMean := allSum / allCnt
-	allStd := math.Sqrt(max(allSq/allCnt-allMean*allMean, 0))
-	if allStd < 0.65 {
-		return false
-	}
-	goodQuads := 0
-	for q := range 4 {
-		if cnt[q] < 8 {
-			continue
-		}
-		m := sum[q] / cnt[q]
-		if math.Sqrt(max(sq[q]/cnt[q]-m*m, 0)) > 0.45 {
-			goodQuads++
-		}
-	}
-	return goodQuads >= 3
 }
 
 func absInt(v int) int {

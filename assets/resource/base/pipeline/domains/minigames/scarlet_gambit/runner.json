@@ -126,7 +126,6 @@
       "finale_mode": "auto",
       "claim_rewards": false,
       "free_time_refill": "none",
-      "reorder_informants": false,
       "dry_run": false
     }
   },

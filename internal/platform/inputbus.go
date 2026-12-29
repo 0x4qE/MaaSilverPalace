@@ -1,7 +1,6 @@
 package platform
 
 import (
-	"context"
 	"os"
 	"regexp"
 	"strings"
@@ -189,32 +188,6 @@ func (b *InputBus) VerifyForeground() bool {
 	return b.foregroundFn()
 }
 
-// HoldKey presses vk and records ownership in heldKeys. If OS injection is enabled and the game
-// window does not own foreground focus, injection is aborted and any owned keys are released.
-func (b *InputBus) HoldKey(vk int) error {
-	if b.osInputAllowed() && !b.VerifyForeground() {
-		b.ReleaseOwned()
-		return contract.NewFault(contract.ErrControllerFailed, "foreground window focus lost before HoldKey")
-	}
-	b.mu.Lock()
-	if b.heldKeys == nil {
-		b.heldKeys = make(map[int]struct{})
-	}
-	b.heldKeys[vk] = struct{}{}
-	downFn := b.keyDownFn
-	b.mu.Unlock()
-
-	if downFn != nil && b.osInputAllowed() {
-		if !downFn(vk) {
-			b.mu.Lock()
-			delete(b.heldKeys, vk)
-			b.mu.Unlock()
-			return contract.NewFault(contract.ErrControllerFailed, "OS key down failed")
-		}
-	}
-	return nil
-}
-
 // ReleaseKey sends KeyUp for vk only if vk is currently owned in heldKeys.
 func (b *InputBus) ReleaseKey(vk int) error {
 	b.mu.Lock()
@@ -264,40 +237,8 @@ func (b *InputBus) ReleaseOwned() {
 	}
 }
 
-// PressKeyContext holds vk for up to hold duration, aborting immediately on ctx cancellation
-// and releasing vk on exit.
-func (b *InputBus) PressKeyContext(ctx context.Context, vk int, hold time.Duration) error {
-	if ctx == nil {
-		ctx = context.Background()
-	}
-	if err := ctx.Err(); err != nil {
-		return err
-	}
-	if err := b.HoldKey(vk); err != nil {
-		return err
-	}
-	defer func() { _ = b.ReleaseKey(vk) }()
-
-	if hold <= 0 {
-		return nil
-	}
-	timer := time.NewTimer(hold)
-	defer timer.Stop()
-	select {
-	case <-ctx.Done():
-		return ctx.Err()
-	case <-timer.C:
-		return nil
-	}
-}
-
 // WithKBMLease acquires a foreground keyboard/mouse lease.
 func (b *InputBus) WithKBMLease(sess *Session, fn func() error) error {
-	return b.WithForegroundLease(sess, fn)
-}
-
-// With3DLease acquires a foreground keyboard/mouse lease for 3D movement/camera actions.
-func (b *InputBus) With3DLease(sess *Session, fn func() error) error {
 	return b.WithForegroundLease(sess, fn)
 }
 

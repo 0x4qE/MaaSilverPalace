@@ -69,8 +69,7 @@ func TestProfileDiskRoundTripAndDryRunExecution(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	rep, err := ExecutePlan(nil, steps, true)
-	if err != nil || !rep.DryRun || len(rep.Planned) != len(steps) {
-		t.Fatalf("ExecutePlan dry-run unexpected report: %+v err=%v", rep, err)
+	if len(steps) != 3 || steps[len(steps)-1].TaskName != "ReturnMainWorld" {
+		t.Fatalf("CompilePlan(mail, estate) unexpected steps: %+v", steps)
 	}
 }

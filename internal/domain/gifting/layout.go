@@ -57,35 +57,14 @@ type GiftBarSpec struct {
 	PurpleHSV        HSVRange     `json:"purple_hsv"`
 	ActiveBarMaxVMin int          `json:"active_bar_max_v_min"`
 	DimmedBarMaxVMax int          `json:"dimmed_bar_max_v_max"`
-	DragStartX       int          `json:"drag_start_x"`
-	DragEndX         int          `json:"drag_end_x"`
-	DragY            int          `json:"drag_y"`
-	DragDurationMs   int          `json:"drag_duration_ms"`
-	DragSettleMs     int          `json:"drag_settle_ms"`
-}
-
-type TimingsMs struct {
-	SplashWait       int `json:"splash_wait"`
-	TeleportLoad     int `json:"teleport_load"`
-	ClickSettle      int `json:"click_settle"`
-	RosterStepSettle int `json:"roster_step_settle"`
-	WheelSettle      int `json:"wheel_settle"`
-	GiftSendSettle   int `json:"gift_send_settle"`
-	Poll             int `json:"poll"`
 }
 
 type Layout struct {
-	SchemaVersion   int                 `json:"schema_version"`
-	ROIs            map[string][4]int   `json:"rois"`
-	ClickPoints     map[string][2]int   `json:"click_points"`
-	TopStrip        TopStripSpec        `json:"top_strip"`
-	GiftBar         GiftBarSpec         `json:"gift_bar"`
-	WheelDownDelta  int                 `json:"wheel_down_delta"`
-	MaxRosterSteps  int                 `json:"max_roster_steps"`
-	MaxSteps        int                 `json:"max_steps"`
-	IdleSwitchPolls int                 `json:"idle_switch_polls"`
-	TimingsMs       TimingsMs           `json:"timings_ms"`
-	OCRKeywords     map[string][]string `json:"ocr_keywords"`
+	SchemaVersion int               `json:"schema_version"`
+	ROIs          map[string][4]int `json:"rois"`
+	ClickPoints   map[string][2]int `json:"click_points"`
+	TopStrip      TopStripSpec      `json:"top_strip"`
+	GiftBar       GiftBarSpec       `json:"gift_bar"`
 }
 
 type CharacterNames struct {
@@ -138,14 +117,6 @@ type RunParams struct {
 	Tier   string `json:"tier"`   // "prefer_liked" | "low_only" | "high_only" | "any"
 	Target string `json:"target"` // "any_liked" | character ID (e.g. "ashley", "cynthia_ii")
 	DryRun bool   `json:"dry_run"`
-}
-
-type RunResult struct {
-	Succeeded       bool   `json:"succeeded"`
-	TargetCharacter string `json:"target_character,omitempty"`
-	GiftsSent       int    `json:"gifts_sent"`
-	SkippedBad      int    `json:"skipped_disliked"`
-	StopReason      string `json:"stop_reason,omitempty"`
 }
 
 func DefaultParams() RunParams {

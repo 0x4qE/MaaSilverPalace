@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/config"
-	"github.com/ArsvineZhu/MaaSilverPalace/internal/platform"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/vision"
 )
 
@@ -73,18 +72,7 @@ func (mc *MotionCalibrator) SetYawDegPerPx(degPerPx float64) {
 	}
 }
 
-func (mc *MotionCalibrator) EnsureYawCalibrated(sess *platform.Session, servo *CameraServo) (float64, error) {
-	if !mc.profile.Calibrated && servo != nil && sess != nil {
-		if rate, ok := servo.Calibrate(sess, ""); ok {
-			mc.SetYawDegPerPx(rate)
-			_ = mc.Save()
-		}
-	}
-	return mc.profile.YawDegPerPx, nil
-}
-
 func (mc *MotionCalibrator) SetActiveCharacter(charID string) { mc.activeCharID = charID }
-func (mc *MotionCalibrator) ActiveCharacter() string          { return mc.activeCharID }
 
 func (mc *MotionCalibrator) SpeedFor(mode MoveMode) float64 {
 	if mc.activeCharID != "" {

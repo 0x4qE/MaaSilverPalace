@@ -195,15 +195,13 @@ func (r *CheckQuotaRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognition
 
 // Layout 定义希尔伯特旅馆所需 ROI、选卡坐标与 OCR 关键词配置（对应 data/hilbert/layout.json）。
 type Layout struct {
-	ROIs                map[string][4]int   `json:"rois"`
-	ClickPoints         map[string][2]int   `json:"click_points"`
-	TierPositions       [][2]int            `json:"tier_positions"`
-	DifficultyPositions [][2]int            `json:"difficulty_positions"`
-	CardPositions       [][2]int            `json:"card_positions"`
-	CardBoxes           [][4]int            `json:"card_boxes"`
-	ShopCourtesySlots   [][2]int            `json:"shop_courtesy_slots"`
-	ShopCatalystSlots   [][2]int            `json:"shop_catalyst_slots"`
-	OCRKeywords         map[string][]string `json:"ocr_keywords"`
+	ROIs              map[string][4]int   `json:"rois"`
+	ClickPoints       map[string][2]int   `json:"click_points"`
+	CardPositions     [][2]int            `json:"card_positions"`
+	CardBoxes         [][4]int            `json:"card_boxes"`
+	ShopCourtesySlots [][2]int            `json:"shop_courtesy_slots"`
+	ShopCatalystSlots [][2]int            `json:"shop_catalyst_slots"`
+	OCRKeywords       map[string][]string `json:"ocr_keywords"`
 }
 
 // LoadLayout 从数据目录加载希尔伯特旅馆布局配置。
@@ -222,36 +220,30 @@ func LoadLayout(dataDir string) (Layout, error) {
 
 // RunParams 定义希尔伯特旅馆原子动作的可配置参数（由 Pipeline attach 传入）。
 type RunParams struct {
-	Tier                  int     `json:"tier"`
-	Difficulty            int     `json:"difficulty"`
-	MaxRooms              int     `json:"max_rooms"`
-	MainDPSSlot           int     `json:"main_dps_slot"`
-	PreferredCardIndex    int     `json:"preferred_card_index"`
-	RouteStrategy         string  `json:"route_strategy"` // "balanced" | "fast_safe" | "combat_max"
-	UseCatalystRefresh    bool    `json:"use_catalyst_refresh"`
-	UseShop               bool    `json:"use_shop"`
-	UseSettingsGuard      bool    `json:"use_settings_guard"`
-	RestoreSettingsOnExit bool    `json:"restore_settings_on_exit"`
-	CombatTimeoutS        float64 `json:"combat_timeout_s"`
-	SessionTimeoutS       float64 `json:"session_timeout_s"`
-	DryRun                bool    `json:"dry_run"`
+	Tier               int     `json:"tier"`
+	Difficulty         int     `json:"difficulty"`
+	MaxRooms           int     `json:"max_rooms"`
+	MainDPSSlot        int     `json:"main_dps_slot"`
+	PreferredCardIndex int     `json:"preferred_card_index"`
+	RouteStrategy      string  `json:"route_strategy"` // "balanced" | "fast_safe" | "combat_max"
+	UseCatalystRefresh bool    `json:"use_catalyst_refresh"`
+	UseShop            bool    `json:"use_shop"`
+	CombatTimeoutS     float64 `json:"combat_timeout_s"`
+	DryRun             bool    `json:"dry_run"`
 }
 
 // DefaultParams 返回希尔伯特旅馆默认安全参数。
 func DefaultParams() RunParams {
 	return RunParams{
-		Tier:                  1,
-		Difficulty:            1,
-		MaxRooms:              8,
-		MainDPSSlot:           0,
-		PreferredCardIndex:    0,
-		RouteStrategy:         "balanced",
-		UseCatalystRefresh:    true,
-		UseShop:               true,
-		UseSettingsGuard:      true,
-		RestoreSettingsOnExit: true,
-		CombatTimeoutS:        180.0,
-		SessionTimeoutS:       900.0,
+		Tier:               1,
+		Difficulty:         1,
+		MaxRooms:           8,
+		MainDPSSlot:        0,
+		PreferredCardIndex: 0,
+		RouteStrategy:      "balanced",
+		UseCatalystRefresh: true,
+		UseShop:            true,
+		CombatTimeoutS:     180.0,
 	}
 }
 

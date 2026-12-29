@@ -6,6 +6,8 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/contract"
@@ -32,7 +34,6 @@ func validatePipelineAndLayout(rt *host.Runtime, layoutRel, pipeRel string) erro
 
 func runNewspaperNoun(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("newspaper", flag.ContinueOnError)
-	strategy := fs.String("strategy", "auto_synergy", "auto_synergy | quick_fill")
 	dryRun := fs.Bool("dry-run", false, "dry run")
 	asJSON := fs.Bool("json", false, "output JSON envelope")
 	if err := fs.Parse(args); err != nil {
@@ -46,17 +47,44 @@ func runNewspaperNoun(args []string, stdout, stderr io.Writer) int {
 	if lErr := validatePipelineAndLayout(rt, filepath.Join("newspaper", "layout.json"), "domains/newspaper/newspaper_flow.json"); lErr != nil {
 		return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "newspaper", nil, lErr)
 	}
-	stopReason := "dry_run"
 	if !*dryRun {
-		stopReason = "pipeline_entry_ready"
+		req, e := projectTask(rt, "PublishNewspaper", nil, nil)
+		if e != nil {
+			return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "newspaper", nil, e)
+		}
+		result, e := rt.RunLiveTask(req)
+		return emitResult(stdout, *asJSON, "newspaper", result, e)
 	}
 	return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "newspaper", map[string]any{
 		"succeeded":   true,
 		"mode":        "pure_pipeline",
 		"entry":       "PublishNewspaper_Start",
-		"strategy":    *strategy,
-		"stop_reason": stopReason,
+		"stop_reason": "dry_run",
 	}, nil)
+}
+
+func buildGiftingChoicesAndPatch(count int, tier, target string) (map[string]any, map[string]any) {
+	n := max(count, 1)
+	choices := map[string]any{
+		"Gifting_Tier":   strings.TrimSpace(tier),
+		"Gifting_Target": strings.TrimSpace(target),
+	}
+	var patch map[string]any
+	if n == 1 || n == 3 || n == 5 {
+		choices["Gifting_Count"] = strconv.Itoa(n)
+	} else {
+		choices["Gifting_Count"] = "1"
+		patch = map[string]any{
+			"GiftAccomplices_AnotherGift": map[string]any{
+				"enabled": n > 1,
+				"max_hit": max(0, n-1),
+			},
+			"GiftAccomplices_Run": map[string]any{
+				"attach": map[string]any{"count": n},
+			},
+		}
+	}
+	return choices, patch
 }
 
 func runGiftingNoun(args []string, stdout, stderr io.Writer) int {
@@ -85,9 +113,14 @@ func runGiftingNoun(args []string, stdout, stderr io.Writer) int {
 	if _, rErr := gifting.LoadCharacterRoster(rt.Paths.DataPath()); rErr != nil {
 		return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "gifting", nil, rErr)
 	}
-	stopReason := "dry_run"
 	if !*dryRun {
-		stopReason = "pipeline_entry_ready"
+		choices, patch := buildGiftingChoicesAndPatch(*count, *tier, *target)
+		req, e := projectTask(rt, "GiftAccomplices", choices, patch)
+		if e != nil {
+			return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "gifting", nil, e)
+		}
+		result, e := rt.RunLiveTask(req)
+		return emitResult(stdout, *asJSON, "gifting", result, e)
 	}
 	return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "gifting", map[string]any{
 		"succeeded":        true,
@@ -97,12 +130,30 @@ func runGiftingNoun(args []string, stdout, stderr io.Writer) int {
 		"tier":             *tier,
 		"target":           *target,
 		"target_committed": true,
-		"stop_reason":      stopReason,
+		"stop_reason":      "dry_run",
 	}, nil)
+}
+
+func buildMilestonesChoices(reputation, exploration, stagePlan, achievements bool) map[string]any {
+	scopes := make([]string, 0, 4)
+	if reputation {
+		scopes = append(scopes, "reputation")
+	}
+	if exploration {
+		scopes = append(scopes, "exploration")
+	}
+	if stagePlan {
+		scopes = append(scopes, "stage_plan")
+	}
+	if achievements {
+		scopes = append(scopes, "achievements")
+	}
+	return map[string]any{"Milestones_Scopes": scopes}
 }
 
 func runMilestonesNoun(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("milestones", flag.ContinueOnError)
+	reputation := fs.Bool("reputation", true, "sweep reputation level rewards")
 	exploration := fs.Bool("exploration", true, "sweep district exploration boxes")
 	stagePlan := fs.Bool("stage-plan", true, "sweep stage plan claims")
 	achievements := fs.Bool("achievements", true, "sweep achievement pillars")
@@ -119,19 +170,71 @@ func runMilestonesNoun(args []string, stdout, stderr io.Writer) int {
 	if lErr := validatePipelineAndLayout(rt, filepath.Join("milestones", "layout.json"), "domains/milestones/milestones_flow.json"); lErr != nil {
 		return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "milestones", nil, lErr)
 	}
-	stopReason := "dry_run"
 	if !*dryRun {
-		stopReason = "pipeline_entry_ready"
+		choices := buildMilestonesChoices(*reputation, *exploration, *stagePlan, *achievements)
+		req, e := projectTask(rt, "ClaimMilestones", choices, nil)
+		if e != nil {
+			return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "milestones", nil, e)
+		}
+		result, e := rt.RunLiveTask(req)
+		return emitResult(stdout, *asJSON, "milestones", result, e)
 	}
 	return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "milestones", map[string]any{
 		"succeeded":    true,
 		"mode":         "pure_pipeline",
 		"entry":        "ClaimMilestones_Start",
+		"reputation":   *reputation,
 		"exploration":  *exploration,
 		"stage_plan":   *stagePlan,
 		"achievements": *achievements,
-		"stop_reason":  stopReason,
+		"stop_reason":  "dry_run",
 	}, nil)
+}
+
+func buildTradePortChoicesAndPatch(items []string, minReserve int) (map[string]any, map[string]any) {
+	choices := map[string]any{}
+	patch := map[string]any{}
+	attach := map[string]any{}
+
+	presetCases := []string{"recommended", "all_mats", "all_with_gifts", "gifts_only"}
+	if len(items) == 1 && slices.Contains(presetCases, items[0]) {
+		choices["TradePort_Items"] = items[0]
+	} else {
+		hasExp := slices.Contains(items, "exp_books")
+		hasGifts := slices.Contains(items, "gifts")
+		hasMats := slices.Contains(items, "reactor_crystals") || slices.Contains(items, "keys") || hasExp
+		switch {
+		case hasGifts && !hasMats:
+			choices["TradePort_Items"] = "gifts_only"
+		case hasGifts && hasMats:
+			choices["TradePort_Items"] = "all_with_gifts"
+		case hasExp:
+			choices["TradePort_Items"] = "all_mats"
+		default:
+			choices["TradePort_Items"] = "recommended"
+		}
+		if len(items) > 0 {
+			attach["items"] = items
+			patch["TradePortBuy_FindMatExp"] = map[string]any{"enabled": hasExp}
+			patch["TradePortBuy_TabMaterials"] = map[string]any{"enabled": hasMats}
+			patch["TradePortBuy_TabGifts"] = map[string]any{"enabled": hasGifts}
+		}
+	}
+
+	reserve := max(minReserve, 0)
+	if reserve == 0 || reserve == 100000 || reserve == 250000 {
+		choices["TradePort_MinSilverReserve"] = strconv.Itoa(reserve)
+	} else {
+		choices["TradePort_MinSilverReserve"] = "100000"
+		attach["min_silver_reserve"] = reserve
+	}
+	if len(attach) > 0 {
+		patch["TradePortBuy_Run"] = map[string]any{"attach": attach}
+	}
+	if len(patch) == 0 {
+		return choices, nil
+	}
+	return choices, patch
 }
 
 func runTradePortNoun(args []string, stdout, stderr io.Writer) int {
@@ -162,9 +265,14 @@ func runTradePortNoun(args []string, stdout, stderr io.Writer) int {
 			items = append(items, t)
 		}
 	}
-	stopReason := "dry_run"
 	if !*dryRun {
-		stopReason = "pipeline_entry_ready"
+		choices, patch := buildTradePortChoicesAndPatch(items, *minReserve)
+		req, e := projectTask(rt, "TradePortBuy", choices, patch)
+		if e != nil {
+			return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "tradeport", nil, e)
+		}
+		result, e := rt.RunLiveTask(req)
+		return emitResult(stdout, *asJSON, "tradeport", result, e)
 	}
 	return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "tradeport", map[string]any{
 		"succeeded":          true,
@@ -172,6 +280,6 @@ func runTradePortNoun(args []string, stdout, stderr io.Writer) int {
 		"entry":              "TradePortBuy_Start",
 		"items":              items,
 		"min_silver_reserve": *minReserve,
-		"stop_reason":        stopReason,
+		"stop_reason":        "dry_run",
 	}, nil)
 }

@@ -73,21 +73,6 @@ func NewCompassSensor(layout Layout) *CompassSensor {
 	return cs
 }
 
-func (cs *CompassSensor) Decode(img *image.RGBA, vp interface {
-	MapPoint(contract.Point, int, int, contract.AnchorMode) contract.Point
-}) MinimapReading {
-	if cs.decoder == nil {
-		return MinimapReading{Mode: MinimapAbsent}
-	}
-	return cs.decoder.Decode(img, vp, false)
-}
-
-func (cs *CompassSensor) ResetBackground() {
-	if cs.decoder != nil {
-		cs.decoder.ResetBackground()
-	}
-}
-
 func (cs *CompassSensor) ReadYaw(img *image.RGBA, vp interface {
 	MapPoint(contract.Point, int, int, contract.AnchorMode) contract.Point
 }) (float64, float64, bool) {

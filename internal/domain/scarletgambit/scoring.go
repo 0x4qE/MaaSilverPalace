@@ -1,7 +1,6 @@
 package scarletgambit
 
 import (
-	"cmp"
 	"math"
 	"slices"
 	"strconv"
@@ -68,44 +67,6 @@ func EvaluatePlay(fullHand []Card, playedIndices []int, rc RunContext, cat *Cata
 		ScalingDelta:   scalingGain,
 		ScoringIndices: classified.ScoringIndices,
 	}
-}
-
-// RecommendInformantOrder sorts informants left/top-to-bottom: utility/+Chips (0) -> +Integrity (1) -> mixed +Int & xInt (2) -> pure xIntegrity (3).
-func RecommendInformantOrder(infs []ActiveInformant, cat *Catalog) []ActiveInformant {
-	cloned := slices.Clone(infs)
-	tierOf := func(inf ActiveInformant) int {
-		var hasAddInt, hasMulInt bool
-		if inf.AccIntegrity > 0 || inf.Edition == EditionCunning {
-			hasAddInt = true
-		}
-		if inf.AccXIntegrity > 1.0 || inf.Edition == EditionDelight {
-			hasMulInt = true
-		}
-		if spec, ok := cat.Informants[inf.ID]; ok {
-			for _, e := range spec.Effects {
-				if e.Integrity > 0 || (e.Scaling != nil && e.Scaling.Stat == "integrity") {
-					hasAddInt = true
-				}
-				if e.XIntegrity > 1.0 || (e.Scaling != nil && e.Scaling.Stat == "x_integrity") {
-					hasMulInt = true
-				}
-			}
-		}
-		switch {
-		case hasAddInt && hasMulInt:
-			return 2
-		case hasMulInt:
-			return 3
-		case hasAddInt:
-			return 1
-		default:
-			return 0
-		}
-	}
-	slices.SortStableFunc(cloned, func(a, b ActiveInformant) int {
-		return cmp.Compare(tierOf(a), tierOf(b))
-	})
-	return cloned
 }
 
 func applyEdition(chips, integrity float64, ed EditionID) (float64, float64) {

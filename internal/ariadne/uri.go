@@ -43,7 +43,6 @@ const (
 	URIUnknown                   StateURI = "sp://unknown"
 	URIMapWorld                  StateURI = "sp://map/world"
 	URIMapPinDrawer              StateURI = "sp://map/pin_drawer"
-	URIMapDisambig               StateURI = "sp://map/disambig"
 	URICombatPause               StateURI = "sp://combat/pause"
 	URICombatExitConfirm         StateURI = "sp://combat/exit_confirm"
 	URITrialsTierSelect          StateURI = "sp://combat/tier_select"

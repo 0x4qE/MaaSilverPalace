@@ -19,7 +19,6 @@ var embeddedLayoutJSON []byte
 type Layout struct {
 	ReferenceResolution [2]int               `json:"reference_resolution"`
 	Keymap              KeymapSpec           `json:"keymap"`
-	GamepadKeymap       GamepadKeymapSpec    `json:"gamepad_keymap"`
 	CameraRig           CameraRigSpec        `json:"camera_rig"`
 	OffscreenEllipse    OffscreenEllipseSpec `json:"offscreen_ellipse"`
 	Minimap             MinimapSpec          `json:"minimap"`
@@ -46,20 +45,6 @@ type OffscreenEllipseSpec struct {
 	RyDown  float64 `json:"ry_down"`
 	BandMin float64 `json:"band_min"`
 	BandMax float64 `json:"band_max"`
-}
-
-type GamepadKeymapSpec struct {
-	Party     [4]string            `json:"party"`
-	Overworld GamepadOverworldSpec `json:"overworld"`
-}
-
-type GamepadOverworldSpec struct {
-	Interact string `json:"interact"`
-	Jump     string `json:"jump"`
-	Sprint   string `json:"sprint"`
-	Mount    string `json:"mount"`
-	Observe  string `json:"observe"`
-	Grapple  string `json:"grapple"`
 }
 
 type KeymapSpec struct {
@@ -168,16 +153,12 @@ type CombatHUDSpec struct {
 	SkillReadyVMin  int       `json:"skill_ready_v_min"`
 	RadialSlots     [4][2]int `json:"radial_slots"`
 	RadialCircles   [4][3]int `json:"radial_circles"`
-	AssistStripROI  [4]int    `json:"assist_strip_roi"`
 }
 
 type ROISpec struct {
-	Box           [4]int              `json:"box"`
-	Anchor        contract.AnchorMode `json:"anchor"`
-	Terms         map[string][]string `json:"terms"`
-	IgnoreXGteRef int                 `json:"ignore_x_gte_ref,omitempty"`
-	ParryTerms    map[string][]string `json:"parry_terms,omitempty"`
-	DodgeTerms    map[string][]string `json:"dodge_terms,omitempty"`
+	Box    [4]int              `json:"box"`
+	Anchor contract.AnchorMode `json:"anchor"`
+	Terms  map[string][]string `json:"terms"`
 }
 
 func (r ROISpec) Rect() contract.Rect {

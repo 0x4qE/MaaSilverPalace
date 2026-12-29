@@ -23,7 +23,6 @@ type Router struct {
 	nodeByURI     map[StateURI]NodeSpec
 	outEdges      map[StateURI][]EdgeSpec
 	bannedEdges   map[string]bool
-	stack         []StateURI
 	worldSpot     string
 	pinSpot       string
 	approachFn    ApproachFunc
@@ -116,8 +115,6 @@ func edgeKey(e EdgeSpec) string {
 }
 
 func (r *Router) WithApproachFunc(fn ApproachFunc) *Router { r.approachFn = fn; return r }
-func (r *Router) CurrentSpot() string                      { return r.worldSpot }
-func (r *Router) ResetSpatialState()                       { r.worldSpot, r.pinSpot = "", ""; r.stack = r.stack[:0] }
 func (r *Router) Observe(eng *vision.Engine, img *image.RGBA, expected []StateURI) (StateURI, error) {
 	res, err := r.ObserveScored(eng, img, expected)
 	return res.URI, err
@@ -391,11 +388,6 @@ func (r *Router) handleBlankLoading(sess *platform.Session, bus *platform.InputB
 
 func (r *Router) commitTransition(cur StateURI, pending *EdgeSpec) {
 	if pending != nil && cur == pending.ToURI.Base() {
-		if pending.ReplacesStackToWorld {
-			r.stack = r.stack[:0]
-		} else if pending.PushesHistory {
-			r.stack = append(r.stack, pending.FromURI)
-		}
 		if pending.GrantsSpot != nil && *pending.GrantsSpot != "" {
 			switch cur {
 			case URIMenuMapPin:

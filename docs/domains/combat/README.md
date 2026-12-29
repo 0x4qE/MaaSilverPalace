@@ -125,7 +125,7 @@ flowchart TD
 
 ### 7.2 实机战斗音画预警与战后领奖标定要点
 
-- **音画融合早期预警与事件驱动状态树（`internal/c3/alerts.go` + `battle_state.go`）**：开战前自动对游戏进程挂接 L0 纯 Go `WASAPI Process Loopback`（`ProcessAudioTap`，零麦克风占用），结合《白银之城》实机标定的全屏正交十字金/红光（`DetectOrthogonalCrossFlash`）与 `7.8–10.2kHz` 金属预警瞬态（`AnalyzeAudioChimePCM`），以及紧致 `(632,458)` `[RMB] 化解` 模板（正样本 `0.90–0.95`），按 `P0 防反/处决 → P1 生存保命 → P2 贴近锁敌 → P3 连招策略` 无阻塞响应；简化模式下持续长按左键并将大招交由游戏内置「自动释放大招」托管，避免厄什栗等两段大招角色提前引爆强化态。
+- **音画融合早期预警与事件驱动状态树（`internal/c3/silver_cue_sensor.go` + `battle_state.go`）**：开战前自动对游戏进程挂接 L0 纯 Go `WASAPI Process Loopback`（`ProcessAudioTap`，零麦克风占用），结合 `SilverCue` 音画因果融合引擎（48kHz 音频流与 320×180 十字金/红光检测）以及紧致 `(632,458)` `[RMB] 化解` 模板（正样本 `0.90–0.95`），按 `P0 防反/处决 → P1 生存保命 → P2 贴近锁敌 → P3 连招策略` 无阻塞响应；简化模式下持续长按左键并将大招交由游戏内置「自动释放大招」托管，避免厄什栗等两段大招角色提前引爆强化态。
 - **主 C 回切与保命保护窗**：`main_dps_slot`（`1..4`，CLI `--main-dps-slot` / GUI `Stamina_MainDpsSlot`）在开战与非保命切人后稳态回切主 C；触发低血保命切人后保持 `12s` 保护窗并过滤已阵亡槽位，避免主 C 反复切回送死。
 - **战后信标与莫比乌斯环 `∞` 归中寻路**：`WorldMarkerHomingSkill` 同时支持常规领奖书图标与无指示器时的白色 `∞` 莫比乌斯环检测（`DetectMobiusRewardBillboard`，兼容近景与远距 `46×9px` 整帧）；若角色离场地中心过远导致 `∞` 超出渲染距离，每完成一轮 `360°` 扫描自动向内场推进触发显现。
 - **领奖按钮防误触**：`data/combat/meta_and_categories.json` 的 `ocr_keywords.claim_rewards` 排除 `"放弃奖励"` 与 `放弃 / abandon / 取消 / cancel`，防止误点左键弹出放弃确认弹窗。

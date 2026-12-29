@@ -24,8 +24,6 @@ type SettingsLayout struct {
 	EscSettingsGearAnchor contract.AnchorMode `json:"esc_settings_gear_anchor"`
 	HomeExitXY            [2]int              `json:"home_exit_xy"`
 	HomeExitAnchor        contract.AnchorMode `json:"home_exit_anchor"`
-	NeutralDismissXY      [2]int              `json:"neutral_dismiss_xy"`
-	NeutralDismissAnchor  contract.AnchorMode `json:"neutral_dismiss_anchor"`
 	TabHeaderROI          [4]int              `json:"tab_header_roi"`
 	TabHeaderAnchor       contract.AnchorMode `json:"tab_header_anchor"`
 	EscMenuROI            [4]int              `json:"esc_menu_roi"`
@@ -61,7 +59,6 @@ type CombatAssistsSpec struct {
 	StateH      int                 `json:"state_h"`
 	ToggleX     int                 `json:"toggle_x"`
 	StateAnchor contract.AnchorMode `json:"state_anchor"`
-	OnTerms     map[string][]string `json:"on_terms"`
 	OffTerms    map[string][]string `json:"off_terms"`
 	Items       []struct {
 		ID       string              `json:"id"`

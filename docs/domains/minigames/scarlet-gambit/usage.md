@@ -61,10 +61,10 @@ go run ./cmd/maasp dev diag --limit 25 --json
 
 ### 控制器配置
 
-| 控制器配置         | 截屏        | 鼠键输入                   | 适用场景                           |
-| :----------------- | :---------- | :------------------------- | :--------------------------------- |
-| `Win32-Background` | `FramePool` | `SendMessageWithCursorPos` | 默认推荐，后台运行不抢焦点         |
-| `Win32-Front`      | `FramePool` | `Seize`                    | 需要前台焦点或拖拽重排知情者时使用 |
+| 控制器配置         | 截屏        | 鼠键输入                   | 适用场景                   |
+| :----------------- | :---------- | :------------------------- | :------------------------- |
+| `Win32-Background` | `FramePool` | `SendMessageWithCursorPos` | 默认推荐，后台运行不抢焦点 |
+| `Win32-Front`      | `FramePool` | `Seize`                    | 需要前台焦点直接交互时使用 |
 
 两套控制器均默认配置 `display_short_side: 720`、`permission_required: true`、`class_regex: "^UnrealWindow$"`、`window_regex: "^SilverPalace\\s*$"`（另有 Linux、macOS、ADB 与 PlayCover 配置）。
 
@@ -72,18 +72,17 @@ go run ./cmd/maasp dev diag --limit 25 --json
 
 任务 `ScarletGambit`（分组 `minigames`，入口 `ScarletGambit_Start`）通过 `pipeline_override` 暴露以下配置项：
 
-| Option 名称            | 可选值                                                 | 默认值            | 说明                                             |
-| :--------------------- | :----------------------------------------------------- | :---------------- | :----------------------------------------------- |
-| `SG_AutoNavigate`      | `auto_enter_exit`, `auto_enter_stay`, `lobby_only`     | `auto_enter_exit` | 自动进出红藤秘弈并返回大世界                     |
-| `SG_ProgressionMode`   | `single`, `climb_difficulties`, `climb_all_characters` | `single`          | 单关重复 / 单角色连续推难度 / 全角色连续推难度   |
-| `SG_SkipCleared`       | `skip`, `replay`                                       | `skip`            | 连续推图时跳过已通关绿勾难度或从所选难度逐级重打 |
-| `SG_RetryOnDefeat`     | `0`, `2`, `3`, `5`                                     | `0`               | 失败后原地连续重试上限（不计入局数）             |
-| `SG_Difficulty`        | `1`..`8`                                               | `1`               | 目标难度或连续推图起始难度                       |
-| `SG_Character`         | `auto`, `01_red_rose`..`06_gratia`                     | `auto`            | 目标角色卡组或全角色推图起始角色                 |
-| `SG_Runs`              | `1`, `2`, `3`, `5`, `10`                               | `1`               | 单关重复模式下的连续完成局数                     |
-| `SG_FinaleMode`        | `auto`, `tally`, `finale`                              | `auto`            | 红藤终局策略                                     |
-| `SG_ClaimRewards`      | `claim`, `skip`                                        | `claim`           | 结算领奖开关                                     |
-| `SG_FreeTimeRefill`    | `none`, `schedule_item`                                | `none`            | 空闲行程不足弹窗处理策略                         |
-| `SG_ReorderInformants` | `off`, `on`                                            | `off`             | 自动拖拽重排知情者                               |
+| Option 名称          | 可选值                                                 | 默认值            | 说明                                             |
+| :------------------- | :----------------------------------------------------- | :---------------- | :----------------------------------------------- |
+| `SG_AutoNavigate`    | `auto_enter_exit`, `auto_enter_stay`, `lobby_only`     | `auto_enter_exit` | 自动进出红藤秘弈并返回大世界                     |
+| `SG_ProgressionMode` | `single`, `climb_difficulties`, `climb_all_characters` | `single`          | 单关重复 / 单角色连续推难度 / 全角色连续推难度   |
+| `SG_SkipCleared`     | `skip`, `replay`                                       | `skip`            | 连续推图时跳过已通关绿勾难度或从所选难度逐级重打 |
+| `SG_RetryOnDefeat`   | `0`, `2`, `3`, `5`                                     | `0`               | 失败后原地连续重试上限（不计入局数）             |
+| `SG_Difficulty`      | `1`..`8`                                               | `1`               | 目标难度或连续推图起始难度                       |
+| `SG_Character`       | `auto`, `01_red_rose`..`06_gratia`                     | `auto`            | 目标角色卡组或全角色推图起始角色                 |
+| `SG_Runs`            | `1`, `2`, `3`, `5`, `10`                               | `1`               | 单关重复模式下的连续完成局数                     |
+| `SG_FinaleMode`      | `auto`, `tally`, `finale`                              | `auto`            | 红藤终局策略                                     |
+| `SG_ClaimRewards`    | `claim`, `skip`                                        | `claim`           | 结算领奖开关                                     |
+| `SG_FreeTimeRefill`  | `none`, `schedule_item`                                | `none`            | 空闲行程不足弹窗处理策略                         |
 
 内置一键预设 `Minigames`（「小游戏专刷」）可单独运行红藤秘弈全角色跳已通推图，并可按需勾选咖啡工坊。

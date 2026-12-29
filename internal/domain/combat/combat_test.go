@@ -2,7 +2,6 @@ package combat
 
 import (
 	"image"
-	"image/color"
 	"path/filepath"
 	"testing"
 
@@ -78,19 +77,6 @@ func TestLoadProfiles_ValidatesArchetypesAndCharacters(t *testing.T) {
 	}
 	if roles[0].UltMechanic != c3.UltMechanicTwoStageStance || roles[0].UltFinisherDelayS < 9.0 {
 		t.Fatalf("expected ashley two_stage_stance ult profile, got %+v", roles[0])
-	}
-	// Verify red "消耗: 30" above 再来一次 is detected cleanly.
-	victoryRed := image.NewRGBA(image.Rect(0, 0, 1280, 720))
-	for y := 628; y < 638; y++ {
-		for x := 860; x < 878; x++ {
-			victoryRed.SetRGBA(x, y, color.RGBA{R: 220, G: 45, B: 45, A: 255})
-		}
-	}
-	if !hasRedRetryCost(victoryRed, arenaUISpec{}) {
-		t.Fatal("expected hasRedRetryCost=true when red stamina cost digits are present")
-	}
-	if hasRedRetryCost(image.NewRGBA(image.Rect(0, 0, 1280, 720)), arenaUISpec{}) {
-		t.Fatal("expected hasRedRetryCost=false on empty frame")
 	}
 }
 
@@ -238,12 +224,18 @@ func TestCombatStaminaBudgetAndDoubleDowngrade(t *testing.T) {
 		t.Fatal("item_only policy should keep 2x for normal stages")
 	}
 
-	// 4. 胜利结算页保留下限停刷追踪器。
+	// 4. 胜利结算页保留下限停刷追踪器（两阶段 prepareClaim -> ClaimSettledAction 落账）。
 	tr := NewStaminaTracker()
 	if _, ok := tr.Estimate(); ok {
 		t.Fatal("fresh StaminaTracker must not have estimate")
 	}
-	tr.RecordPostClaim(50)
+	tr.prepareClaim(50)
+	if _, ok := tr.Estimate(); ok {
+		t.Fatal("pending prepareClaim must not publish estimate before ClaimSettledAction commits")
+	}
+	if !(&ClaimSettledAction{Tracker: tr}).Run(nil, nil) {
+		t.Fatal("ClaimSettledAction.Run returned false")
+	}
 	if est, ok := tr.Estimate(); !ok || est != 50 {
 		t.Fatalf("Estimate() = (%d,%v), want (50,true)", est, ok)
 	}

@@ -7,8 +7,6 @@
     "home_anchor": "right",
     "close_xy": [1230, 42],
     "close_anchor": "right",
-    "unstuck_xy": [1043, 447],
-    "unstuck_anchor": "center",
     "overlay_dismiss_xy": [640, 660],
     "overlay_dismiss_anchor": "center",
     "stuck_frame_l1_max": 0.25

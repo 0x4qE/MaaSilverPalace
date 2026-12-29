@@ -261,7 +261,7 @@ func TestHighDiffMultiOrder_Scale50_LockedSuppression_CupDisambiguation_AndReset
 	paintPattern(1003, 179, false, 1.0)
 	paintPattern(1100, 179, true, 1.0) // deliberately similar to cup to test Step 1 template disambiguation!
 
-	step1Tpls := ExtractTileTemplates(synth, lay, 6, 3, 26, 27, 2, 22, 23)
+	step1Tpls, _ := ExtractTileTemplatesWithCache(synth, lay, 6, 3, 26, 27, 2, 22, 23, nil)
 	// Set Step 1 tile 3 (cup) identical to slot 1 pattern.
 	step1CupOnly := []CachedTileTemplate{step1Tpls[1]}
 	step1CupOnly[0].Index = 3

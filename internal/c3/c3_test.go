@@ -5,6 +5,7 @@ import (
 	"image/color"
 	"math"
 	"testing"
+	"time"
 
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/config"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/contract"
@@ -107,16 +108,16 @@ func TestShortestAngleDiffAndUnstuckProgression(t *testing.T) {
 	unstuck := NewUnstuckSkill(act, locoCfg)
 
 	pt := contract.Point{X: 640, Y: 300}
-	if a1, _ := unstuck.ObserveAndRecover(nil, pt); a1 != UnstuckNone {
+	if a1, _ := unstuck.ObserveAndRecoverMode(nil, pt, false); a1 != UnstuckNone {
 		t.Fatalf("first observation should initialize baseline without recovery, got %v", a1)
 	}
-	_, _ = unstuck.ObserveAndRecover(nil, pt)
-	a3, _ := unstuck.ObserveAndRecover(nil, pt)
+	_, _ = unstuck.ObserveAndRecoverMode(nil, pt, false)
+	a3, _ := unstuck.ObserveAndRecoverMode(nil, pt, false)
 	if a3 == UnstuckNone {
 		t.Fatalf("expected UnstuckSkill recovery action after stationary streak >= StuckStreakLimit")
 	}
 	unstuck.Reset()
-	if aReset, _ := unstuck.ObserveAndRecover(nil, contract.Point{X: 700, Y: 300}); aReset != UnstuckNone {
+	if aReset, _ := unstuck.ObserveAndRecoverMode(nil, contract.Point{X: 700, Y: 300}, false); aReset != UnstuckNone {
 		t.Fatalf("after Reset(), first observation should be UnstuckNone, got %v", aReset)
 	}
 
@@ -142,16 +143,16 @@ func TestShortestAngleDiffAndUnstuckProgression(t *testing.T) {
 	}
 }
 
-func TestStepScreenTracking2D_NoPitchCreepAndAnalyzeSquad(t *testing.T) {
+func TestStepScreenTrackingWithDist_NoPitchCreepAndAnalyzeSquad(t *testing.T) {
 	def := config.Default()
 	bus := platform.NewInputBus(def.Input, "", "")
 	act := NewActuators(bus, def.C3, DefaultLayout())
 	servo := NewCameraServo(act, NewCompassSensor(DefaultLayout()), def.C3.Camera, t.TempDir())
-	alignedFar, err := servo.StepScreenTracking2D(nil, contract.Point{X: 810, Y: 150}, contract.Point{X: 610, Y: 310}, def.C3.Calibration)
+	alignedFar, err := servo.StepScreenTrackingWithDist(nil, contract.Point{X: 810, Y: 150}, contract.Point{X: 610, Y: 310}, -1, false, time.Time{}, def.C3.Calibration)
 	if err != nil || alignedFar || servo.pitchAccumPx != 0 {
 		t.Fatalf("off-center marker (errX=200) must turn in place with zero pitch: aligned=%v pitch=%d err=%v", alignedFar, servo.pitchAccumPx, err)
 	}
-	alignedClose, err := servo.StepScreenTracking2D(nil, contract.Point{X: 690, Y: 150}, contract.Point{X: 610, Y: 310}, def.C3.Calibration)
+	alignedClose, err := servo.StepScreenTrackingWithDist(nil, contract.Point{X: 690, Y: 150}, contract.Point{X: 610, Y: 310}, -1, false, time.Time{}, def.C3.Calibration)
 	if err != nil || !alignedClose || servo.pitchAccumPx != 0 {
 		t.Fatalf("centered marker (errX=80) must return aligned=true with zero pitch: aligned=%v pitch=%d err=%v", alignedClose, servo.pitchAccumPx, err)
 	}

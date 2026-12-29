@@ -368,12 +368,6 @@ func IsNextButtonActive(img *image.RGBA, lay UILayout) bool {
 	return brightGreen >= 10
 }
 
-// AnalyzeTiles matches occupied order-strip slots against the active step's ingredient tiles
-// using 3-channel RGB NCC fused with 2D HSV color histograms and one-winner-per-slot assignment.
-func AnalyzeTiles(img *image.RGBA, lay UILayout, isMixStep bool) []TileObservation {
-	return AnalyzeTilesWithOrder(img, lay, isMixStep, nil).Tiles
-}
-
 type tileAnalysisSpec struct {
 	tileCount  int
 	cols       int
@@ -645,12 +639,6 @@ func AnalyzeTilesWithOrder(img *image.RGBA, lay UILayout, isMixStep bool, orderC
 		res.Step1Templates = cleanOut
 	}
 	return res
-}
-
-// ExtractTileTemplates 裁剪、归一化当前面板全部格子模板并检测锁定状态。
-func ExtractTileTemplates(img *image.RGBA, lay UILayout, tileCount, cols, rw, rh, trim, kw, kh int) []CachedTileTemplate {
-	tpls, _ := ExtractTileTemplatesWithCache(img, lay, tileCount, cols, rw, rh, trim, kw, kh, nil)
-	return tpls
 }
 
 // ExtractTileTemplatesWithCache 仅对未选中格子刷新模板；已选中格子优先复用先前缓存的干净未选中模板，
@@ -984,7 +972,7 @@ func PlanTileClicks(tiles []TileObservation, lay UILayout, isMixStep bool) TileD
 				return TileDecision{Kind: DecisionClickTile, TileIndex: i, ClickXY: tiles[i].Center, Score: tiles[i].Score}
 			}
 		}
-		// 第 2 排（糖浆：香草/榛果/焦糖）：互斥单选，避免反复横跳；若无达标糖浆却误选则取消。
+		// 第 2 排（糖浆：香草/榛果/焦糖）：互斥单选，仅点选最高分达标糖浆（自动切换选中项，避免反复横跳）。
 		row2Start := min(cols*2, len(tiles))
 		if bestSyrup := bestInRange(tiles, row1Start, row2Start); bestSyrup >= 0 &&
 			tiles[bestSyrup].Score >= th.MixItem && !tiles[bestSyrup].Selected {

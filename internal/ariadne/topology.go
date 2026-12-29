@@ -18,9 +18,6 @@ var embeddedTopologyFS embed.FS
 //go:embed approach_terms.json
 var embeddedApproachJSON []byte
 
-//go:embed worldmap_layout.json
-var embeddedWorldMapJSON []byte
-
 type NodeKind string
 
 const (
@@ -63,8 +60,6 @@ type Globals struct {
 	HomeAnchor           contract.AnchorMode `json:"home_anchor"`
 	CloseXY              [2]int              `json:"close_xy"`
 	CloseAnchor          contract.AnchorMode `json:"close_anchor"`
-	UnstuckXY            [2]int              `json:"unstuck_xy"`
-	UnstuckAnchor        contract.AnchorMode `json:"unstuck_anchor"`
 	OverlayDismissXY     [2]int              `json:"overlay_dismiss_xy"`
 	OverlayDismissAnchor contract.AnchorMode `json:"overlay_dismiss_anchor"`
 	StuckFrameL1Max      float64             `json:"stuck_frame_l1_max"`
@@ -149,7 +144,6 @@ var (
 	topoOnce   sync.Once
 	cachedTopo Topology
 	cachedAppr ApproachConfig
-	cachedWM   WorldMapLayout
 	topoErr    error
 )
 
@@ -228,15 +222,6 @@ func DefaultTopology() (Topology, ApproachConfig, error) {
 			topoErr = fmt.Errorf("decode approach_terms.json: %w", err)
 			return
 		}
-		if err := json.Unmarshal(embeddedWorldMapJSON, &cachedWM); err != nil {
-			topoErr = fmt.Errorf("decode worldmap_layout.json: %w", err)
-			return
-		}
 	})
 	return cachedTopo, cachedAppr, topoErr
-}
-
-func DefaultWorldMapLayout() WorldMapLayout {
-	_, _, _ = DefaultTopology()
-	return cachedWM
 }

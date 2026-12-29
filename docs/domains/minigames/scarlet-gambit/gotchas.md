@@ -66,14 +66,10 @@ Windows UAC/UIPI、`UnrealWindow` 标题空格、150% DPI、Win32 输入模式�
 
 ---
 
-## 8. 结算领奖后按钮布局变化与线人拖拽前置条件
+## 8. 结算领奖后按钮布局变化
 
-- **现象**：
-  - `REWARD_CLAIM` 未领奖时底部有 3 个按钮（`Skip and Exit (414, 659)`、`Try Again (640, 659)`、`Claim Rewards (866, 659)`）；已领奖或无奖励可领时收缩为 2 个按钮（`Exit (471, 659)` 与 `Try Again (808, 659)`）。若仍沿用三按钮坐标可能误点空白或误触发重开。
-  - 开启 GUI 选项 `SG_ReorderInformants`（`reorder_informants: true`）垂直拖拽排序左侧知情者槽位时，默认后台 `SendMessageWithCursorPos` 无法触发 Unreal 拖拽状态机。
-- **解法**：
-  - 结算页动作按当前按钮集合区分未领奖与已领奖退出坐标（`post_claim_exit: (471, 659)`），默认全程保持零体力消耗不点击 `Claim Rewards`。
-  - 知情者垂直拖拽排序仅在显式开启 `SG_ReorderInformants`（`reorder_informants: true`）时临时切换 `Seize` 执行 `post_swipe`，完成后立即调用 `post_inactive()` 释放前台焦点（底层机制见 [docs/development/playbook.md](../../../development/playbook.md)）。
+- **现象**：`REWARD_CLAIM` 未领奖时底部有 3 个按钮（`Skip and Exit (414, 659)`、`Try Again (640, 659)`、`Claim Rewards (866, 659)`）；已领奖或无奖励可领时收缩为 2 个按钮（`Exit (471, 659)` 与 `Try Again (808, 659)`）。若仍沿用三按钮坐标可能误点空白或误触发重开。
+- **解法**：结算页动作按当前按钮集合区分未领奖与已领奖退出坐标（`post_claim_exit: (471, 659)`），默认全程保持零体力消耗不点击 `Claim Rewards`。
 
 ---
 

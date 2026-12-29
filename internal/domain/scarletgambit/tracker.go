@@ -191,13 +191,6 @@ func buildCharacterQueue(cfg SessionConfig) []string {
 	return slices.Clone(defaultCharacterOrder[startIdx:])
 }
 
-// IsProgressionActive 返回当前是否处于连续推图模式（单角色推难度或全角色推难度）。
-func (rt *RuntimeTracker) IsProgressionActive() bool {
-	rt.mu.Lock()
-	defer rt.mu.Unlock()
-	return rt.cfg.ProgressionMode != ProgressionSingle
-}
-
 // IsProgressionDone 返回连续推图队列是否已全部完成。
 func (rt *RuntimeTracker) IsProgressionDone() bool {
 	rt.mu.Lock()
@@ -262,16 +255,6 @@ func (rt *RuntimeTracker) SetCurrentDifficulty(diff int) {
 	rt.needsCharSwitch = false
 }
 
-// SetCharacterMaxDifficulty 记录从大厅「已通关 N/M」实测读出的当前角色难度总数（01 红蔷薇=8，其余=3）。
-func (rt *RuntimeTracker) SetCharacterMaxDifficulty(maxDiff int) {
-	if maxDiff < 1 || maxDiff > 8 {
-		return
-	}
-	rt.mu.Lock()
-	defer rt.mu.Unlock()
-	rt.charMaxDifficulty = maxDiff
-}
-
 // SetLobbyClearedProgress 记录大厅读取到的「已通关 N/M」进度，供自动最高已解锁难度（Auto MAX）直达最高可打难度。
 func (rt *RuntimeTracker) SetLobbyClearedProgress(cleared, total int) {
 	if total < 1 || total > 8 {
@@ -289,16 +272,6 @@ func (rt *RuntimeTracker) LobbyClearedProgress() (int, bool) {
 	rt.mu.Lock()
 	defer rt.mu.Unlock()
 	return rt.lobbyCleared, rt.hasLobbyCleared
-}
-
-// CurrentCharacterMaxDifficulty 返回当前角色的最高难度上限。
-func (rt *RuntimeTracker) CurrentCharacterMaxDifficulty() int {
-	rt.mu.Lock()
-	defer rt.mu.Unlock()
-	if rt.charMaxDifficulty >= 1 && rt.charMaxDifficulty <= 8 {
-		return rt.charMaxDifficulty
-	}
-	return DefaultMaxDifficultyForCharacter(rt.characterID)
 }
 
 // OnProgressionVictory 在连续推图模式下记录当前难度通关并推进游标（单局幂等），返回是否仍有后续任务。

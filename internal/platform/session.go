@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"image"
-	"image/draw"
 	"math"
 	"math/rand/v2"
 	"sync"
@@ -94,37 +93,6 @@ func (s *Session) Diag() *DiagStream           { return s.diag }
 func (s *Session) HasContext() bool            { return s.ctx != nil }
 func (s *Session) Controller() *maa.Controller { return s.ctrl }
 func (s *Session) Resource() *maa.Resource     { return s.res }
-
-// CloneRGBA returns an independent deep copy of src so cross-frame comparisons never alias
-// CacheImageInto's reused backing buffer.
-func CloneRGBA(src *image.RGBA) *image.RGBA {
-	if src == nil {
-		return nil
-	}
-	b := src.Bounds()
-	dst := image.NewRGBA(image.Rect(0, 0, b.Dx(), b.Dy()))
-	for y := 0; y < b.Dy(); y++ {
-		srcOff := src.PixOffset(b.Min.X, b.Min.Y+y)
-		dstOff := dst.PixOffset(0, y)
-		copy(dst.Pix[dstOff:dstOff+b.Dx()*4], src.Pix[srcOff:srcOff+b.Dx()*4])
-	}
-	return dst
-}
-
-// CloneROI extracts roi (clamped to src.Bounds()) into a freshly allocated *image.RGBA
-// normalized to origin (0,0), preventing aliasing with CacheImageInto's reused buffer.
-func CloneROI(src image.Image, roi image.Rectangle) *image.RGBA {
-	if src == nil {
-		return nil
-	}
-	clipped := roi.Intersect(src.Bounds())
-	if clipped.Empty() {
-		return image.NewRGBA(image.Rectangle{})
-	}
-	dst := image.NewRGBA(image.Rect(0, 0, clipped.Dx(), clipped.Dy()))
-	draw.Draw(dst, dst.Bounds(), src, clipped.Min, draw.Src)
-	return dst
-}
 
 func (s *Session) FrameSize() (int, int) {
 	s.ipcMu.Lock()

@@ -329,17 +329,12 @@ func TestCombatKernel_TwoStageStanceUltAndMainDPSReturn(t *testing.T) {
 		t.Fatalf("QTEExecute off-main sequence = %v, want [swap1 exec]", execSeq)
 	}
 
-	// 校验纯键鼠战斗键位映射与强制键鼠标志。
+	// 校验纯键鼠战斗键位映射。
 	if lay.Keymap.AttackButton != "left" || lay.Keymap.ParryButton != "right" || lay.Keymap.LockOnButton != "middle" ||
 		lay.Keymap.Sprint != platform.VKShift || lay.Keymap.Interact != platform.VKF ||
 		lay.Keymap.Skill != platform.VKE || lay.Keymap.Ult != platform.VKQ {
 		t.Fatalf("unexpected KBM combat keymap: %+v", lay.Keymap)
 	}
-	act.SetForceKBM(true)
-	if act.UsingGamepad() {
-		t.Fatal("SetForceKBM(true) must always disable virtual gamepad in combat")
-	}
-	act.SetForceKBM(false)
 }
 
 func TestCombatFixes_LockOnRetry_InstantHighConfParry_NonBlockingHold_AndZeroMidCombatOCR(t *testing.T) {
@@ -738,13 +733,13 @@ func TestCombatKernel_AntiDeath_SurvivalFallback_DodgeOnHPDrop_AndNoPingPong(t *
 	}
 }
 
-func TestCombatHUD_DarkLoadingFrameAndZeroGamepadEnforcement(t *testing.T) {
+func TestCombatHUD_DarkLoadingFrame(t *testing.T) {
 	def := config.Default()
 	lay := DefaultLayout()
 	vp := platform.NewViewport(def.Viewport)
 	hud := NewCombatHUDSensor(lay)
 
-	// 1. 全黑加载帧 ReadHPPercent 必须返回 (0, false) 且 InCombatHUD=false。
+	// 全黑加载帧 ReadHPPercent 必须返回 (0, false) 且 InCombatHUD=false。
 	darkFrame := image.NewRGBA(image.Rect(0, 0, 1280, 720))
 	for y := range 720 {
 		for x := range 1280 {
@@ -756,36 +751,6 @@ func TestCombatHUD_DarkLoadingFrameAndZeroGamepadEnforcement(t *testing.T) {
 	}
 	if hud.InCombatHUD(darkFrame, vp) {
 		t.Fatal("dark loading frame must not report InCombatHUD=true")
-	}
-
-	// 2. 即使配置与环境变量试图开启手柄，CombatKernel.Run 期间必须强制纯键鼠（UsingGamepad=false）。
-	t.Setenv("MAASP_ENABLE_GAMEPAD", "1")
-	gpCfg := def.Input
-	bus := platform.NewInputBus(gpCfg, "^UnrealWindow$", "^SilverPalace\\s*$")
-	act := NewActuators(bus, def.C3, lay)
-	k := NewCombatKernel(act, NewQTESensor(nil, lay), NewRadarSensor(lay), nil, def.C3.Combat)
-	k.captureFn = func() (*image.RGBA, error) { return darkFrame, nil }
-	k.qteFn = func(_ *image.RGBA) QTEKind { return QTENone }
-	k.attackFn = func(_ int) error {
-		if act.UsingGamepad() {
-			t.Fatal("UsingGamepad() became true inside CombatKernel.Run!")
-		}
-		return nil
-	}
-	k.sleepFn = func(_ time.Duration) error { return nil }
-	_, err := k.Run(nil, CombatKernelConfig{
-		Timeout: time.Second,
-		Mode:    CombatModeSimplifiedAssist,
-		CheckTerminal: func(_ *image.RGBA, tick int) (CombatOutcome, bool) {
-			return CombatVictory, tick >= 1
-		},
-	})
-	if err != nil {
-		t.Fatalf("CombatKernel.Run failed: %v", err)
-	}
-	if act.UsingGamepad() {
-		// Outside Run, SetForceKBM(false) is restored cleanly (OS input disabled in tests if MAASP_DISABLE_OS_INPUT=1).
-		t.Log("UsingGamepad restored outside CombatKernel.Run as expected")
 	}
 }
 

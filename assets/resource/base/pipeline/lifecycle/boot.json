@@ -1,6 +1,6 @@
 {
   "StartGame_Start": {
-    "desc": "从标题页进入大世界（已在主世界或主菜单时直接跳过；冷启加载超时余量 45s，含 /boot/monthly_card [JumpBack] 中断；进程拉起由 pretask 或 GameLaunch_Start 负责）",
+    "desc": "从标题页进入大世界（已在主世界或主菜单时直接跳过；冷启加载超时余量 45s，含 /boot/monthly_card [JumpBack] 中断；进程拉起由 LaunchGamePC pretask 负责）",
     "recognition": {
       "type": "DirectHit"
     },

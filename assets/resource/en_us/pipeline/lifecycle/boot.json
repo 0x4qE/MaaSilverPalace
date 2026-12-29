@@ -27,20 +27,6 @@
       }
     }
   },
-  "StartGame_ClickToStart": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [
-          420,
-          460,
-          440,
-          100
-        ],
-        "expected": "CLICK"
-      }
-    }
-  },
   "StartGame_TitleIdleWake": {
     "recognition": {
       "type": "OCR",

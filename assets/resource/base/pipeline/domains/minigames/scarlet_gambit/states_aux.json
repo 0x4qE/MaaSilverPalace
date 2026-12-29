@@ -597,51 +597,6 @@
       "ScarletGambit_StateLoop"
     ]
   },
-  "ScarletGambit_StateClassifier": {
-    "recognition": {
-      "type": "Custom",
-      "param": {
-        "custom_recognition": "SGStateClassifier",
-        "custom_recognition_param": {}
-      }
-    },
-    "action": {
-      "type": "DoNothing"
-    },
-    "next": [
-      "ScarletGambit_Stop"
-    ]
-  },
-  "ScarletGambit_ReadBoard": {
-    "recognition": {
-      "type": "Custom",
-      "param": {
-        "custom_recognition": "SGBoardReader",
-        "custom_recognition_param": {}
-      }
-    },
-    "action": {
-      "type": "DoNothing"
-    },
-    "next": [
-      "ScarletGambit_Stop"
-    ]
-  },
-  "ScarletGambit_ReadShop": {
-    "recognition": {
-      "type": "Custom",
-      "param": {
-        "custom_recognition": "SGShopReader",
-        "custom_recognition_param": {}
-      }
-    },
-    "action": {
-      "type": "DoNothing"
-    },
-    "next": [
-      "ScarletGambit_Stop"
-    ]
-  },
   "ScarletGambit_StateInsiderExchangeIntro": {
     "desc": "初次打开红藤秘弈时，确认内幕交换说明并回到流程。",
     "recognition": {

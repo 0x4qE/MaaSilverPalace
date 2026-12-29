@@ -76,9 +76,6 @@ func NewRuntime(explicitInstallDir, explicitUserDir string) (*Runtime, error) {
 func (rt *Runtime) buildComponentRegistry() {
 	rt.recognitions = map[string]maa.CustomRecognitionRunner{
 		"SGStateClassifier":              scarletgambit.NewStateClassifierRecognition(rt.Cfg, rt.Paths, rt.Diag, rt.sgTracker),
-		"SGBoardReader":                  scarletgambit.NewBoardReaderRecognition(rt.Cfg, rt.Paths, rt.Diag),
-		"SGShopReader":                   scarletgambit.NewShopReaderRecognition(rt.Cfg, rt.Paths, rt.Diag),
-		"Window_Visible":                 &WindowVisibleRecognition{cfg: rt.Cfg, paths: rt.Paths, diag: rt.Diag},
 		"GiftAccomplices_InspectSlot":    gifting.NewInspectSlotRecognition(rt.Cfg, rt.Paths, rt.Diag),
 		"GiftAccomplices_MatchCharacter": gifting.NewMatchCharRecognition(rt.Cfg, rt.Paths, rt.Diag),
 		"TradePortBuy_CheckBudget":       tradeport.NewCheckBudgetRecognition(rt.Cfg, rt.Paths, rt.Diag),
@@ -105,11 +102,7 @@ func (rt *Runtime) buildComponentRegistry() {
 		"SGCardAction":                 scarletgambit.NewCardAction(rt.Cfg, rt.Paths, rt.Diag, rt.Bus, rt.sgTracker),
 		"SGShopAction":                 scarletgambit.NewShopAction(rt.Cfg, rt.Paths, rt.Diag, rt.Bus, rt.sgTracker),
 		"SGNavigationAction":           scarletgambit.NewNavigationAction(rt.Cfg, rt.Paths, rt.Diag, rt.Bus, rt.sgTracker),
-		"Task_RunSubtask":              &SubTaskAction{cfg: rt.Cfg, paths: rt.Paths, diag: rt.Diag},
-		"Task_CollectFailures":         &FailureCollectorAction{cfg: rt.Cfg, paths: rt.Paths, diag: rt.Diag},
 		"PrologueAssist_Run":           prologue.NewAction(rt.Cfg, rt.Paths, rt.Diag, rt.Bus),
-		"Pipeline_ApplyOverride":       &PipelineOverrideAction{cfg: rt.Cfg, paths: rt.Paths, diag: rt.Diag},
-		"Action_ReturnFalse":           &FalseAction{diag: rt.Diag},
 	}
 }
 
@@ -148,7 +141,7 @@ func ReleaseMaa() {
 	}
 }
 
-// BindResource registers all 4 CustomRecognitions and 12 CustomActions directly onto an in-process
+// BindResource registers all registered CustomRecognitions and CustomActions directly onto an in-process
 // *maa.Resource (used for CLI task execution and live MaaFramework C++ headless pipeline tests).
 func (rt *Runtime) BindResource(res *maa.Resource) error {
 	for name, runner := range rt.recognitions {
@@ -238,7 +231,7 @@ func (rt *Runtime) RunPretask(name, optionJSON string) (platform.ClientInspectio
 					ch = contract.ParseChannelID(rawCh)
 				}
 				rawMode := ""
-				for _, key := range []string{"Pretask_Mode", "StartGame_LaunchMode", "mode"} {
+				for _, key := range []string{"Pretask_Mode", "mode"} {
 					if v, ok := opts[key].(string); ok && v != "" {
 						rawMode = v
 						break

@@ -71,7 +71,7 @@ maasp --pretask LaunchGamePC '{"StartGame_Channel":"official_cn","Pretask_Mode":
 ```
 
 - 渠道（`StartGame_Channel` / `channel`）：`official_cn`、`bilibili_cn`、`global`（未传或其它未知值在 `contract.ParseChannelID` 中默认回落至 `official_cn`）。
-- 启动模式（`Pretask_Mode` / `StartGame_LaunchMode` / `mode`）：`launch_launcher`、`launch_client`、`attach_existing`、`check_only`。
+- 启动模式（`Pretask_Mode` / `mode`）：`launch_launcher`、`launch_client`、`attach_existing`、`check_only`。
 
 ### 2.3 无头命令行调试
 

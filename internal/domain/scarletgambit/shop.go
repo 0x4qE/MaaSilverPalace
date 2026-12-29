@@ -1,7 +1,6 @@
 package scarletgambit
 
 import (
-	"encoding/json"
 	"image"
 	"maps"
 	"regexp"
@@ -473,50 +472,6 @@ func parseEditionFromText(txt string) EditionID {
 		return EditionFear
 	}
 	return EditionNone
-}
-
-// ShopReaderRecognition implements SGShopReader CustomRecognition.
-type ShopReaderRecognition struct {
-	cfg   config.Snapshot
-	paths platform.Paths
-	diag  *platform.DiagStream
-}
-
-func NewShopReaderRecognition(cfg config.Snapshot, paths platform.Paths, diag *platform.DiagStream) *ShopReaderRecognition {
-	return &ShopReaderRecognition{cfg: cfg, paths: paths, diag: diag}
-}
-
-var _ maa.CustomRecognitionRunner = (*ShopReaderRecognition)(nil)
-
-func (r *ShopReaderRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognitionArg) (*maa.CustomRecognitionResult, bool) {
-	sess, err := platform.NewSession(ctx, r.cfg, r.paths, r.diag)
-	if err != nil || arg == nil {
-		return nil, false
-	}
-	cat, err := LoadCatalog(r.paths.DataPath())
-	if err != nil {
-		return nil, false
-	}
-	eng := vision.NewEngine(sess, r.paths.ActiveLocale())
-	frame := vision.ToRGBA(arg.Img)
-	offers, rerollCost, insiderInfo := ReadShopOffers(eng, frame, cat)
-	type shopDetail struct {
-		Offers     []ShopOffer `json:"offers"`
-		RerollCost int         `json:"reroll_cost"`
-		Context    RunContext  `json:"context"`
-	}
-	detailBytes, err := json.Marshal(shopDetail{
-		Offers:     offers,
-		RerollCost: rerollCost,
-		Context:    RunContext{InsiderInfo: insiderInfo},
-	})
-	if err != nil {
-		return nil, false
-	}
-	return &maa.CustomRecognitionResult{
-		Box:    maa.Rect{0, 0, frame.Bounds().Dx(), frame.Bounds().Dy()},
-		Detail: string(detailBytes),
-	}, len(offers) > 0
 }
 
 // matchShopItemByDesc identifies shop items via title hits disambiguated by description overlap (MIT name_check.py pattern).
