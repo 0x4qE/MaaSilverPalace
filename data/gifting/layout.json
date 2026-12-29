@@ -105,16 +105,51 @@
     "poll": 500
   },
   "ocr_keywords": {
-    "accomplices": ["侧写", "profile", "accomplices"],
-    "teleport_modal": ["是否返回事务所", "赠送礼物", "return to agency"],
-    "interact_talk": ["对话", "talk"],
-    "interact_action": ["互动动作", "互动", "同行", "interact"],
-    "talk_gift": ["赠送礼物", "give gift", "gift"],
-    "gift_drawer": ["赠送礼物", "give gift"],
-    "quota_exhausted": ["0/3", "今日可赠送:0", "今日可赠送：0"],
-    "select_prompt": ["请选择要赠送的礼物", "请选择", "select"],
-    "send_cta": ["赠送", "give", "send"],
-    "paid_or_buy_guard": ["购买", "获取途径", "前往商城", "商城", "礼包中心", "充值", "哲人石", "哲石炼取", "¥", "￥", "purchase", "buy", "shop"],
-    "reward_overlay": ["点击空白区域关闭", "tap to continue"]
+    "accomplices": {
+      "zh_cn": ["侧写", "同谋"],
+      "en_us": ["Acquaintances", "Profile"]
+    },
+    "teleport_modal": {
+      "zh_cn": ["是否返回事务所", "赠送礼物"],
+      "en_us": ["Return to agency", "Give Gift"]
+    },
+    "interact_talk": {
+      "zh_cn": ["对话"],
+      "en_us": ["Talk"]
+    },
+    "interact_action": {
+      "zh_cn": ["互动动作", "互动", "同行"],
+      "en_us": ["Interact", "Interaction"]
+    },
+    "talk_gift": {
+      "zh_cn": ["赠送礼物"],
+      "en_us": ["Give Gift", "Gift"]
+    },
+    "gift_drawer": {
+      "zh_cn": ["赠送礼物"],
+      "en_us": ["Give Gift"]
+    },
+    "quota_exhausted": {
+      "common": ["0/3"],
+      "zh_cn": ["今日可赠送:0", "今日可赠送：0"],
+      "en_us": ["Remaining: 0", "0/3"]
+    },
+    "select_prompt": {
+      "zh_cn": ["请选择要赠送的礼物", "请选择"],
+      "en_us": ["Select a gift", "Select"]
+    },
+    "send_cta": {
+      "zh_cn": ["赠送"],
+      "en_us": ["Give", "Send"]
+    },
+    "paid_or_buy_guard": {
+      "common": ["¥", "￥", "$"],
+      "zh_cn": ["购买", "获取途径", "前往商城", "商城", "礼包中心", "充值", "哲人石", "哲石炼取"],
+      "en_us": ["Purchase", "Buy", "Curated Bundles", "Philosophy Shop", "Mind Shard Exchange", "Philosopher's Stone", "Top Up", "Recharge", "Revelation"]
+    },
+    "reward_overlay": {
+      "zh_cn": ["点击空白区域关闭"],
+      "en_us": ["Tap to continue", "Press anywhere to close"]
+    }
   }
 }

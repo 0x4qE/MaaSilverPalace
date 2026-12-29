@@ -1,9 +1,14 @@
 {
+  "ClaimMail_Start": {
+    "focus": {
+      "Node.Action.Starting": "Checking Sparrow Mail attachments"
+    }
+  },
   "ClaimMail_EnterFromMenu": {
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)City\\s*Events|Events"
+        "expected": "(?i)City\\s*Events"
       }
     }
   },
@@ -21,6 +26,14 @@
       "param": {
         "expected": "(?i)Claim\\s*All"
       }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Attempted to claim all mail attachments"
+    }
+  },
+  "ClaimMail_End": {
+    "focus": {
+      "Node.PipelineNode.Succeeded": "Mail check complete"
     }
   }
 }

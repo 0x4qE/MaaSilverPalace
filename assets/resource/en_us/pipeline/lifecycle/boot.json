@@ -3,16 +3,33 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Function\\s*Wheel|Menu"
+        "expected": "(?i)Function\\s*Wheel"
       }
+    },
+    "focus": {
+      "Node.PipelineNode.Succeeded": "In world HUD"
     }
   },
   "Scene_InMenu": {
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Unstuck|Escape"
+        "expected": "(?i)Unstuck"
       }
+    },
+    "focus": {
+      "Node.PipelineNode.Succeeded": "In main menu"
+    }
+  },
+  "StartGame_ClickToStart": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)CLICK"
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Clicked CLICK TO START, entering game..."
     }
   },
   "StartGame_TitleIdleWake": {
@@ -29,6 +46,9 @@
       "param": {
         "expected": "(?i)Claim|Tap\\s*to\\s*Claim"
       }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Clicked to claim monthly pass reward"
     }
   },
   "GameBoot_MonthlyCardInterrupt": {
@@ -47,7 +67,7 @@
                   360,
                   120
                 ],
-                "expected": "(?i)Days\\s*Remaining|New\\s*Moon\\s*Charter|Monthly\\s*Card"
+                "expected": "(?i)Days\\s*Remaining|Luna.?s\\s*Grace|New\\s*Moon\\s*Charter|Monthly\\s*Card"
               }
             }
           },
@@ -62,19 +82,22 @@
                   440,
                   170
                 ],
-                "expected": "(?i)Tap\\s*blank\\s*space\\s*to\\s*close|Tap\\s*blank\\s*space\\s*to\\s*continue|Tap\\s*to\\s*continue"
+                "expected": "(?i)Tap\\s*blank\\s*space\\s*to\\s*close|Tap\\s*blank\\s*space\\s*to\\s*continue|Press\\s*anywhere\\s*to\\s*close|Tap\\s*to\\s*continue"
               }
             }
           }
         ]
       }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Handled daily monthly pass popup"
     }
   },
   "StartGame_DismissOverlay": {
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Tap\\s*blank\\s*space|Tap\\s*anywhere"
+        "expected": "(?i)Tap\\s*blank\\s*space|Tap\\s*anywhere|Press\\s*anywhere"
       }
     }
   },
@@ -143,6 +166,26 @@
               }
             }
           }
+        ]
+      }
+    },
+    "focus": {
+      "Node.PipelineNode.Succeeded": "Waiting for connection or scene loading..."
+    }
+  },
+  "GameBoot_BilibiliLoginPrompt": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Bilibili|Account\\s*Login|Sign\\s*In"
+      }
+    },
+    "focus": {
+      "Node.PipelineNode.Succeeded": {
+        "content": "Bilibili login dialog detected. Complete login or QR scan in the game window, then click Confirm below to continue.",
+        "display": [
+          "log",
+          "modal"
         ]
       }
     }

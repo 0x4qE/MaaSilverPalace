@@ -5,7 +5,7 @@
     {
       "uri": "sp://combat/trial_menu", "kind": "stack_view", "chrome_class": "class_a_full", "parent_uri": "sp://menu/root/p1",
       "bucket": "top_left", "roi": [50, 15, 220, 60], "anchor": "left",
-      "keywords": { "zh_cn": ["历练", "作战范式"], "en_us": ["Trials", "Combat Paradigm"] }
+      "keywords": { "zh_cn": ["历练", "作战范式"], "en_us": ["Detective's Gauntlets", "Combat Approaches"] }
     },
     {
       "uri": "sp://combat/tier_select", "kind": "stack_view", "chrome_class": "class_c_no_home", "parent_uri": "sp://world/idle",
@@ -36,7 +36,7 @@
       "uri": "sp://combat/arena", "kind": "anchor", "roi": [20, 155, 220, 50], "anchor": "left",
       "alt_roi": [1120, 310, 155, 145], "alt_anchor": "right",
       "keywords": { "zh_cn": ["击败所有敌人", "击败"], "en_us": ["Defeat"] },
-      "alt_keywords": { "zh_cn": ["简化模式", "化解", "闪避"], "en_us": ["Simplified", "Parry", "Dodge"] }
+      "alt_keywords": { "zh_cn": ["简化模式", "化解", "闪避"], "en_us": ["Casual Mode", "Parry", "Dodge"] }
     }
   ],
   "edges": [

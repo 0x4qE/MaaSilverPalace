@@ -5,13 +5,15 @@
       "id": "combat_training",
       "category_id": "daily_prep",
       "names": {
-        "zh_cn": "实战锻炼"
+        "zh_cn": "实战锻炼",
+        "en_us": "Combat Training"
       },
       "descriptions": {
-        "zh_cn": "阅历提升材料"
+        "zh_cn": "阅历提升材料",
+        "en_us": "Insight Enhancement Material"
       },
-      "aliases": ["实战锻炼", "阅历提升材料", "combat_training"],
-      "patterns": ["实战锻炼"],
+      "aliases": ["实战锻炼", "阅历提升材料", "Combat Training", "combat_training"],
+      "patterns": ["实战锻炼", "(?i)Combat\\s*Training"],
       "stamina_cost": 30,
       "drop_tags": ["character_exp"],
       "entry_route": "world_map_fast_travel",
@@ -25,13 +27,15 @@
       "id": "motive_analysis",
       "category_id": "daily_prep",
       "names": {
-        "zh_cn": "动机分析"
+        "zh_cn": "动机分析",
+        "en_us": "Motive Analysis"
       },
       "descriptions": {
-        "zh_cn": "动机加深材料"
+        "zh_cn": "动机加深材料",
+        "en_us": "Motive Amplification Materials"
       },
-      "aliases": ["动机分析", "动机加深材料", "motive_analysis"],
-      "patterns": ["动机分析"],
+      "aliases": ["动机分析", "动机加深材料", "Motive Analysis", "motive_analysis"],
+      "patterns": ["动机分析", "(?i)Motive\\s*Analysis"],
       "stamina_cost": 30,
       "drop_tags": ["motive_material"],
       "entry_route": "world_map_fast_travel",
@@ -45,13 +49,15 @@
       "id": "fund_raising",
       "category_id": "daily_prep",
       "names": {
-        "zh_cn": "资金筹集"
+        "zh_cn": "资金筹集",
+        "en_us": "Funds Gathering"
       },
       "descriptions": {
-        "zh_cn": "盎司"
+        "zh_cn": "盎司",
+        "en_us": "Ounce"
       },
-      "aliases": ["资金筹集", "盎司", "fund_raising"],
-      "patterns": ["资金筹集"],
+      "aliases": ["资金筹集", "盎司", "Funds Gathering", "fund_raising"],
+      "patterns": ["资金筹集", "(?i)Funds\\s*Gathering"],
       "stamina_cost": 30,
       "drop_tags": ["ounce_currency"],
       "entry_route": "world_map_fast_travel",
@@ -68,13 +74,15 @@
       "id": "eternity_and_instant",
       "category_id": "major_case_review",
       "names": {
-        "zh_cn": "永恒与瞬息"
+        "zh_cn": "永恒与瞬息",
+        "en_us": "The Eternal and the Ephemeral"
       },
       "descriptions": {
-        "zh_cn": "瓶中小人胚胎（每周共享 3 次收取奖励）"
+        "zh_cn": "瓶中小人胚胎（每周共享 3 次收取奖励）",
+        "en_us": "Embryo in a Bottle (3 shared weekly rewards)"
       },
-      "aliases": ["永恒与瞬息", "瓶中小人胚胎", "eternity_and_instant"],
-      "patterns": ["永恒与瞬息"],
+      "aliases": ["永恒与瞬息", "瓶中小人胚胎", "The Eternal and the Ephemeral", "eternity_and_instant"],
+      "patterns": ["永恒与瞬息", "(?i)Eternal\\s*and\\s*the\\s*Ephemeral"],
       "stamina_cost": 60,
       "drop_tags": ["weekly_homunculus_embryo"],
       "entry_route": "direct_difficulty_select",
@@ -88,13 +96,15 @@
       "id": "farewell_and_immolation",
       "category_id": "major_case_review",
       "names": {
-        "zh_cn": "告别与焚毁"
+        "zh_cn": "告别与焚毁",
+        "en_us": "Farewells and Cinders"
       },
       "descriptions": {
-        "zh_cn": "不灭的淬火链剑（每周共享 3 次收取奖励）"
+        "zh_cn": "不灭的淬火链剑（每周共享 3 次收取奖励）",
+        "en_us": "Everburning Chainsword (3 shared weekly rewards)"
       },
-      "aliases": ["告别与焚毁", "不灭的淬火链剑", "farewell_and_immolation"],
-      "patterns": ["告别与焚毁"],
+      "aliases": ["告别与焚毁", "不灭的淬火链剑", "Farewells and Cinders", "farewell_and_immolation"],
+      "patterns": ["告别与焚毁", "(?i)Farewells\\s*and\\s*Cinders"],
       "stamina_cost": 60,
       "drop_tags": ["weekly_quenched_chainsword"],
       "entry_route": "direct_difficulty_select",

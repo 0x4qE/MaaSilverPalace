@@ -246,7 +246,7 @@ func (b *InputBus) WithKBMLease(sess *Session, fn func() error) error {
 // held keys/buttons on exit (including panics), calls PostInactive(), and restores prior focus.
 func (b *InputBus) WithForegroundLease(sess *Session, fn func() error) error {
 	if sess != nil && sess.Paths().Controller.Name == "Win32-Background" {
-		return contract.NewFault(contract.ErrControllerFailed, "此操作需要选择前台窗口控制器")
+		return contract.NewFault(contract.ErrControllerFailed, LocaleMessage(sess.Locale(), "input.foreground_required"))
 	}
 	b.mu.Lock()
 	firstAcquire := b.leaseDepth == 0

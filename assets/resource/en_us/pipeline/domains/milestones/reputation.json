@@ -1,0 +1,182 @@
+{
+  "ClaimMilestones_OpenReputationPage": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "声望入口",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  590,
+                  170,
+                  110,
+                  35
+                ],
+                "expected": "(?i)Reputation"
+              }
+            }
+          },
+          {
+            "sub_name": "主菜单",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  240,
+                  295,
+                  110,
+                  45
+                ],
+                "expected": "(?i)City\\s*Events"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "ClaimMilestones_ClaimReputationReward": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "履历标题",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  40,
+                  15,
+                  150,
+                  55
+                ],
+                "expected": "(?i)Vestigia"
+              }
+            }
+          },
+          {
+            "sub_name": "声望权益",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  900,
+                  430,
+                  250,
+                  35
+                ],
+                "expected": "(?i)Reputation\\s*Perks"
+              }
+            }
+          },
+          {
+            "sub_name": "领取按钮",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  920,
+                  635,
+                  215,
+                  45
+                ],
+                "expected": "(?i)^Claim$"
+              }
+            }
+          }
+        ],
+        "box_index": 2
+      }
+    }
+  },
+  "ClaimMilestones_ConfirmReputationReward": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "获得奖励",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  570,
+                  130,
+                  145,
+                  70
+                ],
+                "expected": "(?i)Obtained"
+              }
+            }
+          },
+          {
+            "sub_name": "关闭提示",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  530,
+                  640,
+                  220,
+                  45
+                ],
+                "expected": "(?i)Confirm|Press\\s*anywhere\\s*to\\s*close"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "ClaimMilestones_ReturnFromReputation": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "履历标题",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  40,
+                  15,
+                  150,
+                  55
+                ],
+                "expected": "(?i)Vestigia"
+              }
+            }
+          },
+          {
+            "sub_name": "声望权益",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  900,
+                  430,
+                  250,
+                  35
+                ],
+                "expected": "(?i)Reputation\\s*Perks"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "ClaimMilestones_ReputationReturned": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Function\\s*Wheel"
+      }
+    }
+  }
+}

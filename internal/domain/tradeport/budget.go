@@ -52,7 +52,7 @@ func CollectWhitelistKeywords(lay Layout, items []string) []string {
 	for _, key := range items {
 		spec, ok := lay.WhitelistCategories[strings.TrimSpace(key)]
 		if ok {
-			out = append(out, spec.Keywords...)
+			out = append(out, platform.MergeLocaleTerms(spec.Keywords)...)
 		}
 	}
 	return out
@@ -125,14 +125,14 @@ func (r *CheckBudgetRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognitio
 
 	for _, roiKey := range []string{"paid_guard_full", "modal_item_name", "modal_price"} {
 		txt, _ := eng.OCRText(img, contract.RectFromArray(lay.ROIs[roiKey]), contract.AnchorCenter, false)
-		if kw, hit := vision.ContainsAnyNormalized(txt, lay.OCRKeywords["paid_redline"]); hit {
+		if kw, hit := vision.ContainsAnyNormalized(txt, lay.Keywords("paid_redline")); hit {
 			r.diag.Emit("tradeport", "paid_redline_blocked", map[string]any{"keyword": kw, "roi": roiKey})
 			return nil, false
 		}
 	}
 
 	titleTxt, _ := eng.OCRText(img, contract.RectFromArray(lay.ROIs["modal_title"]), contract.AnchorCenter, false)
-	if _, ok := vision.ContainsAnyNormalized(titleTxt, lay.OCRKeywords["modal_title"]); !ok {
+	if _, ok := vision.ContainsAnyNormalized(titleTxt, lay.Keywords("modal_title")); !ok {
 		return nil, false
 	}
 

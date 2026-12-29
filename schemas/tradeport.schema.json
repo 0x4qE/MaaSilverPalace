@@ -85,9 +85,13 @@
         "properties": {
           "tab": { "type": "string", "minLength": 1 },
           "keywords": {
-            "type": "array",
-            "items": { "type": "string" },
-            "minItems": 1
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 },
+              "minItems": 1
+            }
           }
         }
       }
@@ -101,9 +105,13 @@
     "ocr_keywords": {
       "type": "object",
       "additionalProperties": {
-        "type": "array",
-        "items": { "type": "string" },
-        "minItems": 1
+        "type": "object",
+        "minProperties": 1,
+        "additionalProperties": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1
+        }
       }
     }
   }

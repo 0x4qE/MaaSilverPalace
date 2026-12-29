@@ -10,12 +10,12 @@
     {
       "uri": "sp://menu/todo", "kind": "stack_view", "chrome_class": "class_a_full", "parent_uri": "sp://menu/root/p1",
       "bucket": "top_left", "roi": [50, 15, 240, 60], "anchor": "left",
-      "keywords": { "zh_cn": ["待办事项", "城中漫游", "希尔伯特"], "en_us": ["To-Do", "Todo", "City Roam", "Roam", "Hilbert"] }
+      "keywords": { "zh_cn": ["待办事项", "城中漫游", "希尔伯特"], "en_us": ["Agenda", "City Roaming", "Hilbert's Hotel", "Hilbert"] }
     },
     {
       "uri": "sp://menu/city_trends", "kind": "stack_view", "chrome_class": "class_a_full", "parent_uri": "sp://menu/root/p1",
       "bucket": "top_left", "roi": [50, 15, 240, 60], "anchor": "left",
-      "keywords": { "zh_cn": ["城中动向"], "en_us": ["City Trends"] }
+      "keywords": { "zh_cn": ["城中动向"], "en_us": ["City Affairs"] }
     },
     {
       "uri": "sp://menu/universal_affairs", "kind": "stack_view", "chrome_class": "class_a_full", "parent_uri": "sp://menu/city_trends",
@@ -25,12 +25,12 @@
     {
       "uri": "sp://menu/detective_pass", "kind": "stack_view", "chrome_class": "class_a_full", "parent_uri": "sp://menu/root/p1",
       "bucket": "top_left", "roi": [50, 15, 240, 60], "anchor": "left",
-      "keywords": { "zh_cn": ["侦探行令", "行录", "纪事"], "en_us": ["Detective Pass", "Chronicles"] }
+      "keywords": { "zh_cn": ["侦探行令", "行录", "纪事"], "en_us": ["Truthfinder's Warrant", "Journal", "Records"] }
     },
     {
       "uri": "sp://menu/estate", "kind": "stack_view", "chrome_class": "class_a_full", "parent_uri": "sp://menu/root/p1",
       "bucket": "top_left", "roi": [45, 18, 160, 55], "anchor": "left",
-      "keywords": { "zh_cn": ["城市地产"], "en_us": ["City Estate", "Estate"] }
+      "keywords": { "zh_cn": ["城市地产"], "en_us": ["Property"] }
     },
     {
       "uri": "sp://menu/events", "kind": "stack_view", "chrome_class": "class_a_full", "parent_uri": "sp://menu/root/p1",
@@ -40,12 +40,12 @@
     {
       "uri": "sp://menu/newspaper", "kind": "stack_view", "chrome_class": "class_c_no_home", "parent_uri": "sp://menu/root/p2",
       "bucket": "top_left", "roi": [40, 15, 140, 50], "anchor": "left",
-      "keywords": { "zh_cn": ["发报"], "en_us": ["Newspaper", "Telegraph"] }
+      "keywords": { "zh_cn": ["发报"], "en_us": ["Publish"] }
     },
     {
       "uri": "sp://menu/accomplices", "kind": "stack_view", "chrome_class": "class_a_full", "parent_uri": "sp://menu/root/p1",
       "bucket": "top_left", "roi": [40, 15, 160, 60], "anchor": "left",
-      "keywords": { "zh_cn": ["侧写", "同谋"], "en_us": ["Accomplices", "Profile"] }
+      "keywords": { "zh_cn": ["侧写", "同谋"], "en_us": ["Acquaintances", "Profile"] }
     },
     {
       "uri": "sp://menu/accomplice_gift", "kind": "stack_view", "chrome_class": "class_a_full", "parent_uri": "sp://world/idle",
@@ -55,12 +55,12 @@
     {
       "uri": "sp://menu/exploration", "kind": "stack_view", "chrome_class": "class_c_no_home", "parent_uri": "sp://menu/root/p2",
       "bucket": "top_left", "roi": [40, 15, 160, 52], "anchor": "left",
-      "keywords": { "zh_cn": ["城区探索"], "en_us": ["District Exploration", "Exploration Progress"] }
+      "keywords": { "zh_cn": ["城区探索"], "en_us": ["City Exploration"] }
     },
     {
       "uri": "sp://menu/stage_plan", "kind": "stack_view", "chrome_class": "class_a_full", "parent_uri": "sp://menu/root/p1",
       "bucket": "top_left", "roi": [40, 15, 160, 52], "anchor": "left",
-      "keywords": { "zh_cn": ["阶段计划"], "en_us": ["Stage Plan"] }
+      "keywords": { "zh_cn": ["阶段计划"], "en_us": ["Phase Plan"] }
     },
     {
       "uri": "sp://menu/achievements", "kind": "stack_view", "chrome_class": "class_a_full", "parent_uri": "sp://menu/root/p2",
@@ -70,7 +70,7 @@
     {
       "uri": "sp://menu/trade_port", "kind": "stack_view", "chrome_class": "class_a_full", "parent_uri": "sp://menu/root/p1",
       "bucket": "top_left", "roi": [40, 15, 220, 58], "anchor": "left",
-      "keywords": { "zh_cn": ["银河商港", "内幕交换"], "en_us": ["Trade Port", "Insider Exchange"] }
+      "keywords": { "zh_cn": ["银河商港", "内幕交换"], "en_us": ["Argent Port", "Curio Exchange"] }
     }
   ],
   "edges": [

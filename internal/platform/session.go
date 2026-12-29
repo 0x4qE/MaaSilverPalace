@@ -89,6 +89,7 @@ func NewDirectSession(tasker *maa.Tasker, ctrl *maa.Controller, cfg config.Snaps
 func (s *Session) Config() config.Snapshot     { return s.cfg }
 func (s *Session) Viewport() Viewport          { return s.viewport }
 func (s *Session) Paths() Paths                { return s.paths }
+func (s *Session) Locale() contract.LocaleCode { return s.paths.ActiveLocale() }
 func (s *Session) Diag() *DiagStream           { return s.diag }
 func (s *Session) HasContext() bool            { return s.ctx != nil }
 func (s *Session) Controller() *maa.Controller { return s.ctrl }
@@ -217,7 +218,7 @@ func (s *Session) AssertTextSafe(text string, allowMonthlyCardClaim bool) error 
 	}
 	return contract.NewFault(
 		contract.ErrSafetyRedlineBlocked,
-		fmt.Sprintf("文本命中%s安全红线关键词 %q", match.Category, match.Keyword),
+		LocaleMessage(s.paths.ActiveLocale(), "safety.redline_blocked", match.Category, match.Keyword),
 	)
 }
 

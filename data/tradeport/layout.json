@@ -39,25 +39,76 @@
   "whitelist_categories": {
     "reactor_crystals": {
       "tab": "materials",
-      "keywords": ["反应釜晶体", "晶体", "reactor crystal"]
+      "keywords": {
+        "zh_cn": ["反应釜晶体", "晶体"],
+        "en_us": ["Reactor Crystal", "Twin Argent Strands"]
+      }
     },
     "keys": {
       "tab": "materials",
-      "keywords": ["金钥匙", "银钥匙", "铜钥匙", "启迪的金钥匙", "洞彻的银钥匙", "初识的铜钥匙", "钥匙", "key"]
+      "keywords": {
+        "zh_cn": ["金钥匙", "银钥匙", "铜钥匙", "启迪的金钥匙", "洞彻的银钥匙", "初识的铜钥匙", "钥匙"],
+        "en_us": ["Gold Key of Enlightenment", "Silver Key of Perception", "Bronze Key of Acquaintance", "Key"]
+      }
     },
     "exp_books": {
       "tab": "materials",
-      "keywords": ["《万物研究》拓展篇", "《万物研究》进阶篇", "演绎的镀金书签", "叙诡的蓝钢书签", "万物研究", "书签", "exp", "manual", "bookmark"]
+      "keywords": {
+        "zh_cn": ["《万物研究》拓展篇", "《万物研究》进阶篇", "演绎的镀金书签", "叙诡的蓝钢书签", "万物研究", "书签"],
+        "en_us": [
+          "The Science of All Things: Volume III",
+          "The Science of All Things: Volume II",
+          "Gold Bookmark of Simulation",
+          "Steel Bookmark of Deceit",
+          "Science of All Things",
+          "Bookmark"
+        ]
+      }
     },
     "gifts": {
       "tab": "gifts",
-      "keywords": [
-        "永生花束", "柔蜜金酒", "小型训练器械组", "袖珍液银卡尺", "观赏型液银生物",
-        "关键情报", "限量口红", "精致的异国衣装", "珍稀热带水果",
-        "大耳兔奶糖", "花边杂志", "科学前沿", "观叶植物",
-        "自律机械猫咪玩偶", "复古唱片", "珐琅怀表", "好运护符", "魔术扑克",
-        "gift"
-      ]
+      "keywords": {
+        "zh_cn": [
+          "永生花束",
+          "柔蜜金酒",
+          "小型训练器械组",
+          "袖珍液银卡尺",
+          "观赏型液银生物",
+          "关键情报",
+          "限量口红",
+          "精致的异国衣装",
+          "珍稀热带水果",
+          "大耳兔奶糖",
+          "花边杂志",
+          "科学前沿",
+          "观叶植物",
+          "自律机械猫咪玩偶",
+          "复古唱片",
+          "珐琅怀表",
+          "好运护符",
+          "魔术扑克"
+        ],
+        "en_us": [
+          "Preserved Bouquet",
+          "Honey Gin",
+          "Small Weights Set",
+          "Pocket Silverium Calliper",
+          "Silverium Terrarium",
+          "Key Intel",
+          "Limited-Edition Lipstick",
+          "Exotic Finery",
+          "Rare Tropical Fruit",
+          "Bunny Milk Sweets",
+          "Gossip Magazine",
+          "Scientific Frontiers: The Compendium",
+          "Hardy Foliage",
+          "Automaton Cat Doll",
+          "Vintage Records",
+          "Enamel Pocket Watch",
+          "Fortuitous Amulet",
+          "Magician's Cards"
+        ]
+      }
     }
   },
   "default_min_silver_reserve": 100000,
@@ -69,10 +120,37 @@
     "overlay_settle": 900
   },
   "ocr_keywords": {
-    "page_title": ["银河商港", "内幕交换", "trade port", "insider exchange", "curio exchange"],
-    "modal_title": ["道具详情", "item details", "detail"],
-    "sold_out": ["已售罄", "售罄", "sold out"],
-    "paid_redline": ["哲人石", "哲石炼取", "礼包中心", "当期特选", "思绪兑换", "破幕", "¥", "￥", "top up", "paid"],
-    "reward_overlay": ["点击空白区域关闭", "tap to continue", "click blank"]
+    "page_title": {
+      "zh_cn": ["银河商港", "内幕交换"],
+      "en_us": ["Argent Port", "Curio Exchange"]
+    },
+    "modal_title": {
+      "zh_cn": ["道具详情"],
+      "en_us": ["Item Details", "Detail"]
+    },
+    "sold_out": {
+      "zh_cn": ["已售罄", "售罄"],
+      "en_us": ["Sold Out"]
+    },
+    "paid_redline": {
+      "common": ["¥", "￥", "$"],
+      "zh_cn": ["哲人石", "哲石炼取", "礼包中心", "当期特选", "思绪兑换", "破幕"],
+      "en_us": [
+        "Philosopher's Stone",
+        "Curated Bundles",
+        "Mind Shard Exchange",
+        "Philosophy Shop",
+        "Guiding Moonlight",
+        "Beacon of Truth",
+        "Luna's Grace",
+        "Revelation",
+        "Top Up",
+        "Paid"
+      ]
+    },
+    "reward_overlay": {
+      "zh_cn": ["点击空白区域关闭"],
+      "en_us": ["Press anywhere to close", "Tap to continue"]
+    }
   }
 }

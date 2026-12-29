@@ -3,15 +3,18 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Function\\s*Wheel|Menu"
+        "expected": "(?i)Function\\s*Wheel"
       }
+    },
+    "focus": {
+      "Node.PipelineNode.Succeeded": "Returned to world HUD"
     }
   },
   "Scene_ExitToWorld": {
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Unstuck|Escape"
+        "expected": "(?i)Unstuck"
       }
     }
   },
@@ -19,15 +22,18 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Mail|City\\s*Events|City\\s*Trends|All.?Purpose\\s*Affairs|To.?Do|City\\s*Roam|Trials|Detective\\s*Pass|Estate|Stage\\s*Plan|Commission|World\\s*Map|Settings"
+        "expected": "(?i)Mail|City\\s*Events|City\\s*Affairs|All.?Purpose\\s*Affairs|Agenda|City\\s*Roaming|Detective.?s\\s*Gauntlets|Truthfinder.?s\\s*Warrant|Property|Phase\\s*Plan|Commissions|Map|Settings"
       }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Clicked home icon to return to world HUD"
     }
   },
   "Popup_Dismiss": {
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Tap\\s*blank\\s*space|Tap\\s*anywhere|Rewards\\s*Obtained|Obtained"
+        "expected": "(?i)Tap\\s*blank\\s*space|Tap\\s*anywhere|Press\\s*anywhere|Rewards\\s*Obtained|Obtained"
       }
     }
   },
@@ -35,7 +41,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)City\\s*Events|Events"
+        "expected": "(?i)City\\s*Events"
       }
     }
   },
@@ -43,7 +49,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Synthesis|Bounty|Detective\\s*Alliance|Encyclopedia|Achievements"
+        "expected": "(?i)Craft|Bounty\\s*Registry|Detective\\s*Circle|Tutorials|Achievements"
       }
     }
   },
@@ -51,7 +57,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Function\\s*Wheel|Menu"
+        "expected": "(?i)Function\\s*Wheel"
       }
     }
   }

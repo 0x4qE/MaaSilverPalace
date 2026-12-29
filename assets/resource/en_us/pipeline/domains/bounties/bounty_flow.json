@@ -1,0 +1,729 @@
+{
+  "RunBounties_Start": {
+    "focus": {
+      "Node.Action.Starting": "Starting Bounty Registry"
+    }
+  },
+  "RunBounties_RecordsReady": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "records_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  20,
+                  15,
+                  160,
+                  52
+                ],
+                "expected": "(?i)Bounty\\s*Registry"
+              }
+            }
+          },
+          {
+            "sub_name": "records_interior",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  20,
+                  70,
+                  860,
+                  450
+                ],
+                "expected": "(?i)Go\\s*to\\s*the\\s*Civic\\s*Commissions\\s*Board|Civic\\s*Commissions\\s*Board|no\\s*tracked\\s*targets|Tracking\\s*Progress|Bounty\\s*Reward|Bounty\\s*Target"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "focus": {
+      "Node.PipelineNode.Succeeded": "Entered Bounty Registry"
+    }
+  },
+  "RunBounties_ClickEscTile": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Bounty\\s*Registry"
+      }
+    }
+  },
+  "RunBounties_MajorBountyComplete": {
+    "recognition": {
+      "type": "Or",
+      "param": {
+        "any_of": [
+          {
+            "sub_name": "bounty_complete_banner",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  450,
+                  140,
+                  380,
+                  80
+                ],
+                "expected": "(?i)Bounty\\s*Target\\s*Eliminated|Bounty\\s*Completed|Target\\s*Complete"
+              }
+            }
+          },
+          {
+            "sub_name": "bounty_complete_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  300,
+                  600,
+                  680,
+                  100
+                ],
+                "expected": "(?i)View\\s*Other\\s*Bounties|Other\\s*Bounties"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Major bounty complete; returning to world"
+    }
+  },
+  "RunBounties_ReviveAfterBountyDefeat": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Defeat|Battle\\s*Failed"
+      }
+    }
+  },
+  "RunBounties_BountySubgoalComplete": {
+    "recognition": {
+      "type": "Or",
+      "param": {
+        "any_of": [
+          {
+            "sub_name": "target_discovered",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  450,
+                  140,
+                  380,
+                  80
+                ],
+                "expected": "(?i)Bounty\\s*Target\\s*Discovered|Target\\s*Found"
+              }
+            }
+          },
+          {
+            "sub_name": "challenge_complete_banner",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  300,
+                  80,
+                  680,
+                  200
+                ],
+                "expected": "(?i)Challenge\\s*Complete|Challenge\\s*Succeeded"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "RunBounties_ObserveClues": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Collect\\s*Clue|End\\s*Inspection|Finish\\s*Inspection"
+      }
+    }
+  },
+  "RunBounties_AdvanceBountyDialogue": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Auto|Skip"
+      }
+    }
+  },
+  "RunBounties_FastTravel": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Fast\\s*Travel"
+      }
+    }
+  },
+  "RunBounties_TrackBountyFromPanel": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Track\\s*Investigation|Track"
+      }
+    }
+  },
+  "RunBounties_OpenCommissionBoardMap": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Go\\s*to\\s*the\\s*Civic\\s*Commissions\\s*Board|Civic\\s*Commissions\\s*Board"
+      }
+    }
+  },
+  "RunBounties_FastTravelToCommissionBoard": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Fast\\s*Travel"
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Clicked Fast Travel to Civic Commissions Board"
+    }
+  },
+  "RunBounties_WalkToCommissionBoardAfterLanding": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Function\\s*Wheel"
+      }
+    },
+    "focus": {
+      "Node.Action.Starting": "Arrived near Civic Commissions Board; walking up and pressing F"
+    }
+  },
+  "RunBounties_AcceptBountyCard": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Accept"
+      }
+    }
+  },
+  "RunBounties_OpenRecordsAfterAccept": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "poster_wall_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  20,
+                  15,
+                  220,
+                  60
+                ],
+                "expected": "(?i)Civic\\s*Commissions\\s*Board"
+              }
+            }
+          },
+          {
+            "sub_name": "board_records_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  20,
+                  595,
+                  160,
+                  65
+                ],
+                "expected": "(?i)Bounty\\s*Registry"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Returned to Civic Commissions Board; opening Bounty Registry"
+    }
+  },
+  "RunBounties_OpenRecordsAfterPosterAccept": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "poster_wall_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  20,
+                  15,
+                  220,
+                  60
+                ],
+                "expected": "(?i)Civic\\s*Commissions\\s*Board"
+              }
+            }
+          },
+          {
+            "sub_name": "board_accepted_toast",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  420,
+                  440,
+                  440,
+                  170
+                ],
+                "expected": "(?i)Bounty\\s*Accepted|Open\\s*Bounty\\s*Registry"
+              }
+            }
+          },
+          {
+            "sub_name": "board_records_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  20,
+                  595,
+                  160,
+                  65
+                ],
+                "expected": "(?i)Bounty\\s*Registry"
+              }
+            }
+          }
+        ],
+        "box_index": 2
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Bounty accepted; opening Bounty Registry details"
+    }
+  },
+  "RunBounties_SelectPoster1": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "poster_wall_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  20,
+                  15,
+                  220,
+                  60
+                ],
+                "expected": "(?i)Civic\\s*Commissions\\s*Board"
+              }
+            }
+          },
+          {
+            "sub_name": "poster_wall_records_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  20,
+                  595,
+                  160,
+                  65
+                ],
+                "expected": "(?i)Bounty\\s*Registry"
+              }
+            }
+          },
+          {
+            "sub_name": "poster_1_bright",
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [
+                  220,
+                  145,
+                  250,
+                  380
+                ],
+                "method": 6,
+                "lower": [140],
+                "upper": [255],
+                "count": 1500
+              }
+            }
+          }
+        ]
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Selected bounty poster 1 on Civic Commissions Board"
+    }
+  },
+  "RunBounties_SelectPoster2": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "poster_wall_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  20,
+                  15,
+                  220,
+                  60
+                ],
+                "expected": "(?i)Civic\\s*Commissions\\s*Board"
+              }
+            }
+          },
+          {
+            "sub_name": "poster_wall_records_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  20,
+                  595,
+                  160,
+                  65
+                ],
+                "expected": "(?i)Bounty\\s*Registry"
+              }
+            }
+          },
+          {
+            "sub_name": "poster_2_bright",
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [
+                  525,
+                  145,
+                  250,
+                  380
+                ],
+                "method": 6,
+                "lower": [140],
+                "upper": [255],
+                "count": 1500
+              }
+            }
+          }
+        ]
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Selected bounty poster 2 on Civic Commissions Board"
+    }
+  },
+  "RunBounties_SelectPoster3": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "poster_wall_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  20,
+                  15,
+                  220,
+                  60
+                ],
+                "expected": "(?i)Civic\\s*Commissions\\s*Board"
+              }
+            }
+          },
+          {
+            "sub_name": "poster_wall_records_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  20,
+                  595,
+                  160,
+                  65
+                ],
+                "expected": "(?i)Bounty\\s*Registry"
+              }
+            }
+          },
+          {
+            "sub_name": "poster_3_bright",
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [
+                  830,
+                  145,
+                  250,
+                  380
+                ],
+                "method": 6,
+                "lower": [140],
+                "upper": [255],
+                "count": 1500
+              }
+            }
+          }
+        ]
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Selected bounty poster 3 on Civic Commissions Board"
+    }
+  },
+  "RunBounties_CheckRecordsOnEmptyBoard": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "poster_wall_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  20,
+                  15,
+                  220,
+                  60
+                ],
+                "expected": "(?i)Civic\\s*Commissions\\s*Board"
+              }
+            }
+          },
+          {
+            "sub_name": "poster_wall_records_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  20,
+                  595,
+                  160,
+                  65
+                ],
+                "expected": "(?i)Bounty\\s*Registry"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "No new posters; opening Bounty Registry to check active bounties"
+    }
+  },
+  "RunBounties_ExitEmptyBoard": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "poster_wall_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  20,
+                  15,
+                  220,
+                  60
+                ],
+                "expected": "(?i)Civic\\s*Commissions\\s*Board"
+              }
+            }
+          },
+          {
+            "sub_name": "当前区域悬赏已完成",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  420,
+                  395,
+                  450,
+                  40
+                ],
+                "expected": "(?i)All\\s*bounties\\s*in\\s*this\\s*area\\s*have\\s*been\\s*completed"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "focus": {
+      "Node.PipelineNode.Succeeded": "No bounties available on Civic Commissions Board; returning to world"
+    }
+  },
+  "RunBounties_ViewBountyCard": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)View"
+      }
+    }
+  },
+  "RunBounties_NextPosterPage": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Bounty\\s*Reward"
+      }
+    }
+  },
+  "RunBounties_ClaimBountyReward": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Claimable|Claim"
+      }
+    }
+  },
+  "RunBounties_WalkToCommissionBoardFromMarker": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "world_hud",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  1100,
+                  650,
+                  180,
+                  70
+                ],
+                "expected": "(?i)Function\\s*Wheel"
+              }
+            }
+          },
+          {
+            "sub_name": "board_marker_or_prompt",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  320,
+                  60,
+                  640,
+                  460
+                ],
+                "expected": "(?i)Civic\\s*Commissions\\s*Board|Commissions\\s*Board"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "RunBounties_NavigateAndFightBounty": {
+    "recognition": {
+      "type": "Or",
+      "param": {
+        "any_of": [
+          {
+            "sub_name": "combat_active",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  20,
+                  155,
+                  220,
+                  50
+                ],
+                "expected": "(?i)Defeat\\s*all\\s*enemies|Defeat|Casual\\s*Mode"
+              }
+            }
+          },
+          {
+            "sub_name": "world_hud",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  1100,
+                  650,
+                  180,
+                  70
+                ],
+                "expected": "(?i)Function\\s*Wheel"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "RunBounties_ReturnWorld": {
+    "focus": {
+      "Node.Action.Starting": "Bounty Registry finished; returning to world"
+    }
+  },
+  "RunBounties_RetryIfStillInRecords": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  20,
+                  15,
+                  160,
+                  52
+                ],
+                "expected": "(?i)Bounty\\s*Registry"
+              }
+            }
+          },
+          {
+            "sub_name": "button",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  560,
+                  356,
+                  160,
+                  46
+                ],
+                "expected": "(?i)Go\\s*to\\s*the\\s*Civic\\s*Commissions\\s*Board"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    }
+  }
+}

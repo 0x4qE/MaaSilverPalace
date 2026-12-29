@@ -1,0 +1,90 @@
+{
+  "TradePortBuy_Start": {
+    "focus": {
+      "Node.Action.Starting": "Checking Argent Port ounce exchanges"
+    }
+  },
+  "TradePortBuy_ClickEscTile": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Argent\\s*Port"
+      }
+    }
+  },
+  "TradePortBuy_PageReady": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Argent\\s*Port|Curio\\s*Exchange"
+      }
+    },
+    "focus": {
+      "Node.PipelineNode.Succeeded": "Entered Argent Port"
+    }
+  },
+  "TradePortBuy_BlockPaidAction": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Philosopher.?s\\s*Stone|Curated\\s*Bundles|Mind\\s*Shard\\s*Exchange|Philosophy\\s*Shop|Luna.?s\\s*Grace|Revelation|¥|￥|\\$"
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Safety redline guard: detected paid currency or bundle keyword; aborted exchange"
+    }
+  },
+  "TradePortBuy_FindReactorCrystal": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Reactor\\s*Crystal"
+      }
+    }
+  },
+  "TradePortBuy_FindKey": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Gold\\s*Key\\s*of\\s*Enlightenment|Silver\\s*Key\\s*of\\s*Perception|Bronze\\s*Key\\s*of\\s*Acquaintance|Gold\\s*Key|Silver\\s*Key|Bronze\\s*Key"
+      }
+    }
+  },
+  "TradePortBuy_FindMatExp": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)The\\s*Science\\s*of\\s*All\\s*Things:\\s*Volume\\s*III|The\\s*Science\\s*of\\s*All\\s*Things:\\s*Volume\\s*II|Gold\\s*Bookmark\\s*of\\s*Simulation|Steel\\s*Bookmark\\s*of\\s*Deceit"
+      }
+    }
+  },
+  "TradePortBuy_CancelMaterialDialog": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Item\\s*Details"
+      }
+    }
+  },
+  "TradePortBuy_FindGiftCard": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Preserved\\s*Bouquet|Honey\\s*Gin|Small\\s*Weights\\s*Set|Pocket\\s*Silverium\\s*Calliper|Silverium\\s*Terrarium|Key\\s*Intel|Limited.?Edition\\s*Lipstick|Exotic\\s*Finery|Rare\\s*Tropical\\s*Fruit|Bunny\\s*Milk\\s*Sweets|Gossip\\s*Magazine|Scientific\\s*Frontiers:\\s*The\\s*Compendium|Hardy\\s*Foliage|Automaton\\s*Cat\\s*Doll|Vintage\\s*Records|Enamel\\s*Pocket\\s*Watch|Fortuitous\\s*Amulet|Magician.?s\\s*Cards"
+      }
+    }
+  },
+  "TradePortBuy_CancelGiftDialog": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Item\\s*Details"
+      }
+    }
+  },
+  "TradePortBuy_ReturnWorld": {
+    "focus": {
+      "Node.Action.Starting": "Argent Port exchange finished; returning to world"
+    }
+  }
+}

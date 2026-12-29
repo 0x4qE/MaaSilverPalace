@@ -1,0 +1,130 @@
+{
+  "PublishNewspaper_Start": {
+    "focus": {
+      "Node.Action.Starting": "Starting Daily Publish"
+    }
+  },
+  "PublishNewspaper_ClickEscTile": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Publish"
+      }
+    }
+  },
+  "PublishNewspaper_BoardReady": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Publish"
+      }
+    },
+    "focus": {
+      "Node.PipelineNode.Succeeded": "Entered Publish screen; waiting for layout"
+    }
+  },
+  "PublishNewspaper_AlreadyPublished": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Published"
+      }
+    },
+    "focus": {
+      "Node.PipelineNode.Succeeded": "Today's issue is already published; exiting"
+    }
+  },
+  "PublishNewspaper_NewspaperLayoutReady": {
+    "recognition": {
+      "type": "Or",
+      "param": {
+        "any_of": [
+          {
+            "sub_name": "candidate_header",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  945,
+                  32,
+                  160,
+                  40
+                ],
+                "expected": "(?i)Available\\s*Stories"
+              }
+            }
+          },
+          {
+            "sub_name": "incomplete_cta",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  945,
+                  642,
+                  325,
+                  48
+                ],
+                "expected": "(?i)Layout\\s*Selection\\s*Incomplete"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "PublishNewspaper_NoNewsAvailable": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)No\\s*Stories\\s*Available|No\\s*More\\s*Stories|No\\s*News"
+      }
+    },
+    "focus": {
+      "Node.PipelineNode.Succeeded": "No available stories left; closing Publish screen"
+    }
+  },
+  "PublishNewspaper_NeedsDragLayout": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Layout\\s*Selection\\s*Incomplete"
+      }
+    }
+  },
+  "PublishNewspaper_SubmitNewspaper": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Submit\\s*Issue|Deliver\\s*Layout|Publish"
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Clicked to submit layout; waiting for confirmation"
+    }
+  },
+  "PublishNewspaper_FinishNewspaper": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Finish\\s*Work|Complete"
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Finished daily publish; dismissing reward dialog"
+    }
+  },
+  "PublishNewspaper_ConfirmLeave": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Leave\\s*Layout|Leave\\s*this\\s*issue|Discard\\s*Layout"
+      }
+    }
+  },
+  "PublishNewspaper_ReturnWorld": {
+    "focus": {
+      "Node.Action.Starting": "Daily Publish finished; returning to world"
+    }
+  }
+}

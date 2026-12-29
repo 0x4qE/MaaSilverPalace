@@ -26,7 +26,7 @@
   },
   "esc_menu_terms": {
     "zh_cn": ["城中大事", "待办事项", "商城", "破幕", "侦探联盟", "脱离卡死"],
-    "en_us": ["City Events", "Unstuck"]
+    "en_us": ["City Events", "Agenda", "Store", "Revelation", "Detective Circle", "Unstuck"]
   },
   "tabs": [
     {
@@ -113,11 +113,11 @@
     "keywords": {
       "lock_direction": {
         "zh_cn": ["锁定方向", "固定方向"],
-        "en_us": ["lockdirection", "northup", "fixed"]
+        "en_us": ["Lock Orientation", "lockdirection", "northup", "fixed"]
       },
       "lock_player_view": {
         "zh_cn": ["锁定玩家视角", "锁定角色朝向", "玩家视角", "角色朝向"],
-        "en_us": ["lockview", "rotate", "playerview"]
+        "en_us": ["Lock Player Perspective", "lockview", "rotate", "playerview"]
       }
     }
   },
@@ -132,11 +132,11 @@
     "keywords": {
       "simplified": {
         "zh_cn": ["简化模式", "简化"],
-        "en_us": ["simplified", "simple"]
+        "en_us": ["Casual Mode", "Casual", "simplified", "simple"]
       },
       "classic": {
         "zh_cn": ["经典模式", "经典"],
-        "en_us": ["classic", "standard"]
+        "en_us": ["Classic Mode", "Classic", "standard"]
       }
     }
   },
@@ -156,15 +156,15 @@
     "items": [
       {
         "id": "assist_parry",
-        "keywords": { "zh_cn": ["辅助化解"], "en_us": ["Assist Parry", "Auto Parry"] }
+        "keywords": { "zh_cn": ["辅助化解"], "en_us": ["Parry Assist", "Assist Parry"] }
       },
       {
         "id": "assist_attack",
-        "keywords": { "zh_cn": ["进攻辅助"], "en_us": ["Attack Assist", "Offense Assist"] }
+        "keywords": { "zh_cn": ["进攻辅助"], "en_us": ["Attack Assist"] }
       },
       {
         "id": "auto_execute",
-        "keywords": { "zh_cn": ["自动释放处决"], "en_us": ["Auto Execute", "Auto Execution"] }
+        "keywords": { "zh_cn": ["自动释放处决"], "en_us": ["Auto Execution", "Auto Execute"] }
       },
       {
         "id": "auto_ult",

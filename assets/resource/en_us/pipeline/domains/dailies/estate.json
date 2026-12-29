@@ -1,9 +1,14 @@
 {
+  "ClaimEstate_Start": {
+    "focus": {
+      "Node.Action.Starting": "Checking Property income"
+    }
+  },
   "ClaimEstate_EnterFromMenu": {
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Estate"
+        "expected": "(?i)Property"
       }
     }
   },
@@ -19,7 +24,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)City\\s*Estate|Estate"
+        "expected": "(?i)Property"
       }
     }
   },
@@ -29,6 +34,9 @@
       "param": {
         "expected": "(?i)Claimable|Available\\s*to\\s*Claim"
       }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Clicked to claim regular Property income"
     }
   },
   "ClaimEstate_AssistDispatchEntry": {
@@ -37,6 +45,9 @@
       "param": {
         "expected": "(?i)Assist\\s*Complete|Claim\\s*Rewards"
       }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Assist completed; opening Property Assist Report"
     }
   },
   "ClaimEstate_AssistOneClick": {
@@ -45,6 +56,9 @@
       "param": {
         "expected": "(?i)Quick\\s*Assist|Claim\\s*All|Assist\\s*Again"
       }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Clicked Quick Assist to claim and re-dispatch"
     }
   },
   "ClaimEstate_AssistStillOverview": {
@@ -59,15 +73,18 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Stage\\s*Plan"
+        "expected": "(?i)Phase\\s*Plan|Plan\\s*Phase"
       }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Checking Property Phase Plan"
     }
   },
   "ClaimEstate_StagePlanToastGuard": {
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Cannot\\s*Upgrade|Estate\\s*EXP"
+        "expected": "(?i)Cannot\\s*Upgrade|Property\\s*EXP"
       }
     }
   },
@@ -85,6 +102,11 @@
       "param": {
         "expected": "(?i)Claim\\s*All|Claim\\s*Rewards|Claim"
       }
+    }
+  },
+  "ClaimEstate_End": {
+    "focus": {
+      "Node.PipelineNode.Succeeded": "Property check complete"
     }
   }
 }

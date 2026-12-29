@@ -5,13 +5,15 @@
       "id": "wolf_king_hunt",
       "category_id": "equipment_prep",
       "names": {
-        "zh_cn": "狼王的狩猎"
+        "zh_cn": "狼王的狩猎",
+        "en_us": "Wolf King's Hunt"
       },
       "descriptions": {
-        "zh_cn": "火与烬（燃烧战技输出）；城市的螺丝（战技压制）"
+        "zh_cn": "火与烬（燃烧战技输出）；城市的螺丝（战技压制）",
+        "en_us": "Embers and Flame: Ignis Skill Striker; Cogs of the City: Skill Breaker"
       },
-      "aliases": ["狼王的狩猎", "火与烬", "城市的螺丝", "wolf_king_hunt"],
-      "patterns": ["狼王的狩猎"],
+      "aliases": ["狼王的狩猎", "火与烬", "城市的螺丝", "Wolf King's Hunt", "wolf_king_hunt"],
+      "patterns": ["狼王的狩猎", "(?i)Wolf\\s*King.?s\\s*Hunt"],
       "stamina_cost": 30,
       "drop_tags": ["equip_fire_and_embers", "equip_city_screws"],
       "entry_route": "world_map_fast_travel",
@@ -28,13 +30,15 @@
       "id": "inspector_control",
       "category_id": "equipment_prep",
       "names": {
-        "zh_cn": "督察的管制"
+        "zh_cn": "督察的管制",
+        "en_us": "Superintendence"
       },
       "descriptions": {
-        "zh_cn": "嗨，方块杰克（重力战技压制）；狩猎与被猎（战技输出）"
+        "zh_cn": "嗨，方块杰克（重力战技压制）；狩猎与被猎（战技输出）",
+        "en_us": "Hey, Jack: Gravitas Skill Breaker; The Hunter and the Hunted: Skill Striker"
       },
-      "aliases": ["督察的管制", "方块杰克", "嗨，方块杰克", "狩猎与被猎", "inspector_control"],
-      "patterns": ["督察的管制"],
+      "aliases": ["督察的管制", "方块杰克", "嗨，方块杰克", "狩猎与被猎", "Superintendence", "inspector_control"],
+      "patterns": ["督察的管制", "(?i)Superintendence"],
       "stamina_cost": 30,
       "drop_tags": ["equip_jack_of_diamonds", "equip_hunter_and_hunted"],
       "entry_route": "world_map_fast_travel",
@@ -48,13 +52,15 @@
       "id": "rebel_unrest",
       "category_id": "equipment_prep",
       "names": {
-        "zh_cn": "乱党的骚动"
+        "zh_cn": "乱党的骚动",
+        "en_us": "Rebels' Turmoil"
       },
       "descriptions": {
-        "zh_cn": "服务与保护（电激谐振输出）；精英主义（谐振压制）"
+        "zh_cn": "服务与保护（电激谐振输出）；精英主义（谐振压制）",
+        "en_us": "To Serve and Protect: Fulmen Resonance Striker; Elitism: Resonance Breaker"
       },
-      "aliases": ["乱党的骚动", "服务与保护", "精英主义", "rebel_unrest"],
-      "patterns": ["乱党的骚动"],
+      "aliases": ["乱党的骚动", "服务与保护", "精英主义", "Rebels' Turmoil", "rebel_unrest"],
+      "patterns": ["乱党的骚动", "(?i)Rebels.?\\s*Turmoil"],
       "stamina_cost": 30,
       "drop_tags": ["equip_serve_and_protect", "equip_elitism"],
       "entry_route": "world_map_fast_travel",
@@ -68,13 +74,15 @@
       "id": "rolling_stone_barrage",
       "category_id": "equipment_prep",
       "names": {
-        "zh_cn": "滚石的炮火"
+        "zh_cn": "滚石的炮火",
+        "en_us": "Stonefall Artillery"
       },
       "descriptions": {
-        "zh_cn": "天授君权（重力战技输出）；生命伪像（谐振输出）"
+        "zh_cn": "天授君权（重力战技输出）；生命伪像（谐振输出）",
+        "en_us": "Queen's Divine Right: Gravitas Skill Striker; Illusion of Life: Resonance Striker"
       },
-      "aliases": ["滚石的炮火", "天授君权", "生命伪像", "rolling_stone_barrage"],
-      "patterns": ["滚石的炮火"],
+      "aliases": ["滚石的炮火", "天授君权", "生命伪像", "Stonefall Artillery", "rolling_stone_barrage"],
+      "patterns": ["滚石的炮火", "(?i)Stonefall\\s*Artillery"],
       "stamina_cost": 30,
       "drop_tags": ["equip_divine_right", "equip_life_artifact"],
       "entry_route": "world_map_fast_travel",
@@ -88,13 +96,15 @@
       "id": "foreign_challenge",
       "category_id": "equipment_prep",
       "names": {
-        "zh_cn": "异国的挑战"
+        "zh_cn": "异国的挑战",
+        "en_us": "Foreign Challenge"
       },
       "descriptions": {
-        "zh_cn": "街头泥土联盟（凝结生存治疗）；侍从的准则（生存治疗）"
+        "zh_cn": "街头泥土联盟（凝结生存治疗）；侍从的准则（生存治疗）",
+        "en_us": "Glacies sustain & healing implements (offscreen card, pending live verification)"
       },
-      "aliases": ["异国的挑战", "街头泥土联盟", "侍从的准则", "foreign_challenge"],
-      "patterns": ["异国的挑战"],
+      "aliases": ["异国的挑战", "街头泥土联盟", "侍从的准则", "Foreign Challenge", "foreign_challenge"],
+      "patterns": ["异国的挑战", "(?i)Foreign\\s*Challenge"],
       "stamina_cost": 30,
       "drop_tags": ["equip_street_mud_league", "equip_squire_code"],
       "entry_route": "world_map_fast_travel",
@@ -108,13 +118,15 @@
       "id": "knights_duel",
       "category_id": "equipment_prep",
       "names": {
-        "zh_cn": "骑士的决斗"
+        "zh_cn": "骑士的决斗",
+        "en_us": "Knight's Duel"
       },
       "descriptions": {
-        "zh_cn": "比银河更早的光（战技支援）；医者的宣誓（生存治疗）"
+        "zh_cn": "比银河更早的光（战技支援）；医者的宣誓（生存治疗）",
+        "en_us": "Skill support & healing implements (offscreen card, pending live verification)"
       },
-      "aliases": ["骑士的决斗", "比银河更早的光", "医者的宣誓", "knights_duel"],
-      "patterns": ["骑士的决斗"],
+      "aliases": ["骑士的决斗", "比银河更早的光", "医者的宣誓", "Knight's Duel", "knights_duel"],
+      "patterns": ["骑士的决斗", "(?i)Knight.?s\\s*Duel"],
       "stamina_cost": 30,
       "drop_tags": ["equip_light_before_galaxy", "equip_healer_oath"],
       "entry_route": "world_map_fast_travel",
@@ -128,13 +140,15 @@
       "id": "hero_path",
       "category_id": "skill_accum",
       "names": {
-        "zh_cn": "英雄的道路"
+        "zh_cn": "英雄的道路",
+        "en_us": "Hero's Path"
       },
       "descriptions": {
-        "zh_cn": "手法钻研材料·英雄"
+        "zh_cn": "手法钻研材料·英雄",
+        "en_us": "Method Studies Material - Hero"
       },
-      "aliases": ["英雄的道路", "手法钻研材料·英雄", "hero_path"],
-      "patterns": ["英雄的道路"],
+      "aliases": ["英雄的道路", "手法钻研材料·英雄", "Hero's Path", "hero_path"],
+      "patterns": ["英雄的道路", "(?i)Hero.?s\\s*Path"],
       "stamina_cost": 30,
       "drop_tags": ["skill_hero"],
       "entry_route": "world_map_fast_travel",
@@ -148,13 +162,15 @@
       "id": "guardian_resilience",
       "category_id": "skill_accum",
       "names": {
-        "zh_cn": "护卫的刚韧"
+        "zh_cn": "护卫的刚韧",
+        "en_us": "Guardian's Resilience"
       },
       "descriptions": {
-        "zh_cn": "手法钻研材料·护卫"
+        "zh_cn": "手法钻研材料·护卫",
+        "en_us": "Method Studies Material - Guardian"
       },
-      "aliases": ["护卫的刚韧", "手法钻研材料·护卫", "guardian_resilience"],
-      "patterns": ["护卫的刚韧"],
+      "aliases": ["护卫的刚韧", "手法钻研材料·护卫", "Guardian's Resilience", "guardian_resilience"],
+      "patterns": ["护卫的刚韧", "(?i)Guardian.?s\\s*Resilience"],
       "stamina_cost": 30,
       "drop_tags": ["skill_guardian"],
       "entry_route": "world_map_fast_travel",
@@ -168,13 +184,15 @@
       "id": "killer_obsession",
       "category_id": "skill_accum",
       "names": {
-        "zh_cn": "凶手的执意"
+        "zh_cn": "凶手的执意",
+        "en_us": "Outlaw's Determination"
       },
       "descriptions": {
-        "zh_cn": "手法钻研材料·凶手"
+        "zh_cn": "手法钻研材料·凶手",
+        "en_us": "Method Studies Material - Outlaw"
       },
-      "aliases": ["凶手的执意", "手法钻研材料·凶手", "killer_obsession"],
-      "patterns": ["凶手的执意"],
+      "aliases": ["凶手的执意", "手法钻研材料·凶手", "Outlaw's Determination", "killer_obsession"],
+      "patterns": ["凶手的执意", "(?i)Outlaw.?s\\s*Determination"],
       "stamina_cost": 30,
       "drop_tags": ["skill_killer"],
       "entry_route": "world_map_fast_travel",
@@ -188,13 +206,15 @@
       "id": "oracle_of_the_dead",
       "category_id": "skill_accum",
       "names": {
-        "zh_cn": "亡者的谕示"
+        "zh_cn": "亡者的谕示",
+        "en_us": "Victim's Decree"
       },
       "descriptions": {
-        "zh_cn": "手法钻研材料·亡者"
+        "zh_cn": "手法钻研材料·亡者",
+        "en_us": "Method Studies Material - Victim"
       },
-      "aliases": ["亡者的谕示", "手法钻研材料·亡者", "oracle_of_the_dead"],
-      "patterns": ["亡者的谕示"],
+      "aliases": ["亡者的谕示", "手法钻研材料·亡者", "Victim's Decree", "oracle_of_the_dead"],
+      "patterns": ["亡者的谕示", "(?i)Victim.?s\\s*Decree"],
       "stamina_cost": 30,
       "drop_tags": ["skill_dead"],
       "entry_route": "world_map_fast_travel",
@@ -208,13 +228,15 @@
       "id": "savior_aid",
       "category_id": "skill_accum",
       "names": {
-        "zh_cn": "救星的援手"
+        "zh_cn": "救星的援手",
+        "en_us": "Saviour's Aid"
       },
       "descriptions": {
-        "zh_cn": "手法钻研材料·救星"
+        "zh_cn": "手法钻研材料·救星",
+        "en_us": "Method Studies Material - Saviour"
       },
-      "aliases": ["救星的援手", "手法钻研材料·救星", "savior_aid"],
-      "patterns": ["救星的援手"],
+      "aliases": ["救星的援手", "手法钻研材料·救星", "Saviour's Aid", "savior_aid"],
+      "patterns": ["救星的援手", "(?i)Saviou?r.?s\\s*Aid"],
       "stamina_cost": 30,
       "drop_tags": ["skill_savior"],
       "entry_route": "world_map_fast_travel",
@@ -228,13 +250,15 @@
       "id": "witness_verdict",
       "category_id": "skill_accum",
       "names": {
-        "zh_cn": "证人的裁决"
+        "zh_cn": "证人的裁决",
+        "en_us": "Witness's Verdict"
       },
       "descriptions": {
-        "zh_cn": "手法钻研材料·证人"
+        "zh_cn": "手法钻研材料·证人",
+        "en_us": "Method Studies Material - Witness"
       },
-      "aliases": ["证人的裁决", "手法钻研材料·证人", "witness_verdict"],
-      "patterns": ["证人的裁决"],
+      "aliases": ["证人的裁决", "手法钻研材料·证人", "Witness's Verdict", "witness_verdict"],
+      "patterns": ["证人的裁决", "(?i)Witness.?s\\s*Verdict"],
       "stamina_cost": 30,
       "drop_tags": ["skill_witness"],
       "entry_route": "world_map_fast_travel",

@@ -21,11 +21,7 @@ type Catalog struct {
 type UILayoutSpec struct {
 	ROIs        map[string][4]int `json:"rois"`
 	ClickPoints map[string][2]int `json:"click_points"`
-	ArenaUI     struct {
-		ROIs        map[string][4]int   `json:"rois"`
-		ClickPoints map[string][2]int   `json:"click_points"`
-		OCRKeywords map[string][]string `json:"ocr_keywords"`
-	} `json:"arena_ui"`
+	ArenaUI     arenaUISpec       `json:"arena_ui"`
 }
 
 type CategorySpec struct {

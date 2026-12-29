@@ -1,9 +1,14 @@
 {
+  "ClaimTodo_Start": {
+    "focus": {
+      "Node.Action.Starting": "Checking City Roaming daily activity"
+    }
+  },
   "ClaimTodo_SwitchToRoamTab": {
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)City\\s*Roam|Roam"
+        "expected": "(?i)City\\s*Roaming"
       }
     }
   },
@@ -11,7 +16,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)City\\s*Roam|Roam"
+        "expected": "(?i)City\\s*Roaming"
       }
     }
   },
@@ -21,6 +26,14 @@
       "param": {
         "expected": "(?i)^Claim$"
       }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Claimed City Roaming activity task"
+    }
+  },
+  "ClaimTodo_End": {
+    "focus": {
+      "Node.PipelineNode.Succeeded": "City Roaming check complete"
     }
   }
 }

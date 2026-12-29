@@ -19,6 +19,17 @@
         }
       }
     },
+    "messages": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "minProperties": 1,
+        "additionalProperties": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
     "hilbert_catalyst_weights": {
       "type": "object",
       "additionalProperties": {

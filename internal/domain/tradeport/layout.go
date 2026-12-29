@@ -6,20 +6,26 @@ import (
 	"path/filepath"
 
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/contract"
+	"github.com/ArsvineZhu/MaaSilverPalace/internal/platform"
 )
 
 type WhitelistCategory struct {
-	Tab      string   `json:"tab"`
-	Keywords []string `json:"keywords"`
+	Tab      string              `json:"tab"`
+	Keywords map[string][]string `json:"keywords"`
 }
 
 type Layout struct {
-	SchemaVersion           int                          `json:"schema_version"`
-	ROIs                    map[string][4]int            `json:"rois"`
-	ClickPoints             map[string][2]int            `json:"click_points"`
-	WhitelistCategories     map[string]WhitelistCategory `json:"whitelist_categories"`
-	DefaultMinSilverReserve int                          `json:"default_min_silver_reserve"`
-	OCRKeywords             map[string][]string          `json:"ocr_keywords"`
+	SchemaVersion           int                            `json:"schema_version"`
+	ROIs                    map[string][4]int              `json:"rois"`
+	ClickPoints             map[string][2]int              `json:"click_points"`
+	WhitelistCategories     map[string]WhitelistCategory   `json:"whitelist_categories"`
+	DefaultMinSilverReserve int                            `json:"default_min_silver_reserve"`
+	OCRKeywords             map[string]map[string][]string `json:"ocr_keywords"`
+}
+
+// Keywords 按确定顺序合并指定词条键的全部语系关键词。
+func (l Layout) Keywords(key string) []string {
+	return platform.MergeLocaleTerms(l.OCRKeywords[key])
 }
 
 type RunParams struct {

@@ -252,10 +252,10 @@ func (r *CheckQuotaRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognition
 		return nil, false
 	}
 	eng := vision.NewEngine(sess, r.paths.ActiveLocale())
-	if matchKWAt(eng, img, lay.ROIs["combat_objective"], contract.AnchorLeft, lay.OCRKeywords["combat_active"]) {
+	if matchKWAt(eng, img, lay.ROIs["combat_objective"], contract.AnchorLeft, lay.Keywords("combat_active")) {
 		return nil, false
 	}
-	inTransition := matchKWAt(eng, img, lay.ROIs["room_objective"], contract.AnchorLeft, lay.OCRKeywords["room_transition"])
+	inTransition := matchKWAt(eng, img, lay.ROIs["room_objective"], contract.AnchorLeft, lay.Keywords("room_transition"))
 	if pendingComplete {
 		if !inTransition {
 			return nil, false
@@ -267,9 +267,9 @@ func (r *CheckQuotaRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognition
 		}
 	}
 	inSafeRoom := inTransition ||
-		matchKWAt(eng, img, lay.ROIs["room_objective"], contract.AnchorLeft, lay.OCRKeywords["room_idle"]) ||
-		matchKWAt(eng, img, lay.ROIs["room_objective"], contract.AnchorLeft, lay.OCRKeywords["room_event"]) ||
-		matchKWAt(eng, img, lay.ROIs["room_objective"], contract.AnchorLeft, lay.OCRKeywords["room_shop"])
+		matchKWAt(eng, img, lay.ROIs["room_objective"], contract.AnchorLeft, lay.Keywords("room_idle")) ||
+		matchKWAt(eng, img, lay.ROIs["room_objective"], contract.AnchorLeft, lay.Keywords("room_event")) ||
+		matchKWAt(eng, img, lay.ROIs["room_objective"], contract.AnchorLeft, lay.Keywords("room_shop"))
 	if !inSafeRoom {
 		return nil, false
 	}
@@ -282,15 +282,20 @@ func (r *CheckQuotaRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognition
 	}, true
 }
 
-// Layout 定义希尔伯特旅馆所需 ROI、选卡坐标与 OCR 关键词配置（对应 data/hilbert/layout.json）。
+// Layout 定义希尔伯特旅馆所需 ROI、选卡坐标与多语系 OCR 关键词配置（对应 data/hilbert/layout.json）。
 type Layout struct {
-	ROIs              map[string][4]int   `json:"rois"`
-	ClickPoints       map[string][2]int   `json:"click_points"`
-	CardPositions     [][2]int            `json:"card_positions"`
-	CardBoxes         [][4]int            `json:"card_boxes"`
-	ShopCourtesySlots [][2]int            `json:"shop_courtesy_slots"`
-	ShopCatalystSlots [][2]int            `json:"shop_catalyst_slots"`
-	OCRKeywords       map[string][]string `json:"ocr_keywords"`
+	ROIs              map[string][4]int              `json:"rois"`
+	ClickPoints       map[string][2]int              `json:"click_points"`
+	CardPositions     [][2]int                       `json:"card_positions"`
+	CardBoxes         [][4]int                       `json:"card_boxes"`
+	ShopCourtesySlots [][2]int                       `json:"shop_courtesy_slots"`
+	ShopCatalystSlots [][2]int                       `json:"shop_catalyst_slots"`
+	OCRKeywords       map[string]map[string][]string `json:"ocr_keywords"`
+}
+
+// Keywords 按确定顺序合并指定词条键的全部语系关键词。
+func (l Layout) Keywords(key string) []string {
+	return platform.MergeLocaleTerms(l.OCRKeywords[key])
 }
 
 // LoadLayout 从数据目录加载希尔伯特旅馆布局配置。
@@ -404,7 +409,7 @@ func handleSmartCardPick(sess *platform.Session, bus *platform.InputBus, eng *vi
 		metaTxt, _ := eng.OCRText(img, contract.RectFromArray(lay.ROIs["refresh_meta"]), contract.AnchorRight, false)
 		btnTxt, _ := eng.OCRText(img, contract.RectFromArray(lay.ROIs["refresh_btn"]), contract.AnchorRight, false)
 		tkTxt, _ := eng.OCRText(img, contract.RectFromArray(lay.ROIs["modal_tickets"]), contract.AnchorRight, false)
-		if cost, rem, ok := ParseRefreshInfo(metaTxt, btnTxt, lay.OCRKeywords["refresh_btn"]); ok && ShouldRefreshCatalyst(best, ParseTickets(tkTxt), cost, rem) {
+		if cost, rem, ok := ParseRefreshInfo(metaTxt, btnTxt, lay.Keywords("refresh_btn")); ok && ShouldRefreshCatalyst(best, ParseTickets(tkTxt), cost, rem) {
 			refXY := lay.ClickPoints["card_refresh"]
 			_ = bus.ClickRef(sess, refXY[0], refXY[1], contract.AnchorRight, false)
 			_ = sess.SleepInterruptible(900 * time.Millisecond)
@@ -507,27 +512,27 @@ func (a *RoomNavAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 
 	return a.tracker.WithNav(func(nav *NavState) bool {
 		switch {
-		case matchKWAt(eng, img, lay.ROIs["room_objective"], contract.AnchorLeft, lay.OCRKeywords["room_checkout"]):
+		case matchKWAt(eng, img, lay.ROIs["room_objective"], contract.AnchorLeft, lay.Keywords("room_checkout")):
 			a.tracker.MarkRoomActivity("checkout")
 			return StepRoomObjectApproach(sess, eng, act, servo, img, lay, eng.TermList("hilbert.room_checkout"), nav)
-		case matchKWAt(eng, img, lay.ROIs["room_objective"], contract.AnchorLeft, lay.OCRKeywords["room_event"]):
+		case matchKWAt(eng, img, lay.ROIs["room_objective"], contract.AnchorLeft, lay.Keywords("room_event")):
 			a.tracker.MarkRoomActivity("event")
 			return StepRoomObjectApproach(sess, eng, act, servo, img, lay, eng.TermList("hilbert.room_event"), nav)
-		case matchKWAt(eng, img, lay.ROIs["room_objective"], contract.AnchorLeft, lay.OCRKeywords["room_transition"]):
+		case matchKWAt(eng, img, lay.ROIs["room_objective"], contract.AnchorLeft, lay.Keywords("room_transition")):
 			a.tracker.CommitPendingRoomOnTransition()
 			if nav.BlindTurns >= 14 {
 				_ = a.bus.TapKey(sess, platform.VKEscape, 0)
 				nav.Reset()
 				return true
 			}
-			if p.UseShop && (matchKW(eng, img, lay.ROIs["door_scan"], lay.OCRKeywords["room_shop"]) ||
-				matchKW(eng, img, lay.ROIs["interact_prompt"], lay.OCRKeywords["room_shop"])) {
+			if p.UseShop && (matchKW(eng, img, lay.ROIs["door_scan"], lay.Keywords("room_shop")) ||
+				matchKW(eng, img, lay.ROIs["interact_prompt"], lay.Keywords("room_shop"))) {
 				if matchKW(eng, img, lay.ROIs["interact_prompt"], eng.TermList("hilbert.shop_interact")) {
 					_ = act.TapInteract(sess)
 					_ = sess.SleepInterruptible(900 * time.Millisecond)
 					return true
 				}
-				return StepRoomObjectApproach(sess, eng, act, servo, img, lay, lay.OCRKeywords["room_shop"], nav)
+				return StepRoomObjectApproach(sess, eng, act, servo, img, lay, lay.Keywords("room_shop"), nav)
 			}
 			return StepRoomDoorTransition(sess, eng, act, servo, img, lay, p.RouteStrategy, nav)
 		default:
@@ -576,19 +581,19 @@ func (a *SelectCardAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool 
 	_, carry := DetectCarrySynergy(img, avatarMatcher, syns, c3.ResolveLayout(sess))
 
 	switch {
-	case matchKW(eng, img, lay.ROIs["modal_title"], lay.OCRKeywords["shop_screen"]):
+	case matchKW(eng, img, lay.ROIs["modal_title"], lay.Keywords("shop_screen")):
 		a.tracker.ResetNav()
 		handleShopModal(sess, a.bus, eng, lay, carry)
 		a.tracker.RecordCurrentRoomClearedOnce("shop")
 		return true
-	case matchKW(eng, img, lay.ROIs["modal_title"], lay.OCRKeywords["catalyst_pick"]):
+	case matchKW(eng, img, lay.ROIs["modal_title"], lay.Keywords("catalyst_pick")):
 		a.tracker.ResetNav()
 		if handleSmartCardPick(sess, a.bus, eng, img, lay, p, carry, true) {
 			a.tracker.RecordCurrentRoomClearedOnce("catalyst")
 		}
 		return true
-	case matchKW(eng, img, lay.ROIs["modal_title"], lay.OCRKeywords["courtesy_pick"]) ||
-		matchKW(eng, img, lay.ROIs["modal_title"], lay.OCRKeywords["souvenir_pick"]):
+	case matchKW(eng, img, lay.ROIs["modal_title"], lay.Keywords("courtesy_pick")) ||
+		matchKW(eng, img, lay.ROIs["modal_title"], lay.Keywords("souvenir_pick")):
 		a.tracker.ResetNav()
 		if handleSmartCardPick(sess, a.bus, eng, img, lay, p, carry, false) {
 			a.tracker.RecordCurrentRoomClearedOnce("support")
@@ -664,7 +669,7 @@ func (a *CombatKernelAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) boo
 		IncludeUltimate: true,
 		SilverCue:       cue,
 		CheckTerminal: func(f *image.RGBA, _ int) (c3.CombatOutcome, bool) {
-			if !matchKWAt(eng, f, lay.ROIs["combat_objective"], contract.AnchorLeft, lay.OCRKeywords["combat_active"]) {
+			if !matchKWAt(eng, f, lay.ROIs["combat_objective"], contract.AnchorLeft, lay.Keywords("combat_active")) {
 				return c3.CombatVictory, true
 			}
 			return "", false

@@ -1,0 +1,275 @@
+{
+  "Coffeehouse_Start": {
+    "focus": {
+      "Node.Action.Starting": "Starting standalone Coffeehouse task"
+    }
+  },
+  "Coffeehouse_End": {
+    "focus": {
+      "Node.PipelineNode.Succeeded": "Coffeehouse task complete"
+    }
+  },
+  "Coffeehouse_RefillGuard": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "coffee_refill_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  310,
+                  180,
+                  180,
+                  42
+                ],
+                "expected": "(?i)Replenish\\s*Free\\s*Time"
+              }
+            }
+          },
+          {
+            "sub_name": "coffee_refill_subtitle",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  365,
+                  220,
+                  200,
+                  30
+                ],
+                "expected": "(?i)Select\\s*how\\s*to\\s*replenish\\s*Free\\s*Time"
+              }
+            }
+          },
+          {
+            "sub_name": "coffee_refill_cancel_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  419,
+                  483,
+                  210,
+                  40
+                ],
+                "expected": "(?i)Cancel"
+              }
+            }
+          }
+        ],
+        "box_index": 2
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Detected Free Time refill dialog (policy none); clicked Cancel and preparing exit"
+    }
+  },
+  "Coffeehouse_RefillUseItem": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "coffee_refill_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  310,
+                  180,
+                  180,
+                  42
+                ],
+                "expected": "(?i)Replenish\\s*Free\\s*Time"
+              }
+            }
+          },
+          {
+            "sub_name": "coffee_refill_subtitle",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  365,
+                  220,
+                  200,
+                  30
+                ],
+                "expected": "(?i)Select\\s*how\\s*to\\s*replenish\\s*Free\\s*Time"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Selected Schedule Planner card in Free Time refill dialog; verifying description"
+    }
+  },
+  "Coffeehouse_RefillCancelIfFull": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Already\\s*Full|Full"
+      }
+    }
+  },
+  "Coffeehouse_RefillCrystalOrPaidAbort": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Reactor\\s*Crystal|Philosopher.?s\\s*Stone|Alchemical\\s*Transmutation|¥|￥|\\$"
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": {
+        "content": "Safety abort: Coffeehouse Free Time refill matched crystal/paid term; cancelled and exiting",
+        "display": [
+          "log",
+          "toast",
+          "notification"
+        ]
+      }
+    }
+  },
+  "Coffeehouse_RefillConfirm": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "desc_schedule_planner",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  440,
+                  338,
+                  400,
+                  76
+                ],
+                "expected": "(?i)Schedule\\s*Planner"
+              }
+            }
+          },
+          {
+            "sub_name": "coffee_refill_confirm_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  648,
+                  455,
+                  210,
+                  72
+                ],
+                "expected": "(?i)Confirm"
+              }
+            }
+          },
+          {
+            "sub_name": "coffee_refill_confirm_enabled",
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [
+                  655,
+                  458,
+                  195,
+                  62
+                ],
+                "method": 6,
+                "lower": [150],
+                "upper": [255],
+                "count": 1000
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Confirmed using inventory Schedule Planner to replenish Free Time"
+    }
+  },
+  "Coffeehouse_RefillExchangeConfirm": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "exchange_count_label",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  540,
+                  370,
+                  200,
+                  44
+                ],
+                "expected": "(?i)Exchange\\s*Count|Quantity"
+              }
+            }
+          },
+          {
+            "sub_name": "exchange_schedule_planner",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  440,
+                  338,
+                  400,
+                  76
+                ],
+                "expected": "(?i)Schedule\\s*Planner"
+              }
+            }
+          },
+          {
+            "sub_name": "exchange_confirm_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  648,
+                  455,
+                  210,
+                  72
+                ],
+                "expected": "(?i)Confirm"
+              }
+            }
+          },
+          {
+            "sub_name": "exchange_confirm_enabled",
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [
+                  655,
+                  458,
+                  195,
+                  62
+                ],
+                "method": 6,
+                "lower": [150],
+                "upper": [255],
+                "count": 1000
+              }
+            }
+          }
+        ],
+        "box_index": 2
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Confirmed Schedule Planner exchange count"
+    }
+  }
+}

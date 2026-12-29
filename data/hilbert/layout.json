@@ -86,32 +86,113 @@
     [310, 195]
   ],
   "ocr_keywords": {
-    "todo_panel": ["待办事项", "城中漫游", "todolist"],
-    "weekly_modal": ["每周报酬", "功绩进度", "weeklyrewards"],
-    "zone_lobby": ["会员特权", "每周报酬", "memberprivileges", "weeklyrewards"],
-    "tier_select": ["登记入住", "续订客房", "推荐队伍等级", "checkin"],
-    "catalyst_pick": ["催化剂选择", "选择催化剂", "catalyst"],
-    "catalyst_reforge": ["催化剂重塑", "进行重塑", "reforge"],
-    "courtesy_pick": ["礼宾卡选择", "选择礼宾卡", "courtesycard"],
-    "souvenir_pick": ["纪念品选择", "选择纪念品", "souvenir"],
-    "shop_screen": ["商店", "shop"],
-    "shop_buy": ["购买", "购入", "buy"],
-    "refresh_btn": ["刷新", "refresh"],
-    "room_idle": ["开启战斗", "与目标交互后开启战斗", "startcombat"],
-    "room_event": ["与目标交互后进行随机事件", "进行随机事件", "randomevent"],
-    "room_checkout": ["交互后结算本局", "结算本局", "checkout"],
-    "room_shop": ["补给商店", "恢复生命值", "supplyshop"],
-    "room_transition": ["选择一扇门", "进入下一房间", "nextroom"],
-    "door_labels": ["首领", "补给商店", "随机事件", "战斗·困难", "战斗困难", "战斗", "休整", "boss", "shop", "event", "combat"],
-    "grapple": ["钩索", "grapple"],
-    "combat_active": ["击败所有敌人", "击败", "简化模式", "defeatall"],
-    "pause_menu": ["暂停中", "保留进度", "退出战斗", "paused"],
-    "exit_confirm": ["确认退出", "结束探索", "是否退出", "是否结算", "客房寻珍", "confirmexit"],
-    "defeat_settle": ["终止并结算", "战斗失败", "endandsettle"],
-    "settlement": ["退房离店", "重新挑战", "战斗失败", "终止并结算", "住宿中止", "住宿完成", "探索结算", "挑战完成", "探索完成", "返回大世界", "settle"],
-    "refill_guard": ["空闲行程补充", "选择空闲行程补充方式", "行程计划表", "补充空闲行程"],
-    "interact_any": ["开启战斗", "希尔伯特旅馆", "恢复生命值", "购买", "随机事件", "交互", "对话", "interact"],
-    "world_idle": ["功能轮盘", "functionwheel"],
-    "loading": ["重归白银城", "百年旅馆", "加载中", "连接中", "loading"]
+    "todo_panel": {
+      "zh_cn": ["待办事项", "城中漫游"],
+      "en_us": ["Agenda", "City Roaming"]
+    },
+    "weekly_modal": {
+      "zh_cn": ["每周报酬", "功绩进度"],
+      "en_us": ["Weekly Earnings", "Merit Progress"]
+    },
+    "zone_lobby": {
+      "zh_cn": ["会员特权", "每周报酬"],
+      "en_us": ["Membership Privileges", "Weekly Earnings"]
+    },
+    "tier_select": {
+      "zh_cn": ["登记入住", "续订客房", "推荐队伍等级"],
+      "en_us": ["Check In", "Renew Room", "Recommended Level"]
+    },
+    "catalyst_pick": {
+      "zh_cn": ["催化剂选择", "选择催化剂"],
+      "en_us": ["Select Catalyst", "Catalyst"]
+    },
+    "catalyst_reforge": {
+      "zh_cn": ["催化剂重塑", "进行重塑"],
+      "en_us": ["Reforge Catalyst", "Reforge"]
+    },
+    "courtesy_pick": {
+      "zh_cn": ["礼宾卡选择", "选择礼宾卡"],
+      "en_us": ["Select Courtesy Card", "Courtesy Card"]
+    },
+    "souvenir_pick": {
+      "zh_cn": ["纪念品选择", "选择纪念品"],
+      "en_us": ["Select Souvenir", "Souvenir"]
+    },
+    "shop_screen": {
+      "zh_cn": ["商店"],
+      "en_us": ["Supply Shop", "Shop"]
+    },
+    "shop_buy": {
+      "zh_cn": ["购买", "购入"],
+      "en_us": ["Purchase", "Buy"]
+    },
+    "refresh_btn": {
+      "zh_cn": ["刷新"],
+      "en_us": ["Refresh"]
+    },
+    "room_idle": {
+      "zh_cn": ["开启战斗", "与目标交互后开启战斗"],
+      "en_us": ["Start Combat", "Interact to start combat"]
+    },
+    "room_event": {
+      "zh_cn": ["与目标交互后进行随机事件", "进行随机事件"],
+      "en_us": ["Random Event", "Event"]
+    },
+    "room_checkout": {
+      "zh_cn": ["交互后结算本局", "结算本局"],
+      "en_us": ["Checkout", "Settle Run"]
+    },
+    "room_shop": {
+      "zh_cn": ["补给商店", "恢复生命值"],
+      "en_us": ["Supply Shop", "Restore HP"]
+    },
+    "room_transition": {
+      "zh_cn": ["选择一扇门", "进入下一房间"],
+      "en_us": ["Choose a door", "Next Room"]
+    },
+    "door_labels": {
+      "zh_cn": ["首领", "补给商店", "随机事件", "战斗·困难", "战斗困难", "战斗", "休整"],
+      "en_us": ["Boss", "Supply", "Shop", "Random Event", "Event", "Hard", "Combat", "Rest"]
+    },
+    "grapple": {
+      "zh_cn": ["钩索"],
+      "en_us": ["Grapple", "Grappling Hook"]
+    },
+    "combat_active": {
+      "zh_cn": ["击败所有敌人", "击败", "简化模式"],
+      "en_us": ["Defeat all", "Defeat", "Casual Mode"]
+    },
+    "pause_menu": {
+      "zh_cn": ["暂停中", "保留进度", "退出战斗"],
+      "en_us": ["Paused", "Save Progress", "Exit Battle"]
+    },
+    "exit_confirm": {
+      "zh_cn": ["确认退出", "结束探索", "是否退出", "是否结算", "客房寻珍"],
+      "en_us": ["Confirm Exit", "End Exploration", "Room Treasure"]
+    },
+    "defeat_settle": {
+      "zh_cn": ["终止并结算", "战斗失败"],
+      "en_us": ["End and Settle", "Defeat"]
+    },
+    "settlement": {
+      "zh_cn": ["退房离店", "重新挑战", "战斗失败", "终止并结算", "住宿中止", "住宿完成", "探索结算", "挑战完成", "探索完成", "返回大世界"],
+      "en_us": ["Stay Aborted", "Stay Complete", "Exploration Complete", "Checkout", "Settle", "Retry"]
+    },
+    "refill_guard": {
+      "zh_cn": ["空闲行程补充", "选择空闲行程补充方式", "行程计划表", "补充空闲行程"],
+      "en_us": ["Refill Free Time", "Schedule Planner", "Replenish Free Time"]
+    },
+    "interact_any": {
+      "zh_cn": ["开启战斗", "希尔伯特旅馆", "恢复生命值", "购买", "随机事件", "交互", "对话"],
+      "en_us": ["Start Combat", "Hilbert's Hotel", "Restore HP", "Purchase", "Random Event", "Interact", "Talk"]
+    },
+    "world_idle": {
+      "zh_cn": ["功能轮盘"],
+      "en_us": ["Function Wheel", "Wheel"]
+    },
+    "loading": {
+      "zh_cn": ["重归白银城", "百年旅馆", "加载中", "连接中"],
+      "en_us": ["Return to Silver Palace", "Loading", "Connecting"]
+    }
   }
 }

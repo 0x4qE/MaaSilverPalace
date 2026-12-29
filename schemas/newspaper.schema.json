@@ -74,9 +74,13 @@
     "ocr_keywords": {
       "type": "object",
       "additionalProperties": {
-        "type": "array",
-        "items": { "type": "string" },
-        "minItems": 1
+        "type": "object",
+        "minProperties": 1,
+        "additionalProperties": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1
+        }
       }
     }
   }

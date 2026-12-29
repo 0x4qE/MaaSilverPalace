@@ -5,13 +5,15 @@
       "id": "burn_experiment",
       "category_id": "potential_explore",
       "names": {
-        "zh_cn": "燃烧实验"
+        "zh_cn": "燃烧实验",
+        "en_us": "Experimentum Ignis"
       },
       "descriptions": {
-        "zh_cn": "潜质突破材料·燃烧"
+        "zh_cn": "潜质突破材料·燃烧",
+        "en_us": "Potential Break Material: Ignis"
       },
-      "aliases": ["燃烧实验", "潜质突破材料·燃烧", "burn_experiment"],
-      "patterns": ["燃烧实验"],
+      "aliases": ["燃烧实验", "潜质突破材料·燃烧", "Experimentum Ignis", "burn_experiment"],
+      "patterns": ["燃烧实验", "(?i)Experimentum\\s*Ignis"],
       "stamina_cost": 30,
       "drop_tags": ["potential_burn"],
       "entry_route": "world_map_fast_travel",
@@ -25,13 +27,15 @@
       "id": "condense_experiment",
       "category_id": "potential_explore",
       "names": {
-        "zh_cn": "凝结实验"
+        "zh_cn": "凝结实验",
+        "en_us": "Experimentum Glaciei"
       },
       "descriptions": {
-        "zh_cn": "潜质突破材料·凝结"
+        "zh_cn": "潜质突破材料·凝结",
+        "en_us": "Potential Break Material: Glacies"
       },
-      "aliases": ["凝结实验", "潜质突破材料·凝结", "condense_experiment"],
-      "patterns": ["凝结实验"],
+      "aliases": ["凝结实验", "潜质突破材料·凝结", "Experimentum Glaciei", "condense_experiment"],
+      "patterns": ["凝结实验", "(?i)Experimentum\\s*Glaciei"],
       "stamina_cost": 30,
       "drop_tags": ["potential_condense"],
       "entry_route": "world_map_fast_travel",
@@ -45,13 +49,15 @@
       "id": "shock_experiment",
       "category_id": "potential_explore",
       "names": {
-        "zh_cn": "电激实验"
+        "zh_cn": "电激实验",
+        "en_us": "Experimentum Fulminis"
       },
       "descriptions": {
-        "zh_cn": "潜质突破材料·电激"
+        "zh_cn": "潜质突破材料·电激",
+        "en_us": "Potential Break Material: Fulmen"
       },
-      "aliases": ["电激实验", "潜质突破材料·电激", "shock_experiment"],
-      "patterns": ["电激实验"],
+      "aliases": ["电激实验", "潜质突破材料·电激", "Experimentum Fulminis", "shock_experiment"],
+      "patterns": ["电激实验", "(?i)Experimentum\\s*Fulminis"],
       "stamina_cost": 30,
       "drop_tags": ["potential_shock"],
       "entry_route": "world_map_fast_travel",
@@ -65,13 +71,15 @@
       "id": "gravity_experiment",
       "category_id": "potential_explore",
       "names": {
-        "zh_cn": "重力实验"
+        "zh_cn": "重力实验",
+        "en_us": "Experimentum Gravitatis"
       },
       "descriptions": {
-        "zh_cn": "潜质突破材料·重力"
+        "zh_cn": "潜质突破材料·重力",
+        "en_us": "Potential Break Material: Gravitas"
       },
-      "aliases": ["重力实验", "潜质突破材料·重力", "gravity_experiment"],
-      "patterns": ["重力实验"],
+      "aliases": ["重力实验", "潜质突破材料·重力", "Experimentum Gravitatis", "gravity_experiment"],
+      "patterns": ["重力实验", "(?i)Experimentum\\s*Gravitatis"],
       "stamina_cost": 30,
       "drop_tags": ["potential_gravity"],
       "entry_route": "world_map_fast_travel",
@@ -85,13 +93,15 @@
       "id": "radiation_experiment",
       "category_id": "potential_explore",
       "names": {
-        "zh_cn": "辐射实验"
+        "zh_cn": "辐射实验",
+        "en_us": "Experimentum Radiationis"
       },
       "descriptions": {
-        "zh_cn": "潜质突破材料·辐射"
+        "zh_cn": "潜质突破材料·辐射",
+        "en_us": "Potential Break Material: Radiatio"
       },
-      "aliases": ["辐射实验", "潜质突破材料·辐射", "radiation_experiment"],
-      "patterns": ["辐射实验"],
+      "aliases": ["辐射实验", "潜质突破材料·辐射", "Experimentum Radiationis", "radiation_experiment"],
+      "patterns": ["辐射实验", "(?i)Experimentum\\s*Radiationis"],
       "stamina_cost": 30,
       "drop_tags": ["potential_radiation"],
       "entry_route": "world_map_fast_travel",
@@ -105,13 +115,15 @@
       "id": "purify_experiment",
       "category_id": "potential_explore",
       "names": {
-        "zh_cn": "纯化实验"
+        "zh_cn": "纯化实验",
+        "en_us": "Experimentum Albi"
       },
       "descriptions": {
-        "zh_cn": "潜质突破材料·纯化"
+        "zh_cn": "潜质突破材料·纯化",
+        "en_us": "Potential Break Material: Alba"
       },
-      "aliases": ["纯化实验", "潜质突破材料·纯化", "purify_experiment"],
-      "patterns": ["纯化实验"],
+      "aliases": ["纯化实验", "潜质突破材料·纯化", "Experimentum Albi", "purify_experiment"],
+      "patterns": ["纯化实验", "(?i)Experimentum\\s*Albi"],
       "stamina_cost": 30,
       "drop_tags": ["potential_purify"],
       "entry_route": "world_map_fast_travel",
@@ -125,13 +137,15 @@
       "id": "corrupt_experiment",
       "category_id": "potential_explore",
       "names": {
-        "zh_cn": "腐化实验"
+        "zh_cn": "腐化实验",
+        "en_us": "Experimentum Ferruginis"
       },
       "descriptions": {
-        "zh_cn": "潜质突破材料·腐化"
+        "zh_cn": "潜质突破材料·腐化",
+        "en_us": "Potential Break Material: Ferrugo"
       },
-      "aliases": ["腐化实验", "潜质突破材料·腐化", "corrupt_experiment"],
-      "patterns": ["腐化实验"],
+      "aliases": ["腐化实验", "潜质突破材料·腐化", "Experimentum Ferruginis", "corrupt_experiment"],
+      "patterns": ["腐化实验", "(?i)Experimentum\\s*Ferruginis"],
       "stamina_cost": 30,
       "drop_tags": ["potential_corrupt"],
       "entry_route": "world_map_fast_travel",

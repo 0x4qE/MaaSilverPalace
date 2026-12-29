@@ -1,0 +1,188 @@
+{
+  "GiftAccomplices_Start": {
+    "focus": {
+      "Node.Action.Starting": "Starting Acquaintance Gifting"
+    }
+  },
+  "GiftAccomplices_ClickEscTile": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Acquaintances"
+      }
+    }
+  },
+  "GiftAccomplices_AccomplicesReady": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Profile|Acquaintances"
+      }
+    },
+    "focus": {
+      "Node.PipelineNode.Succeeded": "Entered Acquaintances screen"
+    }
+  },
+  "GiftAccomplices_OpenGiftMenu": {
+    "focus": {
+      "Node.Action.Succeeded": "Locked gift target; heading to office to give gift"
+    }
+  },
+  "GiftAccomplices_ConfirmTravel": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Return\\s*to\\s*(the\\s*)?office|Give\\s*Gift"
+      }
+    }
+  },
+  "GiftAccomplices_ExitInteraction": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Interaction|Actions"
+      }
+    }
+  },
+  "GiftAccomplices_ScrollToDialogue": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Interact"
+      }
+    }
+  },
+  "GiftAccomplices_InteractWithOffice": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "talk_row_text",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  660,
+                  385,
+                  160,
+                  50
+                ],
+                "expected": "(?i)Talk|Dialogue|Speak"
+              }
+            }
+          },
+          {
+            "sub_name": "talk_row_highlighted",
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [
+                  625,
+                  388,
+                  245,
+                  42
+                ],
+                "method": 40,
+                "lower": [
+                  15,
+                  65,
+                  130
+                ],
+                "upper": [
+                  35,
+                  255,
+                  255
+                ],
+                "count": 60
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "GiftAccomplices_AdvanceDialogue": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": ":"
+      }
+    }
+  },
+  "GiftAccomplices_SelectGiftInDialogue": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Give\\s*Gift"
+      }
+    }
+  },
+  "GiftAccomplices_CommitTimeoutAbort": {
+    "focus": {
+      "Node.Action.Succeeded": "Target travel or office interaction timed out; aborting without switching character"
+    }
+  },
+  "GiftAccomplices_GiftDrawerReady": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Give\\s*Gift"
+      }
+    },
+    "focus": {
+      "Node.PipelineNode.Succeeded": "Opened Give Gift drawer"
+    }
+  },
+  "GiftAccomplices_BlockPaidAction": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Buy|Purchase|Go\\s*to\\s*Store|Curated\\s*Bundles|Mind\\s*Shard\\s*Exchange|Philosophy\\s*Shop|Top\\s*Up|Philosopher.?s\\s*Stone|Luna.?s\\s*Grace|¥|￥|\\$"
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Safety redline guard: detected purchase/store prompt; aborted gifting"
+    }
+  },
+  "GiftAccomplices_QuotaExhausted": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "0/3"
+      }
+    },
+    "focus": {
+      "Node.PipelineNode.Succeeded": "Daily gift quota exhausted; returning to world"
+    }
+  },
+  "GiftAccomplices_SendGift": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)^(Gift|Give)$"
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Sent 1 gift"
+    }
+  },
+  "GiftAccomplices_NoSelectableGift": {
+    "focus": {
+      "Node.PipelineNode.Succeeded": "No eligible gift found (no_selectable_gift); stopped without switching character"
+    }
+  },
+  "GiftAccomplices_ReturnWorld": {
+    "focus": {
+      "Node.Action.Starting": "Acquaintance Gifting finished; returning to world"
+    }
+  },
+  "GiftAccomplices_CloseGiftDrawer": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Give\\s*Gift"
+      }
+    }
+  }
+}

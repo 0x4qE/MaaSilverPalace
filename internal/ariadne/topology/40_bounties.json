@@ -5,12 +5,12 @@
     {
       "uri": "sp://menu/bounties/poster_wall", "kind": "stack_view", "chrome_class": "class_c_no_home", "parent_uri": "sp://world/idle",
       "bucket": "top_left", "roi": [20, 15, 220, 60], "anchor": "left",
-      "keywords": { "zh_cn": ["万事公契栏"], "en_us": ["Bounty Board"] }
+      "keywords": { "zh_cn": ["万事公契栏"], "en_us": ["Civic Commissions Board"] }
     },
     {
       "uri": "sp://menu/bounties", "kind": "stack_view", "chrome_class": "class_b_esc_trap", "parent_uri": "sp://menu/root/p2",
       "bucket": "top_left", "roi": [50, 15, 220, 60], "anchor": "left",
-      "keywords": { "zh_cn": ["悬赏缉录"], "en_us": ["Bounty", "Bounties"] }
+      "keywords": { "zh_cn": ["悬赏缉录"], "en_us": ["Bounty Registry"] }
     },
     {
       "uri": "sp://menu/bounties/card", "kind": "stack_view", "chrome_class": "class_d_back_arrow", "parent_uri": "sp://menu/bounties",

@@ -1,0 +1,362 @@
+{
+  "RunHilbert_Start": {
+    "focus": {
+      "Node.Action.Starting": "Starting Hilbert's Hotel"
+    }
+  },
+  "RunHilbert_DetectRoomEntry": {
+    "recognition": {
+      "type": "Or",
+      "param": {
+        "any_of": [
+          {
+            "sub_name": "in_room_objective",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  20,
+                  180,
+                  300,
+                  65
+                ],
+                "expected": "(?i)Interact\\s*with\\s*target\\s*to\\s*start|Start\\s*Battle|Choose\\s*a\\s*door|Next\\s*Room|Enter\\s*Next|Random\\s*Event|Settle\\s*Run|Supply\\s*Shop|Restore\\s*HP"
+              }
+            }
+          },
+          {
+            "sub_name": "in_room_combat",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  20,
+                  150,
+                  260,
+                  60
+                ],
+                "expected": "(?i)Defeat\\s*all\\s*enemies|Defeat|Casual\\s*Mode"
+              }
+            }
+          },
+          {
+            "sub_name": "in_room_modal",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  40,
+                  15,
+                  260,
+                  60
+                ],
+                "expected": "(?i)Catalyst\\s*Selection|Concierge\\s*Card|Souvenir\\s*Selection|Shop|\\bStore\\b"
+              }
+            }
+          },
+          {
+            "sub_name": "in_room_settlement",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  420,
+                  15,
+                  440,
+                  80
+                ],
+                "expected": "(?i)Stay\\s*Interrupted|Stay\\s*Complete|Exploration\\s*Summary|Exploration\\s*Complete"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "RunHilbert_EnterHotelFromWorld": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "in_world_hud",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  1100,
+                  650,
+                  180,
+                  70
+                ],
+                "expected": "(?i)Function\\s*Wheel"
+              }
+            }
+          },
+          {
+            "sub_name": "hilbert_f_prompt",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  560,
+                  320,
+                  340,
+                  100
+                ],
+                "expected": "(?i)Hilbert.?s\\s*Hotel"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Pressed [F] at carriage to enter Hilbert's Hotel"
+    }
+  },
+  "RunHilbert_OpenMenuInWorld": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Function\\s*Wheel"
+      }
+    }
+  },
+  "RunHilbert_OpenTodoTab": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Hilbert.?s\\s*Hotel"
+      }
+    }
+  },
+  "RunHilbert_FastTravel": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Fast\\s*Travel"
+      }
+    }
+  },
+  "RunHilbert_ZoneLobby": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Membership\\s*Privileges|Weekly\\s*Earnings"
+      }
+    }
+  },
+  "RunHilbert_RenewRoom": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Renew\\s*Room|Resume\\s*Stay"
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Detected saved Hilbert's Hotel run; clicking Renew Room to continue"
+    }
+  },
+  "RunHilbert_SelectDifficulty": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Check\\s*In"
+      }
+    }
+  },
+  "RunHilbert_ConfirmCheckIn": {
+    "recognition": {
+      "type": "Or",
+      "param": {
+        "any_of": [
+          {
+            "sub_name": "checkin_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  980,
+                  620,
+                  240,
+                  80
+                ],
+                "expected": "(?i)Check\\s*In"
+              }
+            }
+          },
+          {
+            "sub_name": "recommended_level",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  860,
+                  170,
+                  200,
+                  50
+                ],
+                "expected": "(?i)Recommended\\s*(Team\\s*)?Level"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Checked into Hilbert's Hotel; loading room"
+    }
+  },
+  "RunHilbert_FreeTimeRefillGuard": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Replenish\\s*Free\\s*Time|Select\\s*how\\s*to\\s*replenish\\s*Free\\s*Time"
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": {
+        "content": "Detected Free Time refill dialog; pressed ESC to abort safely",
+        "display": [
+          "log",
+          "toast"
+        ]
+      }
+    }
+  },
+  "RunHilbert_ChooseCardOrShop": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Catalyst\\s*Selection|Concierge\\s*Card|Souvenir\\s*Selection|Shop|\\bStore\\b"
+      }
+    }
+  },
+  "RunHilbert_CombatNode": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Defeat\\s*all\\s*enemies|Defeat|Casual\\s*Mode"
+      }
+    }
+  },
+  "RunHilbert_ExitAtRoomQuota": {
+    "focus": {
+      "Node.Action.Succeeded": {
+        "content": "Reached target room quota; pressing ESC to save progress and exit safely",
+        "display": [
+          "log",
+          "toast"
+        ]
+      }
+    }
+  },
+  "RunHilbert_NavigateThroughDoor": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Choose\\s*a\\s*door|Next\\s*Room|Enter\\s*Next|Interact\\s*with\\s*target\\s*to\\s*start|Start\\s*Battle|Random\\s*Event|Settle\\s*Run|Supply\\s*Shop|Restore\\s*HP"
+      }
+    }
+  },
+  "RunHilbert_HotelExitedToWorld": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Function\\s*Wheel"
+      }
+    }
+  },
+  "RunHilbert_PauseAndKeepProgress": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Keep\\s*Progress|Save\\s*Progress"
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Clicked Keep Progress to exit Hilbert's Hotel safely"
+    }
+  },
+  "RunHilbert_ConfirmProgressSave": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Confirm"
+      }
+    }
+  },
+  "RunHilbert_CloseLobbyAndReturn": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Membership\\s*Privileges|Weekly\\s*Earnings"
+      }
+    }
+  },
+  "RunHilbert_ConfirmSettlementExit": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Room\\s*Treasure|Guest\\s*Treasure|Check\\s*Out"
+      }
+    }
+  },
+  "RunHilbert_SettleDefeatAndStop": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)End\\s*and\\s*Settle|Settle"
+      }
+    }
+  },
+  "RunHilbert_LeaveSettlement": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "settlement_top_header",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  420,
+                  15,
+                  440,
+                  80
+                ],
+                "expected": "(?i)Stay\\s*Interrupted|Stay\\s*Complete|Exploration\\s*Summary|Exploration\\s*Complete"
+              }
+            }
+          },
+          {
+            "sub_name": "settlement_exit_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  320,
+                  610,
+                  320,
+                  90
+                ],
+                "expected": "(?i)Exit|Check\\s*Out"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Clicked Exit on hotel settlement screen; returning to world"
+    }
+  },
+  "RunHilbert_ReturnWorld": {
+    "focus": {
+      "Node.Action.Starting": "Hilbert's Hotel finished; returning to world"
+    }
+  }
+}

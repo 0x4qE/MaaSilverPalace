@@ -1,4 +1,9 @@
 {
+  "Scene_GotoScarletGambit": {
+    "focus": {
+      "Node.Action.Starting": "Navigating to Scarlet Gambit lobby"
+    }
+  },
   "ScarletGambit_LobbyReached": {
     "recognition": {
       "type": "And",
@@ -36,6 +41,9 @@
           }
         ]
       }
+    },
+    "focus": {
+      "Node.PipelineNode.Succeeded": "Entered Scarlet Gambit lobby"
     }
   },
   "ScarletGambit_InteractPrompt": {
@@ -54,7 +62,7 @@
                   155,
                   45
                 ],
-                "expected": "(?i)Function\\s*Wheel|Menu"
+                "expected": "(?i)Function\\s*Wheel"
               }
             }
           },
@@ -93,7 +101,7 @@
                   155,
                   45
                 ],
-                "expected": "(?i)Function\\s*Wheel|Menu"
+                "expected": "(?i)Function\\s*Wheel"
               }
             }
           },
@@ -114,13 +122,32 @@
           }
         ]
       }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Walked toward Scarlet Gambit table, waiting for [F] prompt"
+    }
+  },
+  "ScarletGambit_PostTeleportWaitWorld": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Function\\s*Wheel"
+      }
+    }
+  },
+  "ScarletGambit_PostTeleportWalk": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Function\\s*Wheel"
+      }
     }
   },
   "ScarletGambit_MenuClickCityTrends": {
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)City\\s*Trends"
+        "expected": "(?i)City\\s*Affairs"
       }
     }
   },
@@ -148,12 +175,20 @@
       }
     }
   },
+  "Scene_ExitScarletGambit": {
+    "focus": {
+      "Node.Action.Starting": "Exiting Scarlet Gambit back to world"
+    }
+  },
   "ScarletGambit_ClickExitX": {
     "recognition": {
       "type": "OCR",
       "param": {
         "expected": "(?i)Scarlet\\s*Gambit"
       }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Clicked Scarlet Gambit exit button"
     }
   }
 }

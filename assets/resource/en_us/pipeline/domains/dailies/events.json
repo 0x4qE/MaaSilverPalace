@@ -1,9 +1,14 @@
 {
+  "ClaimEvents_Start": {
+    "focus": {
+      "Node.Action.Starting": "Checking City Events check-in rewards"
+    }
+  },
   "ClaimEvents_EnterFromMenu": {
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)City\\s*Events|Events"
+        "expected": "(?i)City\\s*Events"
       }
     }
   },
@@ -11,7 +16,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)City\\s*Events|Events"
+        "expected": "(?i)City\\s*Events"
       }
     }
   },
@@ -21,6 +26,9 @@
       "param": {
         "expected": "(?i)14.?Day\\s*Deduction"
       }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "On 14-Day Deduction tab; checking rewards"
     }
   },
   "ClaimEvents_Tab14Day": {
@@ -29,6 +37,9 @@
       "param": {
         "expected": "(?i)14.?Day\\s*Deduction|14.?Day"
       }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Checking 14-Day Deduction check-in"
     }
   },
   "ClaimEvents_Claim14Day": {
@@ -37,6 +48,9 @@
       "param": {
         "expected": "(?i)^(Claimable|Claim|Check\\s*In|Tap\\s*to\\s*Claim)$"
       }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Claimed 14-Day Deduction reward"
     }
   },
   "ClaimEvents_TabOpening": {
@@ -45,6 +59,9 @@
       "param": {
         "expected": "(?i)Opening\\s*Check.?In|Opening\\s*Sign.?In"
       }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Checking Opening Check-In"
     }
   },
   "ClaimEvents_ClaimOpening": {
@@ -53,6 +70,14 @@
       "param": {
         "expected": "(?i)^(Claimable|Claim|Check\\s*In|Tap\\s*to\\s*Claim)$"
       }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Claimed Opening Check-In reward"
+    }
+  },
+  "ClaimEvents_End": {
+    "focus": {
+      "Node.PipelineNode.Succeeded": "City Events check-in complete"
     }
   }
 }

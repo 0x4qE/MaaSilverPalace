@@ -55,20 +55,62 @@
         "home_exit": [1179, 42]
       },
       "ocr_keywords": {
-        "refill_guard": ["空闲行程补充", "选择空闲行程补充方式", "行程计划表", "补充空闲行程", "补充精力", "精力不足", "恢复精力", "使用道具补充", "staminarefill", "insufficientstamina", "freetimerefill", "refillfreetime"],
-        "claim_rewards": ["领取奖励", "收取奖励", "领取历练奖励", "可消耗精力领取", "claimreward", "claimrewards"],
-        "victory": ["历练成功", "挑战成功", "历练完成", "战斗胜利", "通关", "victory", "stageclear", "trialcomplete"],
-        "defeat": ["挑战失败", "历练失败", "战斗失败", "全员倒下", "defeat", "failed"],
-        "retry": ["再来一次", "再次挑战", "重新挑战", "继续挑战", "retry", "challengeagain"],
-        "exit": ["退出历练", "离开副本", "退出", "返回", "exit", "leave"],
-        "loading": ["重归白银城", "加载中", "连接中", "编译着色器", "loading"],
-        "interact_start": ["开启历练", "领取奖励", "开始挑战", "启动历练", "开启挑战", "触碰", "starttrial", "beginchallenge"],
-        "world_idle": ["功能轮盘", "functionwheel"],
-        "combat_active": ["击败所有敌人", "简化模式", "化解", "锁定", "闪避", "剩余时间", "击败", "波次", "目标", "defeatall", "wave"],
-        "tier_enter": ["进入历练", "entertrial"],
-        "reward_beacon_interact": ["领取奖励", "收取奖励", "claimreward", "claimrewards"],
-        "claim_exclude": ["放弃", "abandon", "取消", "cancel"],
-        "paused": ["战斗暂停中", "Battle Paused", "Paused"]
+        "refill_guard": {
+          "zh_cn": ["空闲行程补充", "选择空闲行程补充方式", "行程计划表", "补充空闲行程", "补充精力", "精力不足", "恢复精力", "使用道具补充"],
+          "en_us": ["Replenish Vitality", "Select how to replenish Vitality", "Insufficient Vitality", "Refill Free Time", "Schedule Planner"]
+        },
+        "claim_rewards": {
+          "zh_cn": ["领取奖励", "收取奖励", "领取历练奖励", "可消耗精力领取"],
+          "en_us": ["Claim Reward", "Claim Rewards"]
+        },
+        "victory": {
+          "zh_cn": ["历练成功", "挑战成功", "历练完成", "战斗胜利", "通关"],
+          "en_us": ["Victory", "Stage Clear", "Trial Complete", "Challenge Complete"]
+        },
+        "defeat": {
+          "zh_cn": ["挑战失败", "历练失败", "战斗失败", "全员倒下"],
+          "en_us": ["Defeat", "Failed"]
+        },
+        "retry": {
+          "zh_cn": ["再来一次", "再次挑战", "重新挑战", "继续挑战"],
+          "en_us": ["Retry", "Challenge Again", "Try Again"]
+        },
+        "exit": {
+          "zh_cn": ["退出历练", "离开副本", "退出", "返回"],
+          "en_us": ["Exit", "Leave", "Exit Trial"]
+        },
+        "loading": {
+          "zh_cn": ["重归白银城", "加载中", "连接中", "编译着色器"],
+          "en_us": ["Return to Silver Palace", "Loading", "Connecting", "Compiling Shaders"]
+        },
+        "interact_start": {
+          "zh_cn": ["开启历练", "领取奖励", "开始挑战", "启动历练", "开启挑战", "触碰"],
+          "en_us": ["Start Trial", "Detective's Gauntlets", "Begin Challenge", "Claim Rewards"]
+        },
+        "world_idle": {
+          "zh_cn": ["功能轮盘"],
+          "en_us": ["Function Wheel", "Wheel"]
+        },
+        "combat_active": {
+          "zh_cn": ["击败所有敌人", "简化模式", "化解", "锁定", "闪避", "剩余时间", "击败", "波次", "目标"],
+          "en_us": ["Defeat all", "Casual Mode", "Parry", "Dodge", "Wave"]
+        },
+        "tier_enter": {
+          "zh_cn": ["进入历练"],
+          "en_us": ["Enter Trial"]
+        },
+        "reward_beacon_interact": {
+          "zh_cn": ["领取奖励", "收取奖励"],
+          "en_us": ["Claim Reward", "Claim Rewards"]
+        },
+        "claim_exclude": {
+          "zh_cn": ["放弃", "取消"],
+          "en_us": ["Abandon", "Cancel"]
+        },
+        "paused": {
+          "zh_cn": ["战斗暂停中"],
+          "en_us": ["Battle Paused", "Paused"]
+        }
       }
     }
   },
@@ -76,12 +118,14 @@
     {
       "id": "daily_prep",
       "names": {
-        "zh_cn": "日常筹备"
+        "zh_cn": "日常筹备",
+        "en_us": "Daily Routine"
       },
       "subtitles": {
-        "zh_cn": "常用材料与盎司"
+        "zh_cn": "常用材料与盎司",
+        "en_us": "Common Materials and Ounces"
       },
-      "aliases": ["日常筹备", "常用材料与盎司", "daily_prep"],
+      "aliases": ["日常筹备", "常用材料与盎司", "Daily Routine", "daily_prep"],
       "tab_roi": [180, 260, 150, 55],
       "tab_click_xy": [235, 286],
       "layout_mode": "grid_3col",
@@ -94,12 +138,14 @@
     {
       "id": "potential_explore",
       "names": {
-        "zh_cn": "潜质探索"
+        "zh_cn": "潜质探索",
+        "en_us": "Potential Exploration"
       },
       "subtitles": {
-        "zh_cn": "潜质突破材料"
+        "zh_cn": "潜质突破材料",
+        "en_us": "Potential Break Material"
       },
-      "aliases": ["潜质探索", "潜质突破材料", "potential_explore"],
+      "aliases": ["潜质探索", "潜质突破材料", "Potential Exploration", "potential_explore"],
       "tab_roi": [180, 326, 150, 55],
       "tab_click_xy": [235, 352],
       "layout_mode": "grid_3col",
@@ -112,12 +158,14 @@
     {
       "id": "equipment_prep",
       "names": {
-        "zh_cn": "行装整顿"
+        "zh_cn": "行装整顿",
+        "en_us": "Implement Overhaul"
       },
       "subtitles": {
-        "zh_cn": "行装"
+        "zh_cn": "行装",
+        "en_us": "Implements"
       },
-      "aliases": ["行装整顿", "行装", "equipment_prep"],
+      "aliases": ["行装整顿", "行装", "Implement Overhaul", "equipment_prep"],
       "tab_roi": [180, 390, 150, 55],
       "tab_click_xy": [235, 415],
       "layout_mode": "vertical_cards",
@@ -130,12 +178,14 @@
     {
       "id": "skill_accum",
       "names": {
-        "zh_cn": "手法积累"
+        "zh_cn": "手法积累",
+        "en_us": "Method Mastery"
       },
       "subtitles": {
-        "zh_cn": "手法钻研材料"
+        "zh_cn": "手法钻研材料",
+        "en_us": "Method Studies Materials"
       },
-      "aliases": ["手法积累", "手法钻研材料", "skill_accum"],
+      "aliases": ["手法积累", "手法钻研材料", "Method Mastery", "skill_accum"],
       "tab_roi": [180, 456, 150, 55],
       "tab_click_xy": [235, 482],
       "layout_mode": "grid_3col",
@@ -148,12 +198,14 @@
     {
       "id": "major_case_review",
       "names": {
-        "zh_cn": "重案回顾"
+        "zh_cn": "重案回顾",
+        "en_us": "Case Review"
       },
       "subtitles": {
-        "zh_cn": "手法钻研核心材料"
+        "zh_cn": "手法钻研核心材料",
+        "en_us": "Method Studies Essentials"
       },
-      "aliases": ["重案回顾", "手法钻研核心材料", "major_case_review", "weekly_boss"],
+      "aliases": ["重案回顾", "手法钻研核心材料", "Case Review", "major_case_review", "weekly_boss"],
       "tab_roi": [180, 520, 150, 55],
       "tab_click_xy": [235, 546],
       "layout_mode": "vertical_cards",

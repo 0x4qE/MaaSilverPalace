@@ -1,0 +1,152 @@
+{
+  "CombatStamina_BuildTargetEntry": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Training\\s*Target"
+      }
+    }
+  },
+  "CombatStamina_BuildTargetWorldRow1": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "首行来源",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  370,
+                  280,
+                  550,
+                  70
+                ],
+                "expected": "(?i)Open\\s*World|World"
+              }
+            }
+          },
+          {
+            "sub_name": "首行前往",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  960,
+                  275,
+                  155,
+                  55
+                ],
+                "expected": "(?i)Go"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "focus": {
+      "Node.PipelineNode.Succeeded": "First material comes from the world; checking next row"
+    }
+  },
+  "CombatStamina_BuildTargetWorldRow2": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "次行来源",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  370,
+                  400,
+                  550,
+                  70
+                ],
+                "expected": "(?i)Open\\s*World|World"
+              }
+            }
+          },
+          {
+            "sub_name": "次行前往",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  960,
+                  390,
+                  155,
+                  85
+                ],
+                "expected": "(?i)Go"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "focus": {
+      "Node.PipelineNode.Succeeded": "Visible materials come from the world; skipping Gauntlet stamina spend"
+    }
+  },
+  "CombatStamina_BuildTargetGotoRow1": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Go"
+      }
+    }
+  },
+  "CombatStamina_BuildTargetGotoRow2": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Go"
+      }
+    }
+  },
+  "CombatStamina_BuildTargetWorldMap": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "前往",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  910,
+                  635,
+                  170,
+                  45
+                ],
+                "expected": "(?i)Go"
+              }
+            }
+          },
+          {
+            "sub_name": "追踪",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  1080,
+                  635,
+                  170,
+                  45
+                ],
+                "expected": "(?i)Track"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "focus": {
+      "Node.PipelineNode.Succeeded": "Material requires world tracking; exiting Gauntlet stamina spend"
+    }
+  }
+}

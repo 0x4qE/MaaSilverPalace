@@ -42,12 +42,33 @@
   },
   "max_slot_retries": 2,
   "ocr_keywords": {
-    "page_title": ["发报", "newspaper", "telegraph"],
-    "candidate_header": ["待选讯息", "candidates", "news"],
-    "incomplete_cta": ["未完成版面选稿", "incomplete"],
-    "publish_ready": ["交付印版", "publish", "deliver"],
-    "complete_work": ["完成工作", "complete work"],
-    "leave_modal": ["离开", "leave"],
-    "reward_overlay": ["获得奖励", "获得以下", "点击空白", "点击任意处", "rewards", "tap to continue"]
+    "page_title": {
+      "zh_cn": ["发报"],
+      "en_us": ["Publish"]
+    },
+    "candidate_header": {
+      "zh_cn": ["待选讯息"],
+      "en_us": ["Available Stories"]
+    },
+    "incomplete_cta": {
+      "zh_cn": ["未完成版面选稿"],
+      "en_us": ["Layout Selection Incomplete"]
+    },
+    "publish_ready": {
+      "zh_cn": ["交付印版"],
+      "en_us": ["Publish", "Deliver"]
+    },
+    "complete_work": {
+      "zh_cn": ["完成工作"],
+      "en_us": ["Complete Work"]
+    },
+    "leave_modal": {
+      "zh_cn": ["离开"],
+      "en_us": ["Leave"]
+    },
+    "reward_overlay": {
+      "zh_cn": ["获得奖励", "获得以下", "点击空白", "点击任意处"],
+      "en_us": ["Obtained", "Rewards", "Press anywhere to close", "Tap to continue"]
+    }
   }
 }

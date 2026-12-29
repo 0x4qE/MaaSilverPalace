@@ -40,11 +40,29 @@
     "overlay_settle": 900
   },
   "ocr_keywords": {
-    "exploration_title": ["城区探索", "district exploration", "exploration"],
-    "stage_plan_title": ["阶段计划", "stage plan"],
-    "achievements_title": ["成就", "achievements"],
-    "claim_exact": ["领取", "一键领取", "claim", "claim all"],
-    "forbid_goto": ["前往", "go", "购买", "充值", "商城"],
-    "reward_overlay": ["点击空白区域关闭", "tap to continue", "click blank"]
+    "exploration_title": {
+      "zh_cn": ["城区探索"],
+      "en_us": ["City Exploration", "Exploration"]
+    },
+    "stage_plan_title": {
+      "zh_cn": ["阶段计划"],
+      "en_us": ["Phase Plan"]
+    },
+    "achievements_title": {
+      "zh_cn": ["成就"],
+      "en_us": ["Achievements"]
+    },
+    "claim_exact": {
+      "zh_cn": ["领取", "一键领取"],
+      "en_us": ["Claim", "Claim All"]
+    },
+    "forbid_goto": {
+      "zh_cn": ["前往", "购买", "充值", "商城"],
+      "en_us": ["Go", "Purchase", "Buy", "Top Up", "Recharge"]
+    },
+    "reward_overlay": {
+      "zh_cn": ["点击空白区域关闭"],
+      "en_us": ["Press anywhere to close", "Tap to continue"]
+    }
   }
 }

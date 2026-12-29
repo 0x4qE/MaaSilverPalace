@@ -109,9 +109,13 @@ func RunBoundedArena(sess *platform.Session, _ *platform.InputBus, cat *Catalog,
 }
 
 type arenaUISpec struct {
-	ROIs        map[string][4]int   `json:"rois"`
-	ClickPoints map[string][2]int   `json:"click_points"`
-	OCRKeywords map[string][]string `json:"ocr_keywords"`
+	ROIs        map[string][4]int              `json:"rois"`
+	ClickPoints map[string][2]int              `json:"click_points"`
+	OCRKeywords map[string]map[string][]string `json:"ocr_keywords"`
+}
+
+func (a arenaUISpec) Keywords(key string) []string {
+	return platform.MergeLocaleTerms(a.OCRKeywords[key])
 }
 
 func arenaCheckTerminal(eng *vision.Engine, frame *image.RGBA, arenaUI arenaUISpec) (c3.CombatOutcome, bool) {
@@ -122,21 +126,21 @@ func arenaCheckTerminal(eng *vision.Engine, frame *image.RGBA, arenaUI arenaUISp
 	if pauseROI[2] <= 0 || pauseROI[3] <= 0 {
 		pauseROI = [4]int{540, 255, 200, 50}
 	}
-	if hasAnyTerm(eng, frame, pauseROI, arenaUI.OCRKeywords["paused"]) {
+	if hasAnyTerm(eng, frame, pauseROI, arenaUI.Keywords("paused")) {
 		return c3.CombatPaused, true
 	}
-	if hasAnyTerm(eng, frame, arenaUI.ROIs["banner"], arenaUI.OCRKeywords["defeat"]) {
+	if hasAnyTerm(eng, frame, arenaUI.ROIs["banner"], arenaUI.Keywords("defeat")) {
 		return c3.CombatDefeat, true
 	}
 	if isClaimRewardsModal(eng, frame, arenaUI) ||
-		hasAnyTerm(eng, frame, arenaUI.ROIs["banner"], arenaUI.OCRKeywords["victory"]) ||
-		hasAnyTerm(eng, frame, arenaUI.ROIs["settlement_actions"], arenaUI.OCRKeywords["retry"]) ||
-		hasAnyTerm(eng, frame, arenaUI.ROIs["interact_prompt"], arenaUI.OCRKeywords["reward_beacon_interact"]) ||
-		hasAnyTermAt(eng, frame, arenaUI.ROIs["combat_objective"], contract.AnchorLeft, arenaUI.OCRKeywords["victory"]) {
+		hasAnyTerm(eng, frame, arenaUI.ROIs["banner"], arenaUI.Keywords("victory")) ||
+		hasAnyTerm(eng, frame, arenaUI.ROIs["settlement_actions"], arenaUI.Keywords("retry")) ||
+		hasAnyTerm(eng, frame, arenaUI.ROIs["interact_prompt"], arenaUI.Keywords("reward_beacon_interact")) ||
+		hasAnyTermAt(eng, frame, arenaUI.ROIs["combat_objective"], contract.AnchorLeft, arenaUI.Keywords("victory")) {
 		return c3.CombatVictory, true
 	}
-	if hasAnyTermAt(eng, frame, arenaUI.ROIs["world_hud"], contract.AnchorRight, arenaUI.OCRKeywords["world_idle"]) &&
-		!hasAnyTermAt(eng, frame, arenaUI.ROIs["combat_objective"], contract.AnchorLeft, arenaUI.OCRKeywords["combat_active"]) {
+	if hasAnyTermAt(eng, frame, arenaUI.ROIs["world_hud"], contract.AnchorRight, arenaUI.Keywords("world_idle")) &&
+		!hasAnyTermAt(eng, frame, arenaUI.ROIs["combat_objective"], contract.AnchorLeft, arenaUI.Keywords("combat_active")) {
 		return c3.CombatVictory, true
 	}
 	return "", false
@@ -191,8 +195,8 @@ func maybeDetectSquad(eng *vision.Engine, img *image.RGBA, matcher *vision.Avata
 	if matcher == nil {
 		return
 	}
-	if !hasAnyTermAt(eng, img, arenaUI.ROIs["world_hud"], contract.AnchorRight, arenaUI.OCRKeywords["world_idle"]) &&
-		!hasAnyTermAt(eng, img, arenaUI.ROIs["combat_hud"], contract.AnchorRight, arenaUI.OCRKeywords["combat_active"]) {
+	if !hasAnyTermAt(eng, img, arenaUI.ROIs["world_hud"], contract.AnchorRight, arenaUI.Keywords("world_idle")) &&
+		!hasAnyTermAt(eng, img, arenaUI.ROIs["combat_hud"], contract.AnchorRight, arenaUI.Keywords("combat_active")) {
 		return
 	}
 	matches := c3.ScanSquadWheel(img, matcher, lay)
@@ -243,10 +247,10 @@ func maybeDetectSquad(eng *vision.Engine, img *image.RGBA, matcher *vision.Avata
 }
 
 func isClaimRewardsModal(eng *vision.Engine, img *image.RGBA, arenaUI arenaUISpec) bool {
-	if !hasAnyTerm(eng, img, arenaUI.ROIs["settlement_actions"], arenaUI.OCRKeywords["claim_rewards"]) {
+	if !hasAnyTerm(eng, img, arenaUI.ROIs["settlement_actions"], arenaUI.Keywords("claim_rewards")) {
 		return false
 	}
-	if hasAnyTerm(eng, img, arenaUI.ROIs["interact_prompt"], arenaUI.OCRKeywords["reward_beacon_interact"]) {
+	if hasAnyTerm(eng, img, arenaUI.ROIs["interact_prompt"], arenaUI.Keywords("reward_beacon_interact")) {
 		return false
 	}
 	if txt, err := eng.OCRText(img, contract.RectFromArray(arenaUI.ROIs["reward_modal_stamina"]), contract.AnchorRight, false); err == nil {
@@ -254,7 +258,7 @@ func isClaimRewardsModal(eng *vision.Engine, img *image.RGBA, arenaUI arenaUISpe
 			return true
 		}
 	}
-	return hasAnyTerm(eng, img, arenaUI.ROIs["settlement_actions"], arenaUI.OCRKeywords["claim_exclude"])
+	return hasAnyTerm(eng, img, arenaUI.ROIs["settlement_actions"], arenaUI.Keywords("claim_exclude"))
 }
 
 func hasAnyTerm(eng *vision.Engine, img *image.RGBA, roi [4]int, terms []string) bool {
@@ -278,7 +282,7 @@ func runRewardBookHomingOnce(sess *platform.Session, _ *vision.Engine, homing *c
 		MarkerTemplateRel:       rewardBookMarkerRel,
 		InteractROI:             contract.RectFromArray(arenaUI.ROIs["interact_prompt"]),
 		InteractAnchor:          contract.AnchorCenter,
-		InteractTerms:           map[string][]string{"zh_cn": arenaUI.OCRKeywords["reward_beacon_interact"], "en_us": arenaUI.OCRKeywords["reward_beacon_interact"]},
+		InteractTerms:           arenaUI.OCRKeywords["reward_beacon_interact"],
 		FloatingROI:             contract.Rect{},
 		StepHoldMs:              360,
 		MaxSteps:                42,
@@ -355,7 +359,7 @@ func (a *ArenaCombatKernelAction) Run(ctx *maa.Context, arg *maa.CustomActionArg
 	sgApplied := false
 	if params.UseSettingsGuard && frame != nil &&
 		!a.isSettingsGuardRecentlyVerified(time.Now(), params.MinimapLockNorth, params.SimplifiedCombat, params.CombatMode) &&
-		hasAnyTermAt(eng, frame, arenaUI.ROIs["world_hud"], contract.AnchorRight, arenaUI.OCRKeywords["world_idle"]) {
+		hasAnyTermAt(eng, frame, arenaUI.ROIs["world_hud"], contract.AnchorRight, arenaUI.Keywords("world_idle")) {
 		sg, _ = ariadne.NewSettingsGuard()
 		if sg != nil {
 			snap, _ = sg.Apply(eng, a.bus, params.MinimapLockNorth, params.SimplifiedCombat, params.CombatMode)
@@ -452,7 +456,7 @@ func (a *ArenaRewardHomingAction) Run(ctx *maa.Context, arg *maa.CustomActionArg
 				span.End("claim_modal_open", map[string]any{"attempt": attempt})
 				return true
 			}
-			if hasAnyTerm(eng, img, arenaUI.ROIs["interact_prompt"], arenaUI.OCRKeywords["reward_beacon_interact"]) {
+			if hasAnyTerm(eng, img, arenaUI.ROIs["interact_prompt"], arenaUI.Keywords("reward_beacon_interact")) {
 				_ = act.TapInteract(sess)
 				_ = sess.SleepInterruptible(900 * time.Millisecond)
 				span.End("interacted_direct", map[string]any{"attempt": attempt})

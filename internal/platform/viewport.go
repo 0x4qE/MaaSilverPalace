@@ -1,7 +1,6 @@
 package platform
 
 import (
-	"fmt"
 	"math"
 	"strings"
 	"unicode"
@@ -99,15 +98,8 @@ type SafetyRedlineMatch struct {
 	Keyword  string
 }
 
-var coreGachaKeywords = []string{
-	"破幕1次",
-	"破幕10次",
-}
-
-var corePaymentKeywords = []string{
-	"哲人石",
-	"哲石炼取",
-	"礼包中心",
+// 核心付费/抽卡红线词全部源自 data/locales/terms.json，仅保留跨语系货币符号作为最低兜底。
+var coreCurrencySymbols = []string{
 	"¥",
 	"￥",
 	"$",
@@ -125,35 +117,29 @@ func normalizeRedlineText(s string) string {
 	return b.String()
 }
 
-// DetectSafetyRedlineText checks OCR text strictly against payment/gacha keywords
-// (core built-in keywords plus data/locales/terms.json when loaded).
+// DetectSafetyRedlineText 检查 OCR 文本是否命中付费或抽卡红线词表（单一来源 data/locales/terms.json）。
 func DetectSafetyRedlineText(text string, allowMonthlyCardClaim bool) (SafetyRedlineMatch, bool) {
 	norm := normalizeRedlineText(text)
 	if norm == "" {
 		return SafetyRedlineMatch{}, false
-	}
-	for _, kw := range coreGachaKeywords {
-		if nk := normalizeRedlineText(kw); nk != "" && strings.Contains(norm, nk) {
-			return SafetyRedlineMatch{Category: RedlineGacha, Keyword: kw}, true
-		}
 	}
 	for _, kw := range AllLocaleTerms("safety.gacha") {
 		if nk := normalizeRedlineText(kw); nk != "" && strings.Contains(norm, nk) {
 			return SafetyRedlineMatch{Category: RedlineGacha, Keyword: kw}, true
 		}
 	}
-	for _, kw := range corePaymentKeywords {
+	for _, sym := range coreCurrencySymbols {
+		if strings.Contains(text, sym) {
+			return SafetyRedlineMatch{Category: RedlinePayment, Keyword: sym}, true
+		}
+	}
+	for _, kw := range AllLocaleTerms("safety.payment") {
 		if kw == "¥" || kw == "￥" || kw == "$" {
 			if strings.Contains(text, kw) {
 				return SafetyRedlineMatch{Category: RedlinePayment, Keyword: kw}, true
 			}
 			continue
 		}
-		if nk := normalizeRedlineText(kw); nk != "" && strings.Contains(norm, nk) {
-			return SafetyRedlineMatch{Category: RedlinePayment, Keyword: kw}, true
-		}
-	}
-	for _, kw := range AllLocaleTerms("safety.payment") {
 		if nk := normalizeRedlineText(kw); nk != "" && strings.Contains(norm, nk) {
 			return SafetyRedlineMatch{Category: RedlinePayment, Keyword: kw}, true
 		}
@@ -173,7 +159,7 @@ func AssertTextSafe(text string, allowMonthlyCardClaim bool) error {
 	if match, hit := DetectSafetyRedlineText(text, allowMonthlyCardClaim); hit {
 		return contract.NewFault(
 			contract.ErrSafetyRedlineBlocked,
-			fmt.Sprintf("文本命中%s安全红线关键词 %q", match.Category, match.Keyword),
+			LocaleMessage(contract.LocaleZHCN, "safety.redline_blocked", match.Category, match.Keyword),
 		)
 	}
 	return nil

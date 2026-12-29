@@ -21,15 +21,15 @@
     { "uri": "about:blank", "kind": "blank", "roi": null, "anchor": "proportional", "keywords": { "zh_cn": [], "en_us": [] } },
     {
       "uri": "sp://overlay/refill_trap", "kind": "trap", "roi": [310, 170, 660, 380], "anchor": "center",
-      "keywords": { "zh_cn": ["哲人石", "哲石炼取", "礼包中心", "晶体兑取", "请适度娱乐", "充值", "破幕1次", "破幕10次", "¥", "￥"], "en_us": ["Philosopher's Stone", "Gift Center", "Top Up", "Recharge", "Curtain Call", "Summon", "Gacha"] }
+      "keywords": { "zh_cn": ["哲人石", "哲石炼取", "礼包中心", "晶体兑取", "请适度娱乐", "充值", "破幕1次", "破幕10次", "¥", "￥"], "en_us": ["Philosopher's Stone", "Gift Center", "Curated Bundles", "Mind Shard Exchange", "Philosophy Shop", "Guiding Moonlight", "Beacon of Truth", "Luna's Grace", "Purchase Levels", "Starlight Gleaning", "Top Up", "Recharge", "Revelation", "Revelation ×1", "Revelation ×10", "Curtain Call", "Summon", "Gacha"] }
     },
     {
       "uri": "sp://overlay/refill_modal", "kind": "overlay", "roi": [310, 170, 660, 380], "anchor": "center",
-      "keywords": { "zh_cn": ["空闲行程补充", "选择空闲行程补充方式", "补充空闲行程", "精力补充", "选择精力补充方式", "补充精力"], "en_us": ["Refill Stamina", "Refill Free Time"] }
+      "keywords": { "zh_cn": ["空闲行程补充", "选择空闲行程补充方式", "补充空闲行程", "精力补充", "选择精力补充方式", "补充精力"], "en_us": ["Replenish Vitality", "Select how to replenish Vitality", "Refill Stamina", "Refill Free Time"] }
     },
     {
       "uri": "sp://overlay/no_stamina_prompt", "kind": "overlay", "roi": [240, 220, 800, 210], "anchor": "center",
-      "keywords": { "zh_cn": ["当前精力不足", "结束后无法获得奖励", "是否开启历练"], "en_us": ["Insufficient Stamina", "no rewards"] }
+      "keywords": { "zh_cn": ["当前精力不足", "结束后无法获得奖励", "是否开启历练"], "en_us": ["Insufficient Vitality", "Insufficient Stamina", "no rewards"] }
     },
     {
       "uri": "sp://overlay/reward", "kind": "overlay", "roi": [360, 220, 560, 460], "anchor": "center",
@@ -58,12 +58,12 @@
     {
       "uri": "sp://menu/root/p1", "kind": "stack_view", "chrome_class": "class_a_full", "parent_uri": "sp://world/idle",
       "roi": [240, 295, 870, 175], "anchor": "center",
-      "keywords": { "zh_cn": ["城中大事", "待办事项", "侦探行令"], "en_us": ["City Events", "To-Do"] }
+      "keywords": { "zh_cn": ["城中大事", "待办事项", "侦探行令"], "en_us": ["City Events", "Agenda", "Truthfinder's Warrant"] }
     },
     {
       "uri": "sp://menu/root/p2", "kind": "stack_view", "chrome_class": "class_a_full", "parent_uri": "sp://world/idle",
       "roi": [320, 295, 790, 175], "anchor": "center",
-      "keywords": { "zh_cn": ["侦探联盟", "悬赏缉录", "雀鸟邮件"], "en_us": ["Detective League", "Bounty"] }
+      "keywords": { "zh_cn": ["侦探联盟", "悬赏缉录", "雀鸟邮件"], "en_us": ["Detective Circle", "Bounty Registry", "Sparrow Mail", "Craft"] }
     },
     {
       "uri": "sp://menu/settings", "kind": "stack_view", "chrome_class": "class_a_full", "parent_uri": "sp://menu/root/p1",

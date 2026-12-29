@@ -1,9 +1,14 @@
 {
+  "ClaimPass_Start": {
+    "focus": {
+      "Node.Action.Starting": "Checking Truthfinder's Warrant"
+    }
+  },
   "ClaimPass_EnterFromMenu": {
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Detective\\s*Pass"
+        "expected": "(?i)Truthfinder.?s\\s*Warrant"
       }
     }
   },
@@ -11,7 +16,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Detective\\s*Pass"
+        "expected": "(?i)Truthfinder.?s\\s*Warrant"
       }
     }
   },
@@ -19,8 +24,13 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Chronicles"
+        "expected": "(?i)Records"
       }
+    }
+  },
+  "ClaimPass_End": {
+    "focus": {
+      "Node.PipelineNode.Succeeded": "Truthfinder's Warrant check complete"
     }
   }
 }

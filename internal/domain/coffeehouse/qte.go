@@ -1,7 +1,6 @@
 package coffeehouse
 
 import (
-	"fmt"
 	"image"
 	"math"
 	"regexp"
@@ -1197,25 +1196,7 @@ func (a *MatchAction) handleMatchStep(
 	_ = sess.SleepInterruptible(100 * time.Millisecond)
 }
 
-var (
-	rePillDigits = regexp.MustCompile(`\d+`)
-
-	peakStartFallbackTerms = map[string][]string{
-		"zh_cn": {"开始制作"},
-		"en_us": {"Start Making", "Start Brewing"},
-	}
-	peakLockedFallbackTerms = map[string][]string{
-		"zh_cn": {"需要通关经典模式"},
-		"en_us": {"Clear Classic", "Complete Classic", "Classic Mode"},
-	}
-)
-
-func coffeeTermsOrFallback(key string, fallback map[string][]string) map[string][]string {
-	if terms := platform.LocaleTermsMap(key); len(terms) > 0 {
-		return terms
-	}
-	return fallback
-}
+var rePillDigits = regexp.MustCompile(`\d+`)
 
 func isScheduleItemPolicy(policy string) bool {
 	return strings.EqualFold(strings.TrimSpace(policy), "schedule_item")
@@ -1314,12 +1295,12 @@ func (a *MatchAction) handleLobbyState(
 		if !IsPeakStartUnlocked(img, lay) {
 			eng := vision.NewEngine(sess, a.paths.ActiveLocale())
 			roi := contract.Rect{X: 950, Y: 600, W: 315, H: 91}
-			if button, _, found := eng.MatchKeywords(img, roi, contract.AnchorRight, coffeeTermsOrFallback("coffeehouse.peak_start", peakStartFallbackTerms)); found {
+			if button, _, found := eng.MatchKeywords(img, roi, contract.AnchorRight, platform.LocaleTermsMap("coffeehouse.peak_start")); found {
 				target := button.Box.Center()
 				exact = &target
 			}
 			if exact == nil {
-				if _, _, locked := eng.MatchKeywords(img, roi, contract.AnchorRight, coffeeTermsOrFallback("coffeehouse.peak_locked", peakLockedFallbackTerms)); locked && !params.SpendRemaining {
+				if _, _, locked := eng.MatchKeywords(img, roi, contract.AnchorRight, platform.LocaleTermsMap("coffeehouse.peak_locked")); locked && !params.SpendRemaining {
 					a.diag.Emit("coffeehouse", "peak_mode_locked", map[string]any{"completed": completed})
 					return true, true
 				}
@@ -1625,6 +1606,6 @@ func buttonPoint(m map[string]any, key string) (contract.Point, bool) {
 func (a *MatchAction) finishSpending(sess *platform.Session, completed, remaining, cost int) {
 	a.diag.Emit("coffeehouse", "runs_finished", map[string]any{"completed": completed, "remaining": remaining, "next_cost": cost, "reason": "insufficient_freetime"})
 	const node = "Coffeehouse_SpendingResult"
-	msg := fmt.Sprintf("咖啡工坊完成 %d 局，剩余 %d 点空闲行程，下一局需 %d 点。", completed, remaining, cost)
+	msg := platform.LocaleMessage(sess.Locale(), "coffeehouse.session_summary", completed, remaining, cost)
 	_, _ = sess.RunTask(node, map[string]any{node: map[string]any{"focus": map[string]any{"Node.Action.Succeeded": msg}}})
 }

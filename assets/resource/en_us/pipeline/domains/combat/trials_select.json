@@ -1,0 +1,122 @@
+{
+  "CombatStamina_Start": {
+    "focus": {
+      "Node.Action.Starting": "Starting Detective's Gauntlets"
+    }
+  },
+  "CombatStamina_SwitchToTrialsTab": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Detective.?s\\s*Gauntlets"
+      }
+    }
+  },
+  "CombatStamina_TrialsReady": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Detective.?s\\s*Gauntlets"
+      }
+    },
+    "focus": {
+      "Node.PipelineNode.Succeeded": "Entered Agenda -> Detective's Gauntlets"
+    }
+  },
+  "CombatStamina_SkipInsufficient": {
+    "focus": {
+      "Node.PipelineNode.Succeeded": {
+        "content": "Vitality insufficient for one run or below reserve floor; skipping Gauntlets",
+        "display": [
+          "log",
+          "toast"
+        ]
+      }
+    }
+  },
+  "CombatStamina_CatDailyPrep": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Daily\\s*Routine"
+      }
+    }
+  },
+  "CombatStamina_CatPotentialExplore": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Potential\\s*Exploration"
+      }
+    }
+  },
+  "CombatStamina_CatEquipmentPrep": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Implement\\s*Overhaul"
+      }
+    }
+  },
+  "CombatStamina_CatSkillAccum": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Method\\s*Mastery"
+      }
+    }
+  },
+  "CombatStamina_CatMajorCaseReview": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Case\\s*Review"
+      }
+    }
+  },
+  "CombatStamina_DailyPrepReady": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Combat\\s*Training|Motive\\s*Analysis|Funds\\s*Gathering"
+      }
+    }
+  },
+  "CombatStamina_PotentialReady": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Experimentum\\s*Ignis|Experimentum\\s*Glaciei|Experimentum\\s*Fulminis|Experimentum\\s*Gravitatis|Experimentum\\s*Radiationis|Experimentum\\s*Albi|Experimentum\\s*Ferruginis"
+      }
+    }
+  },
+  "CombatStamina_EquipmentReady": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Wolf\\s*King.?s\\s*Hunt|Superintendence|Rebels.?\\s*Turmoil|Stonefall\\s*Artillery|Foreign\\s*Challenge|Knight.?s\\s*Duel"
+      }
+    }
+  },
+  "CombatStamina_SkillReady": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Hero.?s\\s*Path|Guardian.?s\\s*Resilience|Outlaw.?s\\s*Determination|Victim.?s\\s*Decree|Saviour.?s\\s*Aid|Witness.?s\\s*Verdict"
+      }
+    }
+  },
+  "CombatStamina_WeeklyReady": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)The\\s*Eternal\\s*and\\s*the\\s*Ephemeral|Farewells\\s*and\\s*Cinders"
+      }
+    }
+  },
+  "CombatStamina_ReturnWorld": {
+    "focus": {
+      "Node.Action.Starting": "Gauntlets finished; returning to world"
+    }
+  }
+}

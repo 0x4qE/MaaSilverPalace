@@ -1,0 +1,71 @@
+{
+  "Scene_MainWorld": {
+    "focus": {
+      "Node.PipelineNode.Succeeded": "Returned to world HUD"
+    }
+  },
+  "__ScenePrivateMenuPage2Ready": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Craft|Bounty\\s*Registry|Detective\\s*Circle|Tutorials|Achievements|Publish"
+      }
+    }
+  },
+  "__ScenePrivateNextMenuPage": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)City\\s*Events"
+      }
+    }
+  },
+  "__ScenePrivatePreviousMenuPage": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Craft|Bounty\\s*Registry|Detective\\s*Circle|Tutorials|Achievements"
+      }
+    }
+  },
+  "__ScenePrivatePressEscInWorld": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Function\\s*Wheel"
+      }
+    }
+  },
+  "__ScenePrivateOpenTodo": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Agenda"
+      }
+    }
+  },
+  "__ScenePrivateTodoReady": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Agenda|City\\s*Roaming|Hilbert.?s\\s*Hotel"
+      }
+    }
+  },
+  "__ScenePrivateExitMenuToWorld": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Unstuck"
+      }
+    }
+  },
+  "__ScenePrivateReturnHome": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Mail|City\\s*Events|City\\s*Affairs|All.?Purpose\\s*Affairs|Agenda|City\\s*Roaming|Detective.?s\\s*Gauntlets|Truthfinder.?s\\s*Warrant|Property|Phase\\s*Plan|Commissions|Achievements|Settings|Argent\\s*Port|Curio\\s*Exchange|Bounty\\s*Registry|Profile|Give\\s*Gift|\\bStore\\b|Revelation"
+      }
+    }
+  }
+}

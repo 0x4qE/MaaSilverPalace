@@ -1,0 +1,237 @@
+{
+  "Action_ReturnFalse": {
+    "focus": {
+      "Node.Action.Starting": {
+        "content": "Flow failed; task stopped safely (Action_ReturnFalse)",
+        "display": [
+          "log",
+          "toast",
+          "notification"
+        ]
+      }
+    }
+  },
+  "__ScenePrivateClaimMonthlyCard": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "monthly_days_remaining",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  520,
+                  180,
+                  240,
+                  60
+                ],
+                "expected": "(?i)Days\\s*Remaining"
+              }
+            }
+          },
+          {
+            "sub_name": "monthly_tap_claim",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  540,
+                  520,
+                  200,
+                  80
+                ],
+                "expected": "(?i)Claim|Tap\\s*to\\s*Claim"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "__ScenePrivateConfirmScarletGambitIntro": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "sg_intro_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  260,
+                  70,
+                  760,
+                  120
+                ],
+                "expected": [
+                  "(?i)Scarlet\\s*Gambit",
+                  "(?i)Curio\\s*Exchange"
+                ]
+              }
+            }
+          },
+          {
+            "sub_name": "sg_intro_confirm",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  500,
+                  620,
+                  280,
+                  80
+                ],
+                "expected": "(?i)Confirm|OK"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    }
+  },
+  "__ScenePrivateDismissPopup": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Tap\\s*blank\\s*space\\s*to\\s*close|Press\\s*anywhere\\s*to\\s*close|Tap\\s*anywhere"
+      }
+    }
+  },
+  "__ScenePrivateWaitLoading": {
+    "recognition": {
+      "type": "Or",
+      "param": {
+        "any_of": [
+          {
+            "sub_name": "connecting_banner",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  540,
+                  70,
+                  200,
+                  70
+                ],
+                "expected": "(?i)Connecting"
+              }
+            }
+          },
+          {
+            "sub_name": "return_silver_palace_lore",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  0,
+                  560,
+                  260,
+                  140
+                ],
+                "expected": "(?i)Return\\s*to\\s*Silver\\s*Palace|Silver\\s*Palace"
+              }
+            }
+          },
+          {
+            "sub_name": "progress_pct",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  1195,
+                  630,
+                  75,
+                  55
+                ],
+                "expected": "\\d+%"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "Scene_RedlineGuard": {
+    "recognition": {
+      "type": "Or",
+      "param": {
+        "any_of": [
+          {
+            "sub_name": "payment_nav_or_header",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  20,
+                  15,
+                  220,
+                  340
+                ],
+                "expected": "(?i)\\bStore\\b|Curated\\s*Bundles|Mind\\s*Shard\\s*Exchange|Philosophy\\s*Shop|Guiding\\s*Moonlight|Beacon\\s*of\\s*Truth|Luna.?s\\s*Grace|Purchase\\s*Levels|Starlight\\s*Gleaning|Philosopher.?s\\s*Stone|¥|￥|\\$"
+              }
+            }
+          },
+          {
+            "sub_name": "payment_cards_or_modal",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  200,
+                  120,
+                  1060,
+                  570
+                ],
+                "expected": "(?i)Curated\\s*Bundles|Mind\\s*Shard\\s*Exchange|Philosophy\\s*Shop|Guiding\\s*Moonlight|Beacon\\s*of\\s*Truth|Luna.?s\\s*Grace|Purchase\\s*Levels|Starlight\\s*Gleaning|Philosopher.?s\\s*Stone|Play\\s*responsibly|¥|￥|\\$"
+              }
+            }
+          },
+          {
+            "sub_name": "gacha_top_header",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  20,
+                  15,
+                  140,
+                  55
+                ],
+                "expected": "(?i)Revelation"
+              }
+            }
+          },
+          {
+            "sub_name": "gacha_pull_buttons",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  740,
+                  620,
+                  520,
+                  85
+                ],
+                "expected": "(?i)Revelation\\s*[×x]\\s*(1|10)"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": {
+        "content": "Safety redline guard: detected payment/store or Revelation gacha screen; pressed ESC to retreat",
+        "display": [
+          "log",
+          "toast",
+          "notification"
+        ]
+      }
+    }
+  }
+}

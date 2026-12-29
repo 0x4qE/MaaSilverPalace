@@ -217,7 +217,7 @@ func findNextSmallCandidate(eng *vision.Engine, img *image.RGBA, lay Layout, tri
 			continue
 		}
 		compROI := [4]int{pos[0] - 70, pos[1] - 55, 140, 110}
-		if matchKW(eng, img, compROI, lay.OCRKeywords["node_complete"]) {
+		if matchKW(eng, img, compROI, lay.Keywords("node_complete")) {
 			continue
 		}
 		return i, pos, true
@@ -237,10 +237,10 @@ func evaluateDetailNode(
 	if completeMode && !IsSmallOnlyScope(p) && !isQuotaComplete(p, smallUsed, bigUsed) {
 		return detailEvalOutcome{}
 	}
-	if !matchKWAt(eng, img, lay.ROIs["detail_header"], contract.AnchorLeft, lay.OCRKeywords["detail_page"]) {
+	if !matchKWAt(eng, img, lay.ROIs["detail_header"], contract.AnchorLeft, lay.Keywords("detail_page")) {
 		return detailEvalOutcome{}
 	}
-	if matchKW(eng, img, lay.ROIs["target_panel_action"], lay.OCRKeywords["panel_track"]) {
+	if matchKW(eng, img, lay.ROIs["target_panel_action"], lay.Keywords("panel_track")) {
 		return detailEvalOutcome{}
 	}
 
@@ -381,21 +381,21 @@ func (a *WalkToBoardAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool
 		if cErr != nil {
 			return false
 		}
-		if matchKWAt(eng, img, lay.ROIs["detail_header"], contract.AnchorLeft, lay.OCRKeywords["poster_wall"]) ||
-			matchKW(eng, img, lay.ROIs["board_action"], lay.OCRKeywords["board_accept"]) ||
-			matchKW(eng, img, lay.ROIs["board_action"], lay.OCRKeywords["board_view"]) {
+		if matchKWAt(eng, img, lay.ROIs["detail_header"], contract.AnchorLeft, lay.Keywords("poster_wall")) ||
+			matchKW(eng, img, lay.ROIs["board_action"], lay.Keywords("board_accept")) ||
+			matchKW(eng, img, lay.ROIs["board_action"], lay.Keywords("board_view")) {
 			a.diag.Emit("bounties", "walk_to_board_opened", map[string]any{"step": step})
 			return true
 		}
-		if matchKW(eng, img, lay.ROIs["interact_prompt"], lay.OCRKeywords["poster_wall"]) ||
-			matchKW(eng, img, lay.ROIs["interact_prompt"], lay.OCRKeywords["board_view"]) ||
-			matchKW(eng, img, lay.ROIs["interact_prompt"], lay.OCRKeywords["interact_talk"]) {
+		if matchKW(eng, img, lay.ROIs["interact_prompt"], lay.Keywords("poster_wall")) ||
+			matchKW(eng, img, lay.ROIs["interact_prompt"], lay.Keywords("board_view")) ||
+			matchKW(eng, img, lay.ROIs["interact_prompt"], lay.Keywords("interact_talk")) {
 			_ = act.TapInteract(sess)
 			_ = sess.SleepInterruptible(1200 * time.Millisecond)
 			a.diag.Emit("bounties", "walk_to_board_interact", map[string]any{"step": step})
 			return true
 		}
-		if !matchKWAt(eng, img, lay.ROIs["world_hud"], contract.AnchorRight, lay.OCRKeywords["world_idle"]) {
+		if !matchKWAt(eng, img, lay.ROIs["world_hud"], contract.AnchorRight, lay.Keywords("world_idle")) {
 			return false
 		}
 		_ = act.StepMove(sess, c3.MoveForward, 500)
@@ -459,7 +459,7 @@ func (a *WorldHomingAndEngageAction) Run(ctx *maa.Context, arg *maa.CustomAction
 	var snap ariadne.SettingsSnapshot
 	sgApplied := false
 	if p.UseSettingsGuard && !a.isSettingsGuardRecentlyVerified(time.Now()) &&
-		matchKWAt(eng, img, lay.ROIs["world_hud"], contract.AnchorRight, lay.OCRKeywords["world_idle"]) {
+		matchKWAt(eng, img, lay.ROIs["world_hud"], contract.AnchorRight, lay.Keywords("world_idle")) {
 		sg, _ = ariadne.NewSettingsGuard()
 		if sg != nil {
 			snap, _ = sg.Apply(eng, a.bus, true, true)
@@ -494,7 +494,7 @@ func (a *WorldHomingAndEngageAction) Run(ctx *maa.Context, arg *maa.CustomAction
 	var squadRoles []c3.SquadSlotRole
 	mainDPSCharID := ""
 
-	if matchKWAt(eng, img, lay.ROIs["combat_objective"], contract.AnchorLeft, lay.OCRKeywords["combat_active"]) {
+	if matchKWAt(eng, img, lay.ROIs["combat_objective"], contract.AnchorLeft, lay.Keywords("combat_active")) {
 		return runBountyCombat(sess, eng, kernel, avatarMatcher, ultRolesByID, c3Lay, lay, img, p, &squadRoles, &mainDPSCharID)
 	}
 
@@ -502,7 +502,7 @@ func (a *WorldHomingAndEngageAction) Run(ctx *maa.Context, arg *maa.CustomAction
 		MarkerTemplateRel: lay.MarkerTemplate,
 		InteractROI:       contract.RectFromArray(lay.ROIs["interact_prompt"]),
 		InteractAnchor:    contract.AnchorCenter,
-		InteractTerms:     map[string][]string{"zh_cn": lay.OCRKeywords["interact_talk"], "en_us": lay.OCRKeywords["interact_talk"]},
+		InteractTerms:     lay.OCRKeywords["interact_talk"],
 		FloatingROI:       contract.Rect{},
 		MaxSteps:          16,
 		SearchYawOnMiss:   true,
@@ -513,14 +513,14 @@ func (a *WorldHomingAndEngageAction) Run(ctx *maa.Context, arg *maa.CustomAction
 	if !interacted {
 		if afterImg, cErr := sess.Capture(); cErr == nil {
 			postImg = afterImg
-			if !matchKWAt(eng, afterImg, lay.ROIs["combat_objective"], contract.AnchorLeft, lay.OCRKeywords["combat_active"]) &&
-				!matchKW(eng, afterImg, lay.ROIs["dialogue_controls"], lay.OCRKeywords["dialogue_controls"]) {
+			if !matchKWAt(eng, afterImg, lay.ROIs["combat_objective"], contract.AnchorLeft, lay.Keywords("combat_active")) &&
+				!matchKW(eng, afterImg, lay.ROIs["dialogue_controls"], lay.Keywords("dialogue_controls")) {
 				res := engage.Engage(sess, c3.EngageOptions{
 					ArenaMinimap:      false,
 					OpeningStrikes:    2,
 					CombatCheckROI:    contract.RectFromArray(lay.ROIs["combat_objective"]),
 					CombatCheckAnchor: contract.AnchorLeft,
-					CombatTerms:       map[string][]string{"zh_cn": lay.OCRKeywords["combat_active"], "en_us": lay.OCRKeywords["combat_active"]},
+					CombatTerms:       lay.OCRKeywords["combat_active"],
 				})
 				a.diag.Emit("bounties", "world_engage_result", map[string]any{"aggro": res.AggroVerified})
 				postImg = nil
@@ -533,7 +533,7 @@ func (a *WorldHomingAndEngageAction) Run(ctx *maa.Context, arg *maa.CustomAction
 		}
 	}
 	if postImg != nil &&
-		matchKWAt(eng, postImg, lay.ROIs["combat_objective"], contract.AnchorLeft, lay.OCRKeywords["combat_active"]) {
+		matchKWAt(eng, postImg, lay.ROIs["combat_objective"], contract.AnchorLeft, lay.Keywords("combat_active")) {
 		return runBountyCombat(sess, eng, kernel, avatarMatcher, ultRolesByID, c3Lay, lay, postImg, p, &squadRoles, &mainDPSCharID)
 	}
 	a.diag.Emit("bounties", "world_homing_finished", map[string]any{"interacted": interacted})
@@ -584,14 +584,14 @@ func (a *ClueObserveAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool
 		if cErr != nil {
 			return false
 		}
-		if matchKW(eng, img, lay.ROIs["clue_finish_btn"], lay.OCRKeywords["clue_complete"]) ||
-			matchKW(eng, img, lay.ROIs["clue_hud"], lay.OCRKeywords["clue_complete"]) {
+		if matchKW(eng, img, lay.ROIs["clue_finish_btn"], lay.Keywords("clue_complete")) ||
+			matchKW(eng, img, lay.ROIs["clue_hud"], lay.Keywords("clue_complete")) {
 			finXY := lay.ClickPoints["clue_finish"]
 			_ = a.bus.ClickRef(sess, finXY[0], finXY[1], contract.AnchorRight, false)
 			a.diag.Emit("bounties", "clue_completed", map[string]any{"steps": step})
 			return true
 		}
-		if !matchKW(eng, img, lay.ROIs["clue_hud"], lay.OCRKeywords["clue_observe"]) {
+		if !matchKW(eng, img, lay.ROIs["clue_hud"], lay.Keywords("clue_observe")) {
 			return true
 		}
 		if pt, score, hit := FindClueReticle(img, clueTpl); hit {
@@ -632,17 +632,17 @@ func bountyCheckTerminal(eng *vision.Engine, f *image.RGBA, lay Layout) (c3.Comb
 	if f == nil || eng == nil {
 		return "", false
 	}
-	if matchKW(eng, f, lay.ROIs["banner"], lay.OCRKeywords["defeat_banner"]) {
+	if matchKW(eng, f, lay.ROIs["banner"], lay.Keywords("defeat_banner")) {
 		return c3.CombatDefeat, true
 	}
-	if matchKW(eng, f, lay.ROIs["banner"], lay.OCRKeywords["victory_banner"]) ||
-		matchKW(eng, f, lay.ROIs["banner"], lay.OCRKeywords["challenge_success"]) ||
-		matchKW(eng, f, lay.ROIs["banner"], lay.OCRKeywords["bounty_complete"]) ||
-		matchKW(eng, f, lay.ROIs["settlement_actions"], lay.OCRKeywords["bounty_complete"]) {
+	if matchKW(eng, f, lay.ROIs["banner"], lay.Keywords("victory_banner")) ||
+		matchKW(eng, f, lay.ROIs["banner"], lay.Keywords("challenge_success")) ||
+		matchKW(eng, f, lay.ROIs["banner"], lay.Keywords("bounty_complete")) ||
+		matchKW(eng, f, lay.ROIs["settlement_actions"], lay.Keywords("bounty_complete")) {
 		return c3.CombatVictory, true
 	}
-	if matchKWAt(eng, f, lay.ROIs["world_hud"], contract.AnchorRight, lay.OCRKeywords["world_idle"]) &&
-		!matchKWAt(eng, f, lay.ROIs["combat_objective"], contract.AnchorLeft, lay.OCRKeywords["combat_active"]) {
+	if matchKWAt(eng, f, lay.ROIs["world_hud"], contract.AnchorRight, lay.Keywords("world_idle")) &&
+		!matchKWAt(eng, f, lay.ROIs["combat_objective"], contract.AnchorLeft, lay.Keywords("combat_active")) {
 		return c3.CombatVictory, true
 	}
 	return "", false

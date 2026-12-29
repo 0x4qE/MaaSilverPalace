@@ -30,7 +30,7 @@
     {
       "uri": "sp://minigame/hilbert/lobby", "kind": "anchor",
       "roi": [20, 110, 180, 210], "anchor": "left",
-      "keywords": { "zh_cn": ["会员特权", "每周报酬"], "en_us": ["Member Privileges", "Weekly Rewards"] }
+      "keywords": { "zh_cn": ["会员特权", "每周报酬"], "en_us": ["Membership Privileges", "Weekly Earnings"] }
     }
   ],
   "edges": [

@@ -1,0 +1,19 @@
+{
+  "CloseGame_Start": {
+    "focus": {
+      "Node.Action.Starting": "Closing Silver Palace client..."
+    }
+  },
+  "CloseGame_Run": {
+    "focus": {
+      "Node.Action.Succeeded": {
+        "content": "All tasks finished; closed Silver Palace client",
+        "display": [
+          "log",
+          "toast",
+          "notification"
+        ]
+      }
+    }
+  }
+}

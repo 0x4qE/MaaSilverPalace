@@ -1,4 +1,9 @@
 {
+  "Scene_ExitCoffeehouse": {
+    "focus": {
+      "Node.Action.Starting": "Exiting Coffeehouse back to world"
+    }
+  },
   "Coffeehouse_ConfirmExit": {
     "recognition": {
       "type": "And",
@@ -36,6 +41,9 @@
           }
         ]
       }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Confirmed exiting Coffeehouse, returning to world"
     }
   },
   "Coffeehouse_SettlementExit": {
@@ -76,6 +84,9 @@
         ],
         "box_index": 1
       }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Clicked Exit on Coffeehouse settlement screen"
     }
   },
   "Coffeehouse_ClickExitX": {
@@ -84,6 +95,9 @@
       "param": {
         "expected": "(?i)Coffeehouse|Coffee\\s*Workshop"
       }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Clicked Coffeehouse exit button"
     }
   }
 }

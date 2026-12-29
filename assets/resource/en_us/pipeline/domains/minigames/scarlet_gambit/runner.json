@@ -1,0 +1,17 @@
+{
+  "ScarletGambit_Start": {
+    "focus": {
+      "Node.Action.Starting": "Starting standalone Scarlet Gambit task"
+    }
+  },
+  "ScarletGambit_AlreadyInSG": {
+    "focus": {
+      "Node.PipelineNode.Succeeded": "Already in Scarlet Gambit; skipping navigation"
+    }
+  },
+  "ScarletGambit_End": {
+    "focus": {
+      "Node.PipelineNode.Succeeded": "Scarlet Gambit task complete"
+    }
+  }
+}

@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/contract"
+	"github.com/ArsvineZhu/MaaSilverPalace/internal/platform"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/vision"
 )
 
@@ -18,13 +19,18 @@ func IsSmallOnlyScope(p RunParams) bool {
 	return strings.EqualFold(strings.TrimSpace(p.Scope), "small_only")
 }
 
-// Layout 定义悬赏缉录域所需 ROI、标点模板与 OCR 关键词配置（对应 data/bounties/layout.json）。
+// Layout 定义悬赏缉录域所需 ROI、标点模板与多语系 OCR 关键词配置（对应 data/bounties/layout.json）。
 type Layout struct {
-	MarkerTemplate   string              `json:"marker_template"`
-	ROIs             map[string][4]int   `json:"rois"`
-	ClickPoints      map[string][2]int   `json:"click_points"`
-	SubNodePositions [][2]int            `json:"sub_node_positions"`
-	OCRKeywords      map[string][]string `json:"ocr_keywords"`
+	MarkerTemplate   string                         `json:"marker_template"`
+	ROIs             map[string][4]int              `json:"rois"`
+	ClickPoints      map[string][2]int              `json:"click_points"`
+	SubNodePositions [][2]int                       `json:"sub_node_positions"`
+	OCRKeywords      map[string]map[string][]string `json:"ocr_keywords"`
+}
+
+// Keywords 按确定顺序合并指定词条键的全部语系关键词。
+func (l Layout) Keywords(key string) []string {
+	return platform.MergeLocaleTerms(l.OCRKeywords[key])
 }
 
 // LoadLayout 从数据目录加载悬赏缉录布局配置。

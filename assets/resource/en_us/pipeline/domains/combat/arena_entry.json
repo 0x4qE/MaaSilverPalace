@@ -1,0 +1,781 @@
+{
+  "CombatStamina_RefillGuard": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "refill_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  310,
+                  180,
+                  160,
+                  42
+                ],
+                "expected": "(?i)Replenish\\s*Vitality"
+              }
+            }
+          },
+          {
+            "sub_name": "refill_subtitle",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  365,
+                  220,
+                  180,
+                  30
+                ],
+                "expected": "(?i)Select\\s*how\\s*to\\s*replenish\\s*Vitality"
+              }
+            }
+          },
+          {
+            "sub_name": "refill_cancel_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  419,
+                  483,
+                  210,
+                  40
+                ],
+                "expected": "(?i)Cancel"
+              }
+            }
+          }
+        ],
+        "box_index": 2
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Detected Replenish Vitality dialog (policy none); clicked Cancel and exited safely"
+    }
+  },
+  "CombatStamina_RefillUseItem": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "refill_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  310,
+                  180,
+                  160,
+                  42
+                ],
+                "expected": "(?i)Replenish\\s*Vitality"
+              }
+            }
+          },
+          {
+            "sub_name": "refill_subtitle",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  365,
+                  220,
+                  180,
+                  30
+                ],
+                "expected": "(?i)Select\\s*how\\s*to\\s*replenish\\s*Vitality"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Selected Stabiliser card in Replenish Vitality dialog; verifying description"
+    }
+  },
+  "CombatStamina_RefillCancelIfFull": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Vitality\\s*is\\s*full|Already\\s*Full"
+      }
+    }
+  },
+  "CombatStamina_RefillCrystalOrPaidAbort": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Reactor\\s*Crystal|Philosopher.?s\\s*Stone|Alchemical\\s*Transmutation|¥|￥|\\$"
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": {
+        "content": "Safety abort: Replenish Vitality description matched crystal/paid term; cancelled and retreated",
+        "display": [
+          "log",
+          "toast",
+          "notification"
+        ]
+      }
+    }
+  },
+  "CombatStamina_RefillItemConfirm": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "desc_stabilizer",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  440,
+                  338,
+                  400,
+                  76
+                ],
+                "expected": "(?i)Stabiliser|Stabilizer"
+              }
+            }
+          },
+          {
+            "sub_name": "refill_confirm_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  648,
+                  455,
+                  210,
+                  72
+                ],
+                "expected": "(?i)Confirm"
+              }
+            }
+          },
+          {
+            "sub_name": "refill_confirm_enabled",
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [
+                  655,
+                  458,
+                  195,
+                  62
+                ],
+                "method": 6,
+                "lower": [150],
+                "upper": [255],
+                "count": 1000
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Confirmed using inventory Stabiliser to replenish Vitality"
+    }
+  },
+  "CombatStamina_RefillExchangeConfirm": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "exchange_count_label",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  540,
+                  370,
+                  200,
+                  44
+                ],
+                "expected": "(?i)Exchange\\s*Count|Quantity"
+              }
+            }
+          },
+          {
+            "sub_name": "exchange_stabilizer_label",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  440,
+                  338,
+                  400,
+                  76
+                ],
+                "expected": "(?i)Stabiliser|Stabilizer"
+              }
+            }
+          },
+          {
+            "sub_name": "exchange_confirm_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  648,
+                  455,
+                  210,
+                  72
+                ],
+                "expected": "(?i)Confirm"
+              }
+            }
+          },
+          {
+            "sub_name": "exchange_confirm_enabled",
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [
+                  655,
+                  458,
+                  195,
+                  62
+                ],
+                "method": 6,
+                "lower": [150],
+                "upper": [255],
+                "count": 1000
+              }
+            }
+          }
+        ],
+        "box_index": 2
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Confirmed Stabiliser exchange count; resuming Gauntlet"
+    }
+  },
+  "CombatStamina_RefillCancelExit": {
+    "focus": {
+      "Node.Action.Succeeded": "No usable Stabiliser or check failed; closed refill dialog and preparing safe exit"
+    }
+  },
+  "CombatStamina_ClaimAbandon": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Abandon\\s*Reward|Forfeit\\s*Reward|Skip\\s*Reward"
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Clicked Abandon Reward; exiting Gauntlet back to world"
+    }
+  },
+  "CombatStamina_NoStaminaPromptCancel": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "no_stamina_prompt_text",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  240,
+                  220,
+                  800,
+                  210
+                ],
+                "expected": "(?i)Insufficient\\s*Vitality|Not\\s*enough\\s*Vitality|cannot\\s*claim\\s*rewards|Start\\s*Gauntlet"
+              }
+            }
+          },
+          {
+            "sub_name": "no_stamina_cancel_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  280,
+                  380,
+                  340,
+                  170
+                ],
+                "expected": "(?i)Cancel"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Detected insufficient Vitality prompt before battle (policy none); cancelled and returned to world"
+    }
+  },
+  "CombatStamina_NoStaminaPromptConfirm": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "no_stamina_prompt_text",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  240,
+                  220,
+                  800,
+                  210
+                ],
+                "expected": "(?i)Insufficient\\s*Vitality|Not\\s*enough\\s*Vitality|cannot\\s*claim\\s*rewards|Start\\s*Gauntlet"
+              }
+            }
+          },
+          {
+            "sub_name": "no_stamina_confirm_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  640,
+                  380,
+                  340,
+                  170
+                ],
+                "expected": "(?i)Confirm"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Confirmed insufficient Vitality prompt (policy item_only); entering battle to replenish on claim"
+    }
+  },
+  "CombatStamina_MapPinFastTravel": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Fast\\s*Travel"
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Clicked Fast Travel to Gauntlet"
+    }
+  },
+  "CombatStamina_WeeklyEnterTrial": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Enter\\s*Gauntlet|Enter\\s*Trial"
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Clicked Enter Gauntlet; loading Case Review arena"
+    }
+  },
+  "CombatStamina_WorldReady": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Function\\s*Wheel"
+      }
+    }
+  },
+  "CombatStamina_ApproachBeacon": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Function\\s*Wheel"
+      }
+    }
+  },
+  "CombatStamina_StartInteract": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Start\\s*Gauntlet|Start\\s*Trial"
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Pressed [F] to start Gauntlet"
+    }
+  },
+  "CombatStamina_EnterTrial": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Enter\\s*Gauntlet|Enter\\s*Trial"
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Clicked Enter Gauntlet; loading combat arena"
+    }
+  },
+  "CombatStamina_PartyStartCombat": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Start\\s*Battle|Start\\s*Combat"
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Clicked Start Battle on party screen"
+    }
+  },
+  "CombatStamina_CombatNode": {
+    "recognition": {
+      "type": "Or",
+      "param": {
+        "any_of": [
+          {
+            "sub_name": "combat_objective",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  20,
+                  155,
+                  220,
+                  50
+                ],
+                "expected": "(?i)Defeat\\s*all\\s*enemies"
+              }
+            }
+          },
+          {
+            "sub_name": "combat_hud_controls",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  1120,
+                  310,
+                  155,
+                  145
+                ],
+                "expected": "(?i)Casual\\s*Mode|Parry|Lock|Dodge"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "focus": {
+      "Node.Action.Starting": "Entering Arena_CombatKernel real-time combat"
+    }
+  },
+  "CombatStamina_RewardHomingNode": {
+    "recognition": {
+      "type": "Or",
+      "param": {
+        "any_of": [
+          {
+            "sub_name": "world_hud",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  1120,
+                  665,
+                  155,
+                  45
+                ],
+                "expected": "(?i)Function\\s*Wheel"
+              }
+            }
+          },
+          {
+            "sub_name": "weekly_trial_completed",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  20,
+                  155,
+                  220,
+                  50
+                ],
+                "expected": "(?i)Gauntlet\\s*Complete|Trial\\s*Complete"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "focus": {
+      "Node.Action.Starting": "Homing toward reward point (Arena_RewardHoming)"
+    }
+  },
+  "CombatStamina_RewardInteract": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "in_world_hud",
+            "recognition": {
+              "type": "Or",
+              "param": {
+                "any_of": [
+                  {
+                    "sub_name": "world_hud_tab",
+                    "recognition": {
+                      "type": "OCR",
+                      "param": {
+                        "roi": [
+                          1120,
+                          665,
+                          155,
+                          45
+                        ],
+                        "expected": "(?i)Function\\s*Wheel"
+                      }
+                    }
+                  },
+                  {
+                    "sub_name": "weekly_completed_hud",
+                    "recognition": {
+                      "type": "OCR",
+                      "param": {
+                        "roi": [
+                          20,
+                          155,
+                          220,
+                          50
+                        ],
+                        "expected": "(?i)Gauntlet\\s*Complete|Trial\\s*Complete"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "sub_name": "reward_f_prompt",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  560,
+                  320,
+                  340,
+                  100
+                ],
+                "expected": "(?i)Claim\\s*Reward"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "CombatStamina_WeeklyCompletedFallbackEsc": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Gauntlet\\s*Complete|Trial\\s*Complete"
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Case Review completed; pressed ESC to prepare exit"
+    }
+  },
+  "CombatStamina_PauseConfirmExit": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "pause_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  540,
+                  255,
+                  200,
+                  50
+                ],
+                "expected": "(?i)Battle\\s*Paused|Paused"
+              }
+            }
+          },
+          {
+            "sub_name": "pause_exit_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  650,
+                  402,
+                  210,
+                  52
+                ],
+                "expected": "(?i)Exit\\s*Battle|Leave\\s*Battle"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Clicked Exit Battle on pause dialog; returning to world"
+    }
+  },
+  "CombatStamina_ClaimModal": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "claim_modal_header",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  280,
+                  175,
+                  450,
+                  85
+                ],
+                "expected": "(?i)Claim\\s*Reward|Spend\\s*Vitality\\s*to\\s*claim"
+              }
+            }
+          },
+          {
+            "sub_name": "claim_abandon_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  430,
+                  480,
+                  200,
+                  60
+                ],
+                "expected": "(?i)Abandon\\s*Reward|Forfeit\\s*Reward|Skip\\s*Reward"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "CombatStamina_ClaimConfirm": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Claim\\s*Reward"
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Clicked Claim Reward to settle Gauntlet rewards"
+    }
+  },
+  "CombatStamina_VictoryScreen": {
+    "recognition": {
+      "type": "Or",
+      "param": {
+        "any_of": [
+          {
+            "sub_name": "victory_banner",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  310,
+                  120,
+                  660,
+                  140
+                ],
+                "expected": "(?i)Gauntlet\\s*Succeeded|Victory|Trial\\s*Succeeded"
+              }
+            }
+          },
+          {
+            "sub_name": "retry_button",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  700,
+                  635,
+                  220,
+                  48
+                ],
+                "expected": "(?i)Try\\s*Again|Challenge\\s*Again|Retry"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "CombatStamina_VictoryInsufficientExit": {
+    "focus": {
+      "Node.PipelineNode.Succeeded": {
+        "content": "Remaining Vitality insufficient to continue (cost shown in red); exiting safely",
+        "display": [
+          "log",
+          "toast"
+        ]
+      }
+    }
+  },
+  "CombatStamina_VictoryReserveExit": {
+    "focus": {
+      "Node.PipelineNode.Succeeded": {
+        "content": "Remaining Vitality reached reserve floor; exiting safely",
+        "display": [
+          "log",
+          "toast"
+        ]
+      }
+    }
+  },
+  "CombatStamina_Retry": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Try\\s*Again|Challenge\\s*Again|Retry"
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Clicked Retry to start next Gauntlet run"
+    }
+  },
+  "CombatStamina_Exit": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Exit\\s*Gauntlet|Exit\\s*Trial|Leave"
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Clicked Exit Gauntlet; returning to world"
+    }
+  },
+  "Arena_BossCompleteBanner": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Gauntlet\\s*Complete|Gauntlet\\s*Succeeded|Trial\\s*Complete|Victory"
+      }
+    }
+  }
+}

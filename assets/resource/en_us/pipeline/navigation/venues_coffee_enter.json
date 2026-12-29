@@ -1,4 +1,9 @@
 {
+  "Scene_GotoCoffeehouse": {
+    "focus": {
+      "Node.Action.Starting": "Navigating to Coffeehouse lobby"
+    }
+  },
   "Coffeehouse_LobbyReached": {
     "recognition": {
       "type": "And",
@@ -36,6 +41,9 @@
           }
         ]
       }
+    },
+    "focus": {
+      "Node.PipelineNode.Succeeded": "Entered Coffeehouse lobby"
     }
   },
   "Coffeehouse_DismissRulesModal": {
@@ -44,6 +52,9 @@
       "param": {
         "expected": "(?i)Coffeehouse\\s*Rules|Rules"
       }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Closed Coffeehouse rules dialog"
     }
   },
   "Coffeehouse_InteractPrompt": {
@@ -62,7 +73,7 @@
                   155,
                   45
                 ],
-                "expected": "(?i)Function\\s*Wheel|Menu"
+                "expected": "(?i)Function\\s*Wheel"
               }
             }
           },
@@ -83,6 +94,9 @@
           }
         ]
       }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Pressed [F] at counter to enter Coffeehouse"
     }
   },
   "Coffeehouse_WalkToCounter": {
@@ -101,7 +115,7 @@
                   155,
                   45
                 ],
-                "expected": "(?i)Function\\s*Wheel|Menu"
+                "expected": "(?i)Function\\s*Wheel"
               }
             }
           },
@@ -122,13 +136,16 @@
           }
         ]
       }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Walked toward Coffeehouse counter, waiting for [F] prompt"
     }
   },
   "Coffeehouse_MenuClickCityTrends": {
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)City\\s*Trends"
+        "expected": "(?i)City\\s*Affairs"
       }
     }
   },
@@ -185,6 +202,9 @@
           }
         ]
       }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Clicked Fast Travel to Coffeehouse counter"
     }
   }
 }

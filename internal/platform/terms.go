@@ -2,10 +2,13 @@ package platform
 
 import (
 	"encoding/json"
+	"fmt"
 	"maps"
 	"os"
 	"slices"
 	"sync"
+
+	"github.com/ArsvineZhu/MaaSilverPalace/internal/contract"
 )
 
 // LocaleTermsDoc 对应 data/locales/terms.json 的多语系游戏词条注册表。
@@ -13,6 +16,7 @@ import (
 type LocaleTermsDoc struct {
 	SchemaVersion          int                            `json:"schema_version"`
 	Terms                  map[string]map[string][]string `json:"terms"`
+	Messages               map[string]map[string]string   `json:"messages"`
 	HilbertCatalystWeights map[string]map[string]int      `json:"hilbert_catalyst_weights"`
 	OCRCorrections         map[string]map[string]string   `json:"ocr_corrections"`
 }
@@ -75,9 +79,8 @@ func LocaleTermsMap(key string) map[string][]string {
 	return out
 }
 
-// AllLocaleTerms 按确定顺序合并指定词条键在 common 与全部语系下的词条。
-func AllLocaleTerms(key string) []string {
-	byLocale := LocaleTermsMap(key)
+// MergeLocaleTerms 按确定顺序合并多语系词表映射（common 优先，其余语系按字典序稳定去重）。
+func MergeLocaleTerms(byLocale map[string][]string) []string {
 	if len(byLocale) == 0 {
 		return nil
 	}
@@ -99,6 +102,37 @@ func AllLocaleTerms(key string) []string {
 		appendList(byLocale[loc])
 	}
 	return out
+}
+
+// AllLocaleTerms 按确定顺序合并指定词条键在 common 与全部语系下的词条。
+func AllLocaleTerms(key string) []string {
+	return MergeLocaleTerms(LocaleTermsMap(key))
+}
+
+// LocaleMessage 按 locale -> en_us -> zh_cn -> key 的顺序解析用户可见运行时文案并格式化参数。
+func LocaleMessage(locale contract.LocaleCode, key string, args ...any) string {
+	doc := getLocaleTermsDoc()
+	var tmpl string
+	if doc != nil && doc.Messages != nil {
+		if byLoc := doc.Messages[key]; len(byLoc) > 0 {
+			for _, candidate := range []string{string(locale), string(contract.LocaleENUS), string(contract.LocaleZHCN)} {
+				if candidate == "" {
+					continue
+				}
+				if msg := byLoc[candidate]; msg != "" {
+					tmpl = msg
+					break
+				}
+			}
+		}
+	}
+	if tmpl == "" {
+		return key
+	}
+	if len(args) > 0 {
+		return fmt.Sprintf(tmpl, args...)
+	}
+	return tmpl
 }
 
 // HilbertCatalystWeights 返回全部语系的希尔伯特催化剂词条加权表。

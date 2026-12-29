@@ -20,17 +20,35 @@
       "en_us": [
         "Philosopher's Stone",
         "Gift Center",
+        "Curated Bundles",
+        "Mind Shard Exchange",
+        "Philosophy Shop",
+        "Guiding Moonlight",
+        "Beacon of Truth",
+        "Luna's Grace",
+        "Purchase Levels",
+        "Starlight Gleaning",
         "Top Up",
         "Recharge"
       ]
     },
     "safety.monthly_card": {
       "zh_cn": ["月卡", "新月的特许"],
-      "en_us": ["Monthly Card", "New Moon Charter"]
+      "en_us": ["Monthly Card", "New Moon Charter", "Luna's Grace"]
     },
     "safety.gacha": {
       "zh_cn": ["破幕", "破幕1次", "破幕10次", "审视弹", "解谜弹", "演绎弹"],
-      "en_us": ["Curtain Call", "Summon", "Recruit", "Gacha"]
+      "en_us": [
+        "Revelation",
+        "Revelation x1",
+        "Revelation x10",
+        "Revelation ×1",
+        "Revelation ×10",
+        "Curtain Call",
+        "Summon",
+        "Recruit",
+        "Gacha"
+      ]
     },
     "safety.prologue_paid_extra": {
       "zh_cn": [
@@ -47,7 +65,10 @@
       ],
       "en_us": [
         "Purchase",
+        "Purchase Levels",
         "Top Up",
+        "Replenish Vitality",
+        "Insufficient Vitality",
         "Refill Stamina",
         "Refill Free Time",
         "Insufficient Stamina",
@@ -55,6 +76,7 @@
         "Paid",
         "Buy",
         "Recharge",
+        "Revelation",
         "Summon",
         "Recruit",
         "Gacha"
@@ -65,13 +87,104 @@
       "zh_cn": ["反应釜晶体", "哲人石", "哲石", "哲石炼取"],
       "en_us": ["Reactor Crystal", "Philosopher's Stone"]
     },
+    "refill.danger_terms": {
+      "zh_cn": [
+        "反应釜晶体",
+        "晶体",
+        "灵晶",
+        "哲人石",
+        "哲石",
+        "哲石炼取",
+        "充值",
+        "直购",
+        "购买",
+        "商城",
+        "抽卡",
+        "破幕",
+        "唤灵",
+        "招募"
+      ],
+      "en_us": [
+        "reactor crystal",
+        "crystal",
+        "philosopher's stone",
+        "recharge",
+        "top-up",
+        "top up",
+        "purchase",
+        "buy",
+        "shop",
+        "curated bundles",
+        "philosophy shop",
+        "revelation",
+        "gacha",
+        "summon",
+        "recruit"
+      ]
+    },
     "refill.already_full": {
-      "zh_cn": ["已满"],
-      "en_us": ["Full", "Maxed"]
+      "zh_cn": ["已满", "达到上限", "已达上限"],
+      "en_us": ["full", "maxed"]
+    },
+    "refill.insufficient_terms": {
+      "zh_cn": [
+        "不足",
+        "数量不足",
+        "道具不足",
+        "不够",
+        "已用完",
+        "用完",
+        "未拥有",
+        "无可用",
+        "没有可用",
+        "去获取",
+        "前往获取",
+        "获取途径"
+      ],
+      "en_us": [
+        "insufficient",
+        "not enough",
+        "out of stock",
+        "depleted",
+        "go to acquire",
+        "acquire",
+        "obtain"
+      ]
     },
     "refill.schedule_item": {
-      "zh_cn": ["行程计划表"],
-      "en_us": ["Schedule Planner"]
+      "zh_cn": ["行程计划表", "计划表"],
+      "en_us": ["schedule planner", "schedule", "planner"]
+    },
+    "refill.blocked_button_terms": {
+      "zh_cn": [
+        "取消",
+        "禁用",
+        "不可用",
+        "无法",
+        "获取",
+        "去获取",
+        "前往获取",
+        "购买",
+        "充值"
+      ],
+      "en_us": [
+        "cancel",
+        "disabled",
+        "unavailable",
+        "acquire",
+        "obtain",
+        "get",
+        "buy",
+        "purchase"
+      ]
+    },
+    "refill.zero_stock_prefix": {
+      "zh_cn": ["拥有"],
+      "en_us": ["owned", "stock"]
+    },
+    "refill.zero_count_unit": {
+      "zh_cn": ["个"],
+      "en_us": ["pcs"]
     },
     "refill.freetime_modal": {
       "zh_cn": ["空闲行程补充", "选择空闲行程补充方式", "行程计划表", "补充空闲行程"],
@@ -95,15 +208,15 @@
     },
     "common.esc_menu": {
       "zh_cn": ["城中大事", "脱离卡死", "侦探联盟"],
-      "en_us": ["City Events", "Unstuck", "Detective League"]
+      "en_us": ["City Events", "Unstuck", "Agenda", "Detective Circle"]
     },
     "common.world_wheel": {
       "zh_cn": ["功能轮盘"],
-      "en_us": ["Wheel"]
+      "en_us": ["Function Wheel", "Wheel"]
     },
     "combat.build_target": {
       "zh_cn": ["培养目标"],
-      "en_us": ["Build Target"]
+      "en_us": ["Training Target"]
     },
     "coffeehouse.business_failed": {
       "zh_cn": ["营业失败", "确认后退出"],
@@ -301,6 +414,32 @@
     "scarletgambit.edition.fear": {
       "zh_cn": ["恐惧"],
       "en_us": ["Fear"]
+    }
+  },
+  "messages": {
+    "window.minimized": {
+      "zh_cn": "游戏窗口当前已最小化，请还原窗口并保持 16:9 窗口模式（推荐 1280×720 或 1920×1080）。",
+      "en_us": "The game window is minimized. Restore it in 16:9 windowed mode (1280×720 or 1920×1080 recommended)."
+    },
+    "window.non_16_9": {
+      "zh_cn": "检测到游戏窗口不是标准 16:9（>= 1280×720），可能导致无法识别或点击偏移；请改为 1280×720 或 1920×1080 窗口模式。",
+      "en_us": "Detected a non-16:9 game window (< 1280×720 or non-standard aspect ratio), which may cause recognition misses or click offsets. Switch to 1280×720 or 1920×1080 windowed mode."
+    },
+    "safety.redline_blocked": {
+      "zh_cn": "文本命中%s安全红线关键词 %q",
+      "en_us": "Text matched %s safety redline keyword %q"
+    },
+    "input.foreground_required": {
+      "zh_cn": "此操作需要选择前台窗口控制器",
+      "en_us": "This action requires a foreground window controller"
+    },
+    "prologue.aspect_ratio_invalid": {
+      "zh_cn": "剧情/教程辅助需要横屏 16:9 或更宽、短边 720；键盘及战斗辅助需要 16:9",
+      "en_us": "Story/tutorial assists require landscape 16:9 or wider with a 720px short edge; keyboard and combat assists require 16:9."
+    },
+    "coffeehouse.session_summary": {
+      "zh_cn": "咖啡工坊完成 %d 局，剩余 %d 点空闲行程，下一局需 %d 点。",
+      "en_us": "Coffeehouse completed %d run(s); %d Free Time remaining (next run costs %d)."
     }
   },
   "hilbert_catalyst_weights": {

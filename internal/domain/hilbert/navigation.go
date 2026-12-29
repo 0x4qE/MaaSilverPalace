@@ -174,7 +174,7 @@ func StepRoomDoorTransition(
 
 	err := act.WithLease(sess, func() error {
 		// Fast grapple across large hall when [F] 钩索 appears toward the door wall.
-		if !nav.GrappleUsed && matchKW(eng, img, lay.ROIs["grapple_prompt"], lay.OCRKeywords["grapple"]) {
+		if !nav.GrappleUsed && matchKW(eng, img, lay.ROIs["grapple_prompt"], lay.Keywords("grapple")) {
 			nav.GrappleUsed = true
 			nav.PrevFrame = nil
 			_ = act.TapInteract(sess)
@@ -283,7 +283,7 @@ func StepRoomObjectApproach(
 		diag = sess.Diag()
 	}
 	span := platform.StartPerfSpan(diag, "hilbert.object_step")
-	if matchKW(eng, img, lay.ROIs["interact_prompt"], lay.OCRKeywords["interact_any"]) {
+	if matchKW(eng, img, lay.ROIs["interact_prompt"], lay.Keywords("interact_any")) {
 		nav.Reset()
 		_ = act.TapInteract(sess)
 		_ = sess.SleepInterruptible(850 * time.Millisecond)

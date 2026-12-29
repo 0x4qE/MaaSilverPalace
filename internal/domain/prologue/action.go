@@ -141,7 +141,7 @@ func (r *assist) loop() error {
 		if b := img.Bounds(); b.Dy() != r.layout.ReferenceResolution[1] ||
 			b.Dx() < r.layout.ReferenceResolution[0] ||
 			((r.opts.Grapple || r.opts.Interact || r.opts.Combat) && b.Dx() != r.layout.ReferenceResolution[0]) {
-			return contract.NewFault(contract.ErrConfigInvalid, "剧情/教程辅助需要横屏 16:9 或更宽、短边 720；键盘及战斗辅助需要 16:9")
+			return contract.NewFault(contract.ErrConfigInvalid, platform.LocaleMessage(r.sess.Locale(), "prologue.aspect_ratio_invalid"))
 		}
 		delay, err := r.step(img, time.Now())
 		if err != nil {

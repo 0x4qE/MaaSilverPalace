@@ -1,0 +1,467 @@
+{
+  "ClaimMilestones_Start": {
+    "focus": {
+      "Node.Action.Starting": "Checking Reputation, City Exploration, Phase Plan, and Achievements rewards"
+    }
+  },
+  "ClaimMilestones_ExpClickTile": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)City\\s*Exploration"
+      }
+    }
+  },
+  "ClaimMilestones_ExplorationOverviewReady": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "exploration_header",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  40,
+                  15,
+                  160,
+                  52
+                ],
+                "expected": "(?i)City\\s*Exploration"
+              }
+            }
+          },
+          {
+            "sub_name": "exploration_districts",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  30,
+                  80,
+                  220,
+                  560
+                ],
+                "expected": "(?i)Morgue\\s*Street|Four\\s*Crowns\\s*Street|Dayfair\\s*Way"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "ClaimMilestones_OpenDistrict": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Riverside|Felix|Meadow|Bridgehead"
+      }
+    }
+  },
+  "ClaimMilestones_DistrictPageReady": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "exploration_header",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  40,
+                  15,
+                  160,
+                  52
+                ],
+                "expected": "(?i)City\\s*Exploration"
+              }
+            }
+          },
+          {
+            "sub_name": "exploration_overview_pill",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  35,
+                  85,
+                  110,
+                  45
+                ],
+                "expected": "(?i)Progress\\s*Overview|Overview"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "focus": {
+      "Node.PipelineNode.Succeeded": "Entered City Exploration district view"
+    }
+  },
+  "ClaimMilestones_OpenStagePlanAfterExit": {
+    "recognition": {
+      "type": "Or",
+      "param": {
+        "any_of": [
+          {
+            "sub_name": "world_reached",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  1120,
+                  665,
+                  155,
+                  45
+                ],
+                "expected": "(?i)Function\\s*Wheel"
+              }
+            }
+          },
+          {
+            "sub_name": "esc_p1_reached",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  240,
+                  295,
+                  110,
+                  45
+                ],
+                "expected": "(?i)City\\s*Events"
+              }
+            }
+          },
+          {
+            "sub_name": "esc_p2_reached",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  170,
+                  290,
+                  920,
+                  220
+                ],
+                "expected": "(?i)Craft|Bounty\\s*Registry|Detective\\s*Circle|Tutorials|Achievements|Publish"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "ClaimMilestones_CloseDistrictDetails": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Progress\\s*Overview|Overview"
+      }
+    }
+  },
+  "ClaimMilestones_ReturnHomeFromExploration": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "exploration_header",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  40,
+                  15,
+                  160,
+                  52
+                ],
+                "expected": "(?i)City\\s*Exploration"
+              }
+            }
+          },
+          {
+            "sub_name": "exploration_districts",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  30,
+                  80,
+                  220,
+                  560
+                ],
+                "expected": "(?i)Morgue\\s*Street|Four\\s*Crowns\\s*Street|Dayfair\\s*Way"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "ClaimMilestones_CloseExplorationOverview": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)City\\s*Exploration"
+      }
+    }
+  },
+  "ClaimMilestones_StagePlanClickTile": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Phase\\s*Plan"
+      }
+    }
+  },
+  "ClaimMilestones_StagePlanPageReady": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_plan_header",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  40,
+                  15,
+                  160,
+                  52
+                ],
+                "expected": "(?i)Phase\\s*Plan"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_plan_banner",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  380,
+                  70,
+                  240,
+                  60
+                ],
+                "expected": "(?i)Completed\\s*Events"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "focus": {
+      "Node.PipelineNode.Succeeded": "Entered Phase Plan"
+    }
+  },
+  "ClaimMilestones_ClaimStagePlanCard": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)^Claim$"
+      }
+    }
+  },
+  "ClaimMilestones_ClaimStagePlanBanner": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)^Claim$"
+      }
+    }
+  },
+  "ClaimMilestones_OpenAchievementsAfterExit": {
+    "recognition": {
+      "type": "Or",
+      "param": {
+        "any_of": [
+          {
+            "sub_name": "world_reached",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  1120,
+                  665,
+                  155,
+                  45
+                ],
+                "expected": "(?i)Function\\s*Wheel"
+              }
+            }
+          },
+          {
+            "sub_name": "esc_p1_reached",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  240,
+                  295,
+                  110,
+                  45
+                ],
+                "expected": "(?i)City\\s*Events"
+              }
+            }
+          },
+          {
+            "sub_name": "esc_p2_reached",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  170,
+                  290,
+                  920,
+                  220
+                ],
+                "expected": "(?i)Craft|Bounty\\s*Registry|Detective\\s*Circle|Tutorials|Achievements|Publish"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "ClaimMilestones_ReturnHomeFromStagePlan": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Phase\\s*Plan"
+      }
+    }
+  },
+  "ClaimMilestones_CloseStagePlan": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Phase\\s*Plan"
+      }
+    }
+  },
+  "ClaimMilestones_AchClickTile": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Achievements"
+      }
+    }
+  },
+  "ClaimMilestones_AchievementOverviewReady": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "achievements_header",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  40,
+                  15,
+                  120,
+                  52
+                ],
+                "expected": "(?i)Achievements"
+              }
+            }
+          },
+          {
+            "sub_name": "achievements_total_label",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  50,
+                  610,
+                  180,
+                  55
+                ],
+                "expected": "(?i)Total\\s*Unlocked|Total\\s*Achieved|Total"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "ClaimMilestones_AchievementPageReady": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "achievements_header",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  40,
+                  15,
+                  160,
+                  65
+                ],
+                "expected": "(?i)Achievements"
+              }
+            }
+          },
+          {
+            "sub_name": "achievements_pillar_subtitle",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  40,
+                  15,
+                  180,
+                  75
+                ],
+                "expected": "(?i)Hero.?s\\s*Journey|Worldbuilding|Subplots|Dramatic\\s*Conflict|Character\\s*Arc"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "focus": {
+      "Node.PipelineNode.Succeeded": "Entered Achievements list view"
+    }
+  },
+  "ClaimMilestones_ClaimAchievement": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)^Claim$"
+      }
+    }
+  },
+  "ClaimMilestones_ReturnHomeFromAchievements": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Achievements"
+      }
+    }
+  },
+  "ClaimMilestones_CloseAchievements": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Achievements"
+      }
+    }
+  },
+  "ClaimMilestones_ReturnWorld": {
+    "focus": {
+      "Node.Action.Starting": "Milestones check finished; returning to world"
+    }
+  }
+}
