@@ -79,14 +79,15 @@ type DropdownSettingSpec struct {
 }
 
 type SettingsSnapshot struct {
-	HasMinimap     bool
-	WasNorthLocked bool
-	MinimapChanged bool
-	HasCombat      bool
-	WasSimplified  bool
-	AssistsWereOff map[string]bool
-	Captured       bool
-	CombatChanged  bool
+	HasMinimap          bool
+	WasNorthLocked      bool
+	MinimapChanged      bool
+	HasCombat           bool
+	WasSimplified       bool
+	AssistsWereOff      map[string]bool
+	Captured            bool
+	CombatChanged       bool
+	CombatModeConfirmed bool
 }
 
 // SettingsGuard traverses the 9-tab circular Settings ring to enforce and optionally restore
@@ -170,8 +171,21 @@ func (sg *SettingsGuard) Apply(eng *vision.Engine, bus *platform.InputBus, lockN
 		if simplified {
 			snap.AssistsWereOff = sg.syncCombatAssists(eng, bus, nil, tm.DropdownSettleMs)
 		}
+		snap.CombatModeConfirmed = sg.confirmCombatMode(eng, sess, simplified)
+		if !snap.CombatModeConfirmed && snap.HasCombat {
+			target := cm.OptionClassicXY
+			if simplified {
+				target = cm.OptionSimplifiedXY
+			}
+			sg.selectDropdown(sess, bus, cm.DropdownXY, target, cm.Anchor, tm.DropdownSettleMs)
+			snap.CombatChanged = true
+			snap.CombatModeConfirmed = sg.confirmCombatMode(eng, sess, simplified)
+		}
 	}
 	snap.Captured = true
+	if manageCombat && !snap.CombatModeConfirmed {
+		return snap, contract.NewFault(contract.ErrNavigationTimeout, "未能确认游戏战斗模式已切换到目标选项")
+	}
 	if sess != nil && sess.Paths().UserDataDir != "" {
 		store := platform.NewLocalStateStore(sess.Paths().UserDataDir)
 		_, _ = store.Update(func(st *platform.LocalState) error {
@@ -179,7 +193,7 @@ func (sg *SettingsGuard) Apply(eng *vision.Engine, bus *platform.InputBus, lockN
 				v := lockNorth
 				st.VerifiedSettings.NorthLocked = &v
 			}
-			if snap.HasCombat {
+			if snap.HasCombat && snap.CombatModeConfirmed {
 				v := simplified
 				st.VerifiedSettings.SimplifiedCombat = &v
 			}
@@ -187,6 +201,23 @@ func (sg *SettingsGuard) Apply(eng *vision.Engine, bus *platform.InputBus, lockN
 		})
 	}
 	return snap, nil
+}
+
+func (sg *SettingsGuard) confirmCombatMode(eng *vision.Engine, sess *platform.Session, simplified bool) bool {
+	if eng == nil || sess == nil {
+		return false
+	}
+	img, err := sess.Capture()
+	if err != nil || img == nil {
+		return false
+	}
+	cm := sg.layout.CombatMode
+	key := "classic"
+	if simplified {
+		key = "simplified"
+	}
+	_, _, ok := eng.MatchKeywords(img, contract.RectFromArray(cm.ValueROI), cm.Anchor, cm.Keywords[key])
+	return ok
 }
 
 func (sg *SettingsGuard) Restore(eng *vision.Engine, bus *platform.InputBus, snap SettingsSnapshot, lockNorth, simplified bool) {

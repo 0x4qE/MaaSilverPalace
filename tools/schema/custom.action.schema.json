@@ -10,6 +10,8 @@
         "SGShopAction",
         "Arena_ClaimSettled",
         "Arena_CombatKernel",
+        "Arena_PrepareSettings",
+        "Arena_RestoreSettings",
         "Arena_RewardHoming",
         "RunBounties_ObserveClues",
         "RunBounties_Init",

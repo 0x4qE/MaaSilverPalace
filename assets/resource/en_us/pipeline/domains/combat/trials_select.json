@@ -23,6 +23,22 @@
       "Node.PipelineNode.Succeeded": "Entered Agenda -> Detective's Gauntlets"
     }
   },
+  "CombatStamina_PrepareCombatSettings": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Detective.?s\\s*Gauntlets"
+      }
+    },
+    "focus": {
+      "Node.Action.Starting": "Configuring combat mode and assists before entering Gauntlet"
+    }
+  },
+  "CombatStamina_RestoreCombatSettings": {
+    "focus": {
+      "Node.PipelineNode.Succeeded": "Returned to world and restored pre-combat settings"
+    }
+  },
   "CombatStamina_SkipInsufficient": {
     "focus": {
       "Node.PipelineNode.Succeeded": {

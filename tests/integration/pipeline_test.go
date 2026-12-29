@@ -529,6 +529,8 @@ func TestLiveMaaFrameworkCPPEngineAllChainsAndMultiDomainEndToEnd(t *testing.T) 
 
 	sim.setState("world_idle")
 	fullOv := buildFastOverrides(allNodes, "", "")
+	fullOv["CombatStamina_PrepareCombatSettings"] = map[string]any{"recognition": map[string]any{"type": "DirectHit"}, "action": map[string]any{"type": "DoNothing"}, "next": []string{"CombatStamina_SelectCategory"}}
+	fullOv["CombatStamina_RestoreCombatSettings"] = map[string]any{"action": map[string]any{"type": "DoNothing"}}
 	fullOv["CombatStamina_WorldReady"] = map[string]any{"recognition": map[string]any{"type": "DirectHit"}, "next": []string{"CombatStamina_Loop"}}
 	fullOv["CombatStamina_Loop"] = map[string]any{"next": []string{"CombatStamina_CombatNode"}}
 	fullOv["CombatStamina_CombatNode"] = map[string]any{
