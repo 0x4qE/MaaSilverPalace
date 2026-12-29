@@ -9,15 +9,16 @@
       "type": "DoNothing"
     },
     "post_delay": 0,
+    "timeout": 25000,
     "rate_limit": 0,
     "next": [
       "GiftAccomplices_AccomplicesReady",
-      "[JumpBack]Scene_RedlineGuard",
       "[JumpBack]GiftAccomplices_ClickEscTile",
-      "[JumpBack]Scene_Page2Back",
-      "[JumpBack]Scene_FromMainWorld",
-      "[JumpBack]Popup_Dismiss",
-      "[JumpBack]Wait_LoadingExit"
+      "[JumpBack]Interface_InScene_Interrupts",
+      "[JumpBack]Interface_Scene_EscMenuPage1"
+    ],
+    "on_error": [
+      "Action_ReturnFalse"
     ],
     "focus": {
       "Node.Action.Starting": "开始执行「同谋赠礼」"
@@ -200,36 +201,54 @@
     ]
   },
   "GiftAccomplices_ConfirmTravel": {
-    "desc": "点击「赠礼」后弹出「提示：是否返回事务所，向…赠送礼物?」，点击确认 (754,428)（实证自 06c_gift_modal.png）",
+    "desc": "点击「赠礼」后弹出「是否返回事务所赠送礼物」提示，通过 box_index=1 继承 OCR「确认」按钮区域点击（实证自 06c_gift_modal.png）",
     "recognition": {
-      "type": "OCR",
+      "type": "And",
       "param": {
-        "roi": [
-          420,
-          320,
-          440,
-          70
+        "all_of": [
+          {
+            "sub_name": "confirm_travel_prompt",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  420,
+                  320,
+                  440,
+                  70
+                ],
+                "expected": "是否返回事务所|赠送礼物"
+              }
+            }
+          },
+          {
+            "sub_name": "confirm_travel_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  650,
+                  395,
+                  210,
+                  60
+                ],
+                "expected": "确认"
+              }
+            }
+          }
         ],
-        "expected": "是否返回事务所|赠送礼物"
+        "box_index": 1
       }
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          744,
-          418,
-          20,
-          20
-        ]
-      }
+      "type": "Click"
     },
     "post_delay": 1000,
     "rate_limit": 0
   },
   "GiftAccomplices_ExitInteraction": {
-    "desc": "若误按 F 打开了「互动动作」面板（13e_dialogue.png），点击右上 X (1231,40) 退出后回到事务所继续切「对话」",
+    "desc": "无文字纯图标按钮：若误按 F 打开了「互动动作」面板（13e_dialogue.png），点击右上关闭 X 图标 (1231,40) 退出后回到事务所继续切「对话」",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -342,7 +361,7 @@
     "rate_limit": 0
   },
   "GiftAccomplices_AdvanceDialogue": {
-    "desc": "处于角色台词阶段（13e2_dialogue.png，功能轮盘已隐且尚未出现对话选项）时点击屏幕中央 (640,360) 推进至「赠送礼物」选项（13f_dialogue_options.png）",
+    "desc": "台词推进空白区点击（无按钮文字）：处于角色台词阶段时点击屏幕中央空白区 (640,360) 推进至「赠送礼物」选项（实证自 13e2_dialogue.png）",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -371,7 +390,7 @@
     "rate_limit": 0
   },
   "GiftAccomplices_SelectGiftInDialogue": {
-    "desc": "对话选项菜单中点击「赠送礼物」(1010,374) 打开赠礼抽屉（实证自 13f_dialogue_options.png）",
+    "desc": "对话选项菜单中继承 OCR「赠送礼物」区域点击打开赠礼抽屉（实证自 13f_dialogue_options.png）",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -386,15 +405,7 @@
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          1000,
-          364,
-          20,
-          20
-        ]
-      }
+      "type": "Click"
     },
     "post_delay": 700,
     "rate_limit": 0
@@ -541,7 +552,7 @@
     ]
   },
   "GiftAccomplices_SwipeGiftListLeft": {
-    "desc": "当前页未发现可选礼物时向左拖动礼物栏一次再检查（实证自 13g_gift_drawer.png cy=584）",
+    "desc": "礼物横向滑动栏无文字翻页锚点（前置已由 GiftAccomplices_GiftDrawerReady 校验且 max_hit=1）：向左拖动一次检查后续礼物（实证自 13g_gift_drawer.png cy=584）",
     "max_hit": 1,
     "recognition": {
       "type": "DirectHit"
@@ -651,7 +662,7 @@
     }
   },
   "GiftAccomplices_ReturnWorld": {
-    "desc": "同谋赠礼结束或异常后确定性复位至大世界 /world/idle",
+    "desc": "同谋赠礼退场：优先处理赠礼抽屉主页退出中断，随后统一交棒公共场景接口 Interface_Scene_MainWorld 复位返回大世界",
     "recognition": {
       "type": "DirectHit"
     },
@@ -663,22 +674,18 @@
     "timeout": 25000,
     "rate_limit": 0,
     "next": [
-      "Scene_AnyEnterWorld",
-      "[JumpBack]Scene_RedlineGuard",
-      "[JumpBack]Scene_EnsureWorld",
       "[JumpBack]GiftAccomplices_CloseGiftDrawer",
-      "[JumpBack]Wait_LoadingExit",
-      "[JumpBack]Popup_Dismiss",
-      "[JumpBack]Scene_ExitToWorld",
-      "[JumpBack]Scene_ReturnHome",
-      "[JumpBack]Scene_PressEsc"
+      "Interface_Scene_MainWorld"
+    ],
+    "on_error": [
+      "Action_ReturnFalse"
     ],
     "focus": {
       "Node.Action.Starting": "同谋赠礼结束，正在返回大世界"
     }
   },
   "GiftAccomplices_CloseGiftDrawer": {
-    "desc": "处于「赠送礼物」抽屉时点击右上主页图标 (1180,42) 直返大世界（实证自 13g_gift_drawer.png / 13i_after_home.png）",
+    "desc": "无文字纯图标按钮：处于「赠送礼物」抽屉时点击右上主页图标 (1180,42) 直返大世界（实证自 13g_gift_drawer.png / 13i_after_home.png）",
     "recognition": {
       "type": "OCR",
       "param": {

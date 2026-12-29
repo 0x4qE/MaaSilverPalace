@@ -5,6 +5,103 @@
     }
   },
   "ScarletGambit_AlreadyInSG": {
+    "recognition": {
+      "type": "Or",
+      "param": {
+        "any_of": [
+          {
+            "sub_name": "sg_top_left",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  30,
+                  20,
+                  270,
+                  80
+                ],
+                "expected": "(?i)Scarlet\\s*Gambit|Level\\s*Selection|Level\\s*Select"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_board_meta",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  160,
+                  75,
+                  130,
+                  35
+                ],
+                "expected": "(?i)Informant"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_shop_header",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  285,
+                  155,
+                  140,
+                  35
+                ],
+                "expected": "(?i)Table\\s*Service"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_round_banner",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  215,
+                  315,
+                  210,
+                  95
+                ],
+                "expected": "(?i)Round\\s*Start|Success"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_settle_header",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  530,
+                  110,
+                  220,
+                  70
+                ],
+                "expected": "(?i)Success|Out\\s*of\\s*Plays"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_bottom_bar",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  295,
+                  605,
+                  960,
+                  82
+                ],
+                "expected": "(?i)Scarlet\\s*Finale|Skip\\s*and\\s*Exit|Claim\\s*Rewards"
+              }
+            }
+          }
+        ]
+      }
+    },
     "focus": {
       "Node.PipelineNode.Succeeded": "Already in Scarlet Gambit; skipping navigation"
     }

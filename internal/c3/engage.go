@@ -41,6 +41,24 @@ type EngageCombatSkill struct {
 	sleepFn   func(time.Duration) error
 }
 
+// EngageHooks 为离线单元测试提供可注入的截帧、锁敌、前冲、攻击与休眠钩子。
+type EngageHooks struct {
+	Capture func() (*image.RGBA, error)
+	LockOn  func() error
+	StepFwd func(int) error
+	Attack  func(int) error
+	Sleep   func(time.Duration) error
+}
+
+// SetHooks 替换宣战技能的测试钩子。
+func (ec *EngageCombatSkill) SetHooks(h EngageHooks) {
+	ec.captureFn = h.Capture
+	ec.lockOnFn = h.LockOn
+	ec.stepFwdFn = h.StepFwd
+	ec.attackFn = h.Attack
+	ec.sleepFn = h.Sleep
+}
+
 func NewEngageCombatSkill(eng *vision.Engine, act *Actuators, servo *CameraServo, radar *RadarSensor, cfg config.C3Config) *EngageCombatSkill {
 	lay := DefaultLayout()
 	if act != nil {

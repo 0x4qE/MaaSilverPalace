@@ -7,33 +7,37 @@
     "action": {
       "type": "DoNothing"
     },
-    "next": ["ClaimEvents_Loop"],
+    "next": [
+      "ClaimEvents_Loop"
+    ],
     "focus": {
       "Node.Action.Starting": "开始检查「城中大事」活动签到"
     }
   },
   "ClaimEvents_Loop": {
+    "desc": "城中大事入口轮询：优先识别活动内页或 ESC 第 1 页入口瓷砖，未就位时交由公共场景接口复位至 ESC 第 1 页",
     "recognition": {
       "type": "DirectHit"
     },
     "action": {
       "type": "DoNothing"
     },
+    "timeout": 25000,
     "next": [
       "ClaimEvents_PageReady",
-      "[JumpBack]Scene_RedlineGuard",
-      "[JumpBack]ClaimEvents_AriadneEnter",
       "ClaimEvents_EnterFromMenu",
-      "[JumpBack]Scene_Page2Back",
-      "[JumpBack]Scene_FromMainWorld",
+      "[JumpBack]Interface_InScene_Interrupts",
       "[JumpBack]StartGame_ClickMonthlyCard",
       "[JumpBack]StartGame_ClickToStart",
       "[JumpBack]StartGame_TitleIdleWake",
-      "[JumpBack]Popup_Dismiss",
-      "[JumpBack]Scene_PressEscFallback"
+      "[JumpBack]Interface_Scene_EscMenuPage1"
+    ],
+    "on_error": [
+      "Action_ReturnFalse"
     ]
   },
   "ClaimEvents_EnterFromMenu": {
+    "desc": "在 ESC 第 1 页继承 OCR「城中大事」区域点击进入活动页",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -49,10 +53,25 @@
     "action": {
       "type": "Click"
     },
-    "post_delay": 2000,
-    "next": ["ClaimEvents_PageReady"]
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 2500
+    },
+    "post_delay": 400,
+    "next": [
+      "ClaimEvents_PageReady"
+    ]
   },
   "ClaimEvents_PageReady": {
+    "desc": "确认已进入「城中大事」界面",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -118,6 +137,7 @@
     }
   },
   "ClaimEvents_Tab14Day": {
+    "desc": "在左侧活动列表点击「十四日推演」页签",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -133,7 +153,7 @@
     "action": {
       "type": "Click"
     },
-    "post_delay": 1200,
+    "post_delay": 800,
     "next": [
       "[JumpBack]ClaimEvents_Claim14Day",
       "NoOp"
@@ -160,7 +180,19 @@
     "action": {
       "type": "Click"
     },
-    "post_delay": 1500,
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 2500
+    },
+    "post_delay": 300,
     "next": [
       "[JumpBack]Popup_Dismiss",
       "NoOp"
@@ -184,6 +216,7 @@
     ]
   },
   "ClaimEvents_TabOpening": {
+    "desc": "在左侧活动列表点击「开幕签到」页签",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -199,7 +232,7 @@
     "action": {
       "type": "Click"
     },
-    "post_delay": 1200,
+    "post_delay": 800,
     "next": [
       "[JumpBack]ClaimEvents_ClaimOpening",
       "ClaimEvents_Exit"
@@ -209,6 +242,7 @@
     }
   },
   "ClaimEvents_ClaimOpening": {
+    "desc": "点击开幕签到页可领取按钮",
     "max_hit": 2,
     "recognition": {
       "type": "OCR",
@@ -225,7 +259,19 @@
     "action": {
       "type": "Click"
     },
-    "post_delay": 1500,
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 2500
+    },
+    "post_delay": 300,
     "next": [
       "[JumpBack]Popup_Dismiss",
       "NoOp"
@@ -235,34 +281,21 @@
     }
   },
   "ClaimEvents_Exit": {
-    "recognition": {"type": "DirectHit"},
-    "action": {"type": "DoNothing"},
-    "next": [
-      "[JumpBack]Scene_RedlineGuard",
-      "[JumpBack]Scene_EnsureWorld",
-      "[JumpBack]Popup_Dismiss",
-      "[JumpBack]Scene_ReturnHome",
-      "[JumpBack]Scene_ExitToWorld",
-      "ClaimEvents_End"
-    ]
-  },
-  "ClaimEvents_End": {
-    "recognition": {"type": "DirectHit"},
-    "action": {"type": "DoNothing"},
-    "focus": {"Node.PipelineNode.Succeeded": "活动签到检查完成"}
-  },
-  "ClaimEvents_AriadneEnter": {
-    "desc": "首选动态路由：调用 AriadneRouter 导航至 sp://menu/events；未达经 max_hit=1 回退声明式菜单路径",
-    "max_hit": 1,
-    "recognition": {"type": "DirectHit"},
-    "action": {
-      "type": "Custom",
-      "param": {
-        "custom_action": "Scene_NavigateToTarget",
-        "custom_action_param": {"target": "sp://menu/events", "fallback_on_failure": true}
-      }
+    "desc": "活动签到检查完成：统一交棒公共场景接口 Interface_Scene_MainWorld 复位返回大世界",
+    "recognition": {
+      "type": "DirectHit"
     },
-    "next": [],
-    "on_error": []
+    "action": {
+      "type": "DoNothing"
+    },
+    "next": [
+      "Interface_Scene_MainWorld"
+    ],
+    "on_error": [
+      "Action_ReturnFalse"
+    ],
+    "focus": {
+      "Node.Action.Starting": "活动签到检查完成，正在返回大世界"
+    }
   }
 }

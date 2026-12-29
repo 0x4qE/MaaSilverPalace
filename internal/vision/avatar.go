@@ -117,8 +117,7 @@ func loadAvatarMatcherUncached(avatarsDir string) (*AvatarMatcher, error) {
 	return m, nil
 }
 
-func (m *AvatarMatcher) Count() int         { return len(m.templates) }
-func (m *AvatarMatcher) Threshold() float64 { return m.threshold }
+func (m *AvatarMatcher) Count() int { return len(m.templates) }
 
 // MatchCircle crops a circular portrait around (cx, cy, radius), searches ±4px shifts, and returns the best match.
 func (m *AvatarMatcher) MatchCircle(img *image.RGBA, cx, cy, radius int) AvatarMatch {

@@ -28,9 +28,9 @@
       }
     }
   },
-  "ClaimPass_End": {
+  "ClaimPass_Exit": {
     "focus": {
-      "Node.PipelineNode.Succeeded": "Truthfinder's Warrant check complete"
+      "Node.Action.Starting": "Truthfinder's Warrant check complete; returning to world"
     }
   }
 }

@@ -47,7 +47,7 @@
           "zh_cn": "入门指南",
           "en_us": "Beginner's Guide"
         },
-        "verified_en": false
+        "verified_en": true
       },
       {
         "index": 1,
@@ -56,52 +56,52 @@
           "zh_cn": "小杯、中杯、大杯？",
           "en_us": "Small, Medium, or Large?"
         },
-        "verified_en": false
+        "verified_en": true
       },
       {
         "index": 2,
         "id": "stage_03_milk_and_coffee",
         "names": {
           "zh_cn": "奶与咖的交织",
-          "en_us": "Milk and Coffee Intertwined"
+          "en_us": "A Marriage of Coffee and Milk"
         },
-        "verified_en": false
+        "verified_en": true
       },
       {
         "index": 3,
         "id": "stage_04_bittersweet",
         "names": {
           "zh_cn": "苦中亦有甜",
-          "en_us": "Sweetness in Bitterness"
+          "en_us": "Sweetness in the Bitter"
         },
-        "verified_en": false
+        "verified_en": true
       },
       {
         "index": 4,
         "id": "stage_05_bold_attempt",
         "names": {
           "zh_cn": "大胆的新尝试",
-          "en_us": "A Bold New Attempt"
+          "en_us": "Bold Experimentation"
         },
-        "verified_en": false
+        "verified_en": true
       },
       {
         "index": 5,
         "id": "stage_06_small_challenge",
         "names": {
           "zh_cn": "一点小小的挑战",
-          "en_us": "A Small Challenge"
+          "en_us": "A Mild Challenge"
         },
-        "verified_en": false
+        "verified_en": true
       },
       {
         "index": 6,
         "id": "stage_07_theory_practice",
         "names": {
           "zh_cn": "理论与实践",
-          "en_us": "Theory and Practice"
+          "en_us": "Theory & Practice"
         },
-        "verified_en": false
+        "verified_en": true
       }
     ]
   },

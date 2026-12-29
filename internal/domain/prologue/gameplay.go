@@ -20,7 +20,8 @@ const (
 
 // 普通交互 [F] 提示（宝箱/对话/拾取）固定出现在中右窄区（实机标定 [620, 366, 20, 20] 附近），
 // 先在此小 ROI 内完成 <0.8ms 本地匹配，仅当开启钩索时才扫全屏 interaction_key 区域。
-var narrowInteractROI = [4]int{560, 290, 140, 160}
+// NarrowInteractROI 为序章交互按键 [F] 窄区匹配范围（1280x720 基准）。
+var NarrowInteractROI = [4]int{560, 290, 140, 160}
 
 func hasPaidTerms(text string) bool {
 	if _, blocked := platform.DetectSafetyRedlineText(text, false); blocked {
@@ -50,7 +51,7 @@ func classifyPrompt(text string, framed bool) promptKind {
 
 func (r *assist) findInteractionKey(img *image.RGBA) (contract.Rect, error) {
 	if r.opts.Interact {
-		narrowSpec := templateSpec{ROI: narrowInteractROI, Threshold: r.tuning.InteractionKey.Threshold}
+		narrowSpec := templateSpec{ROI: NarrowInteractROI, Threshold: r.tuning.InteractionKey.Threshold}
 		box, err := r.matchAt(img, narrowSpec, contract.AnchorCenter, false, "f_keycap", "f_interact", "f_interact_en")
 		if err != nil || !box.Empty() {
 			return box, err
@@ -197,7 +198,7 @@ func (r *assist) combat(img *image.RGBA, now time.Time) (bool, time.Duration, er
 		}
 	}
 
-	mode := r.opts.resolvedCombatMode()
+	mode := r.opts.ResolvedCombatMode()
 	r.sess.Diag().Emit("prologue", "combat_kernel_enter", map[string]any{
 		"mode":              mode,
 		"hud_state":         snap.State,

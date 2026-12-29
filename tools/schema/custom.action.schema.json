@@ -11,7 +11,6 @@
         "Arena_ClaimSettled",
         "Arena_CombatKernel",
         "Arena_RewardHoming",
-        "Scene_NavigateToTarget",
         "RunBounties_ObserveClues",
         "RunBounties_Init",
         "RunBounties_ExecuteNode",

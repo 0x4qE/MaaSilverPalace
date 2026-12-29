@@ -31,7 +31,8 @@ func selectTaskController(doc *catalog.OrderedDoc, taskName, explicitController 
 	return "Win32-Front", true
 }
 
-func projectTask(rt *host.Runtime, name string, choices map[string]any, extra map[string]any) (host.LiveTaskRequest, error) {
+// ProjectTask 根据 interface.json 与当前控制器/资源环境将任务名和选项投影为 LiveTaskRequest。
+func ProjectTask(rt *host.Runtime, name string, choices map[string]any, extra map[string]any) (host.LiveTaskRequest, error) {
 	doc, err := catalog.LoadProject(resolveInterfacePath(rt.Paths))
 	if err != nil {
 		return host.LiveTaskRequest{}, contract.WrapFault(contract.ErrConfigInvalid, "读取任务清单", err)

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/contract"
@@ -116,8 +117,8 @@ func (p Paths) ActiveLocale() contract.LocaleCode {
 	if p.ClientLanguage != "" {
 		return contract.NormalizeLocale(p.ClientLanguage)
 	}
-	for i := len(p.Resource.Path) - 1; i >= 0; i-- {
-		seg := strings.TrimSpace(filepath.Base(filepath.FromSlash(p.Resource.Path[i])))
+	for _, v := range slices.Backward(p.Resource.Path) {
+		seg := strings.TrimSpace(filepath.Base(filepath.FromSlash(v)))
 		if seg != "" && seg != "." && seg != "base" {
 			return contract.NormalizeLocale(seg)
 		}

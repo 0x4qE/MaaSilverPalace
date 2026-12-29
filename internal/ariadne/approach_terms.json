@@ -44,7 +44,7 @@
       "floating_roi": [380, 120, 420, 220],
       "terms": {
         "zh_cn": ["开启历练", "历练", "挑战", "进入"],
-        "en_us": ["Detective's Gauntlets", "Start Trial", "Trials", "Challenge", "Enter"]
+        "en_us": ["Detective's Gauntlets", "Start Battle", "Gauntlet", "Start Trial", "Trials", "Challenge", "Enter"]
       }
     }
   }

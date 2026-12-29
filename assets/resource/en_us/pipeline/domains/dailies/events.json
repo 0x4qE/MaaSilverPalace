@@ -75,9 +75,9 @@
       "Node.Action.Succeeded": "Claimed Opening Check-In reward"
     }
   },
-  "ClaimEvents_End": {
+  "ClaimEvents_Exit": {
     "focus": {
-      "Node.PipelineNode.Succeeded": "City Events check-in complete"
+      "Node.Action.Starting": "City Events check-in complete; returning to world"
     }
   }
 }

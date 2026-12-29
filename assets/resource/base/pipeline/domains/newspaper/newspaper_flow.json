@@ -9,15 +9,16 @@
       "type": "DoNothing"
     },
     "post_delay": 0,
+    "timeout": 25000,
     "rate_limit": 0,
     "next": [
       "PublishNewspaper_BoardReady",
-      "[JumpBack]Scene_RedlineGuard",
       "[JumpBack]PublishNewspaper_ClickEscTile",
-      "[JumpBack]__ScenePrivateNextMenuPage",
-      "[JumpBack]Scene_FromMainWorld",
-      "[JumpBack]Popup_Dismiss",
-      "[JumpBack]Wait_LoadingExit"
+      "[JumpBack]Interface_InScene_Interrupts",
+      "[JumpBack]Interface_Scene_EscMenuPage2"
+    ],
+    "on_error": [
+      "Action_ReturnFalse"
     ],
     "focus": {
       "Node.Action.Starting": "开始执行「每日发报」"
@@ -243,7 +244,7 @@
     ]
   },
   "PublishNewspaper_FillSlot1": {
-    "desc": "将第 1 张候选卡 (1110,145) 拖入上方主槽位 (580,222)（实证自 03_newspaper.png）",
+    "desc": "空拖放槽位无文字锚点（前置已由 PublishNewspaper_NeedsDragLayout 校验）：将第 1 张候选卡 (1110,145) 拖入上方主槽位 (580,222)（实证自 03_newspaper.png）",
     "recognition": {
       "type": "DirectHit"
     },
@@ -274,7 +275,7 @@
     ]
   },
   "PublishNewspaper_FillSlot2": {
-    "desc": "将首位候选卡 (1110,145) 拖入左下槽位 (462,502)（实证自 03_newspaper.png）",
+    "desc": "空拖放槽位无文字锚点：将首位候选卡 (1110,145) 拖入左下槽位 (462,502)（实证自 03_newspaper.png）",
     "recognition": {
       "type": "DirectHit"
     },
@@ -305,7 +306,7 @@
     ]
   },
   "PublishNewspaper_FillSlot3": {
-    "desc": "将首位候选卡 (1110,145) 拖入中右槽位 (710,416)（实证自 03_newspaper.png）",
+    "desc": "空拖放槽位无文字锚点：将首位候选卡 (1110,145) 拖入中右槽位 (710,416)（实证自 03_newspaper.png）",
     "recognition": {
       "type": "DirectHit"
     },
@@ -336,7 +337,7 @@
     ]
   },
   "PublishNewspaper_FillSlot4": {
-    "desc": "将首位候选卡 (1110,145) 拖入右下槽位 (710,598)（实证自 03_newspaper.png）",
+    "desc": "空拖放槽位无文字锚点：将首位候选卡 (1110,145) 拖入右下槽位 (710,598)（实证自 03_newspaper.png）",
     "recognition": {
       "type": "DirectHit"
     },
@@ -443,7 +444,7 @@
     }
   },
   "PublishNewspaper_CloseNewspaper": {
-    "desc": "发报页右上无主页图标，仅可点击关闭星 X (1231,40) 离场（实证自 03_newspaper.png、03d_after_close_x.png）",
+    "desc": "无文字纯图标按钮（前置已由 PublishNewspaper_BoardReady 校验）：发报页右上无主页图标，仅可点击关闭星 X 图标 (1231,40) 离场（实证自 03_newspaper.png、03d_after_close_x.png）",
     "recognition": {
       "type": "DirectHit"
     },
@@ -467,30 +468,48 @@
     ]
   },
   "PublishNewspaper_ConfirmLeave": {
-    "desc": "未完成版面按 X 弹出「离开印版」确认窗，点击「确认」(754,428) 离开（实证自 15b_after_newspaper.png）",
+    "desc": "未完成版面按 X 弹出「离开印版」确认窗，通过 box_index=1 继承 OCR「确认」按钮区域点击离开（实证自 15b_after_newspaper.png）",
     "recognition": {
-      "type": "OCR",
+      "type": "And",
       "param": {
-        "roi": [
-          420,
-          240,
-          440,
-          140
+        "all_of": [
+          {
+            "sub_name": "leave_layout_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  420,
+                  240,
+                  440,
+                  140
+                ],
+                "expected": "离开印版|是否确认离开本期印版"
+              }
+            }
+          },
+          {
+            "sub_name": "leave_layout_confirm_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  650,
+                  395,
+                  210,
+                  60
+                ],
+                "expected": "确认"
+              }
+            }
+          }
         ],
-        "expected": "离开印版|是否确认离开本期印版"
+        "box_index": 1
       }
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          744,
-          418,
-          20,
-          20
-        ]
-      }
+      "type": "Click"
     },
     "post_delay": 600,
     "rate_limit": 0,
@@ -499,7 +518,7 @@
     ]
   },
   "PublishNewspaper_ReturnWorld": {
-    "desc": "发报结束或异常后确定性复位至大世界 /world/idle",
+    "desc": "发报流程结束：统一交棒公共场景接口 Interface_Scene_MainWorld 复位返回大世界",
     "recognition": {
       "type": "DirectHit"
     },
@@ -508,16 +527,12 @@
       "type": "DoNothing"
     },
     "post_delay": 0,
-    "timeout": 25000,
     "rate_limit": 0,
     "next": [
-      "Scene_AnyEnterWorld",
-      "[JumpBack]Scene_RedlineGuard",
-      "[JumpBack]Scene_EnsureWorld",
-      "[JumpBack]Wait_LoadingExit",
-      "[JumpBack]Popup_Dismiss",
-      "[JumpBack]Scene_ExitToWorld",
-      "[JumpBack]Scene_PressEsc"
+      "Interface_Scene_MainWorld"
+    ],
+    "on_error": [
+      "Action_ReturnFalse"
     ],
     "focus": {
       "Node.Action.Starting": "发报流程结束，正在返回大世界"

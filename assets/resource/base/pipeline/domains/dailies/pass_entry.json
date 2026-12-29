@@ -7,33 +7,37 @@
     "action": {
       "type": "DoNothing"
     },
-    "next": ["ClaimPass_Loop"],
+    "next": [
+      "ClaimPass_Loop"
+    ],
     "focus": {
       "Node.Action.Starting": "开始检查「侦探行令」"
     }
   },
   "ClaimPass_Loop": {
+    "desc": "侦探行令入口轮询：优先识别行令内页或 ESC 第 1 页入口瓷砖，未就位时交由公共场景接口复位至 ESC 第 1 页",
     "recognition": {
       "type": "DirectHit"
     },
     "action": {
       "type": "DoNothing"
     },
+    "timeout": 25000,
     "next": [
       "ClaimPass_PageReady",
-      "[JumpBack]Scene_RedlineGuard",
-      "[JumpBack]ClaimPass_AriadneEnter",
       "ClaimPass_EnterFromMenu",
-      "[JumpBack]Scene_Page2Back",
-      "[JumpBack]Scene_FromMainWorld",
+      "[JumpBack]Interface_InScene_Interrupts",
       "[JumpBack]StartGame_ClickMonthlyCard",
       "[JumpBack]StartGame_ClickToStart",
       "[JumpBack]StartGame_TitleIdleWake",
-      "[JumpBack]Popup_Dismiss",
-      "[JumpBack]Scene_PressEscFallback"
+      "[JumpBack]Interface_Scene_EscMenuPage1"
+    ],
+    "on_error": [
+      "Action_ReturnFalse"
     ]
   },
   "ClaimPass_EnterFromMenu": {
+    "desc": "在 ESC 第 1 页继承 OCR「侦探行令」区域点击进入",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -49,10 +53,25 @@
     "action": {
       "type": "Click"
     },
-    "post_delay": 3500,
-    "next": ["ClaimPass_PageReady"]
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 3500
+    },
+    "post_delay": 400,
+    "next": [
+      "ClaimPass_PageReady"
+    ]
   },
   "ClaimPass_PageReady": {
+    "desc": "确认已进入「侦探行令」界面",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -86,10 +105,12 @@
     "action": {
       "type": "DoNothing"
     },
-    "next": ["ClaimPass_GoChroniclesTab"]
+    "next": [
+      "ClaimPass_GoChroniclesTab"
+    ]
   },
   "ClaimPass_GoChroniclesTab": {
-    "desc": "切换到顶部第2个页签：纪事 (592, 42)",
+    "desc": "无文字纯图标页签：前置已由 ClaimPass_PageReady 校验位于侦探行令页，点击顶部第 2 个纪事图标页签 (592,42)",
     "recognition": {
       "type": "DirectHit"
     },
@@ -104,12 +125,13 @@
         ]
       }
     },
-    "post_delay": 1200,
+    "post_delay": 900,
     "next": [
       "ClaimPass_ChroniclesReady"
     ]
   },
   "ClaimPass_ChroniclesReady": {
+    "desc": "确认已切换至「纪事」子页",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -135,34 +157,21 @@
     ]
   },
   "ClaimPass_Exit": {
-    "recognition": {"type": "DirectHit"},
-    "action": {"type": "DoNothing"},
-    "next": [
-      "[JumpBack]Scene_RedlineGuard",
-      "[JumpBack]Scene_EnsureWorld",
-      "[JumpBack]Popup_Dismiss",
-      "[JumpBack]Scene_ReturnHome",
-      "[JumpBack]Scene_ExitToWorld",
-      "ClaimPass_End"
-    ]
-  },
-  "ClaimPass_End": {
-    "recognition": {"type": "DirectHit"},
-    "action": {"type": "DoNothing"},
-    "focus": {"Node.PipelineNode.Succeeded": "侦探行令检查完成"}
-  },
-  "ClaimPass_AriadneEnter": {
-    "desc": "首选动态路由：调用 AriadneRouter 导航至 sp://menu/detective_pass；未达经 max_hit=1 回退声明式菜单路径",
-    "max_hit": 1,
-    "recognition": {"type": "DirectHit"},
-    "action": {
-      "type": "Custom",
-      "param": {
-        "custom_action": "Scene_NavigateToTarget",
-        "custom_action_param": {"target": "sp://menu/detective_pass", "fallback_on_failure": true}
-      }
+    "desc": "侦探行令检查完成：统一交棒公共场景接口 Interface_Scene_MainWorld 复位返回大世界",
+    "recognition": {
+      "type": "DirectHit"
     },
-    "next": [],
-    "on_error": []
+    "action": {
+      "type": "DoNothing"
+    },
+    "next": [
+      "Interface_Scene_MainWorld"
+    ],
+    "on_error": [
+      "Action_ReturnFalse"
+    ],
+    "focus": {
+      "Node.Action.Starting": "侦探行令检查完成，正在返回大世界"
+    }
   }
 }

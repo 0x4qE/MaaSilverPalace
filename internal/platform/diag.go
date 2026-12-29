@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -220,9 +221,7 @@ func (s *PerfSpan) End(result string, extra ...map[string]any) {
 		"result":           result,
 	}
 	for _, m := range extra {
-		for k, v := range m {
-			fields[k] = v
-		}
+		maps.Copy(fields, m)
 	}
 	s.diag.Emit("perf", s.phase, fields)
 }

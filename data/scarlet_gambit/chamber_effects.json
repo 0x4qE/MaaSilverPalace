@@ -42,10 +42,11 @@
       },
       "aliases": [
         "The Intel required to defeat Contenders will increase.",
+        "The Intel required to defeat Contenders increases.",
         "战胜竞秘者所需的情报价值将提高"
       ],
       "patterns": [
-        "intel\\s+required\\s+to\\s+defeat\\s+contenders\\s+will\\s+increase",
+        "intel\\s+required\\s+to\\s+defeat\\s+contenders\\s+(?:will\\s+)?increase",
         "战胜竞秘者所需的情报价值将提高"
       ],
       "victory_reward_delta": 0,
@@ -94,15 +95,16 @@
         "zh_cn": "弃牌次数-1"
       },
       "descriptions": {
-        "en_us": "Reduces discards per round by 1.",
+        "en_us": "Discards: -1.",
         "zh_cn": "弃牌次数-1"
       },
       "aliases": [
+        "Discards: -1.",
         "Discards -1",
         "弃牌次数-1"
       ],
       "patterns": [
-        "discards?\\s*-1",
+        "discards?\\s*:?\\s*-1",
         "弃牌次数\\s*-1"
       ],
       "victory_reward_delta": 0,
@@ -145,12 +147,15 @@
         "zh_cn": "竞秘者情报价值进一步提高"
       },
       "descriptions": {
+        "en_us": "The Intel required to defeat Contenders increases further.",
         "zh_cn": "战胜竞秘者所需的情报价值将进一步提高"
       },
       "aliases": [
+        "The Intel required to defeat Contenders increases further.",
         "战胜竞秘者所需的情报价值将进一步提高"
       ],
       "patterns": [
+        "intel\\s+required\\s+to\\s+defeat\\s+contenders\\s+increases\\s+further",
         "战胜竞秘者所需的情报价值将进一步提高"
       ],
       "victory_reward_delta": 0,
@@ -169,12 +174,15 @@
         "zh_cn": "宿命知情者概率进一步提升"
       },
       "descriptions": {
+        "en_us": "The chance for Table Service to provide Informants with the Fated effect (cannot be sold or destroyed) increases further.",
         "zh_cn": "桌边服务中提供带有宿命效果(无法卖出或摧毁)的知情者概率进一步提升"
       },
       "aliases": [
+        "The chance for Table Service to provide Informants with the Fated effect (cannot be sold or destroyed) increases further.",
         "桌边服务中提供带有宿命效果(无法卖出或摧毁)的知情者概率进一步提升"
       ],
       "patterns": [
+        "fated\\s+effect.*increases\\s+further",
         "宿命效果.*知情者概率进一步提升"
       ],
       "victory_reward_delta": 0,
@@ -336,15 +344,17 @@
       "level": 6,
       "roman": "VI",
       "names": {
-        "en_us": "Difficulty VI",
+        "en_us": "Velvet Chamber",
         "zh_cn": "丝绒耳室"
       },
       "aliases": [
         "Difficulty VI",
+        "Velvet Chamber",
         "难度VI",
         "丝绒耳室"
       ],
       "patterns": [
+        "velvet\\s*chamber",
         "difficulty\\s+vi\\b",
         "难度\\s*VI",
         "丝绒耳室"
@@ -406,15 +416,17 @@
       "level": 8,
       "roman": "VIII",
       "names": {
-        "en_us": "Difficulty VIII",
+        "en_us": "Scarlet Depths",
         "zh_cn": "红藤深处"
       },
       "aliases": [
         "Difficulty VIII",
+        "Scarlet Depths",
         "难度VIII",
         "红藤深处"
       ],
       "patterns": [
+        "scarlet\\s*depths",
         "difficulty\\s+viii\\b",
         "难度\\s*VIII",
         "红藤深处"

@@ -84,8 +84,3 @@ func ExitCodeOf(err error) int {
 		return ExitRuntime
 	}
 }
-
-func IsRedline(err error) bool {
-	code := CodeOf(err)
-	return code == ErrSafetyRedlineBlocked || code == ErrUIPIPermissionDenied
-}

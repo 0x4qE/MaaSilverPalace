@@ -23,8 +23,10 @@ MXU_TAG = "v2.13.1"
 MAAFW_TAG = "v6.0.0"
 OCR_COMMIT = "dabcd4681ac990dc4361de26416d986abd80e4aa"
 USER_AGENT = (
-    "Mozilla/5.0 (compatible; Google-Agent; "
-    "+https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+    "AppleWebKit/537.36 (KHTML, like Gecko) "
+    "Chrome/159.0.0.0 "
+    "Safari/537.36"
 )
 
 PlatformID = Literal["win-x86_64", "linux-x86_64", "macos-arm64"]

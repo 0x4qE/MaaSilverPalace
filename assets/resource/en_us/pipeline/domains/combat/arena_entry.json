@@ -1,4 +1,988 @@
 {
+  "CombatStamina_Stage_CombatTraining": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  365,
+                  198,
+                  248,
+                  58
+                ],
+                "expected": "(?i)Combat\\s*Training"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  510,
+                  276,
+                  108,
+                  52
+                ],
+                "expected": "(?i)Go"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    }
+  },
+  "CombatStamina_Stage_MotiveAnalysis": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  618,
+                  198,
+                  248,
+                  58
+                ],
+                "expected": "(?i)Motive\\s*Analysis"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  763,
+                  276,
+                  108,
+                  52
+                ],
+                "expected": "(?i)Go"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    }
+  },
+  "CombatStamina_Stage_FundRaising": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  872,
+                  198,
+                  248,
+                  58
+                ],
+                "expected": "(?i)Funds\\s*Gathering"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  1017,
+                  276,
+                  108,
+                  52
+                ],
+                "expected": "(?i)Go"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    }
+  },
+  "CombatStamina_Stage_EternityAndInstant": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  358,
+                  198,
+                  178,
+                  58
+                ],
+                "expected": "(?i)Eternal\\s*and\\s*the\\s*Ephemeral"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  366,
+                  523,
+                  162,
+                  55
+                ],
+                "expected": "(?i)Go"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    }
+  },
+  "CombatStamina_Stage_FarewellAndImmolation": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  546,
+                  198,
+                  178,
+                  58
+                ],
+                "expected": "(?i)Farewells\\s*and\\s*Cinders"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  554,
+                  523,
+                  162,
+                  55
+                ],
+                "expected": "(?i)Go"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    }
+  },
+  "CombatStamina_Stage_WolfKingHunt": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  358,
+                  198,
+                  178,
+                  58
+                ],
+                "expected": "(?i)Wolf\\s*King.?s\\s*Hunt"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  366,
+                  523,
+                  162,
+                  55
+                ],
+                "expected": "(?i)Go"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    }
+  },
+  "CombatStamina_Stage_InspectorControl": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  546,
+                  198,
+                  178,
+                  58
+                ],
+                "expected": "(?i)Superintendence"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  554,
+                  523,
+                  162,
+                  55
+                ],
+                "expected": "(?i)Go"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    }
+  },
+  "CombatStamina_Stage_RebelUnrest": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  735,
+                  198,
+                  178,
+                  58
+                ],
+                "expected": "(?i)Rebels.?\\s*Turmoil"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  743,
+                  523,
+                  162,
+                  55
+                ],
+                "expected": "(?i)Go"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    }
+  },
+  "CombatStamina_Stage_RollingStoneBarrage": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  924,
+                  198,
+                  178,
+                  58
+                ],
+                "expected": "(?i)Stonefall\\s*Artillery"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  932,
+                  523,
+                  162,
+                  55
+                ],
+                "expected": "(?i)Go"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    }
+  },
+  "CombatStamina_Stage_ForeignChallenge": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  735,
+                  198,
+                  228,
+                  58
+                ],
+                "expected": "(?i)Foreign\\s*Challenge"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  745,
+                  523,
+                  210,
+                  55
+                ],
+                "expected": "(?i)Go"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    }
+  },
+  "CombatStamina_Stage_KnightsDuel": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  923,
+                  198,
+                  228,
+                  58
+                ],
+                "expected": "(?i)Knightly\\s*Joust"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  933,
+                  523,
+                  210,
+                  55
+                ],
+                "expected": "(?i)Go"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    }
+  },
+  "CombatStamina_Stage_HeroPath": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  365,
+                  198,
+                  248,
+                  58
+                ],
+                "expected": "(?i)Hero.?s\\s*Path"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  510,
+                  276,
+                  108,
+                  52
+                ],
+                "expected": "(?i)Go"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    }
+  },
+  "CombatStamina_Stage_GuardianResilience": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  618,
+                  198,
+                  248,
+                  58
+                ],
+                "expected": "(?i)Guardian.?s\\s*Resilience"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  763,
+                  276,
+                  108,
+                  52
+                ],
+                "expected": "(?i)Go"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    }
+  },
+  "CombatStamina_Stage_KillerObsession": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  872,
+                  198,
+                  248,
+                  58
+                ],
+                "expected": "(?i)Outlaw.?s\\s*Determination"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  1017,
+                  276,
+                  108,
+                  52
+                ],
+                "expected": "(?i)Go"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    }
+  },
+  "CombatStamina_Stage_OracleOfTheDead": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  365,
+                  336,
+                  248,
+                  58
+                ],
+                "expected": "(?i)Victim.?s\\s*Decree"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  510,
+                  414,
+                  108,
+                  52
+                ],
+                "expected": "(?i)Go"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    }
+  },
+  "CombatStamina_Stage_SaviorAid": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  618,
+                  336,
+                  248,
+                  58
+                ],
+                "expected": "(?i)Saviou?r.?s\\s*Aid"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  763,
+                  414,
+                  108,
+                  52
+                ],
+                "expected": "(?i)Go"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    }
+  },
+  "CombatStamina_Stage_WitnessVerdict": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  872,
+                  336,
+                  248,
+                  58
+                ],
+                "expected": "(?i)Witness.?s\\s*Verdict"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  1017,
+                  414,
+                  108,
+                  52
+                ],
+                "expected": "(?i)Go"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    }
+  },
+  "CombatStamina_Stage_BurnExperiment": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  365,
+                  198,
+                  248,
+                  58
+                ],
+                "expected": "(?i)Experimentum\\s*Ignis"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  510,
+                  276,
+                  108,
+                  52
+                ],
+                "expected": "(?i)Go"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    }
+  },
+  "CombatStamina_Stage_CondenseExperiment": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  618,
+                  198,
+                  248,
+                  58
+                ],
+                "expected": "(?i)Experimentum\\s*Glaciei"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  763,
+                  276,
+                  108,
+                  52
+                ],
+                "expected": "(?i)Go"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    }
+  },
+  "CombatStamina_Stage_ShockExperiment": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  872,
+                  198,
+                  248,
+                  58
+                ],
+                "expected": "(?i)Experimentum\\s*Fulminis"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  1017,
+                  276,
+                  108,
+                  52
+                ],
+                "expected": "(?i)Go"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    }
+  },
+  "CombatStamina_Stage_GravityExperiment": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  365,
+                  336,
+                  248,
+                  58
+                ],
+                "expected": "(?i)Experimentum\\s*Gravitatis"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  510,
+                  414,
+                  108,
+                  52
+                ],
+                "expected": "(?i)Go"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    }
+  },
+  "CombatStamina_Stage_RadiationExperiment": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  618,
+                  336,
+                  248,
+                  58
+                ],
+                "expected": "(?i)Experimentum\\s*Radiationis"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  763,
+                  414,
+                  108,
+                  52
+                ],
+                "expected": "(?i)Go"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    }
+  },
+  "CombatStamina_Stage_PurifyExperiment": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  872,
+                  336,
+                  248,
+                  58
+                ],
+                "expected": "(?i)Experimentum\\s*Albi"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  1017,
+                  414,
+                  108,
+                  52
+                ],
+                "expected": "(?i)Go"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    }
+  },
+  "CombatStamina_Stage_CorruptExperiment": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  365,
+                  340,
+                  248,
+                  210
+                ],
+                "expected": "(?i)Experimentum\\s*Ferruginis"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  510,
+                  420,
+                  110,
+                  170
+                ],
+                "expected": "(?i)Go"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    }
+  },
+  "CombatStamina_ScrollPotentialDown": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Experimentum\\s*Ignis|Experimentum\\s*Glaciei|Experimentum\\s*Fulminis|Experimentum\\s*Gravitatis|Experimentum\\s*Radiationis|Experimentum\\s*Albi"
+      }
+    }
+  },
+  "CombatStamina_ScrollEquipmentRight": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Wolf\\s*King.?s\\s*Hunt|Superintendence|Rebels.?\\s*Turmoil|Stonefall\\s*Artillery"
+      }
+    }
+  },
+  "CombatStamina_StageAutoDefault": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Go"
+      }
+    }
+  },
   "CombatStamina_RefillGuard": {
     "recognition": {
       "type": "And",
@@ -101,9 +1085,41 @@
   },
   "CombatStamina_RefillCancelIfFull": {
     "recognition": {
-      "type": "OCR",
+      "type": "And",
       "param": {
-        "expected": "(?i)Vitality\\s*is\\s*full|Already\\s*Full"
+        "all_of": [
+          {
+            "sub_name": "stamina_full_text",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  540,
+                  430,
+                  200,
+                  40
+                ],
+                "expected": "(?i)Vitality\\s*is\\s*full|Already\\s*Full"
+              }
+            }
+          },
+          {
+            "sub_name": "stamina_full_cancel_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  419,
+                  483,
+                  210,
+                  40
+                ],
+                "expected": "(?i)Cancel"
+              }
+            }
+          }
+        ],
+        "box_index": 1
       }
     }
   },
@@ -172,8 +1188,12 @@
                   62
                 ],
                 "method": 6,
-                "lower": [150],
-                "upper": [255],
+                "lower": [
+                  150
+                ],
+                "upper": [
+                  255
+                ],
                 "count": 1000
               }
             }
@@ -248,8 +1268,12 @@
                   62
                 ],
                 "method": 6,
-                "lower": [150],
-                "upper": [255],
+                "lower": [
+                  150
+                ],
+                "upper": [
+                  255
+                ],
                 "count": 1000
               }
             }
@@ -271,11 +1295,11 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Abandon\\s*Reward|Forfeit\\s*Reward|Skip\\s*Reward"
+        "expected": "(?i)Forfeit\\s*Rewards?"
       }
     },
     "focus": {
-      "Node.Action.Succeeded": "Clicked Abandon Reward; exiting Gauntlet back to world"
+      "Node.Action.Succeeded": "Clicked Forfeit Rewards; exiting Gauntlet back to world"
     }
   },
   "CombatStamina_NoStaminaPromptCancel": {
@@ -294,7 +1318,7 @@
                   800,
                   210
                 ],
-                "expected": "(?i)Insufficient\\s*Vitality|Not\\s*enough\\s*Vitality|cannot\\s*claim\\s*rewards|Start\\s*Gauntlet"
+                "expected": "(?i)don.?t\\s*have\\s*enough\\s*Vitality|Start\\s*anyway|Insufficient\\s*Vitality"
               }
             }
           },
@@ -337,7 +1361,7 @@
                   800,
                   210
                 ],
-                "expected": "(?i)Insufficient\\s*Vitality|Not\\s*enough\\s*Vitality|cannot\\s*claim\\s*rewards|Start\\s*Gauntlet"
+                "expected": "(?i)don.?t\\s*have\\s*enough\\s*Vitality|Start\\s*anyway|Insufficient\\s*Vitality"
               }
             }
           },
@@ -379,7 +1403,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Enter\\s*Gauntlet|Enter\\s*Trial"
+        "expected": "(?i)Enter\\s*Gauntlet"
       }
     },
     "focus": {
@@ -417,7 +1441,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Enter\\s*Gauntlet|Enter\\s*Trial"
+        "expected": "(?i)Enter\\s*Gauntlet"
       }
     },
     "focus": {
@@ -466,7 +1490,7 @@
                   155,
                   145
                 ],
-                "expected": "(?i)Casual\\s*Mode|Parry|Lock|Dodge"
+                "expected": "(?i)Casual\\s*Mode|Lock.?On|Parry|Dodge"
               }
             }
           }
@@ -575,7 +1599,7 @@
                   340,
                   100
                 ],
-                "expected": "(?i)Claim\\s*Reward"
+                "expected": "(?i)Claim\\s*Rewards?"
               }
             }
           }
@@ -653,7 +1677,7 @@
                   450,
                   85
                 ],
-                "expected": "(?i)Claim\\s*Reward|Spend\\s*Vitality\\s*to\\s*claim"
+                "expected": "(?i)Claim\\s*Rewards?|spend\\s*Vitality\\s*to\\s*claim"
               }
             }
           },
@@ -668,7 +1692,7 @@
                   200,
                   60
                 ],
-                "expected": "(?i)Abandon\\s*Reward|Forfeit\\s*Reward|Skip\\s*Reward"
+                "expected": "(?i)Forfeit\\s*Rewards?"
               }
             }
           }
@@ -680,11 +1704,11 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Claim\\s*Reward"
+        "expected": "(?i)Claim\\s*Rewards?"
       }
     },
     "focus": {
-      "Node.Action.Succeeded": "Clicked Claim Reward to settle Gauntlet rewards"
+      "Node.Action.Succeeded": "Clicked Claim Rewards to settle Gauntlet rewards"
     }
   },
   "CombatStamina_VictoryScreen": {
@@ -703,7 +1727,7 @@
                   660,
                   140
                 ],
-                "expected": "(?i)Gauntlet\\s*Succeeded|Victory|Trial\\s*Succeeded"
+                "expected": "(?i)Gauntlet\\s*Complete"
               }
             }
           },
@@ -718,7 +1742,7 @@
                   220,
                   48
                 ],
-                "expected": "(?i)Try\\s*Again|Challenge\\s*Again|Retry"
+                "expected": "(?i)Try\\s*Again"
               }
             }
           }
@@ -752,18 +1776,18 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Try\\s*Again|Challenge\\s*Again|Retry"
+        "expected": "(?i)Try\\s*Again"
       }
     },
     "focus": {
-      "Node.Action.Succeeded": "Clicked Retry to start next Gauntlet run"
+      "Node.Action.Succeeded": "Clicked Try Again to start next Gauntlet run"
     }
   },
   "CombatStamina_Exit": {
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Exit\\s*Gauntlet|Exit\\s*Trial|Leave"
+        "expected": "(?i)Exit\\s*Gauntlet"
       }
     },
     "focus": {

@@ -1,7 +1,6 @@
 package c3
 
 import (
-	"math"
 	"time"
 
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/config"
@@ -185,15 +184,6 @@ func (a *Actuators) RotateCamera(sess *platform.Session, dx, dy int) error {
 		}
 		return sess.SleepInterruptible(time.Duration(a.layout.Timing.TurnSettleS * float64(time.Second)))
 	})
-}
-
-// RotateCameraDeg rotates camera yaw (+right/-left) and pitch (+up/-down) using KBM relative mouse deltas.
-func (a *Actuators) RotateCameraDeg(sess *platform.Session, yawDeg, pitchDeg float64) error {
-	if math.Abs(yawDeg) < 0.5 && math.Abs(pitchDeg) < 0.5 {
-		return nil
-	}
-	rate := max(a.cfg.Calibration.DefaultYawDegPerPx, 0.008)
-	return a.RotateCamera(sess, int(math.Round(yawDeg/rate)), int(math.Round(-pitchDeg/rate)))
 }
 
 func (a *Actuators) vkForDir(dir MoveDir) int {

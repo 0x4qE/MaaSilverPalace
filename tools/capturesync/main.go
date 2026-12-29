@@ -195,9 +195,7 @@ func sanitizeBatch(srcDir, cacheDir string, rels []string, rawHashes map[string]
 		wg       sync.WaitGroup
 	)
 	for range workers {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			for rel := range jobs {
 				entry, err := sanitizeOne(srcDir, cacheDir, rel, rawHashes[rel])
 				mu.Lock()
@@ -211,7 +209,7 @@ func sanitizeBatch(srcDir, cacheDir string, rels []string, rawHashes map[string]
 					fmt.Printf("capturesync: sanitized %d/%d\n", n, len(rels))
 				}
 			}
-		}()
+		})
 	}
 	wg.Wait()
 	return firstErr

@@ -37,7 +37,7 @@
 | `Interface/Scene.json`           | `Interface_Scene_MainWorld`、`Interface_Scene_EscMenuPage1`、`Interface_Scene_EscMenuPage2`、`Interface_Scene_Todo`                                                                | 公共场景入口与检测                                                   |
 | `Interface/InScene.json`         | `Interface_InScene_Interrupts`                                                                                                                                                     | 场景内通用中断（弹窗、加载等）挂载点                                 |
 | `SceneManager/SceneCommon.json`  | `Action_ReturnFalse`、`Scene_RedlineGuard`、`__ScenePrivateClaimMonthlyCard`、`__ScenePrivateConfirmScarletGambitIntro`、`__ScenePrivateDismissPopup`、`__ScenePrivateWaitLoading` | 失败汇聚（`StopTask` 保持失败语义）、语义付费/抽卡红线与私有恢复动作 |
-| `navigation/scene/scene.json` 等 | `Scene_MainWorld`、`Scene_MenuPage1`、`Scene_MenuPage2`、`Scene_TodoMenu`、`Scene_EnsureMainWorld`、`Scene_AnyEnterWorld`、`Popup_Dismiss`、`Scene_NavigateToTarget`               | 核心场景流转与 `Ariadne` 跨场景导航入口                              |
+| `navigation/scene/scene.json` 等 | `Scene_MainWorld`、`Scene_MenuPage1`、`Scene_MenuPage2`、`Scene_TodoMenu`、`Scene_AnyEnterWorld`、`Popup_Dismiss`、`Scene_PressEsc`、`Scene_Page1Ready` | 核心声明式场景流转与全局基础锚点（0 引用节点由 `pipelines/dag` 机械拦截） |
 
 - **`Action_ReturnFalse` 失败诚实性**：`on_error` 绝不得把任务失败吞回主循环假报成功；致命兜底路径必须走 `Action_ReturnFalse` 保留任务失败状态。
 - **`Scene_RedlineGuard` 语义红线**：安全边界为**不付费、不抽卡**（匹配 `哲人石`、`哲石炼取`、`礼包中心`、`破幕1次/10次`、`¥/￥` 等语义关键词），不设右上角像素坐标封禁，保证剧情「跳过」、主页、关闭按钮正常可用。
@@ -46,19 +46,19 @@
 
 - **英文宽松正则**：英文标题常为全大写且 OCR 词间空格不稳定（`ppocr_v6/small` 的 `keys.txt` 不含 ASCII 空格），统一使用 `(?i)` 开头，词间写 `\\s*`（如 `"(?i)Bounty\\s*Records"`），标点用 `.?` 容错。
 - **可选覆盖层**：通用几何与流程放 `assets/resource/base/pipeline/`；`en_us`、`resource_adb` 等叠加层仅按需覆写存在差异的节点，并保持与 `base` 一致的 `roi`（多语系文本变长优先使用 `roi_offset: [dx, dy, dw, dh]`，其中 `dw` 为宽度增量）。
-- **格式化**：提交前运行 `npm run format`（Prettier + `@nekosu/prettier-plugin-maafw-sort`），保持字段与键序规范。
+- **格式化**：提交前运行 `pnpm format`（Prettier + `@nekosu/prettier-plugin-maafw-sort`），保持字段与键序规范。
 
 ---
 
 ## 2. ProjectInterface V2 规范（`assets/interface.json` + `assets/tasks/**/*.json`）
 
-- **纯手写唯一真源**：`assets/interface.json` 与 `assets/tasks/**/*.json` 由人工直接维护，通过 `npm run check`（`maa-tools check`）与 `npm run check:schema`（`uv run python tools/validate_schema.py`）校验，禁止引入自研代码生成器。
+- **纯手写唯一真源**：`assets/interface.json` 与 `assets/tasks/**/*.json` 由人工直接维护，通过 `pnpm check`（`maa-tools check`）与 `pnpm check:schema`（`uv run python tools/validate_schema.py`）校验，禁止引入自研代码生成器。
 - **任务文件纯 ASCII**：`assets/tasks/**/*.json` 的文件名与结构键保持纯 ASCII；显示文本统一走 `$` 前缀国际化键，并在 `assets/locales/interface/zh_cn.json` 与 `assets/locales/interface/en_us.json` 保持键集对等。
 - **顶层选项 `<= 5`（级联展开）**：每个任务最多暴露 5 个顶层选项，低频参数通过 `cases[].option` 级联展开或折叠到「高级设置」开关下。
 - **诚实控制器声明**：
   - 所有 6 个涉及 3D 视角/移动的任务（如 `CombatStamina`、`RunBounties`、`RunHilbert`、`PrologueAssist` 及 3D 场馆导航）**仅声明前台控制器**（`Win32-Front` 等）。
   - 后台 `SendMessageWithWindowPos`（`Win32-Background`）**仅**挂载在经实证为纯 2D 的任务上。
-- **原生键位绑定（`setting/Keymap.json`）**：使用 PI v2 原生 `"type": "hotkey"` 声明键位，覆盖 `assets/resource/base/pipeline/Interface/AutoFight.json` 中 17 个扁平 `ClickKey` 目标节点（`__AutoFightActionSkill`、`__AutoFightActionUlt`、`__AutoFightActionDodge`、`__AutoFightActionInteract`、`__AutoFightActionSwitch1..4`、`__NavActionMoveForward`、`__NavActionMoveBackward`、`__NavActionMoveLeft`、`__NavActionMoveRight`、`__NavActionInteract`、`__NavActionSprint`、`__NavActionMount`、`__NavActionMap`、`__NavActionJump`）。
+- **原生键位绑定（`setting/Keymap.json`）**：使用 PI v2 原生 `"type": "hotkey"` 声明键位，覆盖 `assets/resource/base/pipeline/Interface/AutoFight.json` 中 17 个 Pipeline v2 `ClickKey` 目标节点（`__AutoFightActionSkill`、`__AutoFightActionUlt`、`__AutoFightActionDodge`、`__AutoFightActionInteract`、`__AutoFightActionSwitch1..4`、`__NavActionMoveForward`、`__NavActionMoveBackward`、`__NavActionMoveLeft`、`__NavActionMoveRight`、`__NavActionInteract`、`__NavActionSprint`、`__NavActionMount`、`__NavActionMap`、`__NavActionJump`）。
 - **零默认消耗**：涉及体力、空闲行程、礼物或银币消耗的任务与补充开关必须默认关闭（`default_check: false` / `"none"`）。
 - **JSON 安全整数**：传递给前端或 CLI 的整数不得超过 `Number.MAX_SAFE_INTEGER`（`2^53 - 1 = 9007199254740991`）。
 
@@ -91,8 +91,15 @@
 
 - **键位解析**：所有 Go 3C/战斗逻辑统一通过 `c3.ResolveLayout(sess)` 读取 PI v2 `Keymap.json` 覆盖后的 VK 键位，禁止硬编码按键。
 - **输入归属清理**：通过 `InputBus` 跟踪当前动作持有的键鼠；失焦或退出时仅调用 `ReleaseOwned()` 释放自身按下的键，严禁盲广播抬起键位。
-- **结构化日志与用户提示**：生产代码（非 CLI）禁止 `fmt.Print*` / `log.*`（`AG-06`），统一使用 `diag.Emit(domain, event, fields)` 写入 `diag.jsonl`；面向用户的提示使用 `platform.EmitFocus`。
+- **结构化日志与用户提示**：生产代码（非 CLI）禁止 `fmt.Print*` / `log.*`（`AG-06`），统一使用 `diag.Emit(domain, event, fields)` 写入 `diag.jsonl`。
 - **C++20 `sp_native` 生命周期**：所有原生资源使用 RAII 封装，跨 FFI 句柄在 Go 侧由 `sync.RWMutex` 保护生命周期（如 `SilverCueHandle`），音频/抓帧线程在停止或析构时必须确定性 join，严禁泄露或跨生命周期悬垂引用。
+
+### 3.4 目录组织、文件体量与测试归口硬约束（`AG-07` / `AG-08`）
+
+- **入口/组合根只做装配，不做业务**：`cmd/**/*.go` 单文件硬上限 `<= 200` 行；`scripts/*.py` 作为 CLI 入口保持薄封装，校验/打包核心按职责拆分至 `tools/` 子包目录。
+- **生产文件单职责与行数上限（`AG-08`）**：`internal/**/*.go` 生产源码单文件硬上限 **`<= 500` 行**（推荐 `150~350` 行）；同一包职责分化时必须按职责拆分文件或建立子目录，严禁继续往单文件追加补丁膨胀体量。
+- **测试目录隔离（`AG-07`）**：严禁在 `internal/` 与 `cmd/` 下存放 `*_test.go`；所有单元测试按包对应放入 `tests/unit/`，跨模块与 C++ 引擎回放放入 `tests/integration/`，文件名必须反映业务语义（严禁 `fixwave`、`track_b`、`trackc_*` 等历史批次命名）。
+- **死代码与资源闭环**：Go 侧由 `deadcode -test ./...` + `golangci-lint`（含 `unused`/`nolintlint`/`gosec`/`modernize`/`bodyclose`）+ `go mod tidy -diff` 机械把关；Pipeline 侧由 `maa-tools check` + `pipelines/dag`（全图可达、0 引用死节点、模板图 0 引用、v1 禁令、`post_delay >= 1500ms` 禁令）机械把关。
 
 ---
 

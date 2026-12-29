@@ -1,21 +1,1672 @@
 {
   "CombatStamina_EnterTargetStage": {
-    "desc": "点击目标副本的「前往」按钮（默认资金筹集，坐标可由 interface.json 覆写为任意 24 座副本）",
+    "desc": "按 interface.json 启用的具体副本 OCR 节点进入对应副本（支持自动滚动至折叠卡片），未指定具体副本时回退至 CombatStamina_StageAutoDefault",
     "recognition": {
       "type": "DirectHit"
     },
+    "pre_delay": 0,
     "action": {
-      "type": "Click",
+      "type": "DoNothing"
+    },
+    "post_delay": 0,
+    "timeout": 15000,
+    "rate_limit": 0,
+    "next": [
+      "CombatStamina_Stage_CombatTraining",
+      "CombatStamina_Stage_MotiveAnalysis",
+      "CombatStamina_Stage_FundRaising",
+      "CombatStamina_Stage_EternityAndInstant",
+      "CombatStamina_Stage_FarewellAndImmolation",
+      "CombatStamina_Stage_WolfKingHunt",
+      "CombatStamina_Stage_InspectorControl",
+      "CombatStamina_Stage_RebelUnrest",
+      "CombatStamina_Stage_RollingStoneBarrage",
+      "CombatStamina_Stage_ForeignChallenge",
+      "CombatStamina_Stage_KnightsDuel",
+      "CombatStamina_Stage_HeroPath",
+      "CombatStamina_Stage_GuardianResilience",
+      "CombatStamina_Stage_KillerObsession",
+      "CombatStamina_Stage_OracleOfTheDead",
+      "CombatStamina_Stage_SaviorAid",
+      "CombatStamina_Stage_WitnessVerdict",
+      "CombatStamina_Stage_BurnExperiment",
+      "CombatStamina_Stage_CondenseExperiment",
+      "CombatStamina_Stage_ShockExperiment",
+      "CombatStamina_Stage_GravityExperiment",
+      "CombatStamina_Stage_RadiationExperiment",
+      "CombatStamina_Stage_PurifyExperiment",
+      "CombatStamina_Stage_CorruptExperiment",
+      "[JumpBack]CombatStamina_ScrollPotentialDown",
+      "[JumpBack]CombatStamina_ScrollEquipmentRight",
+      "CombatStamina_StageAutoDefault"
+    ],
+    "on_error": [
+      "Action_ReturnFalse"
+    ]
+  },
+  "CombatStamina_Stage_CombatTraining": {
+    "desc": "OCR 识别目标副本「实战锻炼」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
+    "enabled": false,
+    "recognition": {
+      "type": "And",
       "param": {
-        "target": [
-          1066,
-          293,
-          40,
-          25
-        ]
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  365,
+                  198,
+                  248,
+                  58
+                ],
+                "expected": "实战锻炼"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  510,
+                  276,
+                  108,
+                  52
+                ],
+                "expected": "前往"
+              }
+            }
+          }
+        ],
+        "box_index": 1
       }
     },
-    "post_delay": 1500,
+    "pre_delay": 0,
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 2500
+    },
+    "post_delay": 400,
+    "rate_limit": 0,
+    "next": [
+      "CombatStamina_RouteToArena"
+    ]
+  },
+  "CombatStamina_Stage_MotiveAnalysis": {
+    "desc": "OCR 识别目标副本「动机分析」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
+    "enabled": false,
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  618,
+                  198,
+                  248,
+                  58
+                ],
+                "expected": "动机分析"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  763,
+                  276,
+                  108,
+                  52
+                ],
+                "expected": "前往"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 2500
+    },
+    "post_delay": 400,
+    "rate_limit": 0,
+    "next": [
+      "CombatStamina_RouteToArena"
+    ]
+  },
+  "CombatStamina_Stage_FundRaising": {
+    "desc": "OCR 识别目标副本「资金筹集」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
+    "enabled": false,
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  872,
+                  198,
+                  248,
+                  58
+                ],
+                "expected": "资金筹集"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  1017,
+                  276,
+                  108,
+                  52
+                ],
+                "expected": "前往"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 2500
+    },
+    "post_delay": 400,
+    "rate_limit": 0,
+    "next": [
+      "CombatStamina_RouteToArena"
+    ]
+  },
+  "CombatStamina_Stage_EternityAndInstant": {
+    "desc": "OCR 识别目标副本「永恒与瞬息」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
+    "enabled": false,
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  358,
+                  198,
+                  178,
+                  58
+                ],
+                "expected": "永恒与瞬息"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  366,
+                  523,
+                  162,
+                  55
+                ],
+                "expected": "前往"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 2500
+    },
+    "post_delay": 400,
+    "rate_limit": 0,
+    "next": [
+      "CombatStamina_RouteToArena"
+    ]
+  },
+  "CombatStamina_Stage_FarewellAndImmolation": {
+    "desc": "OCR 识别目标副本「告别与焚毁」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
+    "enabled": false,
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  546,
+                  198,
+                  178,
+                  58
+                ],
+                "expected": "告别与焚毁"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  554,
+                  523,
+                  162,
+                  55
+                ],
+                "expected": "前往"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 2500
+    },
+    "post_delay": 400,
+    "rate_limit": 0,
+    "next": [
+      "CombatStamina_RouteToArena"
+    ]
+  },
+  "CombatStamina_Stage_WolfKingHunt": {
+    "desc": "OCR 识别目标副本「狼王的狩猎」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
+    "enabled": false,
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  358,
+                  198,
+                  178,
+                  58
+                ],
+                "expected": "狼王的狩猎"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  366,
+                  523,
+                  162,
+                  55
+                ],
+                "expected": "前往"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 2500
+    },
+    "post_delay": 400,
+    "rate_limit": 0,
+    "next": [
+      "CombatStamina_RouteToArena"
+    ]
+  },
+  "CombatStamina_Stage_InspectorControl": {
+    "desc": "OCR 识别目标副本「督察的管制」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
+    "enabled": false,
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  546,
+                  198,
+                  178,
+                  58
+                ],
+                "expected": "督察的管制"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  554,
+                  523,
+                  162,
+                  55
+                ],
+                "expected": "前往"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 2500
+    },
+    "post_delay": 400,
+    "rate_limit": 0,
+    "next": [
+      "CombatStamina_RouteToArena"
+    ]
+  },
+  "CombatStamina_Stage_RebelUnrest": {
+    "desc": "OCR 识别目标副本「乱党的骚动」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
+    "enabled": false,
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  735,
+                  198,
+                  178,
+                  58
+                ],
+                "expected": "乱党的骚动"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  743,
+                  523,
+                  162,
+                  55
+                ],
+                "expected": "前往"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 2500
+    },
+    "post_delay": 400,
+    "rate_limit": 0,
+    "next": [
+      "CombatStamina_RouteToArena"
+    ]
+  },
+  "CombatStamina_Stage_RollingStoneBarrage": {
+    "desc": "OCR 识别目标副本「滚石的炮火」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
+    "enabled": false,
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  924,
+                  198,
+                  178,
+                  58
+                ],
+                "expected": "滚石的炮火"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  932,
+                  523,
+                  162,
+                  55
+                ],
+                "expected": "前往"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 2500
+    },
+    "post_delay": 400,
+    "rate_limit": 0,
+    "next": [
+      "CombatStamina_RouteToArena"
+    ]
+  },
+  "CombatStamina_Stage_ForeignChallenge": {
+    "desc": "OCR 识别目标副本「异国的挑战」卡片标题及对应「前往」按钮（需滚动列表后出现），通过 box_index=1 点击进入",
+    "enabled": false,
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  735,
+                  198,
+                  228,
+                  58
+                ],
+                "expected": "异国的挑战"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  745,
+                  523,
+                  210,
+                  55
+                ],
+                "expected": "前往"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 2500
+    },
+    "post_delay": 400,
+    "rate_limit": 0,
+    "next": [
+      "CombatStamina_RouteToArena"
+    ]
+  },
+  "CombatStamina_Stage_KnightsDuel": {
+    "desc": "OCR 识别目标副本「骑士的决斗」卡片标题及对应「前往」按钮（需滚动列表后出现），通过 box_index=1 点击进入",
+    "enabled": false,
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  923,
+                  198,
+                  228,
+                  58
+                ],
+                "expected": "骑士的决斗"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  933,
+                  523,
+                  210,
+                  55
+                ],
+                "expected": "前往"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 2500
+    },
+    "post_delay": 400,
+    "rate_limit": 0,
+    "next": [
+      "CombatStamina_RouteToArena"
+    ]
+  },
+  "CombatStamina_Stage_HeroPath": {
+    "desc": "OCR 识别目标副本「英雄的道路」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
+    "enabled": false,
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  365,
+                  198,
+                  248,
+                  58
+                ],
+                "expected": "英雄的道路"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  510,
+                  276,
+                  108,
+                  52
+                ],
+                "expected": "前往"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 2500
+    },
+    "post_delay": 400,
+    "rate_limit": 0,
+    "next": [
+      "CombatStamina_RouteToArena"
+    ]
+  },
+  "CombatStamina_Stage_GuardianResilience": {
+    "desc": "OCR 识别目标副本「护卫的刚韧」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
+    "enabled": false,
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  618,
+                  198,
+                  248,
+                  58
+                ],
+                "expected": "护卫的刚韧"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  763,
+                  276,
+                  108,
+                  52
+                ],
+                "expected": "前往"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 2500
+    },
+    "post_delay": 400,
+    "rate_limit": 0,
+    "next": [
+      "CombatStamina_RouteToArena"
+    ]
+  },
+  "CombatStamina_Stage_KillerObsession": {
+    "desc": "OCR 识别目标副本「凶手的执意」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
+    "enabled": false,
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  872,
+                  198,
+                  248,
+                  58
+                ],
+                "expected": "凶手的执意"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  1017,
+                  276,
+                  108,
+                  52
+                ],
+                "expected": "前往"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 2500
+    },
+    "post_delay": 400,
+    "rate_limit": 0,
+    "next": [
+      "CombatStamina_RouteToArena"
+    ]
+  },
+  "CombatStamina_Stage_OracleOfTheDead": {
+    "desc": "OCR 识别目标副本「亡者的谕示」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
+    "enabled": false,
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  365,
+                  336,
+                  248,
+                  58
+                ],
+                "expected": "亡者的谕示"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  510,
+                  414,
+                  108,
+                  52
+                ],
+                "expected": "前往"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 2500
+    },
+    "post_delay": 400,
+    "rate_limit": 0,
+    "next": [
+      "CombatStamina_RouteToArena"
+    ]
+  },
+  "CombatStamina_Stage_SaviorAid": {
+    "desc": "OCR 识别目标副本「救星的援手」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
+    "enabled": false,
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  618,
+                  336,
+                  248,
+                  58
+                ],
+                "expected": "救星的援手"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  763,
+                  414,
+                  108,
+                  52
+                ],
+                "expected": "前往"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 2500
+    },
+    "post_delay": 400,
+    "rate_limit": 0,
+    "next": [
+      "CombatStamina_RouteToArena"
+    ]
+  },
+  "CombatStamina_Stage_WitnessVerdict": {
+    "desc": "OCR 识别目标副本「证人的裁决」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
+    "enabled": false,
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  872,
+                  336,
+                  248,
+                  58
+                ],
+                "expected": "证人的裁决"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  1017,
+                  414,
+                  108,
+                  52
+                ],
+                "expected": "前往"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 2500
+    },
+    "post_delay": 400,
+    "rate_limit": 0,
+    "next": [
+      "CombatStamina_RouteToArena"
+    ]
+  },
+  "CombatStamina_Stage_BurnExperiment": {
+    "desc": "OCR 识别目标副本「燃烧实验」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
+    "enabled": false,
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  365,
+                  198,
+                  248,
+                  58
+                ],
+                "expected": "燃烧实验"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  510,
+                  276,
+                  108,
+                  52
+                ],
+                "expected": "前往"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 2500
+    },
+    "post_delay": 400,
+    "rate_limit": 0,
+    "next": [
+      "CombatStamina_RouteToArena"
+    ]
+  },
+  "CombatStamina_Stage_CondenseExperiment": {
+    "desc": "OCR 识别目标副本「凝结实验」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
+    "enabled": false,
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  618,
+                  198,
+                  248,
+                  58
+                ],
+                "expected": "凝结实验"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  763,
+                  276,
+                  108,
+                  52
+                ],
+                "expected": "前往"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 2500
+    },
+    "post_delay": 400,
+    "rate_limit": 0,
+    "next": [
+      "CombatStamina_RouteToArena"
+    ]
+  },
+  "CombatStamina_Stage_ShockExperiment": {
+    "desc": "OCR 识别目标副本「电激实验」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
+    "enabled": false,
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  872,
+                  198,
+                  248,
+                  58
+                ],
+                "expected": "电激实验"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  1017,
+                  276,
+                  108,
+                  52
+                ],
+                "expected": "前往"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 2500
+    },
+    "post_delay": 400,
+    "rate_limit": 0,
+    "next": [
+      "CombatStamina_RouteToArena"
+    ]
+  },
+  "CombatStamina_Stage_GravityExperiment": {
+    "desc": "OCR 识别目标副本「重力实验」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
+    "enabled": false,
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  365,
+                  336,
+                  248,
+                  58
+                ],
+                "expected": "重力实验"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  510,
+                  414,
+                  108,
+                  52
+                ],
+                "expected": "前往"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 2500
+    },
+    "post_delay": 400,
+    "rate_limit": 0,
+    "next": [
+      "CombatStamina_RouteToArena"
+    ]
+  },
+  "CombatStamina_Stage_RadiationExperiment": {
+    "desc": "OCR 识别目标副本「辐射实验」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
+    "enabled": false,
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  618,
+                  336,
+                  248,
+                  58
+                ],
+                "expected": "辐射实验"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  763,
+                  414,
+                  108,
+                  52
+                ],
+                "expected": "前往"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 2500
+    },
+    "post_delay": 400,
+    "rate_limit": 0,
+    "next": [
+      "CombatStamina_RouteToArena"
+    ]
+  },
+  "CombatStamina_Stage_PurifyExperiment": {
+    "desc": "OCR 识别目标副本「纯化实验」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
+    "enabled": false,
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  872,
+                  336,
+                  248,
+                  58
+                ],
+                "expected": "纯化实验"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  1017,
+                  414,
+                  108,
+                  52
+                ],
+                "expected": "前往"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 2500
+    },
+    "post_delay": 400,
+    "rate_limit": 0,
+    "next": [
+      "CombatStamina_RouteToArena"
+    ]
+  },
+  "CombatStamina_Stage_CorruptExperiment": {
+    "desc": "OCR 识别目标副本「腐化实验」卡片标题及对应「前往」按钮（需滚动列表后出现），通过 box_index=1 点击进入",
+    "enabled": false,
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "stage_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  365,
+                  340,
+                  248,
+                  210
+                ],
+                "expected": "腐化实验"
+              }
+            }
+          },
+          {
+            "sub_name": "stage_go",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  510,
+                  420,
+                  110,
+                  170
+                ],
+                "expected": "前往"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 2500
+    },
+    "post_delay": 400,
+    "rate_limit": 0,
+    "next": [
+      "CombatStamina_RouteToArena"
+    ]
+  },
+  "CombatStamina_ScrollPotentialDown": {
+    "desc": "潜质探索第 3 行（腐化实验）位于折叠区：识别上方前两行副本卡片后向上滑动列表显露目标卡片",
+    "enabled": false,
+    "max_hit": 2,
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          355,
+          190,
+          765,
+          360
+        ],
+        "expected": "燃烧实验|凝结实验|电激实验|重力实验|辐射实验|纯化实验"
+      }
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Swipe",
+      "param": {
+        "begin": [
+          740,
+          500,
+          20,
+          20
+        ],
+        "end": [
+          740,
+          240,
+          20,
+          20
+        ],
+        "duration": 450
+      }
+    },
+    "post_delay": 500,
+    "rate_limit": 0
+  },
+  "CombatStamina_ScrollEquipmentRight": {
+    "desc": "行装整顿第 5-6 列（异国的挑战/骑士的决斗）位于右侧折叠区：识别左侧副本卡片后向左滑动列表显露目标卡片",
+    "enabled": false,
+    "max_hit": 2,
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          355,
+          190,
+          765,
+          80
+        ],
+        "expected": "狼王的狩猎|督察的管制|乱党的骚动|滚石的炮火"
+      }
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Swipe",
+      "param": {
+        "begin": [
+          960,
+          380,
+          20,
+          20
+        ],
+        "end": [
+          440,
+          380,
+          20,
+          20
+        ],
+        "duration": 450
+      }
+    },
+    "post_delay": 500,
+    "rate_limit": 0
+  },
+  "CombatStamina_StageAutoDefault": {
+    "desc": "按分类默认进本（stage_id=auto）：OCR 识别当前分类卡片区内第一个可见「前往」按钮并点击进入",
+    "enabled": true,
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          355,
+          190,
+          765,
+          405
+        ],
+        "expected": "前往",
+        "order_by": "Horizontal",
+        "index": 0
+      }
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 2500
+    },
+    "post_delay": 400,
+    "rate_limit": 0,
     "next": [
       "CombatStamina_RouteToArena"
     ]
@@ -42,6 +1693,9 @@
       "CombatStamina_WeeklyEnterTrial",
       "[JumpBack]Wait_LoadingExit",
       "[JumpBack]Popup_Dismiss"
+    ],
+    "on_error": [
+      "Action_ReturnFalse"
     ]
   },
   "CombatStamina_RefillGuard": {
@@ -115,7 +1769,7 @@
     }
   },
   "CombatStamina_RefillUseItem": {
-    "desc": "背包稳定剂补体（Stamina_RefillPolicy=item_only，实证自 12c_stamina_refill_modal.png）：点击左卡 (592,300) 后校验说明行命中「稳定剂」，严禁消耗反应釜晶体或哲人石",
+    "desc": "无文字纯图标卡片：点击精力补充弹窗左卡图标 (592,300) 后校验说明行命中「稳定剂」，严禁消耗反应釜晶体或哲人石",
     "enabled": false,
     "max_hit": 2,
     "recognition": {
@@ -180,30 +1834,48 @@
     }
   },
   "CombatStamina_RefillCancelIfFull": {
-    "desc": "实证自 12c_stamina_refill_modal.png：若弹窗提示「精力已满」，取消并跳过补充",
+    "desc": "实证自 12c_stamina_refill_modal.png：若弹窗提示「精力已满」，通过 box_index=1 继承 OCR「取消」按钮区域点击跳过补充",
     "recognition": {
-      "type": "OCR",
+      "type": "And",
       "param": {
-        "roi": [
-          540,
-          430,
-          200,
-          40
+        "all_of": [
+          {
+            "sub_name": "stamina_full_text",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  540,
+                  430,
+                  200,
+                  40
+                ],
+                "expected": "精力已满"
+              }
+            }
+          },
+          {
+            "sub_name": "stamina_full_cancel_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  419,
+                  483,
+                  210,
+                  40
+                ],
+                "expected": "取消"
+              }
+            }
+          }
         ],
-        "expected": "精力已满"
+        "box_index": 1
       }
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          514,
-          493,
-          20,
-          20
-        ]
-      }
+      "type": "Click"
     },
     "post_delay": 500,
     "rate_limit": 0,
@@ -572,7 +2244,19 @@
     "action": {
       "type": "Click"
     },
-    "post_delay": 1500,
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 2500
+    },
+    "post_delay": 400,
     "rate_limit": 0,
     "next": [
       "CombatStamina_PartyStartCombat",
@@ -584,7 +2268,7 @@
     }
   },
   "CombatStamina_MapPinFastTravel": {
-    "desc": "常规 22 座历练副本：在世界地图右侧详情栏点击「快速移动」传送至副本入口（已在实机截图核实）",
+    "desc": "常规 22 座历练副本：在世界地图右侧详情栏继承 OCR「快速移动」区域点击传送至副本入口（已在实机截图核实）",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -598,17 +2282,21 @@
       }
     },
     "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          1052,
-          648,
-          64,
-          20
-        ]
-      }
+      "type": "Click"
     },
-    "post_delay": 2500,
+    "post_wait_freezes": {
+      "time": 400,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 3500
+    },
+    "post_delay": 400,
     "next": [
       "CombatStamina_WaitArenaEntry"
     ],
@@ -617,7 +2305,7 @@
     }
   },
   "CombatStamina_WeeklyEnterTrial": {
-    "desc": "重案回顾 2 座周本：在阶数选择页点击右下「进入历练」进入搭档编队或战斗场地（已在实机截图核实）",
+    "desc": "重案回顾 2 座周本：在阶数选择页继承 OCR「进入历练」区域点击进入搭档编队或战斗场地（已在实机截图核实）",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -631,17 +2319,21 @@
       }
     },
     "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          1081,
-          648,
-          63,
-          19
-        ]
-      }
+      "type": "Click"
     },
-    "post_delay": 2500,
+    "post_wait_freezes": {
+      "time": 400,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 3500
+    },
+    "post_delay": 400,
     "next": [
       "CombatStamina_WaitArenaEntry"
     ],
@@ -675,6 +2367,9 @@
       "CombatStamina_RewardInteract",
       "CombatStamina_ClaimModal",
       "CombatStamina_VictoryScreen"
+    ],
+    "on_error": [
+      "Action_ReturnFalse"
     ]
   },
   "CombatStamina_WorldReady": {
@@ -730,6 +2425,9 @@
       "CombatStamina_ApproachBeacon",
       "[JumpBack]Wait_LoadingExit",
       "[JumpBack]Popup_Dismiss"
+    ],
+    "on_error": [
+      "Action_ReturnFalse"
     ]
   },
   "CombatStamina_PostCombatLoop": {
@@ -758,6 +2456,9 @@
       "CombatStamina_WeeklyCompletedFallbackEsc",
       "[JumpBack]Wait_LoadingExit",
       "[JumpBack]Popup_Dismiss"
+    ],
+    "on_error": [
+      "Action_ReturnFalse"
     ]
   },
   "CombatStamina_ApproachBeacon": {
@@ -825,7 +2526,7 @@
     }
   },
   "CombatStamina_EnterTrial": {
-    "desc": "实证自 16b_combat_run1.png：常规与周本信标按 [F] 开启历练后均会弹出阶数选择页，点击右下「进入历练」(1081,648) 进入战斗",
+    "desc": "实证自 16b_combat_run1.png：常规与周本信标按 [F] 开启历练后弹出阶数选择页，继承 OCR「进入历练」区域点击进入战斗",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -840,17 +2541,21 @@
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          1081,
-          648,
-          63,
-          19
-        ]
-      }
+      "type": "Click"
     },
-    "post_delay": 2500,
+    "post_wait_freezes": {
+      "time": 400,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 3500
+    },
+    "post_delay": 400,
     "rate_limit": 0,
     "next": [
       "CombatStamina_RefillGuard",
@@ -866,7 +2571,7 @@
     }
   },
   "CombatStamina_PartyStartCombat": {
-    "desc": "实证自 2026.12.25-05.10.06.110_SP_Stamina_WaitArenaEntry.png：周本「重案回顾」点击进入历练后会进入「搭档」编队页，点击右下金色「开始战斗」(1132,656) 进入战斗",
+    "desc": "周本「重案回顾」点击进入历练后进入「搭档」编队页，继承 OCR「开始战斗」区域点击进入战斗",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -881,17 +2586,21 @@
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          1095,
-          646,
-          75,
-          20
-        ]
-      }
+      "type": "Click"
     },
-    "post_delay": 2500,
+    "post_wait_freezes": {
+      "time": 400,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 3500
+    },
+    "post_delay": 400,
     "rate_limit": 0,
     "next": [
       "CombatStamina_RefillGuard",
@@ -1189,17 +2898,21 @@
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          744,
-          418,
-          20,
-          20
-        ]
-      }
+      "type": "Click"
     },
-    "post_delay": 1500,
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 2500
+    },
+    "post_delay": 400,
     "rate_limit": 0,
     "next": [
       "CombatStamina_ReturnWorld"
@@ -1319,7 +3032,7 @@
     ]
   },
   "CombatStamina_ClaimConfirm": {
-    "desc": "点击领奖弹窗右下「领取奖励」(754,508)（已在实机截图 10_reward_modal.png 核实）",
+    "desc": "继承 OCR「领取奖励」区域点击领奖弹窗右下确认按钮（已在实机截图 10_reward_modal.png 核实）",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -1334,15 +3047,7 @@
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          744,
-          498,
-          20,
-          20
-        ]
-      }
+      "type": "Click"
     },
     "post_delay": 800,
     "rate_limit": 0,
@@ -1488,7 +3193,7 @@
     }
   },
   "CombatStamina_Retry": {
-    "desc": "点击「再来一次」(808,658) 开启下一轮（已在实机截图 12_wolf_victory.png 核实，默认 max_runs=1 禁用，由 Stamina_MaxRuns 覆写）",
+    "desc": "继承 OCR「再来一次」区域点击开启下一轮（已在实机截图 12_wolf_victory.png 核实，默认 max_runs=1 禁用，由 Stamina_MaxRuns 覆写）",
     "enabled": false,
     "max_hit": 1,
     "recognition": {
@@ -1505,15 +3210,7 @@
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          798,
-          648,
-          20,
-          20
-        ]
-      }
+      "type": "Click"
     },
     "post_delay": 1000,
     "rate_limit": 0,
@@ -1529,7 +3226,7 @@
     }
   },
   "CombatStamina_Exit": {
-    "desc": "点击「退出历练」(470,658) 返回大世界（已在实机截图 12_wolf_victory.png 核实）",
+    "desc": "继承 OCR「退出历练」区域点击返回大世界（已在实机截图 12_wolf_victory.png 核实）",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -1544,17 +3241,9 @@
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          460,
-          648,
-          20,
-          20
-        ]
-      }
+      "type": "Click"
     },
-    "post_delay": 1200,
+    "post_delay": 1000,
     "rate_limit": 0,
     "next": [
       "CombatStamina_ReturnWorld"
@@ -1564,7 +3253,7 @@
     }
   },
   "Arena_BossCompleteBanner": {
-    "desc": "Weekly boss completion banner recognition (历练完成|历练成功)",
+    "desc": "周本或常规历练完成横幅识别（历练完成/历练成功）",
     "recognition": {
       "type": "OCR",
       "param": {

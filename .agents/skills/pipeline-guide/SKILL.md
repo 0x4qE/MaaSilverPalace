@@ -51,7 +51,7 @@ description: MaaSilverPalace Pipeline JSON 项目增量规范。建立在上位�
 修改 Pipeline JSON 后，依次运行：
 
 ```bash
-npm run format
-npm run check
+pnpm format
+pnpm check
 uv run python scripts/verify_repo.py --fast
 ```

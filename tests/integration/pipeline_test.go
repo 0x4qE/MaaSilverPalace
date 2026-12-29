@@ -12,11 +12,7 @@ import (
 
 	maa "github.com/MaaXYZ/maa-framework-go/v4"
 
-	"github.com/ArsvineZhu/MaaSilverPalace/internal/ariadne"
-	"github.com/ArsvineZhu/MaaSilverPalace/internal/contract"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/host"
-	"github.com/ArsvineZhu/MaaSilverPalace/internal/platform"
-	"github.com/ArsvineZhu/MaaSilverPalace/internal/vision"
 )
 
 var sharedLogUserDir string
@@ -76,37 +72,6 @@ var homeStates = []string{
 	"bounty_records", "accomplices", "trade_port",
 }
 
-var sceneTexts = map[string][]string{
-	"world_idle":          {"功能轮盘"},
-	"mail":                {"邮件"},
-	"estate":              {"城市地产"},
-	"events":              {"城中大事"},
-	"pass_page":           {"侦探行令"},
-	"todo_roam":           {"城中漫游"},
-	"trials_ready":        {"历练"},
-	"trials_daily_prep":   {"历练"},
-	"trial_pin":           {"快速移动"},
-	"trial_arena_outside": {"离开挑战"},
-	"esc_p1":              {"脱离卡死", "城中大事"},
-	"esc_p2":              {"悬赏缉录", "发报", "城区探索", "成就"},
-	"bounty_records":      {"悬赏缉录"},
-	"newspaper_board":     {"发报"},
-	"accomplices":         {"同谋"},
-	"trade_port":          {"银河商港"},
-	"city_trends":         {"城中动向"},
-	"affairs":             {"万能事务"},
-	"sg_pin":              {"快速移动"},
-	"cf_pin":              {"快速移动"},
-	"sg_walk":             {"功能轮盘"},
-	"cf_walk":             {"功能轮盘"},
-	"sg_prompt":           {"功能轮盘"},
-	"cf_prompt":           {"功能轮盘"},
-	"sg_lobby":            {"红藤秘弈"},
-	"cf_rules_modal":      {"咖啡工坊"},
-	"cf_exit_confirm":     {"咖啡工坊"},
-	"coffee_lobby":        {"咖啡工坊"},
-}
-
 var sceneClickRules = []clickTransition{
 	{homeStates, 1160, 1195, 25, 60, "world_idle"},
 	{[]string{"newspaper_board"}, 1215, 1245, 25, 55, "esc_p2"},
@@ -138,21 +103,13 @@ var sceneClickRules = []clickTransition{
 }
 
 type interactiveController struct {
-	mu         sync.Mutex
-	state      string
-	darkFrames bool
-	frames     map[string]*image.RGBA
-	frameDark  *image.RGBA
+	mu     sync.Mutex
+	state  string
+	frames map[string]*image.RGBA
 }
 
 func newInteractiveController(initial string) *interactiveController {
-	dark := image.NewRGBA(image.Rect(0, 0, 1280, 720))
-	for y := range 720 {
-		for x := range 1280 {
-			dark.SetRGBA(x, y, color.RGBA{R: 0, G: 0, B: 0, A: 255})
-		}
-	}
-	return &interactiveController{state: initial, frames: make(map[string]*image.RGBA), frameDark: dark}
+	return &interactiveController{state: initial, frames: make(map[string]*image.RGBA)}
 }
 
 func (c *interactiveController) getState() string {
@@ -161,10 +118,9 @@ func (c *interactiveController) getState() string {
 	return c.state
 }
 
-func (c *interactiveController) setState(st string, dark bool) {
+func (c *interactiveController) setState(st string) {
 	c.mu.Lock()
 	c.state = st
-	c.darkFrames = dark
 	c.mu.Unlock()
 }
 
@@ -229,9 +185,6 @@ func (c *interactiveController) GetInfo() (string, bool)                { return
 func (c *interactiveController) Screencap() (image.Image, bool) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if c.darkFrames {
-		return c.frameDark, true
-	}
 	if img, ok := c.frames[c.state]; ok {
 		return img, true
 	}
@@ -274,6 +227,7 @@ func (r *sceneMatchReco) Run(_ *maa.Context, arg *maa.CustomRecognitionArg) (*ma
 
 var nodeStates = map[string][]string{
 	"Scene_RedlineGuard":                  {},
+	"Interface_InScene_Interrupts":        {},
 	"Scene_AnyEnterWorld":                 {"world_idle"},
 	"Wait_LoadingExit":                    {},
 	"StartGame_ClickMonthlyCard":          {},
@@ -298,12 +252,14 @@ var nodeStates = map[string][]string{
 	"ClaimEvents_ClaimOpening":            {},
 	"Popup_Dismiss":                       {},
 	"Scene_Page1Ready":                    {"esc_p1"},
-	"Scene_ExitToWorld":                   {"esc_p1", "esc_p2"},
-	"Scene_ReturnHome":                    homeStates,
-	"Scene_Page2Back":                     {},
-	"Scene_FromMainWorld":                 {"world_idle"},
+	"__ScenePrivateMenuPage2Ready":        {"esc_p2"},
 	"__ScenePrivateNextMenuPage":          {"esc_p1"},
+	"__ScenePrivatePreviousMenuPage":      {"esc_p2"},
+	"__ScenePrivatePressEscInWorld":       {"world_idle"},
 	"__ScenePrivateOpenTodo":              {"esc_p1"},
+	"__ScenePrivateTodoReady":             {"todo_roam", "trials_ready"},
+	"__ScenePrivateExitMenuToWorld":       {"esc_p1", "esc_p2"},
+	"__ScenePrivateReturnHome":            homeStates,
 	"ScarletGambit_LobbyReached":          {"sg_lobby"},
 	"ScarletGambit_ClickExitX":            {"sg_lobby"},
 	"ScarletGambit_MenuClickCityTrends":   {"esc_p1"},
@@ -315,6 +271,7 @@ var nodeStates = map[string][]string{
 	"Coffeehouse_LobbyReached":            {"coffee_lobby"},
 	"Coffeehouse_ClickExitX":              {"coffee_lobby"},
 	"Coffeehouse_ConfirmExit":             {"cf_exit_confirm"},
+	"Coffeehouse_SettlementExit":          {},
 	"Coffeehouse_DismissRulesModal":       {"cf_rules_modal"},
 	"Coffeehouse_MenuClickCityTrends":     {"esc_p1"},
 	"Coffeehouse_TrendsClickAffairs":      {"city_trends"},
@@ -326,6 +283,7 @@ var nodeStates = map[string][]string{
 	"CombatStamina_TrialsReady":           {"trials_ready", "trials_daily_prep"},
 	"CombatStamina_CatDailyPrep":          {"trials_ready"},
 	"CombatStamina_DailyPrepReady":        {"trials_daily_prep"},
+	"CombatStamina_StageAutoDefault":      {"trials_daily_prep"},
 	"CombatStamina_RefillGuard":           {},
 	"CombatStamina_MapPinFastTravel":      {"trial_pin"},
 	"CombatStamina_WeeklyEnterTrial":      {},
@@ -364,17 +322,29 @@ var nodeStates = map[string][]string{
 }
 
 var customBoxes = map[string][4]int{
-	"ScarletGambit_AffairsClickSG":    {493, 512, 64, 18},
-	"CombatStamina_SwitchToTrialsTab": {410, 146, 30, 20},
-	"CombatStamina_CatDailyPrep":      {220, 275, 40, 20},
-	"ClaimEstate_EnterFromMenu":       {900, 380, 30, 20},
-	"ClaimTodo_SwitchToRoamTab":       {245, 152, 30, 20},
-	"ClaimPass_EnterFromMenu":         {970, 300, 30, 20},
-	"ClaimEvents_EnterFromMenu":       {275, 300, 30, 20},
-	"RunBounties_ClickEscTile":        {298, 320, 30, 20},
-	"PublishNewspaper_ClickEscTile":   {640, 380, 30, 20},
-	"GiftAccomplices_ClickEscTile":    {475, 380, 30, 20},
-	"TradePortBuy_ClickEscTile":       {965, 375, 30, 20},
+	"__ScenePrivateOpenTodo":              {360, 295, 30, 20},
+	"ScarletGambit_MenuClickCityTrends":   {265, 385, 35, 20},
+	"ScarletGambit_TrendsClickAffairs":    {625, 255, 30, 20},
+	"ScarletGambit_AffairsClickSG":        {495, 505, 50, 20},
+	"ScarletGambit_MapPinFastTravel":      {1060, 645, 30, 20},
+	"Coffeehouse_MenuClickCityTrends":     {265, 385, 35, 20},
+	"Coffeehouse_TrendsClickAffairs":      {625, 255, 30, 20},
+	"Coffeehouse_AffairsClickCoffeehouse": {105, 500, 30, 20},
+	"Coffeehouse_MapPinFastTravel":        {1060, 645, 30, 20},
+	"Coffeehouse_ConfirmExit":             {735, 415, 35, 20},
+	"CombatStamina_SwitchToTrialsTab":     {410, 146, 30, 20},
+	"CombatStamina_CatDailyPrep":          {220, 275, 40, 20},
+	"CombatStamina_StageAutoDefault":      {1065, 295, 40, 20},
+	"CombatStamina_MapPinFastTravel":      {1060, 645, 30, 20},
+	"ClaimMail_EnterFromMenu":             {930, 205, 30, 20},
+	"ClaimEstate_EnterFromMenu":           {900, 380, 30, 20},
+	"ClaimTodo_SwitchToRoamTab":           {245, 152, 30, 20},
+	"ClaimPass_EnterFromMenu":             {970, 300, 30, 20},
+	"ClaimEvents_EnterFromMenu":           {275, 300, 30, 20},
+	"RunBounties_ClickEscTile":            {298, 320, 30, 20},
+	"PublishNewspaper_ClickEscTile":       {640, 380, 30, 20},
+	"GiftAccomplices_ClickEscTile":        {475, 380, 30, 20},
+	"TradePortBuy_ClickEscTile":           {965, 375, 30, 20},
 }
 
 func buildFastOverrides(allNodes []string, entry, stopReady string) map[string]map[string]any {
@@ -481,57 +451,6 @@ func TestLiveMaaFrameworkCPPEngineAllChainsAndMultiDomainEndToEnd(t *testing.T) 
 		t.Fatal(err)
 	}
 
-	fastCfg := rt.Cfg
-	fastCfg.Input.ForegroundSettleMs = 0
-	fastCfg.Input.KeyTapHoldMs = 0
-	fastCfg.Input.MouseHoldMs = 0
-	fastCfg.Input.PollIntervalMs = 1
-	fastCfg.Input.ClickJitterRadiusPx = 0
-	fastCfg.Navigation.PollIntervalMs = 1
-	fastCfg.Navigation.BlankLoadingTTLS = 0
-	fastBus := platform.NewInputBus(fastCfg.Input, "^$", "^$")
-
-	var modeMu sync.Mutex
-	mode := "primary"
-	ariadneCalls := 0
-
-	gotoAct := ariadne.NewGotoAction(fastCfg, rt.Paths, rt.Diag, fastBus).
-		WithOCR(func(_ *image.RGBA, r contract.Rect, _ bool) ([]vision.OCRLine, error) {
-			modeMu.Lock()
-			curMode := mode
-			modeMu.Unlock()
-			switch curMode {
-			case "fallback":
-				return nil, nil
-			case "redline":
-				return []vision.OCRLine{{Text: "哲人石 充值", Score: 0.99, Box: r}}, nil
-			default:
-				var out []vision.OCRLine
-				for _, txt := range sceneTexts[sim.getState()] {
-					out = append(out, vision.OCRLine{Text: txt, Score: 0.99, Box: r})
-				}
-				return out, nil
-			}
-		}).
-		WithApproachFunc(func(skill string) error {
-			if skill == "scarlet_gambit_entry" {
-				sim.setState("sg_lobby", false)
-			} else {
-				sim.setState("cf_rules_modal", false)
-			}
-			return nil
-		})
-
-	_ = res.UnregisterCustomAction("Scene_NavigateToTarget")
-	if err := res.RegisterCustomAction("Scene_NavigateToTarget", maa.CustomActionFunc(func(ctx *maa.Context, arg *maa.CustomActionArg) bool {
-		modeMu.Lock()
-		ariadneCalls++
-		modeMu.Unlock()
-		return gotoAct.Run(ctx, arg)
-	})); err != nil {
-		t.Fatal(err)
-	}
-
 	tasker, err := maa.NewTasker()
 	if err != nil {
 		t.Fatal(err)
@@ -545,27 +464,27 @@ func TestLiveMaaFrameworkCPPEngineAllChainsAndMultiDomainEndToEnd(t *testing.T) 
 		entry       string
 		initState   string
 		doneState   string
-		fallbackHit string
+		expectedHit string
 		stopReady   string
 	}{
-		{"Scene_EnsureMainWorld", "mail", "world_idle", "Scene_ReturnHome", ""},
-		{"Scene_OpenMenu", "world_idle", "esc_p1", "Scene_FromMainWorld", ""},
+		{"Interface_Scene_MainWorld", "mail", "world_idle", "__ScenePrivateReturnHome", ""},
+		{"Interface_Scene_EscMenuPage1", "world_idle", "esc_p1", "__ScenePrivatePressEscInWorld", ""},
 		{"Scene_GotoScarletGambit", "world_idle", "sg_lobby", "ScarletGambit_MapPinFastTravel", ""},
 		{"Scene_ExitScarletGambit", "sg_lobby", "world_idle", "ScarletGambit_ClickExitX", ""},
 		{"Scene_GotoCoffeehouse", "world_idle", "coffee_lobby", "Coffeehouse_MapPinFastTravel", ""},
 		{"Scene_ExitCoffeehouse", "coffee_lobby", "world_idle", "Coffeehouse_ConfirmExit", ""},
 		{"CombatStamina_EnterTrialsLoop", "world_idle", "trials_ready", "CombatStamina_SwitchToTrialsTab", "CombatStamina_TrialsReady"},
-		{"CombatStamina_ReturnWorld", "trials_ready", "world_idle", "Scene_ReturnHome", ""},
+		{"CombatStamina_ReturnWorld", "trials_ready", "world_idle", "__ScenePrivateReturnHome", ""},
 		{"ClaimMail_Loop", "world_idle", "mail", "ClaimMail_EnterFromMenu", "ClaimMail_PageReady"},
 		{"ClaimEstate_Loop", "world_idle", "estate", "ClaimEstate_EnterFromMenu", "ClaimEstate_PageReady"},
 		{"ClaimTodo_Loop", "trials_ready", "todo_roam", "ClaimTodo_SwitchToRoamTab", "ClaimTodo_RoamReady"},
 		{"ClaimPass_Loop", "world_idle", "pass_page", "ClaimPass_EnterFromMenu", "ClaimPass_PageReady"},
 		{"ClaimEvents_Loop", "world_idle", "events", "ClaimEvents_EnterFromMenu", "ClaimEvents_PageReady"},
-		{"RunBounties_ReturnWorld", "mail", "world_idle", "Scene_ReturnHome", ""},
-		{"RunHilbert_ReturnWorld", "estate", "world_idle", "Scene_ReturnHome", ""},
+		{"RunBounties_ReturnWorld", "mail", "world_idle", "__ScenePrivateReturnHome", ""},
+		{"RunHilbert_ReturnWorld", "estate", "world_idle", "__ScenePrivateReturnHome", ""},
 	}
 
-	// Verify local in-world interact prompt takes priority over Ariadne map fast-travel (never teleports in-place).
+	// 验证大世界近处交互提示优先于地图快速移动。
 	for _, localCase := range []struct {
 		entry      string
 		promptSt   string
@@ -577,16 +496,10 @@ func TestLiveMaaFrameworkCPPEngineAllChainsAndMultiDomainEndToEnd(t *testing.T) 
 	} {
 		t.Run(localCase.entry+"_LocalPromptPriority", func(t *testing.T) {
 			ov := buildFastOverrides(allNodes, localCase.entry, "")
-			modeMu.Lock()
-			ariadneCalls, mode = 0, "primary"
-			modeMu.Unlock()
-			sim.setState(localCase.promptSt, false)
+			sim.setState(localCase.promptSt)
 			jLocal, lErr := tasker.PostTask(localCase.entry, ov)
 			if lErr != nil || !jLocal.Wait().Success() || sim.getState() != localCase.doneSt {
 				t.Fatalf("local prompt %s failed: err=%v state=%s", localCase.entry, lErr, sim.getState())
-			}
-			if ariadneCalls != 0 {
-				t.Fatalf("local prompt %s triggered Ariadne teleport %d times (expected 0)", localCase.entry, ariadneCalls)
 			}
 			if !slices.Contains(executedActions(t, jLocal), localCase.expectNode) {
 				t.Fatalf("expected %s to run %s, got %v", localCase.entry, localCase.expectNode, executedActions(t, jLocal))
@@ -598,54 +511,23 @@ func TestLiveMaaFrameworkCPPEngineAllChainsAndMultiDomainEndToEnd(t *testing.T) 
 		t.Run(tc.entry, func(t *testing.T) {
 			ov := buildFastOverrides(allNodes, tc.entry, tc.stopReady)
 
-			modeMu.Lock()
-			ariadneCalls, mode = 0, "primary"
-			modeMu.Unlock()
-			sim.setState(tc.doneState, false)
+			// 1. 已处于目标状态时应立即完成，不触发多余跳转。
+			sim.setState(tc.doneState)
 			j0, err := tasker.PostTask(tc.entry, ov)
-			if err != nil || !j0.Wait().Success() || ariadneCalls != 0 {
-				t.Fatalf("already-at-goal %s failed: err=%v calls=%d", tc.entry, err, ariadneCalls)
+			if err != nil || !j0.Wait().Success() {
+				t.Fatalf("already-at-goal %s failed: err=%v", tc.entry, err)
 			}
 
-			modeMu.Lock()
-			ariadneCalls, mode = 0, "primary"
-			modeMu.Unlock()
-			sim.setState(tc.initState, false)
+			// 2. 纯声明式管线从初始状态推进至目标状态。
+			sim.setState(tc.initState)
 			j1, err := tasker.PostTask(tc.entry, ov)
-			if err != nil || !j1.Wait().Success() || sim.getState() != tc.doneState {
-				t.Fatalf("primary %s failed: err=%v state=%s lastErr=%v", tc.entry, err, sim.getState(), gotoAct.LastError())
-			}
-			if tc.entry != "Scene_ExitCoffeehouse" && slices.Contains(executedActions(t, j1), tc.fallbackHit) {
-				t.Fatalf("primary route unexpectedly executed fallback node %s", tc.fallbackHit)
-			}
-
-			modeMu.Lock()
-			ariadneCalls, mode = 0, "fallback"
-			modeMu.Unlock()
-			sim.setState(tc.initState, true)
-			j2, err := tasker.PostTask(tc.entry, ov)
-			if err != nil || !j2.Wait().Success() || sim.getState() != tc.doneState || !slices.Contains(executedActions(t, j2), tc.fallbackHit) {
-				t.Fatalf("fallback %s failed: state=%s executed=%v", tc.entry, sim.getState(), executedActions(t, j2))
-			}
-
-			modeMu.Lock()
-			ariadneCalls, mode = 0, "redline"
-			modeMu.Unlock()
-			sim.setState(tc.initState, false)
-			j3, err := tasker.PostTask(tc.entry, ov)
-			if err != nil || j3.Wait().Success() || !contract.IsRedline(gotoAct.LastError()) {
-				t.Fatalf("redline %s did not abort fail-closed: err=%v lastErr=%v", tc.entry, err, gotoAct.LastError())
-			}
-			if sj, sErr := tasker.PostStop(); sErr == nil && sj != nil {
-				sj.Wait()
+			if err != nil || !j1.Wait().Success() || sim.getState() != tc.doneState || !slices.Contains(executedActions(t, j1), tc.expectedHit) {
+				t.Fatalf("declarative pipeline %s failed: err=%v state=%s executed=%v", tc.entry, err, sim.getState(), executedActions(t, j1))
 			}
 		})
 	}
 
-	modeMu.Lock()
-	mode = "primary"
-	modeMu.Unlock()
-	sim.setState("world_idle", false)
+	sim.setState("world_idle")
 	fullOv := buildFastOverrides(allNodes, "", "")
 	fullOv["CombatStamina_WorldReady"] = map[string]any{"recognition": map[string]any{"type": "DirectHit"}, "next": []string{"CombatStamina_Loop"}}
 	fullOv["CombatStamina_Loop"] = map[string]any{"next": []string{"CombatStamina_CombatNode"}}

@@ -39,22 +39,6 @@ func (s Snapshot) ChannelByID(id string) (ChannelSpec, bool) {
 	return ChannelSpec{}, false
 }
 
-// CostByKey resolves an Ariadne edge cost key against NavigationConfig.
-func (n NavigationConfig) CostByKey(key string) float64 {
-	switch key {
-	case "cost_2d_click":
-		return n.Cost2DClick
-	case "cost_home_shortcut":
-		return n.CostHomeShortcut
-	case "cost_fast_travel":
-		return n.CostFastTravel
-	case "cost_3c_approach":
-		return n.Cost3CApproach
-	default:
-		return n.Cost2DClick
-	}
-}
-
 func overlayTOMLFile(path string, dst *Snapshot, strict bool) error {
 	raw, err := os.ReadFile(path)
 	if err != nil {

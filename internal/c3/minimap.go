@@ -5,10 +5,9 @@ import (
 	"math"
 
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/contract"
-	"github.com/ArsvineZhu/MaaSilverPalace/internal/vision"
 )
 
-// MinimapMode classifies the four live Silver Palace minimap states.
+// MinimapMode 表示实机小地图的四种状态。
 type MinimapMode string
 
 const (
@@ -18,7 +17,7 @@ const (
 	MinimapAbsent           MinimapMode = "map_absent"
 )
 
-// MinimapReading holds the unified multi-channel minimap decode output.
+// MinimapReading 封装小地图多通道解码输出的镜头航向、角色朝向与置信度。
 type MinimapReading struct {
 	Mode             MinimapMode
 	CameraYawDeg     float64
@@ -31,7 +30,7 @@ type MinimapReading struct {
 	CardinalAngleDeg float64
 }
 
-// minimapDecoder owns temporal min-background and precomputed 72-bin player dart kernels.
+// minimapDecoder 维护时序最小背景缓冲与 72 方向玩家箭头模板核。
 type minimapDecoder struct {
 	layout      Layout
 	bgSide      int
@@ -52,62 +51,6 @@ func newMinimapDecoder(layout Layout) *minimapDecoder {
 	return d
 }
 
-// initDartKernels builds 72 zero-mean unit-norm twin-wing dart templates (5 deg step)
-// matching Silver Palace's bright white core + swallowtail notch player marker.
-func (d *minimapDecoder) initDartKernels() {
-	side := 2*d.dartRad + 1
-	c := float64(d.dartRad)
-	for bin := range 72 {
-		ang := float64(bin*5) * math.Pi / 180.0
-		sinA, cosA := math.Sin(ang), math.Cos(ang)
-		k := make([]float32, side*side)
-		var sum, cnt float64
-		for y := range side {
-			for x := range side {
-				rx, ry := float64(x)-c, float64(y)-c
-				if rx*rx+ry*ry > float64(d.dartRad*d.dartRad) {
-					continue
-				}
-				// Local dart frame: fwd along heading, lat perpendicular right.
-				fwd := rx*sinA - ry*cosA
-				lat := math.Abs(rx*cosA + ry*sinA)
-				var v float64
-				switch {
-				case fwd >= -4.5 && fwd <= 10.0 && lat <= (10.5-fwd)*0.48 && !(fwd < -1.0 && lat < (-fwd)*0.85):
-					v = 1.0 // bright white twin-wing dart interior
-				case fwd >= -6.5 && fwd <= 12.0 && lat <= (12.5-fwd)*0.56:
-					v = -0.6 // dark olive-gold outline contrast ring
-				}
-				k[y*side+x] = float32(v)
-				sum += v
-				cnt++
-			}
-		}
-		if cnt > 0 {
-			mean := sum / cnt
-			var sq float64
-			for y := range side {
-				for x := range side {
-					rx, ry := float64(x)-c, float64(y)-c
-					if rx*rx+ry*ry > float64(d.dartRad*d.dartRad) {
-						k[y*side+x] = 0
-						continue
-					}
-					v := float64(k[y*side+x]) - mean
-					k[y*side+x] = float32(v)
-					sq += v * v
-				}
-			}
-			if norm := float32(math.Sqrt(sq)); norm > 1e-6 {
-				for i := range k {
-					k[i] /= norm
-				}
-			}
-		}
-		d.dartKernels[bin] = k
-	}
-}
-
 func (d *minimapDecoder) centerAndScale(img *image.RGBA, vp interface {
 	MapPoint(contract.Point, int, int, contract.AnchorMode) contract.Point
 }, arena bool) (contract.Point, float64) {
@@ -124,7 +67,7 @@ func (d *minimapDecoder) centerAndScale(img *image.RGBA, vp interface {
 	return pt, scale
 }
 
-// Decode classifies the minimap mode and extracts camera yaw and player dart body yaw.
+// Decode 判别小地图模式并提取镜头偏航角与角色箭头朝向。
 func (d *minimapDecoder) Decode(img *image.RGBA, vp interface {
 	MapPoint(contract.Point, int, int, contract.AnchorMode) contract.Point
 }, arena bool) MinimapReading {
@@ -174,7 +117,6 @@ func (d *minimapDecoder) Decode(img *image.RGBA, vp interface {
 		return out
 	}
 
-	// For NORTH_LOCKED & TRANSPARENT_ARENA, decode 90-deg orthogonal signed-step frustum.
 	yaw, psr, ok := d.readPolarFrustum90(img, center, scale)
 	if ok {
 		out.CameraYawDeg = yaw
@@ -185,7 +127,7 @@ func (d *minimapDecoder) Decode(img *image.RGBA, vp interface {
 	return out
 }
 
-// detectCardinalBezel locates the 90-degree periodic 4-cardinal (N/E/S/W) bezel ticks on the minimap rim.
+// detectCardinalBezel 在小地图外框定位 90 度四重对称 N/E/S/W 方位刻度相位。
 func detectCardinalBezel(img *image.RGBA, center contract.Point, r float64) (float64, float64) {
 	b := img.Bounds()
 	w, h := b.Dx(), b.Dy()
@@ -211,7 +153,6 @@ func detectCardinalBezel(img *image.RGBA, center contract.Point, r float64) (flo
 				}
 			}
 		}
-		// Crisp high-contrast bright glyph on dark bezel ring.
 		if maxL >= 175 {
 			energy[i] = (maxL - minL) * (maxL / 255.0)
 		}
@@ -233,7 +174,6 @@ func detectCardinalBezel(img *image.RGBA, center contract.Point, r float64) (flo
 	var sideSum, sideSq, sideCnt float64
 	for i := range 180 {
 		dIdx := min(absInt(i-bestIdx), 180-absInt(i-bestIdx))
-		// Exclude 4-fold symmetric peaks (+/- 8 bins = 16 deg around each 90-deg lobe).
 		if dIdx%45 <= 8 || 45-(dIdx%45) <= 8 {
 			continue
 		}
@@ -248,232 +188,6 @@ func detectCardinalBezel(img *image.RGBA, center contract.Point, r float64) (flo
 	std := math.Sqrt(max(sideSq/sideCnt-mean*mean, 1e-6))
 	psr := (bestVal - mean) / std
 	return float64(bestIdx * 2), psr
-}
-
-// readPolarFrustum90 extracts camera yaw via temporal min-background subtraction and
-// Gia 90-degree signed-step orthogonal angular correlation (immune to roads/icons/buildings).
-func (d *minimapDecoder) readPolarFrustum90(img *image.RGBA, center contract.Point, scale float64) (float64, float64, bool) {
-	b := img.Bounds()
-	w, h := b.Dx(), b.Dy()
-	rad := d.bgSide / 2
-	nPix := d.bgSide * d.bgSide
-	curLuma := make([]float32, nPix)
-	satMask := make([]bool, nPix)
-	// Sample normalized 720p-equivalent patch around center using scale.
-	for y := range d.bgSide {
-		sy := center.Y + int(math.Round(float64(y-rad)*scale))
-		if sy < 0 || sy >= h {
-			continue
-		}
-		off := sy * img.Stride
-		for x := range d.bgSide {
-			sx := center.X + int(math.Round(float64(x-rad)*scale))
-			if sx < 0 || sx >= w {
-				continue
-			}
-			p := off + sx*4
-			r, g, bl := img.Pix[p], img.Pix[p+1], img.Pix[p+2]
-			idx := y*d.bgSide + x
-			curLuma[idx] = 0.299*float32(r) + 0.587*float32(g) + 0.114*float32(bl)
-			_, s, _ := vision.RGBToHSV(r, g, bl)
-			if s > 140 {
-				satMask[idx] = true
-			}
-		}
-	}
-	// Update rolling temporal minimum background (cap adaptation after 16 frames to avoid stale lock).
-	if len(d.minBg) != nPix {
-		d.minBg = make([]float32, nPix)
-		copy(d.minBg, curLuma)
-		d.bgSamples = 1
-	} else {
-		d.bgSamples++
-		for i, v := range curLuma {
-			if v < d.minBg[i] {
-				d.minBg[i] = v
-			} else if d.bgSamples > 12 {
-				d.minBg[i] = 0.96*d.minBg[i] + 0.04*v
-			}
-		}
-	}
-
-	// Build foreground brightness delta D_t in polar coordinates (360 deg x radial rings).
-	f := d.layout.Minimap.Frustum
-	rMin := max(int(math.Ceil(max(f.ArrowMaskRadiusPx, f.InnerRadiusPx))), 10)
-	rMax := min(int(math.Floor(max(f.OuterDepthPx, 24.0))), rad-1)
-	if rMax <= rMin+2 {
-		return 0, 0, false
-	}
-	var ringProf [360]float64
-	useBg := d.bgSamples >= 3
-	for deg := range 360 {
-		ang := float64(deg) * math.Pi / 180.0
-		sinA, cosA := math.Sin(ang), math.Cos(ang)
-		var sum, cnt float64
-		for r := rMin; r <= rMax; r++ {
-			px := rad + int(math.Round(float64(r)*sinA))
-			py := rad - int(math.Round(float64(r)*cosA))
-			if px < 0 || px >= d.bgSide || py < 0 || py >= d.bgSide {
-				continue
-			}
-			idx := py*d.bgSide + px
-			if satMask[idx] {
-				continue
-			}
-			val := float64(curLuma[idx])
-			if useBg {
-				val = max(val-float64(d.minBg[idx]), 0)
-			}
-			sum += val
-			cnt++
-		}
-		if cnt > 0 {
-			ringProf[deg] = sum / cnt
-		}
-	}
-
-	// Compute angular signed derivatives L(theta) and R(theta), mutually inhibit, and correlate at 90-deg span.
-	var lPos, rNeg [360]float64
-	for deg := range 360 {
-		prev := ringProf[(deg+357)%360]
-		next := ringProf[(deg+3)%360]
-		grad := next - prev
-		if grad > 4.0 {
-			lPos[deg] = grad - 4.0
-		} else if grad < -4.0 {
-			rNeg[deg] = -grad - 4.0
-		}
-	}
-	var qScore [360]float64
-	bestDeg, bestQ := 0, -1.0
-	for deg := range 360 {
-		leftEdge := lPos[(deg+315)%360]
-		var sum float64
-		for delta := -3; delta <= 3; delta++ {
-			wTri := float64(4-absInt(delta)) / 4.0
-			rightEdge := rNeg[(deg+45+delta+360)%360]
-			sum += wTri * leftEdge * rightEdge
-		}
-		qScore[deg] = sum
-		if sum > bestQ {
-			bestQ = sum
-			bestDeg = deg
-		}
-	}
-	if bestQ <= 1e-3 {
-		return 0, 0, false
-	}
-	var sSum, sSq, sCnt float64
-	for deg := range 360 {
-		if math.Abs(ShortestAngleDiff(float64(deg), float64(bestDeg))) <= 20.0 {
-			continue
-		}
-		sSum += qScore[deg]
-		sSq += qScore[deg] * qScore[deg]
-		sCnt++
-	}
-	mean := sSum / max(sCnt, 1)
-	std := math.Sqrt(max(sSq/max(sCnt, 1)-mean*mean, 1e-6))
-	psr := (bestQ - mean) / std
-	if psr < 2.2 {
-		return 0, psr, false
-	}
-	prevQ := qScore[(bestDeg+359)%360]
-	nextQ := qScore[(bestDeg+1)%360]
-	offset := 0.0
-	if denom := 2.0 * (2.0*bestQ - prevQ - nextQ); math.Abs(denom) > 1e-6 {
-		offset = clampFloat((prevQ-nextQ)/denom, -0.5, 0.5)
-	}
-	return math.Mod(float64(bestDeg)+offset+360.0, 360.0), psr, true
-}
-
-// readBodyYaw matches the center player dart via zero-mean local high-pass 72-bin kernels.
-func (d *minimapDecoder) readBodyYaw(img *image.RGBA, center contract.Point, scale float64) (float64, float64) {
-	b := img.Bounds()
-	w, h := b.Dx(), b.Dy()
-	side := 2*d.dartRad + 1
-	luma := make([]float64, side*side)
-	for y := range side {
-		sy := center.Y + int(math.Round(float64(y-d.dartRad)*scale))
-		if sy < 0 || sy >= h {
-			continue
-		}
-		off := sy * img.Stride
-		for x := range side {
-			sx := center.X + int(math.Round(float64(x-d.dartRad)*scale))
-			if sx < 0 || sx >= w {
-				continue
-			}
-			p := off + sx*4
-			luma[y*side+x] = 0.299*float64(img.Pix[p]) + 0.587*float64(img.Pix[p+1]) + 0.114*float64(img.Pix[p+2])
-		}
-	}
-	// High-pass: subtract 5x5 local mean and zero-mean normalize inside disk r <= dartRad.
-	hp := make([]float32, side*side)
-	var sum, cnt float64
-	for y := range side {
-		for x := range side {
-			rx, ry := x-d.dartRad, y-d.dartRad
-			if rx*rx+ry*ry > d.dartRad*d.dartRad {
-				continue
-			}
-			var ls, lc float64
-			for dy := -2; dy <= 2; dy++ {
-				yy := min(max(y+dy, 0), side-1)
-				for dx := -2; dx <= 2; dx++ {
-					xx := min(max(x+dx, 0), side-1)
-					ls += luma[yy*side+xx]
-					lc++
-				}
-			}
-			v := luma[y*side+x] - ls/lc
-			hp[y*side+x] = float32(v)
-			sum += v
-			cnt++
-		}
-	}
-	if cnt < 16 {
-		return 0, 0
-	}
-	mean := sum / cnt
-	var sq float64
-	for y := range side {
-		for x := range side {
-			rx, ry := x-d.dartRad, y-d.dartRad
-			if rx*rx+ry*ry > d.dartRad*d.dartRad {
-				hp[y*side+x] = 0
-				continue
-			}
-			v := float64(hp[y*side+x]) - mean
-			hp[y*side+x] = float32(v)
-			sq += v * v
-		}
-	}
-	norm := float32(math.Sqrt(sq))
-	if norm < 1e-3 {
-		return 0, 0
-	}
-	var scores [72]float64
-	bestBin, bestScore := 0, -1.0
-	for bin := range 72 {
-		k := d.dartKernels[bin]
-		var dot float32
-		for i, v := range hp {
-			dot += v * k[i]
-		}
-		sc := float64(dot / norm)
-		scores[bin] = sc
-		if sc > bestScore {
-			bestScore, bestBin = sc, bin
-		}
-	}
-	prevS := scores[(bestBin+71)%72]
-	nextS := scores[(bestBin+1)%72]
-	off := 0.0
-	if denom := 2.0 * (2.0*bestScore - prevS - nextS); math.Abs(denom) > 1e-6 {
-		off = clampFloat((prevS-nextS)/denom, -0.5, 0.5)
-	}
-	return math.Mod((float64(bestBin)+off)*5.0+360.0, 360.0), bestScore
 }
 
 func sampleInnerRingMeanV(img *image.RGBA, center contract.Point, rIn, rOut float64) float64 {

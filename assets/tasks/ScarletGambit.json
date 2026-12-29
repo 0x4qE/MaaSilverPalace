@@ -21,8 +21,8 @@
       ],
       "option": [
         "SG_ProgressionMode",
-        "SG_FinaleMode",
         "SG_ClaimRewards",
+        "SG_FinaleMode",
         "SG_Advanced"
       ]
     }
@@ -495,6 +495,12 @@
               "attach": {
                 "finale_mode": "tally"
               }
+            },
+            "ScarletGambit_StateScarletFinalePrompt": {
+              "enabled": false
+            },
+            "ScarletGambit_StateScarletFinaleTally": {
+              "enabled": true
             }
           }
         },
@@ -506,6 +512,12 @@
               "attach": {
                 "finale_mode": "finale"
               }
+            },
+            "ScarletGambit_StateScarletFinalePrompt": {
+              "enabled": true
+            },
+            "ScarletGambit_StateScarletFinaleTally": {
+              "enabled": false
             }
           }
         }
@@ -525,6 +537,12 @@
               "attach": {
                 "claim_rewards": false
               }
+            },
+            "ScarletGambit_StateScarletFinalePrompt": {
+              "enabled": false
+            },
+            "ScarletGambit_StateScarletFinaleTally": {
+              "enabled": true
             }
           }
         },
@@ -539,6 +557,12 @@
               "attach": {
                 "claim_rewards": true
               }
+            },
+            "ScarletGambit_StateScarletFinalePrompt": {
+              "enabled": true
+            },
+            "ScarletGambit_StateScarletFinaleTally": {
+              "enabled": false
             }
           }
         }

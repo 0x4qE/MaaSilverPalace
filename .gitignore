@@ -32,6 +32,7 @@ local.toml
 !/.agents/skills/
 /.agents/skills/*
 !/.agents/skills/README.md
+!/.agents/skills/maallmwiki/
 !/.agents/skills/maafw-pipeline/
 !/.agents/skills/maafw-interface/
 !/.agents/skills/maafw-custom/

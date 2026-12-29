@@ -12,10 +12,7 @@ import (
 
 	maa "github.com/MaaXYZ/maa-framework-go/v4"
 
-	"github.com/ArsvineZhu/MaaSilverPalace/internal/ariadne"
-	"github.com/ArsvineZhu/MaaSilverPalace/internal/contract"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/host"
-	"github.com/ArsvineZhu/MaaSilverPalace/internal/platform"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/vision"
 )
 
@@ -81,7 +78,6 @@ func TestLiveMaaFrameworkCPPEngineNewFeaturePipelinesDryRun(t *testing.T) {
 
 	allNodes, _ := res.GetNodeList()
 	ov := buildFastOverrides(allNodes, "", "")
-	ov["Scene_EnsureWorld"] = map[string]any{"enabled": false}
 	ov["PublishNewspaper_ConfirmLeave"] = map[string]any{"enabled": false}
 	// Newspaper: verify ESC p1 -> p2 via __ScenePrivateNextMenuPage -> PublishNewspaper_ClickEscTile -> AlreadyPublished -> ReturnWorld.
 	ov["PublishNewspaper_AlreadyPublished"] = map[string]any{
@@ -112,7 +108,7 @@ func TestLiveMaaFrameworkCPPEngineNewFeaturePipelinesDryRun(t *testing.T) {
 	}
 
 	for _, entry := range []string{"PublishNewspaper_Start", "GiftAccomplices_Start", "ClaimMilestones_Start", "TradePortBuy_Start"} {
-		sim.setState("world_idle", false)
+		sim.setState("world_idle")
 		job, tErr := tasker.PostTask(entry, ov)
 		if tErr != nil || !job.Wait().Success() || sim.getState() != "world_idle" {
 			t.Fatalf("feature pipeline %s failed: err=%v state=%s", entry, tErr, sim.getState())
@@ -171,7 +167,7 @@ func assertEventsClaimExpectedMatchesPending(t *testing.T, res *maa.Resource) {
 	}
 }
 
-func TestLiveHilbertPauseAndSettlementRecognitionAndAriadne(t *testing.T) {
+func TestLiveHilbertPauseAndSettlementRecognition(t *testing.T) {
 	if testing.Short() {
 		t.Skip("跳过耗时 C++ MaaFramework 引擎/ONNX 集成测试（完整运行请去掉 -short 或使用 verify_repo.py --final）")
 	}
@@ -251,54 +247,8 @@ func TestLiveHilbertPauseAndSettlementRecognitionAndAriadne(t *testing.T) {
 	_ = tasker.BindResource(res)
 	_ = tasker.BindController(ctrl)
 
-	vp := platform.NewViewport(rt.Cfg.Viewport)
-	ocrFn := func(img *image.RGBA, roi contract.Rect, onlyRec bool) ([]vision.OCRLine, error) {
-		b := img.Bounds()
-		mapped := vp.MapRect(roi, b.Dx(), b.Dy(), contract.AnchorProportional)
-		param := &maa.OCRParam{OnlyRec: onlyRec}
-		if !mapped.Empty() {
-			param.ROI = maa.NewTargetRect(maa.Rect{mapped.X, mapped.Y, mapped.W, mapped.H})
-		}
-		rJob, rErr := tasker.PostRecognition(maa.RecognitionTypeOCR, param, img)
-		if rErr != nil || !rJob.Wait().Success() {
-			return nil, rErr
-		}
-		td, dErr := rJob.GetDetail()
-		if dErr != nil || td == nil || len(td.Nodes) == 0 {
-			return nil, dErr
-		}
-		nd, nErr := td.Nodes[0].GetDetail()
-		if nErr != nil || nd == nil || nd.Recognition == nil || nd.Recognition.Results == nil {
-			return nil, nErr
-		}
-		srcList := nd.Recognition.Results.Filtered
-		if len(srcList) == 0 {
-			srcList = nd.Recognition.Results.All
-		}
-		out := make([]vision.OCRLine, 0, len(srcList))
-		for _, item := range srcList {
-			if item == nil {
-				continue
-			}
-			if ocrRes, ok := item.AsOCR(); ok && ocrRes != nil {
-				out = append(out, vision.OCRLine{
-					Text:  ocrRes.Text,
-					Score: ocrRes.Score,
-					Box:   contract.Rect{X: ocrRes.Box[0], Y: ocrRes.Box[1], W: ocrRes.Box[2], H: ocrRes.Box[3]},
-				})
-			}
-		}
-		return out, nil
-	}
-
-	router, err := ariadne.NewRouter(rt.Cfg.Navigation)
-	if err != nil {
-		t.Fatal(err)
-	}
-	eng := vision.NewEngineWithOCR(nil, contract.LocaleZHCN, ocrFn)
-
-	// 1. Verify 14_hilbert_esc.png: RunHilbert_PauseAndKeepProgress hits 保留进度 AND Ariadne classifies as hilbert/pause (not combat/pause).
-	sim.setState("hilbert_pause", false)
+	// 1. 验证 14_hilbert_esc.png：RunHilbert_PauseAndKeepProgress 准确命中「保留进度」。
+	sim.setState("hilbert_pause")
 	pauseJob, err := tasker.PostTask("RunHilbert_PauseAndKeepProgress", map[string]map[string]any{
 		"RunHilbert_PauseAndKeepProgress": {"next": []string{}, "post_delay": 0},
 	})
@@ -315,14 +265,10 @@ func TestLiveHilbertPauseAndSettlementRecognitionAndAriadne(t *testing.T) {
 			t.Fatalf("RunHilbert_PauseAndKeepProgress box out of 保留进度 ROI: %+v", box)
 		}
 	}
-	obsPause, err := router.Observe(eng, pauseImg, nil)
-	if err != nil || obsPause != ariadne.URIMinigameHilbertPause {
-		t.Fatalf("Ariadne.Observe(14_hilbert_esc.png) = %q (err=%v), want %q", obsPause, err, ariadne.URIMinigameHilbertPause)
-	}
 
-	// 2. Verify 04_hilbert_loaded.png: RunHilbert_EnterHotelFromWorld hits directly with zero movement.
+	// 2. 验证 04_hilbert_loaded.png：RunHilbert_EnterHotelFromWorld 原地零移动直接命中。
 	if _, ok := sim.frames["hilbert_loaded"]; ok {
-		sim.setState("hilbert_loaded", false)
+		sim.setState("hilbert_loaded")
 		loadJob, lErr := tasker.PostTask("RunHilbert_EnterHotelFromWorld", map[string]map[string]any{
 			"RunHilbert_EnterHotelFromWorld": {"next": []string{}, "post_delay": 0},
 		})
@@ -331,9 +277,9 @@ func TestLiveHilbertPauseAndSettlementRecognitionAndAriadne(t *testing.T) {
 		}
 	}
 
-	// 3. Optional real 住宿中止 screenshot replay (when MAASP_TEST_HILBERT_SETTLEMENT_IMG is supplied).
+	// 3. 可选实机「住宿中止」结算截图回放（通过 MAASP_TEST_HILBERT_SETTLEMENT_IMG 传入）。
 	if settleImg != nil {
-		sim.setState("hilbert_settlement", false)
+		sim.setState("hilbert_settlement")
 		settleJob, sErr := tasker.PostTask("RunHilbert_LeaveSettlement", map[string]map[string]any{
 			"RunHilbert_LeaveSettlement": {"next": []string{}, "post_delay": 0},
 		})
@@ -351,10 +297,6 @@ func TestLiveHilbertPauseAndSettlementRecognitionAndAriadne(t *testing.T) {
 		box := nd.Recognition.Box
 		if box.X() < 320 || box.X() > 640 || box.Y() < 610 || box.Y() > 700 {
 			t.Fatalf("RunHilbert_LeaveSettlement hit wrong box (must be 退出, not 重新挑战): %+v", box)
-		}
-		obsSettle, oErr := router.Observe(eng, settleImg, nil)
-		if oErr != nil || obsSettle != ariadne.URIMinigameHilbertSettlement {
-			t.Fatalf("Ariadne.Observe(settlement) = %q (err=%v), want %q", obsSettle, oErr, ariadne.URIMinigameHilbertSettlement)
 		}
 	}
 }

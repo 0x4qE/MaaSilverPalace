@@ -57,7 +57,7 @@ func findInstallDirsInOSRegistry(spec config.ChannelSpec) []string {
 				if clean == "" || clean == "." || !isDir(clean) {
 					continue
 				}
-				if !matchesChannelIdentity(spec, sub+" "+disp, clean) {
+				if !MatchesChannelIdentity(spec, sub+" "+disp, clean) {
 					continue
 				}
 				key := strings.ToLower(clean)
@@ -155,7 +155,7 @@ func cleanupLauncherWindows(spec config.ChannelSpec) {
 		titleRe = `^(白银之城.*|Silver\s*Palace.*)$`
 	}
 	for _, win := range FindAllMatchingWindows(clsRe, titleRe) {
-		if win.ExePath == "" || matchesChannelIdentity(spec, filepath.Base(win.ExePath), filepath.Dir(win.ExePath)) {
+		if win.ExePath == "" || MatchesChannelIdentity(spec, filepath.Base(win.ExePath), filepath.Dir(win.ExePath)) {
 			RestoreAndMoveToPrimary(win.HWND)
 			_ = CloseWindowGracefully(win.HWND, 3*time.Second)
 		}

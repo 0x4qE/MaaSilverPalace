@@ -13,7 +13,7 @@ import (
 type assist struct {
 	sess          *platform.Session
 	eng           *vision.Engine
-	opts          options
+	opts          Options
 	layout        c3.Layout
 	tuning        layout
 	act           *c3.Actuators
@@ -23,7 +23,7 @@ type assist struct {
 	combatKernel  *c3.CombatKernel
 	combatScheme  *c3.ComboScheme
 	avatarMatcher *vision.AvatarMatcher
-	templates     *templateBank
+	templates     *TemplateBank
 	liveWin32     bool
 
 	storyCandidate contract.Rect
@@ -63,7 +63,7 @@ func (r *assist) match(img *image.RGBA, filename string, spec templateSpec, gree
 
 func (r *assist) matchAt(img *image.RGBA, spec templateSpec, anchor contract.AnchorMode, greenMask bool, filenames ...string) (contract.Rect, error) {
 	roi := r.sess.Viewport().MapRect(contract.RectFromArray(spec.ROI), img.Bounds().Dx(), img.Bounds().Dy(), anchor)
-	box, _ := r.templates.matchBest(img, roi, spec.Threshold, greenMask, filenames...)
+	box, _ := r.templates.MatchBest(img, roi, spec.Threshold, greenMask, filenames...)
 	return box, nil
 }
 

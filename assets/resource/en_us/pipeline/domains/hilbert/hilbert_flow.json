@@ -20,7 +20,7 @@
                   300,
                   65
                 ],
-                "expected": "(?i)Interact\\s*with\\s*target\\s*to\\s*start|Start\\s*Battle|Choose\\s*a\\s*door|Next\\s*Room|Enter\\s*Next|Random\\s*Event|Settle\\s*Run|Supply\\s*Shop|Restore\\s*HP"
+                "expected": "(?i)Interact\\s*with\\s*(?:the\\s*)?target\\s*to\\s*start|Start\\s*Battle|Select\\s*a\\s*room\\s*door|Choose\\s*a\\s*door|Next\\s*Room|Enter\\s*Next|Random\\s*Event|Event\\s*Ended|Elite\\s*Battle|Settle\\s*Run|Supplies\\s*Shop|Restore\\s*HP"
               }
             }
           },
@@ -50,7 +50,7 @@
                   260,
                   60
                 ],
-                "expected": "(?i)Catalyst\\s*Selection|Concierge\\s*Card|Souvenir\\s*Selection|Shop|\\bStore\\b"
+                "expected": "(?i)Select\\s*Catalysts?|Catalyst\\s*Selection|Privilege\\s*Card|Concierge\\s*Card|Memento|Souvenir\\s*Selection|Shop|\\bStore\\b"
               }
             }
           },
@@ -115,19 +115,19 @@
       "Node.Action.Succeeded": "Pressed [F] at carriage to enter Hilbert's Hotel"
     }
   },
-  "RunHilbert_OpenMenuInWorld": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "expected": "(?i)Function\\s*Wheel"
-      }
-    }
-  },
   "RunHilbert_OpenTodoTab": {
     "recognition": {
       "type": "OCR",
       "param": {
         "expected": "(?i)Hilbert.?s\\s*Hotel"
+      }
+    }
+  },
+  "RunHilbert_SelectHotelCard": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Hilbert.?s\\s*Hotel|Weekly\\s*Points|Weekly\\s*Earnings"
       }
     }
   },
@@ -144,6 +144,30 @@
       "type": "OCR",
       "param": {
         "expected": "(?i)Membership\\s*Privileges|Weekly\\s*Earnings"
+      }
+    }
+  },
+  "RunHilbert_Tier1": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Tiers\\s*of\\s*Glory|Glory"
+      }
+    }
+  },
+  "RunHilbert_Tier2": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Tiers\\s*of\\s*Hardship|Hardship"
+      }
+    }
+  },
+  "RunHilbert_Tier3": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Tiers\\s*of\\s*Modernity|Modernity"
       }
     }
   },
@@ -166,42 +190,43 @@
       }
     }
   },
+  "RunHilbert_Difficulty1": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Difficulty\\s*(?:I|1)$"
+      }
+    }
+  },
+  "RunHilbert_Difficulty2": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Difficulty\\s*(?:II|2)$"
+      }
+    }
+  },
+  "RunHilbert_Difficulty3": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Difficulty\\s*(?:III|3)$"
+      }
+    }
+  },
+  "RunHilbert_Difficulty4": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Difficulty\\s*(?:IV|4)$"
+      }
+    }
+  },
   "RunHilbert_ConfirmCheckIn": {
     "recognition": {
-      "type": "Or",
+      "type": "OCR",
       "param": {
-        "any_of": [
-          {
-            "sub_name": "checkin_btn",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  980,
-                  620,
-                  240,
-                  80
-                ],
-                "expected": "(?i)Check\\s*In"
-              }
-            }
-          },
-          {
-            "sub_name": "recommended_level",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  860,
-                  170,
-                  200,
-                  50
-                ],
-                "expected": "(?i)Recommended\\s*(Team\\s*)?Level"
-              }
-            }
-          }
-        ]
+        "expected": "(?i)Check\\s*In"
       }
     },
     "focus": {
@@ -229,7 +254,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Catalyst\\s*Selection|Concierge\\s*Card|Souvenir\\s*Selection|Shop|\\bStore\\b"
+        "expected": "(?i)Select\\s*Catalysts?|Catalyst\\s*Selection|Privilege\\s*Card|Concierge\\s*Card|Memento|Souvenir\\s*Selection|Shop|\\bStore\\b"
       }
     }
   },
@@ -256,7 +281,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Choose\\s*a\\s*door|Next\\s*Room|Enter\\s*Next|Interact\\s*with\\s*target\\s*to\\s*start|Start\\s*Battle|Random\\s*Event|Settle\\s*Run|Supply\\s*Shop|Restore\\s*HP"
+        "expected": "(?i)Select\\s*a\\s*room\\s*door|Choose\\s*a\\s*door|Next\\s*Room|Enter\\s*Next|Interact\\s*with\\s*(?:the\\s*)?target\\s*to\\s*start|Start\\s*Battle|Random\\s*Event|Event\\s*Ended|Elite\\s*Battle|Settle\\s*Run|Supplies\\s*Shop|Restore\\s*HP"
       }
     }
   },
@@ -272,11 +297,11 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Keep\\s*Progress|Save\\s*Progress"
+        "expected": "(?i)Save\\s*Progress"
       }
     },
     "focus": {
-      "Node.Action.Succeeded": "Clicked Keep Progress to exit Hilbert's Hotel safely"
+      "Node.Action.Succeeded": "Clicked Save Progress to exit Hilbert's Hotel safely"
     }
   },
   "RunHilbert_ConfirmProgressSave": {
@@ -297,9 +322,41 @@
   },
   "RunHilbert_ConfirmSettlementExit": {
     "recognition": {
-      "type": "OCR",
+      "type": "And",
       "param": {
-        "expected": "(?i)Room\\s*Treasure|Guest\\s*Treasure|Check\\s*Out"
+        "all_of": [
+          {
+            "sub_name": "settlement_confirm_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  280,
+                  175,
+                  220,
+                  60
+                ],
+                "expected": "(?i)Room\\s*Treasure|Guest\\s*Treasure|Check\\s*Out"
+              }
+            }
+          },
+          {
+            "sub_name": "settlement_confirm_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  650,
+                  470,
+                  210,
+                  70
+                ],
+                "expected": "(?i)Confirm|OK"
+              }
+            }
+          }
+        ],
+        "box_index": 1
       }
     }
   },

@@ -126,34 +126,83 @@ func TestKeymapPipelineOverrideReachesActuators(t *testing.T) {
 		t.Fatalf("BindController: %v", err)
 	}
 
-	override := map[string]any{
-		"__TestKeymapEntry": map[string]any{
-			"action":        "Custom",
-			"custom_action": "Test_KeymapProbe",
+	// 同时验证 Pipeline v2 嵌套单值/数组格式与 Pipeline v1 扁平格式的热键覆写均能正确生效。
+	cases := []struct {
+		name     string
+		override map[string]any
+		want     []int32
+	}{
+		{
+			name: "v2_nested_single_and_array",
+			override: map[string]any{
+				"__TestKeymapEntry": map[string]any{
+					"action": map[string]any{
+						"type": "Custom",
+						"param": map[string]any{
+							"custom_action": "Test_KeymapProbe",
+						},
+					},
+				},
+				"__AutoFightActionSkill": map[string]any{
+					"action": map[string]any{
+						"type": "ClickKey",
+						"param": map[string]any{
+							"key": 82, // 'R' 单值
+						},
+					},
+				},
+				"__NavActionInteract": map[string]any{
+					"action": map[string]any{
+						"type": "ClickKey",
+						"param": map[string]any{
+							"key": []int{71}, // 'G' 数组
+						},
+					},
+				},
+			},
+			want: []int32{82, 71, 86},
 		},
-		"__AutoFightActionSkill": map[string]any{
-			"action": "ClickKey",
-			"key":    82, // 'R'
+		{
+			name: "v1_flat_compat",
+			override: map[string]any{
+				"__TestKeymapEntry": map[string]any{
+					"action":        "Custom",
+					"custom_action": "Test_KeymapProbe",
+				},
+				"__AutoFightActionSkill": map[string]any{
+					"action": "ClickKey",
+					"key":    84, // 'T'
+				},
+				"__NavActionInteract": map[string]any{
+					"action": "ClickKey",
+					"key":    72, // 'H'
+				},
+			},
+			want: []int32{84, 72, 86},
 		},
-		"__NavActionInteract": map[string]any{
-			"action": "ClickKey",
-			"key":    71, // 'G'
-		},
-	}
-	job, err := tasker.PostTask("__TestKeymapEntry", override)
-	if err != nil {
-		t.Fatalf("PostTask: %v", err)
-	}
-	if !job.Wait().Success() {
-		t.Fatalf("task failed: %v", job.Wait())
 	}
 
-	rec.mu.Lock()
-	got := slices.Clone(rec.clicked)
-	rec.mu.Unlock()
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			rec.mu.Lock()
+			rec.clicked = nil
+			rec.mu.Unlock()
 
-	want := []int32{82, 71, 86}
-	if !slices.Equal(got, want) {
-		t.Fatalf("pressed VKs = %v, want %v (skill=R/82 via pipeline_override, interact=G/71 via pipeline_override, dodge=V/86 via config.Input.Keymap)", got, want)
+			job, err := tasker.PostTask("__TestKeymapEntry", tc.override)
+			if err != nil {
+				t.Fatalf("PostTask: %v", err)
+			}
+			if !job.Wait().Success() {
+				t.Fatalf("task failed: %v", job.Wait())
+			}
+
+			rec.mu.Lock()
+			got := slices.Clone(rec.clicked)
+			rec.mu.Unlock()
+
+			if !slices.Equal(got, tc.want) {
+				t.Fatalf("实际按下虚拟键码 = %v，期望 %v（技能/交互经 pipeline_override，闪避经 config.Input.Keymap）", got, tc.want)
+			}
+		})
 	}
 }

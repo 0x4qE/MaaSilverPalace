@@ -24,10 +24,6 @@ func NewSilverCueSensor(paths platform.Paths, diag *platform.DiagStream) *Silver
 	return &SilverCueSensor{handle: h, diag: diag}
 }
 
-func NewInjectedSilverCueSensor(fn func() []platform.SilverCueEvent) *SilverCueSensor {
-	return &SilverCueSensor{injectFn: fn}
-}
-
 func NewInjectedSilverCueSensorWithPoll(frameFn, pollFn func() []platform.SilverCueEvent) *SilverCueSensor {
 	return &SilverCueSensor{injectFn: frameFn, pollInjectFn: pollFn}
 }

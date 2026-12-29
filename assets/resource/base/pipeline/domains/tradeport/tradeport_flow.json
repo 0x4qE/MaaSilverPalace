@@ -9,15 +9,16 @@
       "type": "DoNothing"
     },
     "post_delay": 0,
+    "timeout": 25000,
     "rate_limit": 0,
     "next": [
       "TradePortBuy_PageReady",
-      "[JumpBack]Scene_RedlineGuard",
       "[JumpBack]TradePortBuy_ClickEscTile",
-      "[JumpBack]Scene_Page2Back",
-      "[JumpBack]Scene_FromMainWorld",
-      "[JumpBack]Popup_Dismiss",
-      "[JumpBack]Wait_LoadingExit"
+      "[JumpBack]Interface_InScene_Interrupts",
+      "[JumpBack]Interface_Scene_EscMenuPage1"
+    ],
+    "on_error": [
+      "Action_ReturnFalse"
     ],
     "focus": {
       "Node.Action.Starting": "开始检查「银河商港」银币兑换"
@@ -128,23 +129,24 @@
     }
   },
   "TradePortBuy_TabMaterials": {
-    "desc": "切至「素材」页签 (112,98) 扫描白名单材料（实证自 world/07b_insider_trade.png；由 TradePort_Items 控制 enabled）",
+    "desc": "OCR 识别并点击「素材」页签扫描白名单材料（实证自 world/07b_insider_trade.png；由 TradePort_Items 控制 enabled）",
     "enabled": true,
     "max_hit": 1,
     "recognition": {
-      "type": "DirectHit"
+      "type": "OCR",
+      "param": {
+        "roi": [
+          40,
+          70,
+          150,
+          52
+        ],
+        "expected": "素材"
+      }
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          102,
-          88,
-          20,
-          20
-        ]
-      }
+      "type": "Click"
     },
     "post_delay": 500,
     "rate_limit": 0,
@@ -286,30 +288,48 @@
     ]
   },
   "TradePortBuy_CancelMaterialDialog": {
-    "desc": "预算不足或已售罄时点击「取消」(524,503) 关闭道具详情弹窗（实证自 07b_tradeport_buy_modal.png）",
+    "desc": "预算不足或已售罄时识别「道具详情 + 取消」并通过 box_index=1 点击「取消」关闭弹窗（实证自 07b_tradeport_buy_modal.png）",
     "recognition": {
-      "type": "OCR",
+      "type": "And",
       "param": {
-        "roi": [
-          300,
-          175,
-          130,
-          40
+        "all_of": [
+          {
+            "sub_name": "item_detail_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  300,
+                  175,
+                  130,
+                  40
+                ],
+                "expected": "道具详情"
+              }
+            }
+          },
+          {
+            "sub_name": "item_detail_cancel_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  419,
+                  483,
+                  210,
+                  40
+                ],
+                "expected": "取消"
+              }
+            }
+          }
         ],
-        "expected": "道具详情"
+        "box_index": 1
       }
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          514,
-          493,
-          20,
-          20
-        ]
-      }
+      "type": "Click"
     },
     "post_delay": 450,
     "rate_limit": 0,
@@ -318,23 +338,24 @@
     ]
   },
   "TradePortBuy_TabGifts": {
-    "desc": "切至「礼物」页签 (265,97)（实证自 07c_tradeport_gifts_tab.png；由 TradePort_Items 控制 enabled）",
+    "desc": "OCR 识别并点击「礼物」页签（实证自 07c_tradeport_gifts_tab.png；由 TradePort_Items 控制 enabled）",
     "enabled": false,
     "max_hit": 1,
     "recognition": {
-      "type": "DirectHit"
+      "type": "OCR",
+      "param": {
+        "roi": [
+          195,
+          70,
+          150,
+          52
+        ],
+        "expected": "礼物"
+      }
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          255,
-          87,
-          20,
-          20
-        ]
-      }
+      "type": "Click"
     },
     "post_delay": 500,
     "rate_limit": 0,
@@ -422,30 +443,48 @@
     ]
   },
   "TradePortBuy_CancelGiftDialog": {
-    "desc": "预算不足或已售罄时点击「取消」(524,503) 关闭礼物详情弹窗（实证自 07b_tradeport_buy_modal.png）",
+    "desc": "预算不足或已售罄时识别「道具详情 + 取消」并通过 box_index=1 点击「取消」关闭礼物详情弹窗（实证自 07b_tradeport_buy_modal.png）",
     "recognition": {
-      "type": "OCR",
+      "type": "And",
       "param": {
-        "roi": [
-          300,
-          175,
-          130,
-          40
+        "all_of": [
+          {
+            "sub_name": "gift_detail_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  300,
+                  175,
+                  130,
+                  40
+                ],
+                "expected": "道具详情"
+              }
+            }
+          },
+          {
+            "sub_name": "gift_detail_cancel_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  419,
+                  483,
+                  210,
+                  40
+                ],
+                "expected": "取消"
+              }
+            }
+          }
         ],
-        "expected": "道具详情"
+        "box_index": 1
       }
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          514,
-          493,
-          20,
-          20
-        ]
-      }
+      "type": "Click"
     },
     "post_delay": 450,
     "rate_limit": 0,
@@ -454,7 +493,7 @@
     ]
   },
   "TradePortBuy_ReturnWorld": {
-    "desc": "银河商港兑换结束或异常后确定性复位至大世界 /world/idle",
+    "desc": "银河商港兑换结束：统一交棒公共场景接口 Interface_Scene_MainWorld 复位返回大世界",
     "recognition": {
       "type": "DirectHit"
     },
@@ -463,17 +502,12 @@
       "type": "DoNothing"
     },
     "post_delay": 0,
-    "timeout": 25000,
     "rate_limit": 0,
     "next": [
-      "Scene_AnyEnterWorld",
-      "[JumpBack]Scene_RedlineGuard",
-      "[JumpBack]Scene_EnsureWorld",
-      "[JumpBack]Wait_LoadingExit",
-      "[JumpBack]Popup_Dismiss",
-      "[JumpBack]Scene_ExitToWorld",
-      "[JumpBack]Scene_ReturnHome",
-      "[JumpBack]Scene_PressEsc"
+      "Interface_Scene_MainWorld"
+    ],
+    "on_error": [
+      "Action_ReturnFalse"
     ],
     "focus": {
       "Node.Action.Starting": "银河商港兑换结束，正在返回大世界"

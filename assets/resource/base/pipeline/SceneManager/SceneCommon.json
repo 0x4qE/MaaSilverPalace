@@ -1,6 +1,6 @@
 {
   "Action_ReturnFalse": {
-    "desc": "Canonical failure sink node so failed on_error paths never report fake success.",
+    "desc": "统一失败汇点节点：通过 StopTask 确保 on_error 失败路径不会静默上报成功",
     "recognition": {
       "type": "DirectHit"
     },
@@ -55,20 +55,13 @@
               }
             }
           }
-        ]
+        ],
+        "box_index": 1
       }
     },
     "pre_delay": 1200,
     "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          620,
-          555,
-          40,
-          25
-        ]
-      }
+      "type": "Click"
     },
     "post_delay": 450,
     "rate_limit": 0
@@ -125,30 +118,22 @@
     "rate_limit": 0
   },
   "__ScenePrivateDismissPopup": {
-    "desc": "私有中断处理：关闭实证领奖/提示遮罩",
+    "desc": "私有中断处理：关闭实证领奖/提示遮罩，继承 OCR 命中区域点击关闭",
     "recognition": {
       "type": "OCR",
       "param": {
         "roi": [
-          520,
-          520,
-          240,
-          90
+          360,
+          220,
+          560,
+          460
         ],
-        "expected": "点击空白区域关闭"
+        "expected": "点击空白区域关闭|点击空白|点击任意处|获得奖励|获得以下"
       }
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          620,
-          620,
-          40,
-          20
-        ]
-      }
+      "type": "Click"
     },
     "post_delay": 450,
     "rate_limit": 0

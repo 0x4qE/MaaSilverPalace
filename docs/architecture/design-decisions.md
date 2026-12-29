@@ -6,7 +6,7 @@
 
 ## 1. 纯手写 JSONC PIv2 + `@nekosu/maa-tools`（无自研代码生成）
 
-- **现状选择**：`assets/interface.json` 与纯 ASCII `assets/tasks/**/*.json` 直接作为人工维护的唯一声明式真源，配合官方 JSON Schema（`tools/validate_schema.py` + `tools/schema/`）、`npm run check`（`maa-tools check`）与 Prettier（`@nekosu/prettier-plugin-maafw-sort`）完成校验和排序。
+- **现状选择**：`assets/interface.json` 与纯 ASCII `assets/tasks/**/*.json` 直接作为人工维护的唯一声明式真源，配合官方 JSON Schema（`tools/validate_schema.py` + `tools/schema/`）、`pnpm check`（`maa-tools check`）与 Prettier（`@nekosu/prettier-plugin-maafw-sort`）完成校验和排序。
 - **权衡理由**：
   1. **降低协作门槛**：社区开发者与 MSE（VS Code Maa Support Extension）可直接编辑、跳转并校验原生 PIv2 JSONC，无需先学习项目私有的中间层 DSL 或代码生成命令；
   2. **消除双份真源漂移**：取消「先改中间配置再生成 `interface.json`」的间接层，避免构建产物与源码不一致；

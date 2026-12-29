@@ -11,6 +11,7 @@ formatters:
 linters:
   default: none
   enable:
+    - bodyclose
     - errcheck
     - errchkjson
     - errorlint
@@ -18,8 +19,11 @@ linters:
     - forbidigo
     - gocritic
     - gocyclo
+    - gosec
     - govet
+    - modernize
     - nilerr
+    - nolintlint
     - revive
     - staticcheck
     - unparam
@@ -43,6 +47,19 @@ linters:
           msg: use structured diagnostics via internal/platform DiagStream instead of stdlib log
     gocyclo:
       min-complexity: 38
+    gosec:
+      excludes:
+        - G103 # Windows Win32 / purego FFI 需要显式 unsafe.Pointer 交互
+        - G115 # 像素坐标与 Win32 句柄整型转换已做显式边界检查
+        - G204 # 启动器/客户端需要按配置路径拉起外部进程
+        - G301 # 桌面运行态日志与缓存目录使用 0755 权限
+        - G302 # 桌面运行态日志文件使用 0644 权限
+        - G304 # 资源/模板/配置路径均从运行态目录动态拼接读取
+        - G306 # 状态与导出文件使用 0644 权限
+    nolintlint:
+      allow-unused: false
+      require-explanation: true
+      require-specific: true
     revive:
       rules:
         - name: blank-imports
@@ -72,8 +89,16 @@ linters:
           - forbidigo
           - errchkjson
           - gocyclo
+          - gosec
+      - path: ^tests/(unit|integration)/
+        linters:
+          - forbidigo
+          - errchkjson
+          - gocyclo
+          - gosec
       - path: ^tests/
         linters:
           - forbidigo
           - errchkjson
           - gocyclo
+          - gosec

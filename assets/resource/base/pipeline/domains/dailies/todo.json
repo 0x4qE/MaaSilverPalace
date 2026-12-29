@@ -1,18 +1,6 @@
 {
   "ClaimTodo_Start": {
-    "desc": "通过 ESC 主菜单打开待办事项「城中漫游」，领取已完成活跃任务与档位奖励",
-    "recognition": {
-      "type": "DirectHit"
-    },
-    "action": {
-      "type": "DoNothing"
-    },
-    "next": ["ClaimTodo_Loop"],
-    "focus": {
-      "Node.Action.Starting": "开始检查「城中漫游」日常活跃"
-    }
-  },
-  "ClaimTodo_Loop": {
+    "desc": "通过公共场景接口打开待办事项「城中漫游」，领取已完成活跃任务与档位奖励",
     "recognition": {
       "type": "DirectHit"
     },
@@ -20,21 +8,36 @@
       "type": "DoNothing"
     },
     "next": [
+      "ClaimTodo_Loop"
+    ],
+    "focus": {
+      "Node.Action.Starting": "开始检查「城中漫游」日常活跃"
+    }
+  },
+  "ClaimTodo_Loop": {
+    "desc": "城中漫游入口轮询：优先识别城中漫游或顶栏页签，未就位时交由公共场景接口 Interface_Scene_Todo 进入待办事项",
+    "recognition": {
+      "type": "DirectHit"
+    },
+    "action": {
+      "type": "DoNothing"
+    },
+    "timeout": 25000,
+    "next": [
       "ClaimTodo_RoamReady",
-      "[JumpBack]Scene_RedlineGuard",
-      "[JumpBack]ClaimTodo_AriadneEnter",
       "[JumpBack]ClaimTodo_SwitchToRoamTab",
-      "[JumpBack]__ScenePrivateOpenTodo",
-      "[JumpBack]__ScenePrivatePreviousMenuPage",
-      "[JumpBack]Scene_FromMainWorld",
+      "[JumpBack]Interface_InScene_Interrupts",
       "[JumpBack]StartGame_ClickMonthlyCard",
       "[JumpBack]StartGame_ClickToStart",
       "[JumpBack]StartGame_TitleIdleWake",
-      "[JumpBack]Popup_Dismiss",
-      "[JumpBack]Scene_PressEscFallback"
+      "[JumpBack]Interface_Scene_Todo"
+    ],
+    "on_error": [
+      "Action_ReturnFalse"
     ]
   },
   "ClaimTodo_SwitchToRoamTab": {
+    "desc": "在待办事项顶栏继承 OCR「城中漫游」区域点击切换",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -50,9 +53,10 @@
     "action": {
       "type": "Click"
     },
-    "post_delay": 1000
+    "post_delay": 700
   },
   "ClaimTodo_RoamReady": {
+    "desc": "确认已进入「城中漫游」子页",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -108,7 +112,7 @@
     "action": {
       "type": "Click"
     },
-    "post_delay": 900,
+    "post_delay": 700,
     "next": [
       "[JumpBack]Popup_Dismiss",
       "NoOp"
@@ -126,19 +130,24 @@
     "action": {
       "type": "DoNothing"
     },
-    "next": ["ClaimTodo_ClaimMilestones"]
+    "next": [
+      "ClaimTodo_ClaimMilestones"
+    ]
   },
   "ClaimTodo_ClaimMilestones": {
-    "desc": "尝试领取左侧 20/40/60/80/100 活跃度档位奖励（已领档位点击无副作用）",
+    "desc": "依次点击左侧 20/40/60/80/100 无文字活跃度宝箱槽位（前置已由 ClaimTodo_RoamReady 门控，已领档位点击无副作用）",
     "recognition": {
       "type": "DirectHit"
     },
     "action": {
       "type": "DoNothing"
     },
-    "next": ["ClaimTodo_Milestone20"]
+    "next": [
+      "ClaimTodo_Milestone20"
+    ]
   },
   "ClaimTodo_Milestone20": {
+    "desc": "无文字图标槽位：点击左侧 20 活跃度宝箱节点 (220,458)（前置已由 ClaimTodo_RoamReady 校验页面）",
     "recognition": {
       "type": "DirectHit"
     },
@@ -153,13 +162,14 @@
         ]
       }
     },
-    "post_delay": 700,
+    "post_delay": 600,
     "next": [
       "[JumpBack]Popup_Dismiss",
       "ClaimTodo_Milestone40"
     ]
   },
   "ClaimTodo_Milestone40": {
+    "desc": "无文字图标槽位：点击左侧 40 活跃度宝箱节点 (220,400)",
     "recognition": {
       "type": "DirectHit"
     },
@@ -174,13 +184,14 @@
         ]
       }
     },
-    "post_delay": 700,
+    "post_delay": 600,
     "next": [
       "[JumpBack]Popup_Dismiss",
       "ClaimTodo_Milestone60"
     ]
   },
   "ClaimTodo_Milestone60": {
+    "desc": "无文字图标槽位：点击左侧 60 活跃度宝箱节点 (220,342)",
     "recognition": {
       "type": "DirectHit"
     },
@@ -195,13 +206,14 @@
         ]
       }
     },
-    "post_delay": 700,
+    "post_delay": 600,
     "next": [
       "[JumpBack]Popup_Dismiss",
       "ClaimTodo_Milestone80"
     ]
   },
   "ClaimTodo_Milestone80": {
+    "desc": "无文字图标槽位：点击左侧 80 活跃度宝箱节点 (220,284)",
     "recognition": {
       "type": "DirectHit"
     },
@@ -216,13 +228,14 @@
         ]
       }
     },
-    "post_delay": 700,
+    "post_delay": 600,
     "next": [
       "[JumpBack]Popup_Dismiss",
       "ClaimTodo_Milestone100"
     ]
   },
   "ClaimTodo_Milestone100": {
+    "desc": "无文字图标槽位：点击左侧 100 活跃度宝箱节点 (220,226)",
     "recognition": {
       "type": "DirectHit"
     },
@@ -237,41 +250,28 @@
         ]
       }
     },
-    "post_delay": 800,
+    "post_delay": 700,
     "next": [
       "[JumpBack]Popup_Dismiss",
       "ClaimTodo_Exit"
     ]
   },
   "ClaimTodo_Exit": {
-    "recognition": {"type": "DirectHit"},
-    "action": {"type": "DoNothing"},
-    "next": [
-      "[JumpBack]Scene_RedlineGuard",
-      "[JumpBack]Scene_EnsureWorld",
-      "[JumpBack]Popup_Dismiss",
-      "[JumpBack]Scene_ReturnHome",
-      "[JumpBack]Scene_ExitToWorld",
-      "ClaimTodo_End"
-    ]
-  },
-  "ClaimTodo_End": {
-    "recognition": {"type": "DirectHit"},
-    "action": {"type": "DoNothing"},
-    "focus": {"Node.PipelineNode.Succeeded": "城中漫游日常活跃检查完成"}
-  },
-  "ClaimTodo_AriadneEnter": {
-    "desc": "首选动态路由：调用 AriadneRouter 导航至 sp://menu/todo；未达经 max_hit=1 回退声明式 ESC -> 待办事项路径",
-    "max_hit": 1,
-    "recognition": {"type": "DirectHit"},
-    "action": {
-      "type": "Custom",
-      "param": {
-        "custom_action": "Scene_NavigateToTarget",
-        "custom_action_param": {"target": "sp://menu/todo", "fallback_on_failure": true}
-      }
+    "desc": "城中漫游日常活跃检查完成：统一交棒公共场景接口 Interface_Scene_MainWorld 复位返回大世界",
+    "recognition": {
+      "type": "DirectHit"
     },
-    "next": [],
-    "on_error": []
+    "action": {
+      "type": "DoNothing"
+    },
+    "next": [
+      "Interface_Scene_MainWorld"
+    ],
+    "on_error": [
+      "Action_ReturnFalse"
+    ],
+    "focus": {
+      "Node.Action.Starting": "城中漫游日常活跃检查完成，正在返回大世界"
+    }
   }
 }

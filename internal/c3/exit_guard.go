@@ -88,8 +88,6 @@ func (g *ExitGuard) Reset() {
 	g.hudHiddenSince = time.Time{}
 }
 
-func (g *ExitGuard) HUDMissStreak() int { return g.hudMissStreak }
-
 // ArmActiveAt marks combat entry at now so active-HUD fallback exit OCR waits a full 5s interval instead of firing on tick 0.
 func (g *ExitGuard) ArmActiveAt(now time.Time) {
 	g.lastActiveOCR = now

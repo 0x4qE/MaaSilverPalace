@@ -1,6 +1,6 @@
 {
   "Scene_ExitCoffeehouse": {
-    "desc": "HSM 子树卸载边：从 /minigames/coffeehouse/lobby 点击右上 X (1230,40) 并确认「结束经营 -> 退出」(752,425) 返回 /world/idle",
+    "desc": "咖啡工坊退场流程：优先处理结算页/规则说明/退出确认与右上关闭 X，随后交棒公共场景接口 Interface_Scene_MainWorld 复位至大世界",
     "recognition": {
       "type": "DirectHit"
     },
@@ -12,18 +12,20 @@
       "Scene_AnyEnterWorld",
       "[JumpBack]Coffeehouse_ConfirmExit",
       "[JumpBack]Coffeehouse_SettlementExit",
-      "[JumpBack]Scene_ExitCoffee",
       "[JumpBack]Coffeehouse_DismissRulesModal",
       "Coffeehouse_ClickExitX",
       "[JumpBack]Wait_LoadingExit",
-      "Scene_EnsureMainWorld"
+      "Interface_Scene_MainWorld"
+    ],
+    "on_error": [
+      "Action_ReturnFalse"
     ],
     "focus": {
       "Node.Action.Starting": "准备退出「咖啡工坊」返回大世界"
     }
   },
   "Coffeehouse_ConfirmExit": {
-    "desc": "确认退出咖啡工坊弹窗（「结束经营 / 是否退出咖啡工坊？」-> 点击「退出」(752,425)）",
+    "desc": "确认退出咖啡工坊弹窗（「结束经营 / 是否退出咖啡工坊？」），通过 box_index=1 继承 OCR「退出」按钮区域点击确认",
     "recognition": {
       "type": "And",
       "param": {
@@ -58,28 +60,33 @@
               }
             }
           }
-        ]
+        ],
+        "box_index": 1
       }
     },
     "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          740,
-          415,
-          24,
-          20
-        ]
-      }
+      "type": "Click"
     },
-    "post_delay": 3500,
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 3500
+    },
+    "post_delay": 400,
     "next": [
       "Scene_AnyEnterWorld",
       "[JumpBack]Wait_LoadingExit",
-      "Scene_EnsureMainWorld"
+      "Interface_Scene_MainWorld"
     ],
     "focus": {
-      "Node.Action.Succeeded": "已点击「结束经营 -> 退出」(752,425)，正在返回大世界"
+      "Node.Action.Succeeded": "已点击「结束经营 -> 退出」，正在返回大世界"
     }
   },
   "Coffeehouse_SettlementExit": {
@@ -126,14 +133,26 @@
     "action": {
       "type": "Click"
     },
-    "post_delay": 1500,
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 2500
+    },
+    "post_delay": 300,
     "rate_limit": 0,
     "focus": {
       "Node.Action.Succeeded": "已点击咖啡工坊结算页「退出」，返回大厅"
     }
   },
   "Coffeehouse_ClickExitX": {
-    "desc": "识别咖啡工坊左上标题并点击右上角 X (1230,40)，随后确认退出弹窗",
+    "desc": "无文字纯图标按钮：识别咖啡工坊左上标题后点击右上角关闭 X 图标 (1230,40)，随后确认退出弹窗",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -157,29 +176,15 @@
         ]
       }
     },
-    "post_delay": 1200,
+    "post_delay": 800,
     "next": [
       "Coffeehouse_ConfirmExit",
       "Scene_AnyEnterWorld",
       "[JumpBack]Wait_LoadingExit",
-      "Scene_EnsureMainWorld"
+      "Interface_Scene_MainWorld"
     ],
     "focus": {
       "Node.Action.Succeeded": "已点击咖啡工坊退出按钮 (1230,40)"
     }
-  },
-  "Scene_ExitCoffee": {
-    "desc": "首选动态路由：调用 AriadneRouter 退出咖啡工坊返回 sp://world/idle；未达经 max_hit=1 回退确认弹窗/X 退出链",
-    "max_hit": 1,
-    "recognition": {"type": "DirectHit"},
-    "action": {
-      "type": "Custom",
-      "param": {
-        "custom_action": "Scene_NavigateToTarget",
-        "custom_action_param": {"target": "sp://world/idle", "fallback_on_failure": true}
-      }
-    },
-    "next": [],
-    "on_error": []
   }
 }

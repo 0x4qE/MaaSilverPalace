@@ -37,38 +37,13 @@ const (
 	EditionDelight EditionID = "delight"
 )
 
-type GameState string
-
-const (
-	StateUnknown             GameState = "unknown"
-	StateLobby               GameState = "lobby"
-	StateRulesModal          GameState = "rules_modal"
-	StateLevelSelect         GameState = "level_select"
-	StateLoading             GameState = "loading"
-	StateRoundStart          GameState = "round_start"
-	StateMatchBoard          GameState = "match_board"
-	StateHandTypesOverlay    GameState = "hand_types_overlay"
-	StateDeckViewPopup       GameState = "deck_view_popup"
-	StateWaxSealTarget       GameState = "wax_seal_target"
-	StateRoundSuccess        GameState = "round_success"
-	StateScarletFinalePrompt GameState = "scarlet_finale_prompt"
-	StateTableServiceShop    GameState = "table_service_shop"
-	StatePausedModal         GameState = "paused_modal"
-	StateTutorialModal       GameState = "tutorial_modal"
-	StateRefillModal         GameState = "refill_modal"
-	StateVictorySummary      GameState = "victory_summary"
-	StateRewardClaim         GameState = "reward_claim"
-	StateDefeatSummary       GameState = "defeat_summary"
-	StateDefeatActions       GameState = "defeat_actions"
-)
-
 type Card struct {
 	Rank     int            `json:"rank"`
 	Suit     Suit           `json:"suit"`
 	Insignia string         `json:"insignia,omitempty"`
 	Edition  EditionID      `json:"edition,omitempty"`
 	Selected bool           `json:"selected,omitempty"`
-	ClickXY  contract.Point `json:"click_xy,omitempty"`
+	ClickXY  contract.Point `json:"click_xy,omitzero"`
 }
 
 type ActiveInformant struct {

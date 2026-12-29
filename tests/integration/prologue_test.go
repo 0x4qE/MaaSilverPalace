@@ -26,21 +26,21 @@ func (c *prologueController) Click(x, y int32) bool {
 	state := c.getState()
 	switch {
 	case state == "story" && x >= 1200 && y < 65:
-		c.setState("confirm", false)
+		c.setState("confirm")
 	case state == "confirm" && x >= 750 && y >= 520:
-		c.setState("next", false)
+		c.setState("next")
 	case state == "next" && x >= 960 && y >= 240 && y < 380:
-		c.setState("last", false)
+		c.setState("last")
 	case state == "last" && x >= 500 && y >= 630:
-		c.setState("done", false)
+		c.setState("done")
 	case state == "confirm_en" && x >= 730 && x <= 950 && y >= 540 && y <= 585:
-		c.setState("done", false)
+		c.setState("done")
 	case state == "confirm_en_wide" && x >= 890 && x <= 1110 && y >= 540 && y <= 585:
-		c.setState("done", false)
+		c.setState("done")
 	case state == "last_en" && x >= 500 && y >= 630:
-		c.setState("done", false)
+		c.setState("done")
 	case state == "battle" && x >= 630 && x <= 650 && y >= 350 && y <= 370:
-		c.setState("done", false)
+		c.setState("done")
 	}
 	c.hits <- state
 	return true
@@ -50,13 +50,13 @@ func (c *prologueController) ClickKey(key int32) bool {
 	state := c.getState()
 	if key == 70 {
 		if state == "grapple" {
-			c.setState("pickup", false)
+			c.setState("pickup")
 		}
 		if state == "pickup" {
-			c.setState("chest", false)
+			c.setState("chest")
 		}
 		if state == "chest" {
-			c.setState("battle", false)
+			c.setState("battle")
 		}
 		c.hits <- state
 	}
@@ -165,61 +165,61 @@ func TestPrologueAssistPipeline(t *testing.T) {
 	noPrologueInput(t, sim, 1200*time.Millisecond)
 	stopPrologue(t, tasker)
 
-	sim.setState("grapple", false)
+	sim.setState("grapple")
 	postPrologue(t, tasker, map[string]bool{"interact": true})
 	noPrologueInput(t, sim, 800*time.Millisecond)
 	stopPrologue(t, tasker)
 
 	for _, scene := range []string{"confirm_en", "confirm_en_wide"} {
-		sim.setState(scene, false)
+		sim.setState(scene)
 		postPrologue(t, tasker, map[string]bool{"story": true})
 		expectPrologue(t, sim, scene)
 		stopPrologue(t, tasker)
 	}
-	sim.setState("last_en_no_dots", false)
+	sim.setState("last_en_no_dots")
 	postPrologue(t, tasker, map[string]bool{"tutorial": true})
 	noPrologueInput(t, sim, 700*time.Millisecond)
-	sim.setState("last_en", false)
+	sim.setState("last_en")
 	expectPrologue(t, sim, "last_en")
 	stopPrologue(t, tasker)
 
 	// Use the same PI preset and per-case override array emitted by MXU,
 	// verifying the default preset (interact + combat + tutorial) and full 5-assist combo.
 	entry, defaultOverrides, allOverrides := prologuePreset(t, root)
-	sim.setState("story", false)
+	sim.setState("story")
 	if _, err := tasker.PostTask(entry, defaultOverrides); err != nil {
 		t.Fatal(err)
 	}
 	noPrologueInput(t, sim, 900*time.Millisecond)
-	sim.setState("next", false)
+	sim.setState("next")
 	expectPrologue(t, sim, "next", "last")
-	sim.setState("pickup", false)
+	sim.setState("pickup")
 	expectPrologue(t, sim, "pickup", "chest", "battle")
 	stopPrologue(t, tasker)
 
-	sim.setState("story", false)
+	sim.setState("story")
 	if _, err := tasker.PostTask(entry, allOverrides); err != nil {
 		t.Fatal(err)
 	}
 	expectPrologue(t, sim, "story", "confirm", "next", "last")
-	sim.setState("grapple", false)
+	sim.setState("grapple")
 	expectPrologue(t, sim, "grapple", "pickup", "chest", "battle")
-	sim.setState("story", false)
+	sim.setState("story")
 	expectPrologue(t, sim, "story", "confirm", "next", "last")
 	stopPrologue(t, tasker)
 
 	// Gameplay-only and narrative-only options remain independently opt-in.
-	sim.setState("story", false)
+	sim.setState("story")
 	postPrologue(t, tasker, map[string]bool{"interact": true})
 	noPrologueInput(t, sim, 900*time.Millisecond)
-	sim.setState("pickup", false)
+	sim.setState("pickup")
 	expectPrologue(t, sim, "pickup", "chest")
 	stopPrologue(t, tasker)
 
-	sim.setState("grapple", false)
+	sim.setState("grapple")
 	postPrologue(t, tasker, map[string]bool{"story": true})
 	noPrologueInput(t, sim, 900*time.Millisecond)
-	sim.setState("story", false)
+	sim.setState("story")
 	expectPrologue(t, sim, "story", "confirm")
 	noPrologueInput(t, sim, 900*time.Millisecond)
 	stopPrologue(t, tasker)
@@ -230,7 +230,7 @@ func TestPrologueAssistPipeline(t *testing.T) {
 	}{
 		{"grapple_en", true}, {"ascent_en", true}, {"rummage_en", false}, {"food_cn", false}, {"visual_world_hud", false},
 	} {
-		sim.setState(tc.scene, false)
+		sim.setState(tc.scene)
 		postPrologue(t, tasker, map[string]bool{"grapple": !tc.grapple, "interact": tc.grapple})
 		noPrologueInput(t, sim, 800*time.Millisecond)
 		stopPrologue(t, tasker)
@@ -239,7 +239,7 @@ func TestPrologueAssistPipeline(t *testing.T) {
 		stopPrologue(t, tasker)
 	}
 	for _, scene := range []string{"no_world_hud", "paid_interaction"} {
-		sim.setState(scene, false)
+		sim.setState(scene)
 		postPrologue(t, tasker, map[string]bool{"grapple": true, "interact": true})
 		noPrologueInput(t, sim, 800*time.Millisecond)
 		stopPrologue(t, tasker)
@@ -351,7 +351,7 @@ func TestPrologueMobileControllerBoundary(t *testing.T) {
 		t.Run(metadata, func(t *testing.T) {
 			_, sim, tasker := newPrologueHarness(t, metadata)
 			// Gameplay-only stale values should terminate without any input.
-			sim.setState("grapple", false)
+			sim.setState("grapple")
 			if job := postPrologue(t, tasker, map[string]bool{"grapple": true, "interact": true, "combat": true}); !job.Wait().Success() {
 				t.Fatal("mobile gameplay-only config should be a safe no-op")
 			}
@@ -364,12 +364,12 @@ func TestPrologueMobileControllerBoundary(t *testing.T) {
 			// Real captured world prompts and a synthetic combat HUD must not
 			// send keyboard or mouse attacks when the controller is mobile.
 			for _, scene := range []string{"grapple", "pickup", "battle"} {
-				sim.setState(scene, false)
+				sim.setState(scene)
 				noPrologueInput(t, sim, 800*time.Millisecond)
 			}
-			sim.setState("confirm_en_wide", false)
+			sim.setState("confirm_en_wide")
 			expectPrologue(t, sim, "confirm_en_wide")
-			sim.setState("last_en", false)
+			sim.setState("last_en")
 			expectPrologue(t, sim, "last_en")
 			stopPrologue(t, tasker)
 		})

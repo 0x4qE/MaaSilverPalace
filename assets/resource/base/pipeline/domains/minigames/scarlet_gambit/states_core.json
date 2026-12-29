@@ -1,15 +1,44 @@
 {
   "ScarletGambit_StateLobby": {
+    "desc": "红藤秘弈大厅（原生 And OCR 识别）：动作保留 SGNavigationAction(lobby) 以执行空闲行程数值预检、多角色切换与跨局次数判定",
     "recognition": {
-      "type": "Custom",
+      "type": "And",
       "param": {
-        "custom_recognition": "SGStateClassifier",
-        "custom_recognition_param": {
-          "target_state": "lobby"
-        }
+        "all_of": [
+          {
+            "sub_name": "sg_lobby_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  30,
+                  20,
+                  270,
+                  80
+                ],
+                "expected": "红藤秘弈"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_lobby_challenge",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  295,
+                  605,
+                  960,
+                  82
+                ],
+                "expected": "挑战|开始挑战"
+              }
+            }
+          }
+        ]
       }
     },
-    "pre_delay": 50,
+    "pre_delay": 0,
     "action": {
       "type": "Custom",
       "param": {
@@ -19,20 +48,59 @@
         }
       }
     },
-    "post_delay": 350,
+    "post_wait_freezes": {
+      "time": 200,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "rate_limit": 100,
+      "timeout": 1200
+    },
     "next": ["ScarletGambit_StateLoop"]
   },
   "ScarletGambit_StateLevelSelect": {
+    "desc": "红藤秘弈关卡选择页（原生 And OCR 识别，排在红藤尽头之前以防残局「结算」碰撞）：动作保留 SGNavigationAction(level_select) 以执行绿勾跳过、Auto MAX 探测与切人回退",
     "recognition": {
-      "type": "Custom",
+      "type": "And",
       "param": {
-        "custom_recognition": "SGStateClassifier",
-        "custom_recognition_param": {
-          "target_state": "level_select"
-        }
+        "all_of": [
+          {
+            "sub_name": "sg_level_select_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  30,
+                  20,
+                  270,
+                  80
+                ],
+                "expected": "关卡选择|红藤秘弈"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_level_select_bar",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  295,
+                  605,
+                  960,
+                  82
+                ],
+                "expected": "开始竞秘|继续游戏|当前进度|完成前置难度后解锁"
+              }
+            }
+          }
+        ]
       }
     },
-    "pre_delay": 150,
+    "pre_delay": 0,
     "action": {
       "type": "Custom",
       "param": {
@@ -42,18 +110,71 @@
         }
       }
     },
-    "post_delay": 450,
+    "post_wait_freezes": {
+      "time": 200,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "rate_limit": 100,
+      "timeout": 1200
+    },
     "next": ["ScarletGambit_StateLoop"]
   },
   "ScarletGambit_StateLoading": {
-    "desc": "纯 Pipeline 加载等待节点",
+    "desc": "原生加载与牌桌出牌/计分过渡等待节点：识别加载文案、回合过渡横幅或牌桌动画期（知情者可见但操作按钮未就绪）",
     "recognition": {
-      "type": "Custom",
+      "type": "Or",
       "param": {
-        "custom_recognition": "SGStateClassifier",
-        "custom_recognition_param": {
-          "target_state": "loading"
-        }
+        "any_of": [
+          {
+            "sub_name": "sg_loading_area",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  15,
+                  560,
+                  920,
+                  130
+                ],
+                "expected": "红藤秘弈|红藤|白银城"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_round_splash",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  540,
+                  350,
+                  200,
+                  60
+                ],
+                "expected": "回合\\s*\\d+\\s*/\\s*\\d+"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_table_animating",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  160,
+                  75,
+                  130,
+                  35
+                ],
+                "expected": "知情者"
+              }
+            }
+          }
+        ]
       }
     },
     "pre_delay": 0,
@@ -65,37 +186,106 @@
     "next": ["ScarletGambit_StateLoop"]
   },
   "ScarletGambit_StateRoundStart": {
+    "desc": "原生回合开始横幅：识别左侧「回合开始」后点击画面中央 (640,360) 继续（无独立按钮）",
     "recognition": {
-      "type": "Custom",
+      "type": "OCR",
       "param": {
-        "custom_recognition": "SGStateClassifier",
-        "custom_recognition_param": {
-          "target_state": "round_start"
-        }
+        "roi": [
+          215,
+          315,
+          210,
+          95
+        ],
+        "expected": "回合开始"
       }
     },
-    "pre_delay": 50,
+    "pre_delay": 0,
     "action": {
-      "type": "Custom",
+      "type": "Click",
       "param": {
-        "custom_action": "SGNavigationAction",
-        "custom_action_param": {
-          "command": "round_start"
-        }
+        "target": [
+          630,
+          350,
+          20,
+          20
+        ]
       }
     },
-    "post_delay": 280,
+    "post_wait_freezes": {
+      "time": 200,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "rate_limit": 100,
+      "timeout": 1000
+    },
     "next": ["ScarletGambit_StateLoop"]
   },
   "ScarletGambit_StateMatchBoard": {
+    "desc": "原生牌局就绪识别（紧贴知情者与出牌/弃牌按钮防衣褶误读），动作委派 SGCardAction 执行组合搜索与选牌出牌",
     "recognition": {
-      "type": "Custom",
+      "type": "And",
       "param": {
-        "custom_recognition": "SGStateClassifier",
-        "custom_recognition_param": {
-          "target_state": "match_board",
-          "allow_animating": true
-        }
+        "all_of": [
+          {
+            "sub_name": "sg_board_meta",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  160,
+                  75,
+                  130,
+                  35
+                ],
+                "expected": "知情者"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_board_action_btn",
+            "recognition": {
+              "type": "Or",
+              "param": {
+                "any_of": [
+                  {
+                    "sub_name": "sg_board_play",
+                    "recognition": {
+                      "type": "OCR",
+                      "param": {
+                        "roi": [
+                          755,
+                          442,
+                          135,
+                          36
+                        ],
+                        "expected": "出牌"
+                      }
+                    }
+                  },
+                  {
+                    "sub_name": "sg_board_discard",
+                    "recognition": {
+                      "type": "OCR",
+                      "param": {
+                        "roi": [
+                          390,
+                          442,
+                          145,
+                          36
+                        ],
+                        "expected": "弃牌"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
       }
     },
     "pre_delay": 0,
@@ -112,40 +302,110 @@
     "next": ["ScarletGambit_StateLoop"]
   },
   "ScarletGambit_StateScarletFinalePrompt": {
+    "desc": "原生红藤尽头选择（继续挑战分支，由 SG_ClaimRewards 与 SG_FinaleMode 覆写 enabled）：直接点击识别命中的「红藤尽头」按钮",
+    "enabled": true,
     "recognition": {
-      "type": "Custom",
+      "type": "OCR",
       "param": {
-        "custom_recognition": "SGStateClassifier",
-        "custom_recognition_param": {
-          "target_state": "scarlet_finale_prompt"
-        }
+        "roi": [
+          295,
+          605,
+          960,
+          82
+        ],
+        "expected": "红藤尽头"
       }
     },
-    "pre_delay": 80,
+    "pre_delay": 0,
     "action": {
-      "type": "Custom",
+      "type": "Click"
+    },
+    "post_wait_freezes": {
+      "time": 200,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "rate_limit": 100,
+      "timeout": 1200
+    },
+    "next": ["ScarletGambit_StateLoop"]
+  },
+  "ScarletGambit_StateScarletFinaleTally": {
+    "desc": "原生红藤尽头选择（直接结算分支，由 SG_ClaimRewards 与 SG_FinaleMode 覆写 enabled）：确认底栏含「红藤尽头」后直接点击左侧「结算」按钮",
+    "enabled": false,
+    "recognition": {
+      "type": "And",
       "param": {
-        "custom_action": "SGNavigationAction",
-        "custom_action_param": {
-          "command": "scarlet_finale_prompt"
-        }
+        "all_of": [
+          {
+            "sub_name": "sg_finale_marker",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  295,
+                  605,
+                  960,
+                  82
+                ],
+                "expected": "红藤尽头"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_finale_tally_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  295,
+                  605,
+                  360,
+                  82
+                ],
+                "expected": "结算"
+              }
+            }
+          }
+        ],
+        "box_index": 1
       }
     },
-    "post_delay": 300,
+    "pre_delay": 0,
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": {
+      "time": 200,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "rate_limit": 100,
+      "timeout": 1200
+    },
     "next": ["ScarletGambit_StateLoop"]
   },
   "ScarletGambit_StateRoundSuccess": {
-    "desc": "纯 Pipeline 回合胜利结算点击继续 (640,360)",
+    "desc": "原生回合胜利结算横幅：识别「竞秘成功」后点击画面中央 (640,360) 继续（无独立按钮）",
     "recognition": {
-      "type": "Custom",
+      "type": "OCR",
       "param": {
-        "custom_recognition": "SGStateClassifier",
-        "custom_recognition_param": {
-          "target_state": "round_success"
-        }
+        "roi": [
+          215,
+          315,
+          210,
+          95
+        ],
+        "expected": "竞秘成功|竞秘戒功"
       }
     },
-    "pre_delay": 80,
+    "pre_delay": 0,
     "action": {
       "type": "Click",
       "param": {
@@ -157,18 +417,56 @@
         ]
       }
     },
-    "post_delay": 350,
-    "rate_limit": 0,
+    "post_wait_freezes": {
+      "time": 200,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "rate_limit": 100,
+      "timeout": 1200
+    },
     "next": ["ScarletGambit_StateLoop"]
   },
   "ScarletGambit_StateShop": {
+    "desc": "原生桌边服务商店识别（标题与底栏双重校验），动作委派 SGShopAction 执行 6 回合前瞻估价与购买决策",
     "recognition": {
-      "type": "Custom",
+      "type": "And",
       "param": {
-        "custom_recognition": "SGStateClassifier",
-        "custom_recognition_param": {
-          "target_state": "table_service_shop"
-        }
+        "all_of": [
+          {
+            "sub_name": "sg_shop_header",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  285,
+                  155,
+                  140,
+                  35
+                ],
+                "expected": "桌边服务"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_shop_bottom_bar",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  295,
+                  605,
+                  960,
+                  82
+                ],
+                "expected": "更换|下一回合"
+              }
+            }
+          }
+        ]
       }
     },
     "pre_delay": 0,
@@ -185,17 +483,45 @@
     "next": ["ScarletGambit_StateLoop"]
   },
   "ScarletGambit_StateVictorySummary": {
-    "desc": "纯 Pipeline 胜利总览点击继续 (640,360)",
+    "desc": "原生胜利总览页：识别顶部「竞秘成功」与统计项后点击画面中央 (640,360) 进入领奖页（无独立按钮）",
     "recognition": {
-      "type": "Custom",
+      "type": "And",
       "param": {
-        "custom_recognition": "SGStateClassifier",
-        "custom_recognition_param": {
-          "target_state": "victory_summary"
-        }
+        "all_of": [
+          {
+            "sub_name": "sg_victory_header",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  530,
+                  110,
+                  220,
+                  70
+                ],
+                "expected": "竞秘成功"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_victory_stats",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  360,
+                  325,
+                  560,
+                  110
+                ],
+                "expected": "最高传闻价值|常用牌型|知情者组合"
+              }
+            }
+          }
+        ]
       }
     },
-    "pre_delay": 80,
+    "pre_delay": 0,
     "action": {
       "type": "Click",
       "param": {
@@ -207,21 +533,59 @@
         ]
       }
     },
-    "post_delay": 350,
-    "rate_limit": 0,
+    "post_wait_freezes": {
+      "time": 200,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "rate_limit": 100,
+      "timeout": 1200
+    },
     "next": ["ScarletGambit_StateLoop"]
   },
   "ScarletGambit_StateRewardClaim": {
+    "desc": "红藤秘弈领奖结算页（原生 And OCR 识别）：动作保留 SGNavigationAction(reward_claim) 以执行幂等局数统计、推图推进与内联补体处理",
     "recognition": {
-      "type": "Custom",
+      "type": "And",
       "param": {
-        "custom_recognition": "SGStateClassifier",
-        "custom_recognition_param": {
-          "target_state": "reward_claim"
-        }
+        "all_of": [
+          {
+            "sub_name": "sg_reward_bar",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  295,
+                  605,
+                  960,
+                  82
+                ],
+                "expected": "跳过并退出|领取奖励"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_reward_mid",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  360,
+                  250,
+                  560,
+                  140
+                ],
+                "expected": "获得道具|有竞秘奖励需要耗费空闲行程领取"
+              }
+            }
+          }
+        ]
       }
     },
-    "pre_delay": 150,
+    "pre_delay": 0,
     "action": {
       "type": "Custom",
       "param": {
@@ -231,7 +595,17 @@
         }
       }
     },
-    "post_delay": 650,
+    "post_wait_freezes": {
+      "time": 250,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "rate_limit": 100,
+      "timeout": 1500
+    },
     "next": ["ScarletGambit_StateLoop"]
   }
 }

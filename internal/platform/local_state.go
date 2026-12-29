@@ -61,8 +61,6 @@ func NewLocalStateStore(userDataDir string) *LocalStateStore {
 	}
 }
 
-func (s *LocalStateStore) Path() string { return s.path }
-
 func (s *LocalStateStore) Load() (LocalState, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()

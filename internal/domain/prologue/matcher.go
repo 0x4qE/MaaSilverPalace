@@ -14,8 +14,17 @@ type localTemplate struct {
 	hasMask   bool
 }
 
-type templateBank struct {
+// TemplateBank 保存预加载至内存的序章灰度模板与绿幕掩码集合。
+type TemplateBank struct {
 	items map[string]*localTemplate
+}
+
+// Count 返回已成功预加载的本地模板数量。
+func (b *TemplateBank) Count() int {
+	if b == nil {
+		return 0
+	}
+	return len(b.items)
 }
 
 var prologueTemplateNames = []string{
@@ -37,10 +46,10 @@ var prologueTemplateNames = []string{
 	"world_tab",
 }
 
-// loadTemplateBank 启动时一次性将 prologue/*.png 载入 Go 内存，
+// LoadTemplateBank 启动时一次性将 prologue/*.png 载入 Go 内存，
 // 替代每帧多次跨进程 IPC 传整张 720p 图像调用 TemplateMatch。
-func loadTemplateBank(resRoot, activeLocale string) *templateBank {
-	bank := &templateBank{items: make(map[string]*localTemplate, len(prologueTemplateNames))}
+func LoadTemplateBank(resRoot, activeLocale string) *TemplateBank {
+	bank := &TemplateBank{items: make(map[string]*localTemplate, len(prologueTemplateNames))}
 	if resRoot == "" {
 		return bank
 	}
@@ -89,7 +98,8 @@ func buildGreenMask(src *image.RGBA) ([]bool, bool) {
 	return mask, true
 }
 
-func (b *templateBank) matchBest(img *image.RGBA, roi contract.Rect, threshold float64, greenMask bool, filenames ...string) (contract.Rect, float64) {
+// MatchBest 在指定 ROI 内按候选模板依次执行本地 NCC 匹配并返回最高分命中框。
+func (b *TemplateBank) MatchBest(img *image.RGBA, roi contract.Rect, threshold float64, greenMask bool, filenames ...string) (contract.Rect, float64) {
 	if b == nil || img == nil {
 		return contract.Rect{}, 0
 	}

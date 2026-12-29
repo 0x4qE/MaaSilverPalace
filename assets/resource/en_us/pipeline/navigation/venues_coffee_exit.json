@@ -20,7 +20,7 @@
                   240,
                   140
                 ],
-                "expected": "(?i)End\\s*Business|Exit\\s*Coffeehouse"
+                "expected": "(?i)Shut\\s*Up\\s*Shop|End\\s*the\\s*current\\s*(Standard|Peak)\\s*Service\\s*stage|Service\\s*failed"
               }
             }
           },
@@ -35,11 +35,12 @@
                   190,
                   60
                 ],
-                "expected": "(?i)Exit|Confirm"
+                "expected": "(?i)Confirm|Exit"
               }
             }
           }
-        ]
+        ],
+        "box_index": 1
       }
     },
     "focus": {
@@ -62,7 +63,7 @@
                   520,
                   155
                 ],
-                "expected": "(?i)Business\\s*Complete|Completed"
+                "expected": "(?i)Service\\s*(Complete|Failed)|Business\\s*Complete|Completed"
               }
             }
           },
@@ -93,7 +94,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Coffeehouse|Coffee\\s*Workshop"
+        "expected": "(?i)Coffeehouse"
       }
     },
     "focus": {

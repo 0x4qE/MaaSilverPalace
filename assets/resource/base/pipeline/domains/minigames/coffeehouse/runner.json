@@ -161,7 +161,7 @@
     }
   },
   "Coffeehouse_RefillUseItem": {
-    "desc": "空闲行程背包补充（Coffee_FreeTimeRefill=schedule_item，实证自 14d_freetime_refill_modal.png）：点击左卡 (592,300) 后校验说明行命中「行程计划表」，严禁消耗反应釜晶体或哲人石",
+    "desc": "无文字纯图标卡片：点击空闲行程补充弹窗左卡图标 (592,300) 后校验说明行命中「行程计划表」，严禁消耗反应釜晶体或哲人石",
     "enabled": false,
     "max_hit": 2,
     "recognition": {
@@ -226,30 +226,48 @@
     }
   },
   "Coffeehouse_RefillCancelIfFull": {
-    "desc": "若弹窗提示已满则点击取消 (524,503) 并退出",
+    "desc": "若弹窗提示已满，通过 box_index=1 继承 OCR「取消」按钮区域点击退出",
     "recognition": {
-      "type": "OCR",
+      "type": "And",
       "param": {
-        "roi": [
-          540,
-          430,
-          200,
-          40
+        "all_of": [
+          {
+            "sub_name": "coffee_refill_full_text",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  540,
+                  430,
+                  200,
+                  40
+                ],
+                "expected": "已满"
+              }
+            }
+          },
+          {
+            "sub_name": "coffee_refill_full_cancel_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  419,
+                  483,
+                  210,
+                  40
+                ],
+                "expected": "取消"
+              }
+            }
+          }
         ],
-        "expected": "已满"
+        "box_index": 1
       }
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          514,
-          493,
-          20,
-          20
-        ]
-      }
+      "type": "Click"
     },
     "post_delay": 450,
     "rate_limit": 0,

@@ -41,6 +41,14 @@ jobs:
           go-version-file: go.mod
           cache: true
 
+      - uses: pnpm/setup@v3
+        with:
+          runtime: node@26
+          cache: true
+
+      - name: Install Go deadcode analyzer
+        run: go install golang.org/x/tools/cmd/deadcode@latest
+
       - uses: golangci/golangci-lint-action@v10
         with:
           version: v2.16.0
@@ -53,11 +61,11 @@ jobs:
       - name: Install dev verification dependencies
         run: uv sync
 
-      - name: Run contracts, schemas, pipelines, lint, and 3-OS cross builds
-        run: uv run python scripts/verify_repo.py contracts schemas pipelines lint build
+      - name: Run contracts, archgate, schemas, pipelines, lint, and 3-OS cross builds
+        run: uv run python scripts/verify_repo.py contracts archgate schemas pipelines lint build
 
   tests:
-    name: Go Unit & MaaFramework 6.0 C++ Pipeline Tests
+    name: Go Unit, Race & MaaFramework 6.0 C++ Pipeline Tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -86,6 +94,12 @@ jobs:
 
       - name: Build sp_native C++20 shared library
         run: python3 scripts/build_sp_native.py
+
+      - name: Run Go race detector on unit tests
+        env:
+          CGO_ENABLED: "1"
+          MAASP_DISABLE_OS_INPUT: "1"
+        run: go test -race -short ./...
 
       - name: Run Go unit & live C++ pipeline regression suite
         env:

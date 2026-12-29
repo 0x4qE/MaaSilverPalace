@@ -2,11 +2,11 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Build Go Agent for MSE (agent/maasp)",
+      "label": "Build Go Agent for MSE (assets/agent/maasp)",
       "type": "shell",
-      "command": "go build -trimpath -o agent/maasp ./cmd/maasp",
+      "command": "go build -trimpath -o assets/agent/maasp ./cmd/maasp",
       "windows": {
-        "command": "go build -trimpath -o agent/maasp.exe ./cmd/maasp"
+        "command": "go build -trimpath -o assets/agent/maasp.exe ./cmd/maasp"
       },
       "options": {
         "env": {
@@ -57,9 +57,9 @@
       "problemMatcher": []
     },
     {
-      "label": "Check Pipelines with MSE (@nekosu/maa-checker)",
+      "label": "Check Pipelines with MSE (maa-tools check)",
       "type": "shell",
-      "command": "npx --yes @nekosu/maa-checker assets/interface.json",
+      "command": "npm run check",
       "group": "test",
       "presentation": {
         "reveal": "always",

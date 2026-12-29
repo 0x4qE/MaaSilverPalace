@@ -43,6 +43,87 @@
         },
         "CombatStamina_CatSkillAccum": {
           "enabled": false
+        },
+        "CombatStamina_StageAutoDefault": {
+          "enabled": true
+        },
+        "CombatStamina_ScrollPotentialDown": {
+          "enabled": false
+        },
+        "CombatStamina_ScrollEquipmentRight": {
+          "enabled": false
+        },
+        "CombatStamina_Stage_CombatTraining": {
+          "enabled": false
+        },
+        "CombatStamina_Stage_MotiveAnalysis": {
+          "enabled": false
+        },
+        "CombatStamina_Stage_FundRaising": {
+          "enabled": false
+        },
+        "CombatStamina_Stage_EternityAndInstant": {
+          "enabled": false
+        },
+        "CombatStamina_Stage_FarewellAndImmolation": {
+          "enabled": false
+        },
+        "CombatStamina_Stage_WolfKingHunt": {
+          "enabled": false
+        },
+        "CombatStamina_Stage_InspectorControl": {
+          "enabled": false
+        },
+        "CombatStamina_Stage_RebelUnrest": {
+          "enabled": false
+        },
+        "CombatStamina_Stage_RollingStoneBarrage": {
+          "enabled": false
+        },
+        "CombatStamina_Stage_ForeignChallenge": {
+          "enabled": false
+        },
+        "CombatStamina_Stage_KnightsDuel": {
+          "enabled": false
+        },
+        "CombatStamina_Stage_HeroPath": {
+          "enabled": false
+        },
+        "CombatStamina_Stage_GuardianResilience": {
+          "enabled": false
+        },
+        "CombatStamina_Stage_KillerObsession": {
+          "enabled": false
+        },
+        "CombatStamina_Stage_OracleOfTheDead": {
+          "enabled": false
+        },
+        "CombatStamina_Stage_SaviorAid": {
+          "enabled": false
+        },
+        "CombatStamina_Stage_WitnessVerdict": {
+          "enabled": false
+        },
+        "CombatStamina_Stage_BurnExperiment": {
+          "enabled": false
+        },
+        "CombatStamina_Stage_CondenseExperiment": {
+          "enabled": false
+        },
+        "CombatStamina_Stage_ShockExperiment": {
+          "enabled": false
+        },
+        "CombatStamina_Stage_GravityExperiment": {
+          "enabled": false
+        },
+        "CombatStamina_Stage_RadiationExperiment": {
+          "enabled": false
+        },
+        "CombatStamina_Stage_PurifyExperiment": {
+          "enabled": false
+        },
+        "CombatStamina_Stage_CorruptExperiment": {
+          "enabled": false
         }
       },
       "option": [
@@ -174,6 +255,9 @@
               "attach": {
                 "stage_id": "auto"
               }
+            },
+            "CombatStamina_StageAutoDefault": {
+              "enabled": true
             }
           }
         },
@@ -186,18 +270,11 @@
                 "stage_id": "combat_training"
               }
             },
-            "CombatStamina_EnterTargetStage": {
-              "action": {
-                "type": "Click",
-                "param": {
-                  "target": [
-                    563,
-                    294,
-                    32,
-                    20
-                  ]
-                }
-              }
+            "CombatStamina_StageAutoDefault": {
+              "enabled": false
+            },
+            "CombatStamina_Stage_CombatTraining": {
+              "enabled": true
             }
           }
         },
@@ -210,18 +287,11 @@
                 "stage_id": "motive_analysis"
               }
             },
-            "CombatStamina_EnterTargetStage": {
-              "action": {
-                "type": "Click",
-                "param": {
-                  "target": [
-                    817,
-                    295,
-                    32,
-                    20
-                  ]
-                }
-              }
+            "CombatStamina_StageAutoDefault": {
+              "enabled": false
+            },
+            "CombatStamina_Stage_MotiveAnalysis": {
+              "enabled": true
             }
           }
         },
@@ -234,18 +304,11 @@
                 "stage_id": "fund_raising"
               }
             },
-            "CombatStamina_EnterTargetStage": {
-              "action": {
-                "type": "Click",
-                "param": {
-                  "target": [
-                    1070,
-                    295,
-                    32,
-                    20
-                  ]
-                }
-              }
+            "CombatStamina_StageAutoDefault": {
+              "enabled": false
+            },
+            "CombatStamina_Stage_FundRaising": {
+              "enabled": true
             }
           }
         }
@@ -265,6 +328,9 @@
               "attach": {
                 "stage_id": "auto"
               }
+            },
+            "CombatStamina_StageAutoDefault": {
+              "enabled": true
             }
           }
         },
@@ -277,18 +343,11 @@
                 "stage_id": "burn_experiment"
               }
             },
-            "CombatStamina_EnterTargetStage": {
-              "action": {
-                "type": "Click",
-                "param": {
-                  "target": [
-                    564,
-                    295,
-                    32,
-                    20
-                  ]
-                }
-              }
+            "CombatStamina_StageAutoDefault": {
+              "enabled": false
+            },
+            "CombatStamina_Stage_BurnExperiment": {
+              "enabled": true
             }
           }
         },
@@ -301,18 +360,11 @@
                 "stage_id": "condense_experiment"
               }
             },
-            "CombatStamina_EnterTargetStage": {
-              "action": {
-                "type": "Click",
-                "param": {
-                  "target": [
-                    818,
-                    295,
-                    32,
-                    20
-                  ]
-                }
-              }
+            "CombatStamina_StageAutoDefault": {
+              "enabled": false
+            },
+            "CombatStamina_Stage_CondenseExperiment": {
+              "enabled": true
             }
           }
         },
@@ -325,18 +377,11 @@
                 "stage_id": "shock_experiment"
               }
             },
-            "CombatStamina_EnterTargetStage": {
-              "action": {
-                "type": "Click",
-                "param": {
-                  "target": [
-                    1070,
-                    295,
-                    32,
-                    20
-                  ]
-                }
-              }
+            "CombatStamina_StageAutoDefault": {
+              "enabled": false
+            },
+            "CombatStamina_Stage_ShockExperiment": {
+              "enabled": true
             }
           }
         },
@@ -349,18 +394,11 @@
                 "stage_id": "gravity_experiment"
               }
             },
-            "CombatStamina_EnterTargetStage": {
-              "action": {
-                "type": "Click",
-                "param": {
-                  "target": [
-                    564,
-                    433,
-                    32,
-                    20
-                  ]
-                }
-              }
+            "CombatStamina_StageAutoDefault": {
+              "enabled": false
+            },
+            "CombatStamina_Stage_GravityExperiment": {
+              "enabled": true
             }
           }
         },
@@ -373,18 +411,11 @@
                 "stage_id": "radiation_experiment"
               }
             },
-            "CombatStamina_EnterTargetStage": {
-              "action": {
-                "type": "Click",
-                "param": {
-                  "target": [
-                    818,
-                    433,
-                    32,
-                    20
-                  ]
-                }
-              }
+            "CombatStamina_StageAutoDefault": {
+              "enabled": false
+            },
+            "CombatStamina_Stage_RadiationExperiment": {
+              "enabled": true
             }
           }
         },
@@ -397,18 +428,11 @@
                 "stage_id": "purify_experiment"
               }
             },
-            "CombatStamina_EnterTargetStage": {
-              "action": {
-                "type": "Click",
-                "param": {
-                  "target": [
-                    1069,
-                    433,
-                    32,
-                    20
-                  ]
-                }
-              }
+            "CombatStamina_StageAutoDefault": {
+              "enabled": false
+            },
+            "CombatStamina_Stage_PurifyExperiment": {
+              "enabled": true
             }
           }
         },
@@ -421,18 +445,14 @@
                 "stage_id": "corrupt_experiment"
               }
             },
-            "CombatStamina_EnterTargetStage": {
-              "action": {
-                "type": "Click",
-                "param": {
-                  "target": [
-                    563,
-                    505,
-                    32,
-                    20
-                  ]
-                }
-              }
+            "CombatStamina_StageAutoDefault": {
+              "enabled": false
+            },
+            "CombatStamina_Stage_CorruptExperiment": {
+              "enabled": true
+            },
+            "CombatStamina_ScrollPotentialDown": {
+              "enabled": true
             }
           }
         }
@@ -452,6 +472,9 @@
               "attach": {
                 "stage_id": "auto"
               }
+            },
+            "CombatStamina_StageAutoDefault": {
+              "enabled": true
             }
           }
         },
@@ -464,18 +487,11 @@
                 "stage_id": "wolf_king_hunt"
               }
             },
-            "CombatStamina_EnterTargetStage": {
-              "action": {
-                "type": "Click",
-                "param": {
-                  "target": [
-                    431,
-                    547,
-                    32,
-                    20
-                  ]
-                }
-              }
+            "CombatStamina_StageAutoDefault": {
+              "enabled": false
+            },
+            "CombatStamina_Stage_WolfKingHunt": {
+              "enabled": true
             }
           }
         },
@@ -488,18 +504,11 @@
                 "stage_id": "inspector_control"
               }
             },
-            "CombatStamina_EnterTargetStage": {
-              "action": {
-                "type": "Click",
-                "param": {
-                  "target": [
-                    619,
-                    547,
-                    32,
-                    20
-                  ]
-                }
-              }
+            "CombatStamina_StageAutoDefault": {
+              "enabled": false
+            },
+            "CombatStamina_Stage_InspectorControl": {
+              "enabled": true
             }
           }
         },
@@ -512,18 +521,11 @@
                 "stage_id": "rebel_unrest"
               }
             },
-            "CombatStamina_EnterTargetStage": {
-              "action": {
-                "type": "Click",
-                "param": {
-                  "target": [
-                    808,
-                    547,
-                    32,
-                    20
-                  ]
-                }
-              }
+            "CombatStamina_StageAutoDefault": {
+              "enabled": false
+            },
+            "CombatStamina_Stage_RebelUnrest": {
+              "enabled": true
             }
           }
         },
@@ -536,18 +538,11 @@
                 "stage_id": "rolling_stone_barrage"
               }
             },
-            "CombatStamina_EnterTargetStage": {
-              "action": {
-                "type": "Click",
-                "param": {
-                  "target": [
-                    997,
-                    547,
-                    32,
-                    20
-                  ]
-                }
-              }
+            "CombatStamina_StageAutoDefault": {
+              "enabled": false
+            },
+            "CombatStamina_Stage_RollingStoneBarrage": {
+              "enabled": true
             }
           }
         },
@@ -560,18 +555,14 @@
                 "stage_id": "foreign_challenge"
               }
             },
-            "CombatStamina_EnterTargetStage": {
-              "action": {
-                "type": "Click",
-                "param": {
-                  "target": [
-                    843,
-                    547,
-                    32,
-                    20
-                  ]
-                }
-              }
+            "CombatStamina_StageAutoDefault": {
+              "enabled": false
+            },
+            "CombatStamina_Stage_ForeignChallenge": {
+              "enabled": true
+            },
+            "CombatStamina_ScrollEquipmentRight": {
+              "enabled": true
             }
           }
         },
@@ -584,18 +575,14 @@
                 "stage_id": "knights_duel"
               }
             },
-            "CombatStamina_EnterTargetStage": {
-              "action": {
-                "type": "Click",
-                "param": {
-                  "target": [
-                    1033,
-                    548,
-                    32,
-                    20
-                  ]
-                }
-              }
+            "CombatStamina_StageAutoDefault": {
+              "enabled": false
+            },
+            "CombatStamina_Stage_KnightsDuel": {
+              "enabled": true
+            },
+            "CombatStamina_ScrollEquipmentRight": {
+              "enabled": true
             }
           }
         }
@@ -615,6 +602,9 @@
               "attach": {
                 "stage_id": "auto"
               }
+            },
+            "CombatStamina_StageAutoDefault": {
+              "enabled": true
             }
           }
         },
@@ -627,18 +617,11 @@
                 "stage_id": "hero_path"
               }
             },
-            "CombatStamina_EnterTargetStage": {
-              "action": {
-                "type": "Click",
-                "param": {
-                  "target": [
-                    564,
-                    295,
-                    32,
-                    20
-                  ]
-                }
-              }
+            "CombatStamina_StageAutoDefault": {
+              "enabled": false
+            },
+            "CombatStamina_Stage_HeroPath": {
+              "enabled": true
             }
           }
         },
@@ -651,18 +634,11 @@
                 "stage_id": "guardian_resilience"
               }
             },
-            "CombatStamina_EnterTargetStage": {
-              "action": {
-                "type": "Click",
-                "param": {
-                  "target": [
-                    817,
-                    296,
-                    32,
-                    20
-                  ]
-                }
-              }
+            "CombatStamina_StageAutoDefault": {
+              "enabled": false
+            },
+            "CombatStamina_Stage_GuardianResilience": {
+              "enabled": true
             }
           }
         },
@@ -675,18 +651,11 @@
                 "stage_id": "killer_obsession"
               }
             },
-            "CombatStamina_EnterTargetStage": {
-              "action": {
-                "type": "Click",
-                "param": {
-                  "target": [
-                    1069,
-                    295,
-                    32,
-                    20
-                  ]
-                }
-              }
+            "CombatStamina_StageAutoDefault": {
+              "enabled": false
+            },
+            "CombatStamina_Stage_KillerObsession": {
+              "enabled": true
             }
           }
         },
@@ -699,18 +668,11 @@
                 "stage_id": "oracle_of_the_dead"
               }
             },
-            "CombatStamina_EnterTargetStage": {
-              "action": {
-                "type": "Click",
-                "param": {
-                  "target": [
-                    563,
-                    433,
-                    32,
-                    20
-                  ]
-                }
-              }
+            "CombatStamina_StageAutoDefault": {
+              "enabled": false
+            },
+            "CombatStamina_Stage_OracleOfTheDead": {
+              "enabled": true
             }
           }
         },
@@ -723,18 +685,11 @@
                 "stage_id": "savior_aid"
               }
             },
-            "CombatStamina_EnterTargetStage": {
-              "action": {
-                "type": "Click",
-                "param": {
-                  "target": [
-                    817,
-                    433,
-                    32,
-                    20
-                  ]
-                }
-              }
+            "CombatStamina_StageAutoDefault": {
+              "enabled": false
+            },
+            "CombatStamina_Stage_SaviorAid": {
+              "enabled": true
             }
           }
         },
@@ -747,18 +702,11 @@
                 "stage_id": "witness_verdict"
               }
             },
-            "CombatStamina_EnterTargetStage": {
-              "action": {
-                "type": "Click",
-                "param": {
-                  "target": [
-                    1069,
-                    433,
-                    32,
-                    20
-                  ]
-                }
-              }
+            "CombatStamina_StageAutoDefault": {
+              "enabled": false
+            },
+            "CombatStamina_Stage_WitnessVerdict": {
+              "enabled": true
             }
           }
         }
@@ -778,6 +726,9 @@
               "attach": {
                 "stage_id": "auto"
               }
+            },
+            "CombatStamina_StageAutoDefault": {
+              "enabled": true
             }
           }
         },
@@ -790,18 +741,11 @@
                 "stage_id": "eternity_and_instant"
               }
             },
-            "CombatStamina_EnterTargetStage": {
-              "action": {
-                "type": "Click",
-                "param": {
-                  "target": [
-                    431,
-                    547,
-                    32,
-                    20
-                  ]
-                }
-              }
+            "CombatStamina_StageAutoDefault": {
+              "enabled": false
+            },
+            "CombatStamina_Stage_EternityAndInstant": {
+              "enabled": true
             }
           }
         },
@@ -814,18 +758,11 @@
                 "stage_id": "farewell_and_immolation"
               }
             },
-            "CombatStamina_EnterTargetStage": {
-              "action": {
-                "type": "Click",
-                "param": {
-                  "target": [
-                    619,
-                    547,
-                    32,
-                    20
-                  ]
-                }
-              }
+            "CombatStamina_StageAutoDefault": {
+              "enabled": false
+            },
+            "CombatStamina_Stage_FarewellAndImmolation": {
+              "enabled": true
             }
           }
         }

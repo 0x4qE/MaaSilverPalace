@@ -8,6 +8,7 @@
 
 | 任务类型                                                               | 必读上位通用协议层                                         | 叠加必读项目增量层                                       |
 | :--------------------------------------------------------------------- | :--------------------------------------------------------- | :------------------------------------------------------- |
+| 核查任何 MaaFW / PI V2 / Binding 字段名、默认值与版本支持              | [maallmwiki](.agents/skills/maallmwiki/SKILL.md)           | 本地缓存 `.cache/maallmwiki/` 与 `.cache/maafw-docs/`    |
 | Pipeline JSON（识别、动作、`next`、`wait_freezes`、覆盖层）            | [maafw-pipeline](.agents/skills/maafw-pipeline/SKILL.md)   | [pipeline-guide](.agents/skills/pipeline-guide/SKILL.md) |
 | `assets/interface.json`、`assets/tasks/**/*.json`、`assets/locales/**` | [maafw-interface](.agents/skills/maafw-interface/SKILL.md) | —                                                        |
 | Go Custom / 视觉 / 3C / `host` 注册 / C++20 `native/sp_native`         | [maafw-custom](.agents/skills/maafw-custom/SKILL.md)       | [go-agent-guide](.agents/skills/go-agent-guide/SKILL.md) |
@@ -28,13 +29,13 @@
 
 ```bash
 uv sync                                    # 安装开发期 Python 校验与构建依赖
-npm install                                # 安装 Prettier 与 maa-tools（要求 Node.js >= 22）
+pnpm install                               # 安装 Prettier 与 maa-tools（要求 Node.js >= 22）
 uv run python scripts/build_sp_native.py   # 编译 C++20 sp_native 动态库
 uv run setup-workspace                     # 装配 install/ 本地热重载工作区
 
-npm run format                             # 格式化 assets/**/*.{json,jsonc}
-npm run format:docs                        # 格式化 **/*.md
-npm run check                              # 运行 maa-tools check 静态检查
+pnpm format                                # 格式化 assets/**/*.{json,jsonc}
+pnpm format:docs                           # 格式化 **/*.md
+pnpm check                                 # 运行 maa-tools check 静态检查
 
 uv run python scripts/verify_repo.py --fast   # 极速校验：contracts + schemas + pipelines
 uv run python scripts/verify_repo.py --dev    # 开发期校验：静态门禁 + archgate + lint + tests-fast

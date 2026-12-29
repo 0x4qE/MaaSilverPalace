@@ -46,8 +46,6 @@ func ClickWindowRelative(_ uintptr, _, _ float64, _ time.Duration) bool { return
 
 func IsProcessNameRunning(_ ...string) bool { return false }
 
-func IsWindowVisibleByRegex(_, _ string) bool { return false }
-
 func RestoreAndMoveToPrimary(_ uintptr) {}
 
 func acquireOSForeground(_, _ string, _ time.Duration) func() { return func() {} }

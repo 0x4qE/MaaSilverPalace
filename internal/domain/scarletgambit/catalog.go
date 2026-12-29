@@ -186,9 +186,9 @@ type HandGeometrySpec struct {
 }
 
 type LocaleOCRAnchors struct {
-	States   map[GameState][]OCRAnchorRule `json:"states"`
-	Keywords map[string][]string           `json:"keywords"`
-	Patterns map[string]string             `json:"patterns"`
+	States   map[string][]OCRAnchorRule `json:"states"`
+	Keywords map[string][]string        `json:"keywords"`
+	Patterns map[string]string          `json:"patterns"`
 }
 
 type UILayout struct {

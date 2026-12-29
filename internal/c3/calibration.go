@@ -3,6 +3,7 @@ package c3
 import (
 	"encoding/json"
 	"image"
+	"maps"
 	"math"
 	"os"
 	"path/filepath"
@@ -170,9 +171,7 @@ func (mc *MotionCalibrator) load() {
 			mc.profile.ByCharacter[cid] = dst
 		}
 	}
-	for k, n := range rec.Samples {
-		mc.profile.Samples[k] = n
-	}
+	maps.Copy(mc.profile.Samples, rec.Samples)
 }
 
 // DetectWalkAndMount inspects bottom-right HUD prompts ("奔跑 Ctrl" vs "缓行 Ctrl", "下马 V" vs "召唤马匹 V").

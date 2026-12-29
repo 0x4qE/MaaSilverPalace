@@ -179,7 +179,7 @@
     "next": ["ClaimPass_GoRewardsTab"]
   },
   "ClaimPass_GoRewardsTab": {
-    "desc": "切回顶部第1个页签：行录 (531, 42)",
+    "desc": "无文字纯图标页签：切回侦探行令顶部第 1 个行录图标页签 (531,42)",
     "recognition": {
       "type": "DirectHit"
     },
@@ -194,7 +194,7 @@
         ]
       }
     },
-    "post_delay": 1200,
+    "post_delay": 900,
     "next": ["ClaimPass_RewardsReady"],
     "on_error": ["ClaimPass_Exit"]
   },
@@ -239,7 +239,19 @@
     "action": {
       "type": "Click"
     },
-    "post_delay": 1600,
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 2500
+    },
+    "post_delay": 300,
     "next": [
       "[JumpBack]Popup_Dismiss",
       "NoOp"

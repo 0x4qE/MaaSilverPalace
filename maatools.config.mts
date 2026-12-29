@@ -6,7 +6,7 @@ const cwd = dirname(fileURLToPath(import.meta.url))
 
 const config: FullConfig = {
   cwd,
-  maaVersion: 'latest',
+  maaVersion: '6.0.0',
   maaStdoutLevel: 'Error',
   maaLogDir: 'tests/maatools',
   interfacePath: 'assets/interface.json',
@@ -17,7 +17,7 @@ const config: FullConfig = {
   },
   vscode: {
     agents: {
-      'install/agent/maasp': 'launch-maasp-go-agent',
+      'agent/maasp': 'MaaSP Go Agent (MSE Debug)',
     },
   },
 }

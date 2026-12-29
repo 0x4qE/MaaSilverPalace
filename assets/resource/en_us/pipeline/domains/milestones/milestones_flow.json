@@ -424,7 +424,7 @@
                   180,
                   75
                 ],
-                "expected": "(?i)Hero.?s\\s*Journey|Worldbuilding|Subplots|Dramatic\\s*Conflict|Character\\s*Arc"
+                "expected": "(?i)Hero.?s\\s*Journey|World.?Building|Flashbacks\\s*&\\s*Subplots|Subplots|Dramatic\\s*Conflict|Character\\s*Arc"
               }
             }
           }

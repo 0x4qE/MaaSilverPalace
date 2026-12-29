@@ -1,6 +1,6 @@
 {
   "ScarletGambit_Start": {
-    "desc": "自包含「红藤秘弈」单任务入口：自动检测是否已在红藤秘弈中，否则自动从大世界/ESC 导航前往 -> 执行 SG_Init 对局 -> 完成后按 SG_AutoNavigate 开关自动退出返回 /world/idle",
+    "desc": "自包含「红藤秘弈」单任务入口：自动检测是否已在红藤秘弈中，否则自动从大世界/ESC 导航前往 -> 执行红藤秘弈核心对局 -> 完成后按 SG_AutoNavigate 开关自动退出返回大世界",
     "recognition": {
       "type": "DirectHit"
     },
@@ -18,7 +18,7 @@
     }
   },
   "ScarletGambit_AutoEnter": {
-    "desc": "自动进入红藤秘弈阶段（由 interface.json SG_AutoNavigate 覆写 enabled）",
+    "desc": "自动进入红藤秘弈阶段（由 ScarletGambit.json 的 SG_AutoNavigate 覆写 enabled）",
     "enabled": true,
     "max_hit": 1,
     "recognition": {
@@ -34,26 +34,102 @@
     ]
   },
   "ScarletGambit_AlreadyInSG": {
-    "desc": "若已处于红藤秘弈任意界面（大厅/选关/牌局/商店/结算），跳过大世界导航直接进入 SG_Init",
+    "desc": "原生多锚点识别：若当前已处于红藤秘弈任意界面（大厅/选关/牌局/商店/结算），跳过大世界导航直接开局",
     "recognition": {
-      "type": "Custom",
+      "type": "Or",
       "param": {
-        "custom_recognition": "SGStateClassifier",
-        "custom_recognition_param": {
-          "target_state": [
-            "lobby",
-            "level_select",
-            "round_start",
-            "match_board",
-            "round_success",
-            "table_service_shop",
-            "scarlet_finale_prompt",
-            "victory_summary",
-            "reward_claim",
-            "defeat_summary",
-            "defeat_actions"
-          ]
-        }
+        "any_of": [
+          {
+            "sub_name": "sg_top_left",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  30,
+                  20,
+                  270,
+                  80
+                ],
+                "expected": "红藤秘弈|关卡选择"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_board_meta",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  160,
+                  75,
+                  130,
+                  35
+                ],
+                "expected": "知情者"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_shop_header",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  285,
+                  155,
+                  140,
+                  35
+                ],
+                "expected": "桌边服务"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_round_banner",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  215,
+                  315,
+                  210,
+                  95
+                ],
+                "expected": "回合开始|竞秘成功|竞秘戒功"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_settle_header",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  530,
+                  110,
+                  220,
+                  70
+                ],
+                "expected": "竞秘成功|竞秘失败"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_bottom_bar",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  295,
+                  605,
+                  960,
+                  82
+                ],
+                "expected": "红藤尽头|跳过并退出|领取奖励"
+              }
+            }
+          }
+        ]
       }
     },
     "action": {
@@ -65,7 +141,7 @@
     }
   },
   "ScarletGambit_PlayOnce": {
-    "desc": "执行一次完整的红藤秘弈核心对局流程 SG_Init，达标后在 SG_Stop 洁净返回上层",
+    "desc": "执行一次完整的红藤秘弈核心对局流程 ScarletGambit_Init，达标后在 ScarletGambit_Stop 洁净返回上层",
     "max_hit": 1,
     "recognition": {
       "type": "DirectHit"
@@ -76,7 +152,7 @@
     "next": ["ScarletGambit_Init"]
   },
   "ScarletGambit_PostExit": {
-    "desc": "对局完成后自动退出红藤秘弈返回 /world/idle（由 interface.json SG_AutoNavigate 覆写 enabled）",
+    "desc": "对局完成后自动退出红藤秘弈返回大世界（由 ScarletGambit.json 的 SG_AutoNavigate 覆写 enabled）",
     "enabled": true,
     "recognition": {
       "type": "DirectHit"
@@ -100,6 +176,7 @@
     }
   },
   "ScarletGambit_Init": {
+    "desc": "初始化红藤秘弈跨局状态跟踪器并载入 attach 会话配置（需持久化知情者、牌型等级与推图游标，保留 Custom）",
     "recognition": {
       "type": "DirectHit"
     },
@@ -130,6 +207,7 @@
     }
   },
   "ScarletGambit_StateLoop": {
+    "desc": "红藤秘弈原生 2D 状态分发主循环：按遮蔽优先级顺序轮询原生识别节点；过渡期无命中时由引擎按 rate_limit 自动重试并受 timeout 约束终止",
     "recognition": {
       "type": "DirectHit"
     },
@@ -138,33 +216,36 @@
       "type": "DoNothing"
     },
     "post_delay": 0,
+    "timeout": 30000,
+    "rate_limit": 250,
     "next": [
+      "ScarletGambit_StateRefillUseItem",
+      "ScarletGambit_StateRefillModal",
       "ScarletGambit_StateMatchBoard",
       "ScarletGambit_StateShop",
+      "ScarletGambit_StateLevelSelect",
       "ScarletGambit_StateScarletFinalePrompt",
+      "ScarletGambit_StateScarletFinaleTally",
       "ScarletGambit_StateRoundSuccess",
       "ScarletGambit_StateRoundStart",
       "ScarletGambit_StateVictorySummary",
       "ScarletGambit_StateRewardClaim",
       "ScarletGambit_StateDefeatSummary",
       "ScarletGambit_StateDefeatActions",
-      "ScarletGambit_StateLevelSelect",
+      "ScarletGambit_StateWaxSealTarget",
       "ScarletGambit_StateLobby",
-      "ScarletGambit_StateRefillUseItem",
-      "ScarletGambit_StateRefillModal",
       "ScarletGambit_StateRulesModal",
       "ScarletGambit_StateInsiderExchangeIntro",
       "ScarletGambit_StateTutorialModal",
       "ScarletGambit_StateHandTypesOverlay",
       "ScarletGambit_StatePausedModal",
-      "ScarletGambit_StateWaxSealTarget",
+      "ScarletGambit_StateResumeOverlay",
       "ScarletGambit_StateOverlayDismiss",
-      "ScarletGambit_StateLoading",
-      "ScarletGambit_StateUnknownRecover"
+      "ScarletGambit_StateLoading"
     ]
   },
   "ScarletGambit_Stop": {
-    "desc": "Terminal node for the Scarlet Gambit core loop. An empty next returns control to ScarletGambit_Start for automatic exit.",
+    "desc": "红藤秘弈核心对局循环汇点：空 next 将控制权洁净交回 ScarletGambit_Start 执行自动退出",
     "recognition": {
       "type": "DirectHit"
     },

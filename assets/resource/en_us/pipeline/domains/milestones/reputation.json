@@ -5,7 +5,7 @@
       "param": {
         "all_of": [
           {
-            "sub_name": "声望入口",
+            "sub_name": "rep_entry",
             "recognition": {
               "type": "OCR",
               "param": {
@@ -20,7 +20,7 @@
             }
           },
           {
-            "sub_name": "主菜单",
+            "sub_name": "main_menu",
             "recognition": {
               "type": "OCR",
               "param": {
@@ -34,7 +34,8 @@
               }
             }
           }
-        ]
+        ],
+        "box_index": 0
       }
     }
   },
@@ -44,7 +45,7 @@
       "param": {
         "all_of": [
           {
-            "sub_name": "履历标题",
+            "sub_name": "vestigia_title",
             "recognition": {
               "type": "OCR",
               "param": {
@@ -59,7 +60,7 @@
             }
           },
           {
-            "sub_name": "声望权益",
+            "sub_name": "reputation_perks",
             "recognition": {
               "type": "OCR",
               "param": {
@@ -74,7 +75,7 @@
             }
           },
           {
-            "sub_name": "领取按钮",
+            "sub_name": "claim_button",
             "recognition": {
               "type": "OCR",
               "param": {
@@ -99,7 +100,7 @@
       "param": {
         "all_of": [
           {
-            "sub_name": "获得奖励",
+            "sub_name": "obtained_banner",
             "recognition": {
               "type": "OCR",
               "param": {
@@ -114,7 +115,7 @@
             }
           },
           {
-            "sub_name": "关闭提示",
+            "sub_name": "close_prompt",
             "recognition": {
               "type": "OCR",
               "param": {
@@ -128,7 +129,8 @@
               }
             }
           }
-        ]
+        ],
+        "box_index": 1
       }
     }
   },
@@ -138,7 +140,7 @@
       "param": {
         "all_of": [
           {
-            "sub_name": "履历标题",
+            "sub_name": "vestigia_title",
             "recognition": {
               "type": "OCR",
               "param": {
@@ -153,7 +155,7 @@
             }
           },
           {
-            "sub_name": "声望权益",
+            "sub_name": "reputation_perks",
             "recognition": {
               "type": "OCR",
               "param": {

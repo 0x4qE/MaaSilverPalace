@@ -24,7 +24,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Property"
+        "expected": "(?i)City\\s*Property|Property"
       }
     }
   },
@@ -32,7 +32,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Claimable|Available\\s*to\\s*Claim"
+        "expected": "(?i)^Available$|\\bAvailable\\b"
       }
     },
     "focus": {
@@ -65,7 +65,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Claimable|Available\\s*to\\s*Claim"
+        "expected": "(?i)Available|Claim\\s*revenue\\s*in"
       }
     }
   },
@@ -73,7 +73,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Phase\\s*Plan|Plan\\s*Phase"
+        "expected": "(?i)Planning\\s*Stage"
       }
     },
     "focus": {
@@ -92,7 +92,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Claimable|Available\\s*to\\s*Claim"
+        "expected": "(?i)Available|Claim\\s*revenue\\s*in"
       }
     }
   },
@@ -104,9 +104,9 @@
       }
     }
   },
-  "ClaimEstate_End": {
+  "ClaimEstate_Exit": {
     "focus": {
-      "Node.PipelineNode.Succeeded": "Property check complete"
+      "Node.Action.Starting": "Property check complete; returning to world"
     }
   }
 }

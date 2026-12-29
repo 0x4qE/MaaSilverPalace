@@ -25,7 +25,7 @@ git checkout -b feat/<topic> origin/dev
 
 # 2. 安装 Python 与 Node 开发依赖
 uv sync
-npm install
+pnpm install
 
 # 3. 编译 C++20 原生实时核 sp_native（需 CMake + C++20 编译器）
 uv run python scripts/build_sp_native.py
@@ -51,16 +51,16 @@ uv run setup-workspace
 - 推荐插件：`nekosu.maa-support`（MSE）与 `golang.go`。
 - 在 MSE 中激活 `assets/interface.json`（而非 `install/interface.json`），并确认 MaaFramework 版本为 `6.0.x`；可通过命令面板运行 **`Maa: Switch MaaFramework version`** 切换。
 
-常用 npm 命令（定义于 `package.json`）：
+常用 pnpm 命令（定义于 `package.json`）：
 
-| 命令                        | 实际执行                                      | 用途                                       |
-| :-------------------------- | :-------------------------------------------- | :----------------------------------------- |
-| `npm run check`             | `maa-tools check`                             | MSE 生态静态校验（含 `mpe-config: error`） |
-| `npm run check:schema`      | `uv run python tools/validate_schema.py`      | 官方 JSON Schema + Pipeline/Interface 校验 |
-| `npm run format`            | `prettier --write "assets/**/*.{json,jsonc}"` | 格式化并排序 Pipeline / Interface JSONC    |
-| `npm run format:check`      | `prettier --check "assets/**/*.{json,jsonc}"` | 检查资源 JSONC 格式漂移                    |
-| `npm run format:docs`       | `prettier --write "**/*.md"`                  | 格式化全部 Markdown 文档                   |
-| `npm run format:docs:check` | `prettier --check "**/*.md"`                  | 检查 Markdown 格式漂移                     |
+| 命令                     | 实际执行                                      | 用途                                       |
+| :----------------------- | :-------------------------------------------- | :----------------------------------------- |
+| `pnpm check`             | `maa-tools check`                             | MSE 生态静态校验（含 `mpe-config: error`） |
+| `pnpm check:schema`      | `uv run python tools/validate_schema.py`      | 官方 JSON Schema + Pipeline/Interface 校验 |
+| `pnpm format`            | `prettier --write "assets/**/*.{json,jsonc}"` | 格式化并排序 Pipeline / Interface JSONC    |
+| `pnpm format:check`      | `prettier --check "assets/**/*.{json,jsonc}"` | 检查资源 JSONC 格式漂移                    |
+| `pnpm format:docs`       | `prettier --write "**/*.md"`                  | 格式化全部 Markdown 文档                   |
+| `pnpm format:docs:check` | `prettier --check "**/*.md"`                  | 检查 Markdown 格式漂移                     |
 
 ---
 

@@ -111,7 +111,12 @@
     },
     "teleport_modal": {
       "zh_cn": ["是否返回事务所", "赠送礼物"],
-      "en_us": ["Return to agency", "Give Gift"]
+      "en_us": [
+        "Return to the Detective's Office",
+        "Go to the Detective's Office entrance",
+        "give a gift to",
+        "Give Gift"
+      ]
     },
     "interact_talk": {
       "zh_cn": ["对话"],
@@ -132,15 +137,15 @@
     "quota_exhausted": {
       "common": ["0/3"],
       "zh_cn": ["今日可赠送:0", "今日可赠送：0"],
-      "en_us": ["Remaining: 0", "0/3"]
+      "en_us": ["0/3", "can accept 0/3", "0 gifts today", "Remaining: 0"]
     },
     "select_prompt": {
       "zh_cn": ["请选择要赠送的礼物", "请选择"],
-      "en_us": ["Select a gift", "Select"]
+      "en_us": ["Select a present to be gifted", "Select a gift", "Select"]
     },
     "send_cta": {
       "zh_cn": ["赠送"],
-      "en_us": ["Give", "Send"]
+      "en_us": ["Give Gift", "Give", "Send"]
     },
     "paid_or_buy_guard": {
       "common": ["¥", "￥", "$"],

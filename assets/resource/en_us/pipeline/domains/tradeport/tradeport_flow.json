@@ -34,6 +34,14 @@
       "Node.Action.Succeeded": "Safety redline guard: detected paid currency or bundle keyword; aborted exchange"
     }
   },
+  "TradePortBuy_TabMaterials": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Materials?"
+      }
+    }
+  },
   "TradePortBuy_FindReactorCrystal": {
     "recognition": {
       "type": "OCR",
@@ -60,9 +68,49 @@
   },
   "TradePortBuy_CancelMaterialDialog": {
     "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "item_detail_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  300,
+                  175,
+                  130,
+                  40
+                ],
+                "expected": "(?i)Item\\s*Details"
+              }
+            }
+          },
+          {
+            "sub_name": "item_detail_cancel_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  419,
+                  483,
+                  210,
+                  40
+                ],
+                "expected": "(?i)Cancel"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    }
+  },
+  "TradePortBuy_TabGifts": {
+    "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Item\\s*Details"
+        "expected": "(?i)Gifts?"
       }
     }
   },
@@ -76,9 +124,41 @@
   },
   "TradePortBuy_CancelGiftDialog": {
     "recognition": {
-      "type": "OCR",
+      "type": "And",
       "param": {
-        "expected": "(?i)Item\\s*Details"
+        "all_of": [
+          {
+            "sub_name": "gift_detail_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  300,
+                  175,
+                  130,
+                  40
+                ],
+                "expected": "(?i)Item\\s*Details"
+              }
+            }
+          },
+          {
+            "sub_name": "gift_detail_cancel_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  419,
+                  483,
+                  210,
+                  40
+                ],
+                "expected": "(?i)Cancel"
+              }
+            }
+          }
+        ],
+        "box_index": 1
       }
     }
   },

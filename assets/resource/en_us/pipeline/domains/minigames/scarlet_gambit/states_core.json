@@ -1,0 +1,379 @@
+{
+  "ScarletGambit_StateLobby": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "sg_lobby_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  30,
+                  20,
+                  270,
+                  80
+                ],
+                "expected": "(?i)Scarlet\\s*Gambit"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_lobby_challenge",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  295,
+                  605,
+                  960,
+                  82
+                ],
+                "expected": "(?i)Challenge|Cleared"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "ScarletGambit_StateLevelSelect": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "sg_level_select_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  30,
+                  20,
+                  270,
+                  80
+                ],
+                "expected": "(?i)Level\\s*Selection|Level\\s*Select|Scarlet\\s*Gambit"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_level_select_bar",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  295,
+                  605,
+                  960,
+                  82
+                ],
+                "expected": "(?i)Begin|Start|Continue|Current\\s*Progress|Unlock"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "ScarletGambit_StateLoading": {
+    "recognition": {
+      "type": "Or",
+      "param": {
+        "any_of": [
+          {
+            "sub_name": "sg_loading_area",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  15,
+                  560,
+                  920,
+                  130
+                ],
+                "expected": "(?i)Scarlet\\s*Gambit|Scarlet\\s*Vine|War\\s*of\\s*Minds|Silvernia"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_round_splash",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  540,
+                  350,
+                  200,
+                  60
+                ],
+                "expected": "(?i)Round\\s*\\d+\\s*/\\s*\\d+"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_table_animating",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  160,
+                  75,
+                  130,
+                  35
+                ],
+                "expected": "(?i)Informant"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "ScarletGambit_StateRoundStart": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Round\\s*Start"
+      }
+    }
+  },
+  "ScarletGambit_StateMatchBoard": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "sg_board_meta",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  160,
+                  75,
+                  130,
+                  35
+                ],
+                "expected": "(?i)Informant"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_board_action_btn",
+            "recognition": {
+              "type": "Or",
+              "param": {
+                "any_of": [
+                  {
+                    "sub_name": "sg_board_play",
+                    "recognition": {
+                      "type": "OCR",
+                      "param": {
+                        "roi": [
+                          755,
+                          442,
+                          135,
+                          36
+                        ],
+                        "expected": "(?i)Play"
+                      }
+                    }
+                  },
+                  {
+                    "sub_name": "sg_board_discard",
+                    "recognition": {
+                      "type": "OCR",
+                      "param": {
+                        "roi": [
+                          390,
+                          442,
+                          145,
+                          36
+                        ],
+                        "expected": "(?i)Discard"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "ScarletGambit_StateScarletFinalePrompt": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Scarlet\\s*Finale|Finale"
+      }
+    }
+  },
+  "ScarletGambit_StateScarletFinaleTally": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "sg_finale_marker",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  295,
+                  605,
+                  960,
+                  82
+                ],
+                "expected": "(?i)Scarlet\\s*Finale|Finale"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_finale_tally_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  295,
+                  605,
+                  360,
+                  82
+                ],
+                "expected": "(?i)Tally"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    }
+  },
+  "ScarletGambit_StateRoundSuccess": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Success"
+      }
+    }
+  },
+  "ScarletGambit_StateShop": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "sg_shop_header",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  285,
+                  155,
+                  140,
+                  35
+                ],
+                "expected": "(?i)Table\\s*Service"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_shop_bottom_bar",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  295,
+                  605,
+                  960,
+                  82
+                ],
+                "expected": "(?i)Reroll|Rerol|Next\\s*Round"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "ScarletGambit_StateVictorySummary": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "sg_victory_header",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  530,
+                  110,
+                  220,
+                  70
+                ],
+                "expected": "(?i)Success"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_victory_stats",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  360,
+                  325,
+                  560,
+                  110
+                ],
+                "expected": "(?i)Highest\\s*Chip\\s*Value|Most\\s*Played\\s*Hand"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "ScarletGambit_StateRewardClaim": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "sg_reward_bar",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  295,
+                  605,
+                  960,
+                  82
+                ],
+                "expected": "(?i)Skip\\s*and\\s*Exit|Claim\\s*Rewards"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_reward_mid",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  360,
+                  250,
+                  560,
+                  140
+                ],
+                "expected": "(?i)Items\\s*Obtained|Expend\\s*Free\\s*Time"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

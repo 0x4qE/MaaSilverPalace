@@ -15,7 +15,7 @@
     }
   },
   "CombatStamina_EnterTrialsLoop": {
-    "desc": "确保通过不可改键的 ESC 主菜单打开待办事项并切换至「历练」顶层页签：首选 Scene_NavigateToTarget (sp://combat/trial_menu)，单次未达自动回退至 ESC -> 待办事项声明式兜底链",
+    "desc": "确保通过公共场景接口打开待办事项并切换至「历练」顶层页签",
     "recognition": {
       "type": "DirectHit"
     },
@@ -25,15 +25,9 @@
     "timeout": 25000,
     "next": [
       "CombatStamina_TrialsReady",
-      "[JumpBack]Scene_RedlineGuard",
-      "[JumpBack]CombatStamina_AriadneEnterTrials",
       "[JumpBack]CombatStamina_SwitchToTrialsTab",
-      "[JumpBack]__ScenePrivateOpenTodo",
-      "[JumpBack]__ScenePrivatePreviousMenuPage",
-      "[JumpBack]Scene_FromMainWorld",
-      "[JumpBack]Wait_LoadingExit",
-      "[JumpBack]Popup_Dismiss",
-      "[JumpBack]Scene_PressEscFallback"
+      "[JumpBack]Interface_InScene_Interrupts",
+      "[JumpBack]Interface_Scene_Todo"
     ],
     "on_error": [
       "Action_ReturnFalse"
@@ -354,27 +348,8 @@
       "CombatStamina_EnterTargetStage"
     ]
   },
-  "CombatStamina_AriadneEnterTrials": {
-    "desc": "首选动态路由：调用 AriadneRouter 2D 优先最短路导航至 sp://combat/trial_menu；未达则经 max_hit=1 自动回退声明式兜底链",
-    "max_hit": 1,
-    "recognition": {
-      "type": "DirectHit"
-    },
-    "action": {
-      "type": "Custom",
-      "param": {
-        "custom_action": "Scene_NavigateToTarget",
-        "custom_action_param": {
-          "target": "sp://combat/trial_menu",
-          "fallback_on_failure": true
-        }
-      }
-    },
-    "next": [],
-    "on_error": []
-  },
   "CombatStamina_ReturnWorld": {
-    "desc": "战斗结束或异常回退时确定性复位至标准顶层锚点 /world/idle：首选 Scene_NavigateToTarget (sp://world/idle)，单次未达自动回退至通用主页图标 (1179,42) 与逐层 ESC 声明式兜底链",
+    "desc": "历练结束或异常退场：优先处理战斗暂停退出确认中断，随后统一交棒公共场景接口 Interface_Scene_MainWorld 复位返回大世界",
     "recognition": {
       "type": "DirectHit"
     },
@@ -383,15 +358,11 @@
     },
     "timeout": 25000,
     "next": [
-      "Scene_AnyEnterWorld",
-      "[JumpBack]Scene_RedlineGuard",
-      "[JumpBack]Scene_EnsureWorld",
-      "[JumpBack]Wait_LoadingExit",
-      "[JumpBack]Popup_Dismiss",
       "[JumpBack]CombatStamina_PauseConfirmExit",
-      "[JumpBack]Scene_ExitToWorld",
-      "[JumpBack]Scene_ReturnHome",
-      "[JumpBack]Scene_PressEsc"
+      "Interface_Scene_MainWorld"
+    ],
+    "on_error": [
+      "Action_ReturnFalse"
     ],
     "focus": {
       "Node.Action.Starting": "历练流程结束，正在复位返回大世界 /world/idle"

@@ -84,6 +84,9 @@ var (
 	profilesParseCount atomic.Int64
 )
 
+// ProfilesParseCount 返回进程内累计解析 characters/profiles.json 的次数（供缓存命中测试校验）。
+func ProfilesParseCount() int64 { return profilesParseCount.Load() }
+
 func cloneCharacterProfiles(src []CharacterProfile) []CharacterProfile {
 	if src == nil {
 		return nil

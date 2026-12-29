@@ -32,7 +32,7 @@ func main() {
 		fmt.Fprintf(os.Stderr, "archgate: FAILED with %d violation(s)\n", len(violations))
 		os.Exit(1)
 	}
-	fmt.Println("archgate: PASS (AG-01..AG-04, AG-06)")
+	fmt.Println("archgate: PASS (AG-01..AG-04, AG-06..AG-08)")
 }
 
 func fatalConfig(format string, args ...any) {
@@ -45,7 +45,7 @@ func readModulePath(goModPath string) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("read %s: %w", goModPath, err)
 	}
-	for _, line := range strings.Split(string(raw), "\n") {
+	for line := range strings.SplitSeq(string(raw), "\n") {
 		t, _, _ := strings.Cut(line, "//")
 		if after, ok := strings.CutPrefix(strings.TrimSpace(t), "module "); ok {
 			if mod := strings.Trim(strings.TrimSpace(after), `"`); mod != "" {

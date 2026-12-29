@@ -108,17 +108,18 @@ func RunBoundedArena(sess *platform.Session, _ *platform.InputBus, cat *Catalog,
 	return RunResult{}, contract.NewFault(contract.ErrConfigInvalid, "live stamina trials must execute via the CombatStamina pipeline entry")
 }
 
-type arenaUISpec struct {
+type ArenaUISpec struct {
 	ROIs        map[string][4]int              `json:"rois"`
 	ClickPoints map[string][2]int              `json:"click_points"`
 	OCRKeywords map[string]map[string][]string `json:"ocr_keywords"`
 }
 
-func (a arenaUISpec) Keywords(key string) []string {
+func (a ArenaUISpec) Keywords(key string) []string {
 	return platform.MergeLocaleTerms(a.OCRKeywords[key])
 }
 
-func arenaCheckTerminal(eng *vision.Engine, frame *image.RGBA, arenaUI arenaUISpec) (c3.CombatOutcome, bool) {
+// CheckArenaTerminal 根据历练横幅、领奖弹窗、暂停标题与大世界 HUD 判定竞技场战斗终态。
+func CheckArenaTerminal(eng *vision.Engine, frame *image.RGBA, arenaUI ArenaUISpec) (c3.CombatOutcome, bool) {
 	if frame == nil || eng == nil {
 		return "", false
 	}
@@ -146,7 +147,7 @@ func arenaCheckTerminal(eng *vision.Engine, frame *image.RGBA, arenaUI arenaUISp
 	return "", false
 }
 
-func runArenaCombatKernel(sess *platform.Session, eng *vision.Engine, kernel *c3.CombatKernel, avatarMatcher *vision.AvatarMatcher, squadRoles []c3.SquadSlotRole, mainDPSCharID string, arenaUI arenaUISpec, p RunParams) (c3.CombatOutcome, error) {
+func runArenaCombatKernel(sess *platform.Session, eng *vision.Engine, kernel *c3.CombatKernel, avatarMatcher *vision.AvatarMatcher, squadRoles []c3.SquadSlotRole, mainDPSCharID string, arenaUI ArenaUISpec, p RunParams) (c3.CombatOutcome, error) {
 	mode := c3.CombatMode(p.CombatMode)
 	if mode == "" {
 		if p.SimplifiedCombat {
@@ -180,7 +181,7 @@ func runArenaCombatKernel(sess *platform.Session, eng *vision.Engine, kernel *c3
 		SilverCue:       cue,
 		Diag:            diag,
 		CheckTerminal: func(frame *image.RGBA, _ int) (c3.CombatOutcome, bool) {
-			return arenaCheckTerminal(eng, frame, arenaUI)
+			return CheckArenaTerminal(eng, frame, arenaUI)
 		},
 	})
 	resLabel := string(out)
@@ -191,7 +192,7 @@ func runArenaCombatKernel(sess *platform.Session, eng *vision.Engine, kernel *c3
 	return out, err
 }
 
-func maybeDetectSquad(eng *vision.Engine, img *image.RGBA, matcher *vision.AvatarMatcher, reg *ProfileRegistry, lay c3.Layout, arenaUI arenaUISpec, p *RunParams, squadRoles *[]c3.SquadSlotRole, mainDPSCharID *string) {
+func maybeDetectSquad(eng *vision.Engine, img *image.RGBA, matcher *vision.AvatarMatcher, reg *ProfileRegistry, lay c3.Layout, arenaUI ArenaUISpec, p *RunParams, squadRoles *[]c3.SquadSlotRole, mainDPSCharID *string) {
 	if matcher == nil {
 		return
 	}
@@ -246,7 +247,7 @@ func maybeDetectSquad(eng *vision.Engine, img *image.RGBA, matcher *vision.Avata
 	}
 }
 
-func isClaimRewardsModal(eng *vision.Engine, img *image.RGBA, arenaUI arenaUISpec) bool {
+func isClaimRewardsModal(eng *vision.Engine, img *image.RGBA, arenaUI ArenaUISpec) bool {
 	if !hasAnyTerm(eng, img, arenaUI.ROIs["settlement_actions"], arenaUI.Keywords("claim_rewards")) {
 		return false
 	}
@@ -277,7 +278,7 @@ func hasAnyTermAt(eng *vision.Engine, img *image.RGBA, roi [4]int, anchor contra
 	return ok
 }
 
-func runRewardBookHomingOnce(sess *platform.Session, _ *vision.Engine, homing *c3.WorldMarkerHomingSkill, arenaUI arenaUISpec) (bool, error) {
+func runRewardBookHomingOnce(sess *platform.Session, _ *vision.Engine, homing *c3.WorldMarkerHomingSkill, arenaUI ArenaUISpec) (bool, error) {
 	return homing.Run(sess, c3.HomingOptions{
 		MarkerTemplateRel:       rewardBookMarkerRel,
 		InteractROI:             contract.RectFromArray(arenaUI.ROIs["interact_prompt"]),

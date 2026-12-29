@@ -7,34 +7,37 @@
     "action": {
       "type": "DoNothing"
     },
-    "next": ["ClaimMail_Loop"],
+    "next": [
+      "ClaimMail_Loop"
+    ],
     "focus": {
       "Node.Action.Starting": "开始检查邮箱附件"
     }
   },
   "ClaimMail_Loop": {
+    "desc": "邮箱入口轮询：优先识别邮箱内页或 ESC 第 1 页信封入口，未就位时交由公共场景接口复位至 ESC 第 1 页",
     "recognition": {
       "type": "DirectHit"
     },
     "action": {
       "type": "DoNothing"
     },
+    "timeout": 25000,
     "next": [
       "ClaimMail_PageReady",
-      "[JumpBack]Scene_RedlineGuard",
-      "[JumpBack]ClaimMail_AriadneEnter",
       "ClaimMail_EnterFromMenu",
-      "[JumpBack]Scene_Page2Back",
-      "[JumpBack]Scene_FromMainWorld",
+      "[JumpBack]Interface_InScene_Interrupts",
       "[JumpBack]StartGame_ClickMonthlyCard",
       "[JumpBack]StartGame_ClickToStart",
       "[JumpBack]StartGame_TitleIdleWake",
-      "[JumpBack]Popup_Dismiss",
-      "[JumpBack]Scene_PressEscFallback"
+      "[JumpBack]Interface_Scene_EscMenuPage1"
+    ],
+    "on_error": [
+      "Action_ReturnFalse"
     ]
   },
   "ClaimMail_EnterFromMenu": {
-    "desc": "在 ESC 主菜单点击顶部邮件信封图标 (943, 216)",
+    "desc": "无文字纯图标按钮：识别 ESC 第 1 页锚点「城中大事」后点击顶部邮件信封图标 (943,216)",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -58,10 +61,25 @@
         ]
       }
     },
-    "post_delay": 1800,
-    "next": ["ClaimMail_PageReady"]
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 2500
+    },
+    "post_delay": 300,
+    "next": [
+      "ClaimMail_PageReady"
+    ]
   },
   "ClaimMail_PageReady": {
+    "desc": "确认已进入「邮件」界面",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -99,7 +117,7 @@
     ]
   },
   "ClaimMail_ClickClaimAll": {
-    "desc": "点击左下角领取全部",
+    "desc": "点击左下角「领取全部」按钮",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -115,7 +133,19 @@
     "action": {
       "type": "Click"
     },
-    "post_delay": 1500,
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 2500
+    },
+    "post_delay": 300,
     "next": [
       "[JumpBack]Popup_Dismiss",
       "ClaimMail_Exit"
@@ -125,40 +155,21 @@
     }
   },
   "ClaimMail_Exit": {
-    "recognition": {"type": "DirectHit"},
-    "action": {"type": "DoNothing"},
-    "next": [
-      "[JumpBack]Scene_RedlineGuard",
-      "[JumpBack]Scene_EnsureWorld",
-      "[JumpBack]Popup_Dismiss",
-      "[JumpBack]Scene_ReturnHome",
-      "[JumpBack]Scene_ExitToWorld",
-      "ClaimMail_End"
-    ]
-  },
-  "ClaimMail_End": {
+    "desc": "邮件检查完成：统一交棒公共场景接口 Interface_Scene_MainWorld 复位返回大世界",
     "recognition": {
       "type": "DirectHit"
     },
     "action": {
       "type": "DoNothing"
     },
+    "next": [
+      "Interface_Scene_MainWorld"
+    ],
+    "on_error": [
+      "Action_ReturnFalse"
+    ],
     "focus": {
-      "Node.PipelineNode.Succeeded": "邮件检查完成"
+      "Node.Action.Starting": "邮件检查完成，正在返回大世界"
     }
-  },
-  "ClaimMail_AriadneEnter": {
-    "desc": "首选动态路由：调用 AriadneRouter 导航至 sp://menu/mail；未达经 max_hit=1 回退声明式菜单路径",
-    "max_hit": 1,
-    "recognition": {"type": "DirectHit"},
-    "action": {
-      "type": "Custom",
-      "param": {
-        "custom_action": "Scene_NavigateToTarget",
-        "custom_action_param": {"target": "sp://menu/mail", "fallback_on_failure": true}
-      }
-    },
-    "next": [],
-    "on_error": []
   }
 }

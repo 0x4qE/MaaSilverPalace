@@ -153,7 +153,6 @@ func TestHostCustomComponentsPreflightSinkAndPretask(t *testing.T) {
 
 	recos, acts := rt.RegisteredComponentNames()
 	for _, wantReco := range []string{
-		"SGStateClassifier",
 		"GiftAccomplices_InspectSlot", "GiftAccomplices_MatchCharacter", "TradePortBuy_CheckBudget", "CombatStamina_CheckBudget",
 		"RunBounties_SelectNode", "RunHilbert_CheckQuota",
 	} {
@@ -161,13 +160,13 @@ func TestHostCustomComponentsPreflightSinkAndPretask(t *testing.T) {
 			t.Fatalf("missing registered CustomRecognition %q in %v", wantReco, recos)
 		}
 	}
-	for _, removedReco := range []string{"Window_Visible", "SGBoardReader", "SGShopReader"} {
+	for _, removedReco := range []string{"Window_Visible", "SGBoardReader", "SGShopReader", "SGStateClassifier"} {
 		if slices.Contains(recos, removedReco) {
 			t.Fatalf("removed CustomRecognition %q should not be registered: %v", removedReco, recos)
 		}
 	}
 	for _, wantAct := range []string{
-		"Scene_NavigateToTarget", "Arena_CombatKernel", "Arena_RewardHoming",
+		"Arena_CombatKernel", "Arena_RewardHoming",
 		"RunBounties_WalkToBoard", "RunBounties_NavigateAndFight", "RunBounties_ObserveClues",
 		"RunHilbert_Init", "RunHilbert_NavigateRoom", "RunHilbert_SelectCard", "RunHilbert_CombatKernel",
 		"Coffeehouse_MatchLoop", "SGNavigationAction", "SGCardAction", "SGShopAction",
@@ -177,7 +176,7 @@ func TestHostCustomComponentsPreflightSinkAndPretask(t *testing.T) {
 			t.Fatalf("missing registered CustomAction %q in %v", wantAct, acts)
 		}
 	}
-	for _, removedAct := range []string{"Task_RunSubtask", "Task_CollectFailures", "Pipeline_ApplyOverride", "Action_ReturnFalse"} {
+	for _, removedAct := range []string{"Task_RunSubtask", "Task_CollectFailures", "Pipeline_ApplyOverride", "Action_ReturnFalse", "Scene_NavigateToTarget"} {
 		if slices.Contains(acts, removedAct) {
 			t.Fatalf("removed CustomAction %q should not be registered: %v", removedAct, acts)
 		}
@@ -303,11 +302,21 @@ func TestInterfaceR5RoutineOptionsAndRedlineSafety(t *testing.T) {
 
 	// 校验已核实的唯一安全红线（实机商城/充值词条、实机破幕抽卡词条，且不误伤银河商港与反应釜晶体）。
 	for _, forbidden := range []string{"哲人石", "哲石炼取", "礼包中心", "当期特选", "￥648.00", "破幕", "破幕1次", "破幕10次", "审视弹"} {
-		if err := platform.AssertTextSafe(forbidden, false); !contract.IsRedline(err) {
+		if err := platform.AssertTextSafe(forbidden, false); contract.CodeOf(err) != contract.ErrSafetyRedlineBlocked {
 			t.Fatalf("实机红线文本 %q 未被拦截: %v", forbidden, err)
 		}
 	}
-	for _, safe := range []string{"银河商港 内幕交换", "反应釜晶体", "消耗 1 稳定剂补充 60 精力", "消耗 1 行程计划表补充 60 空闲行程", "消耗精力领取奖励", "空闲行程"} {
+	for _, safe := range []string{
+		"银河商港 内幕交换",
+		"反应釜晶体",
+		"消耗 1 稳定剂补充 60 精力",
+		"消耗 1 行程计划表补充 60 空闲行程",
+		"消耗精力领取奖励",
+		"空闲行程",
+		"Store",
+		"Store Catalyst Privilege Card Memento Purchase",
+		"Spend 1 Time Itinerary to replenish 60 Free Time.",
+	} {
 		if err := platform.AssertTextSafe(safe, false); err != nil {
 			t.Fatalf("常规文本 %q 被误判为红线: %v", safe, err)
 		}
@@ -366,9 +375,12 @@ func TestInterfaceR5RoutineOptionsAndRedlineSafety(t *testing.T) {
 		"Coffeehouse_RefillUseItem",
 		"Coffeehouse_RefillCrystalOrPaidAbort",
 		"Coffeehouse_RefillConfirm",
+		"ScarletGambit_StateRefillModal",
 		"ScarletGambit_StateRefillUseItem",
 		"ScarletGambit_StateRefillCrystalOrPaidAbort",
 		"ScarletGambit_StateRefillConfirm",
+		"ScarletGambit_StateScarletFinalePrompt",
+		"ScarletGambit_StateScarletFinaleTally",
 	} {
 		rawNode, gErr := res.GetNodeJSON(node)
 		if gErr != nil || rawNode == "" {

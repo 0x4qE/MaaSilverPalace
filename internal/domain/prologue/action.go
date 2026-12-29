@@ -14,7 +14,8 @@ import (
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/vision"
 )
 
-type options struct {
+// Options 定义序章辅助动作的运行时开关与战斗模式参数。
+type Options struct {
 	Story            bool   `json:"story"`
 	Tutorial         bool   `json:"tutorial"`
 	Grapple          bool   `json:"grapple"`
@@ -27,7 +28,8 @@ type options struct {
 	MainDPSSlot      int    `json:"main_dps_slot"`
 }
 
-func (o options) resolvedCombatMode() c3.CombatMode {
+// ResolvedCombatMode 解析序章辅助最终生效的战斗模式（显式模式优先，其次遵循 SimplifiedCombat）。
+func (o Options) ResolvedCombatMode() c3.CombatMode {
 	if o.CombatMode != "" {
 		return c3.CombatMode(o.CombatMode)
 	}
@@ -55,7 +57,7 @@ func (a *Action) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 	if err != nil {
 		return false
 	}
-	var opts options
+	var opts Options
 	if err = sess.DecodeActionParams(arg, &opts); err != nil {
 		return false
 	}
@@ -80,7 +82,7 @@ func (a *Action) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 	lay.QTEIcons.ExecuteTemplate = "prologue/qte_f.png"
 	lay.QTEIcons.ExecuteThreshold = tuning.ExecuteThreshold
 	act := c3.NewActuators(a.bus, a.cfg.C3, lay)
-	templates := loadTemplateBank(a.paths.ResourceRoot(), string(a.paths.ActiveLocale()))
+	templates := LoadTemplateBank(a.paths.ResourceRoot(), string(a.paths.ActiveLocale()))
 
 	run := assist{
 		sess:      sess,
@@ -104,9 +106,9 @@ func (a *Action) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 	}
 	a.diag.Emit("prologue", "start", map[string]any{
 		"options":         opts,
-		"combat_mode":     opts.resolvedCombatMode(),
+		"combat_mode":     opts.ResolvedCombatMode(),
 		"locale":          a.paths.ActiveLocale(),
-		"local_templates": len(templates.items),
+		"local_templates": templates.Count(),
 		"unified_combat":  run.combatKernel != nil,
 		"idle_poll_ms":    tuning.IdlePollMS,
 	})
@@ -119,7 +121,7 @@ func (a *Action) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 	return true
 }
 
-func loadPrologueCombatScheme(dataRoot string, opts options) *c3.ComboScheme {
+func loadPrologueCombatScheme(dataRoot string, opts Options) *c3.ComboScheme {
 	if opts.CombatSchemeMode == "custom_file" && strings.TrimSpace(opts.CombatSchemeFile) != "" {
 		if loaded, err := c3.LoadComboScheme(strings.TrimSpace(opts.CombatSchemeFile)); err == nil {
 			return loaded

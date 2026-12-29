@@ -1,5 +1,7 @@
 package dailies
 
+import "slices"
+
 import "strings"
 
 type TaskSpec struct {
@@ -42,10 +44,8 @@ func LookupTask(nameOrAlias string) (TaskSpec, bool) {
 		if strings.ToLower(spec.Key) == norm || strings.ToLower(spec.TaskName) == norm || strings.ToLower(spec.Entry) == norm {
 			return spec, true
 		}
-		for _, al := range spec.Aliases {
-			if al == norm {
-				return spec, true
-			}
+		if slices.Contains(spec.Aliases, norm) {
+			return spec, true
 		}
 	}
 	return TaskSpec{}, false

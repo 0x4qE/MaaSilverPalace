@@ -171,8 +171,7 @@
     "timeout": 90000,
     "rate_limit": 0,
     "next": [
-      "[JumpBack]Scene_RedlineGuard",
-      "[JumpBack]Wait_LoadingExit",
+      "[JumpBack]Interface_InScene_Interrupts",
       "RunHilbert_FreeTimeRefillGuard",
       "RunHilbert_DetectRoomEntry",
       "RunHilbert_RenewRoom",
@@ -182,8 +181,10 @@
       "RunHilbert_EnterHotelFromWorld",
       "RunHilbert_FastTravel",
       "RunHilbert_OpenTodoTab",
-      "[JumpBack]__ScenePrivateOpenTodo",
-      "RunHilbert_OpenMenuInWorld"
+      "[JumpBack]Interface_Scene_Todo"
+    ],
+    "on_error": [
+      "Action_ReturnFalse"
     ]
   },
   "RunHilbert_EnterHotelFromWorld": {
@@ -233,7 +234,19 @@
         "key": 70
       }
     },
-    "post_delay": 1500,
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 2500
+    },
+    "post_delay": 400,
     "rate_limit": 0,
     "next": [
       "RunHilbert_NavigateIntoHotel"
@@ -241,34 +254,6 @@
     "focus": {
       "Node.Action.Succeeded": "已在旅馆马车前按 [F] 进入「希尔伯特旅馆」"
     }
-  },
-  "RunHilbert_OpenMenuInWorld": {
-    "desc": "在大世界且不在旅馆马车旁时按 ESC (vk=27) 打开主菜单",
-    "max_hit": 2,
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [
-          1100,
-          650,
-          180,
-          70
-        ],
-        "expected": "功能轮盘"
-      }
-    },
-    "pre_delay": 0,
-    "action": {
-      "type": "ClickKey",
-      "param": {
-        "key": 27
-      }
-    },
-    "post_delay": 800,
-    "rate_limit": 0,
-    "next": [
-      "RunHilbert_NavigateIntoHotel"
-    ]
   },
   "RunHilbert_OpenTodoTab": {
     "desc": "在待办事项顶栏直接 OCR 识别并点击「希尔伯特旅馆」页签",
@@ -286,10 +271,7 @@
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click",
-      "param": {
-        "target": true
-      }
+      "type": "Click"
     },
     "post_delay": 600,
     "rate_limit": 0,
@@ -298,21 +280,22 @@
     ]
   },
   "RunHilbert_SelectHotelCard": {
-    "desc": "点击希尔伯特旅馆待办卡片 (372,380) 传送前往（实证自 hilbert/02_hilbert_tab.png）",
+    "desc": "在希尔伯特旅馆待办页 OCR 识别卡片内「希尔伯特旅馆/每周积分」区域并点击进入传送（实证自 09a_todo_hilbert_hotel.png）",
     "recognition": {
-      "type": "DirectHit"
+      "type": "OCR",
+      "param": {
+        "roi": [
+          180,
+          200,
+          380,
+          340
+        ],
+        "expected": "希尔伯特旅馆|每周积分"
+      }
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          362,
-          370,
-          20,
-          20
-        ]
-      }
+      "type": "Click"
     },
     "post_delay": 800,
     "rate_limit": 0,
@@ -343,7 +326,7 @@
     ]
   },
   "RunHilbert_FastTravel": {
-    "desc": "地图标点页点击「快速移动」前往希尔伯特旅馆入口",
+    "desc": "地图标点页继承 OCR「快速移动」区域点击前往希尔伯特旅馆入口",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -358,15 +341,7 @@
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          1073,
-          648,
-          20,
-          20
-        ]
-      }
+      "type": "Click"
     },
     "post_delay": 900,
     "rate_limit": 0,
@@ -396,7 +371,7 @@
     ]
   },
   "RunHilbert_ZoneLobby": {
-    "desc": "在旅馆楼层大厅选择目标层级（默认第 1 层 [795,650]，实证自 hilbert/06_hilbert_zones.png，由 Hilbert_Tier 覆写）",
+    "desc": "在旅馆楼层大厅识别「会员特权/每周报酬」后按已启用层级节点（辉煌岁月/窃语与秘辛/摩登时代）OCR 点击进入",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -411,15 +386,84 @@
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click",
+      "type": "DoNothing"
+    },
+    "post_delay": 0,
+    "rate_limit": 0,
+    "next": [
+      "RunHilbert_Tier1",
+      "RunHilbert_Tier2",
+      "RunHilbert_Tier3"
+    ]
+  },
+  "RunHilbert_Tier1": {
+    "desc": "OCR 识别并点击旅馆第 1 层「辉煌岁月层级」（实证自 hilbert/06_hilbert_zones.png，由 Hilbert_Tier 控制 enabled）",
+    "enabled": true,
+    "recognition": {
+      "type": "OCR",
       "param": {
-        "target": [
-          785,
+        "roi": [
           640,
-          20,
-          20
-        ]
+          600,
+          290,
+          90
+        ],
+        "expected": "辉煌岁月"
       }
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Click"
+    },
+    "post_delay": 700,
+    "rate_limit": 0,
+    "next": [
+      "RunHilbert_NavigateIntoHotel"
+    ]
+  },
+  "RunHilbert_Tier2": {
+    "desc": "OCR 识别并点击旅馆第 2 层「窃语与秘辛层级」（实证自 hilbert/06_hilbert_zones.png，由 Hilbert_Tier 控制 enabled）",
+    "enabled": false,
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          840,
+          540,
+          310,
+          90
+        ],
+        "expected": "窃语与秘辛"
+      }
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Click"
+    },
+    "post_delay": 700,
+    "rate_limit": 0,
+    "next": [
+      "RunHilbert_NavigateIntoHotel"
+    ]
+  },
+  "RunHilbert_Tier3": {
+    "desc": "OCR 识别并点击旅馆第 3 层「摩登时代层级」（实证自 hilbert/06_hilbert_zones.png，由 Hilbert_Tier 控制 enabled）",
+    "enabled": false,
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          990,
+          480,
+          290,
+          90
+        ],
+        "expected": "摩登时代"
+      }
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Click"
     },
     "post_delay": 700,
     "rate_limit": 0,
@@ -428,7 +472,7 @@
     ]
   },
   "RunHilbert_RenewRoom": {
-    "desc": "希尔伯特旅馆存在未完成残局时优先点击右下金色「续订客房」(1160,658) 续打当前进度",
+    "desc": "希尔伯特旅馆存在未完成残局时优先继承 OCR「续订客房」区域点击续打当前进度",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -443,17 +487,21 @@
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          1150,
-          648,
-          20,
-          20
-        ]
-      }
+      "type": "Click"
     },
-    "post_delay": 1500,
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 2500
+    },
+    "post_delay": 400,
     "rate_limit": 0,
     "next": [
       "RunHilbert_WaitForRoomEntry"
@@ -463,7 +511,7 @@
     }
   },
   "RunHilbert_SelectDifficulty": {
-    "desc": "在登记入住页点击目标难度按钮（默认难度 1，实证自 hilbert/07_tier1_select.png，由 Hilbert_Difficulty 覆写）",
+    "desc": "在登记入住页识别「登记入住」后按已启用难度节点（难度 I–IV）OCR 点击目标难度",
     "max_hit": 1,
     "recognition": {
       "type": "OCR",
@@ -479,15 +527,111 @@
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click",
+      "type": "DoNothing"
+    },
+    "post_delay": 0,
+    "rate_limit": 0,
+    "next": [
+      "RunHilbert_Difficulty1",
+      "RunHilbert_Difficulty2",
+      "RunHilbert_Difficulty3",
+      "RunHilbert_Difficulty4",
+      "RunHilbert_ConfirmCheckIn"
+    ]
+  },
+  "RunHilbert_Difficulty1": {
+    "desc": "OCR 识别并点击底部「难度 I」按钮（实证自 hilbert/07_tier1_select.png，由 Hilbert_Difficulty 控制 enabled）",
+    "enabled": true,
+    "recognition": {
+      "type": "OCR",
       "param": {
-        "target": [
-          105,
-          640,
+        "roi": [
           20,
-          20
-        ]
+          610,
+          200,
+          75
+        ],
+        "expected": "难度\\s*(?:I|Ⅰ|1)$"
       }
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Click"
+    },
+    "post_delay": 350,
+    "rate_limit": 0,
+    "next": [
+      "RunHilbert_ConfirmCheckIn"
+    ]
+  },
+  "RunHilbert_Difficulty2": {
+    "desc": "OCR 识别并点击底部「难度 II」按钮（实证自 hilbert/07_tier1_select.png，由 Hilbert_Difficulty 控制 enabled）",
+    "enabled": false,
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          200,
+          610,
+          210,
+          75
+        ],
+        "expected": "难度\\s*(?:II|Ⅱ|2)$"
+      }
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Click"
+    },
+    "post_delay": 350,
+    "rate_limit": 0,
+    "next": [
+      "RunHilbert_ConfirmCheckIn"
+    ]
+  },
+  "RunHilbert_Difficulty3": {
+    "desc": "OCR 识别并点击底部「难度 III」按钮（实证自 hilbert/07_tier1_select.png，由 Hilbert_Difficulty 控制 enabled）",
+    "enabled": false,
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          390,
+          610,
+          210,
+          75
+        ],
+        "expected": "难度\\s*(?:III|Ⅲ|3)$"
+      }
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Click"
+    },
+    "post_delay": 350,
+    "rate_limit": 0,
+    "next": [
+      "RunHilbert_ConfirmCheckIn"
+    ]
+  },
+  "RunHilbert_Difficulty4": {
+    "desc": "OCR 识别并点击底部「难度 IV」按钮（实证自 hilbert/07_tier1_select.png，由 Hilbert_Difficulty 控制 enabled）",
+    "enabled": false,
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          580,
+          610,
+          220,
+          75
+        ],
+        "expected": "难度\\s*(?:IV|Ⅳ|4)$"
+      }
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Click"
     },
     "post_delay": 350,
     "rate_limit": 0,
@@ -496,57 +640,36 @@
     ]
   },
   "RunHilbert_ConfirmCheckIn": {
-    "desc": "点击右下「登记入住」按钮进入旅馆房间（实证自 hilbert/07_tier1_select.png）",
+    "desc": "继承 OCR「登记入住」区域点击进入旅馆房间（实证自 hilbert/07_tier1_select.png）",
     "recognition": {
-      "type": "Or",
+      "type": "OCR",
       "param": {
-        "any_of": [
-          {
-            "sub_name": "checkin_btn",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  980,
-                  620,
-                  240,
-                  80
-                ],
-                "expected": "登记入住"
-              }
-            }
-          },
-          {
-            "sub_name": "recommended_level",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  860,
-                  170,
-                  200,
-                  50
-                ],
-                "expected": "推荐队伍等级"
-              }
-            }
-          }
-        ]
+        "roi": [
+          980,
+          620,
+          240,
+          80
+        ],
+        "expected": "登记入住"
       }
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          1082,
-          648,
-          20,
-          20
-        ]
-      }
+      "type": "Click"
     },
-    "post_delay": 1500,
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 2500
+    },
+    "post_delay": 400,
     "rate_limit": 0,
     "next": [
       "RunHilbert_WaitForRoomEntry"
@@ -600,6 +723,9 @@
       "RunHilbert_ExitAtRoomQuota",
       "RunHilbert_NavigateThroughDoor",
       "RunHilbert_HotelExitedToWorld"
+    ],
+    "on_error": [
+      "Action_ReturnFalse"
     ]
   },
   "RunHilbert_FreeTimeRefillGuard": {
@@ -852,7 +978,7 @@
     ]
   },
   "RunHilbert_CloseLobbyAndReturn": {
-    "desc": "若保留进度后退回旅馆大厅（会员特权/每周报酬），点击右上角 X (1230,42) 返回大世界",
+    "desc": "无文字纯图标按钮：若保留进度后退回旅馆大厅（会员特权/每周报酬），点击右上角关闭 X 图标 (1230,42) 返回大世界",
     "max_hit": 2,
     "recognition": {
       "type": "OCR",
@@ -885,31 +1011,49 @@
     ]
   },
   "RunHilbert_ConfirmSettlementExit": {
-    "desc": "「客房寻珍」确认结算弹窗点击「确认」(753,511)，随后等待「住宿中止」结算页（不可跳过结算页直接进 ReturnWorld）",
+    "desc": "「客房寻珍」确认结算弹窗通过 box_index=1 继承 OCR「确认」按钮区域点击，随后等待「住宿中止」结算页",
     "max_hit": 3,
     "recognition": {
-      "type": "OCR",
+      "type": "And",
       "param": {
-        "roi": [
-          280,
-          175,
-          220,
-          60
+        "all_of": [
+          {
+            "sub_name": "settlement_confirm_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  280,
+                  175,
+                  220,
+                  60
+                ],
+                "expected": "客房寻珍"
+              }
+            }
+          },
+          {
+            "sub_name": "settlement_confirm_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  650,
+                  470,
+                  210,
+                  70
+                ],
+                "expected": "确认"
+              }
+            }
+          }
         ],
-        "expected": "客房寻珍"
+        "box_index": 1
       }
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          743,
-          501,
-          20,
-          20
-        ]
-      }
+      "type": "Click"
     },
     "post_delay": 1000,
     "rate_limit": 0,
@@ -918,7 +1062,7 @@
     ]
   },
   "RunHilbert_SettleDefeatAndStop": {
-    "desc": "战斗失败点击「终止并结算」(470,658)，随后等待结算页完成离店",
+    "desc": "战斗失败继承 OCR「终止并结算」区域点击，随后等待结算页完成离店",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -933,15 +1077,7 @@
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          460,
-          648,
-          20,
-          20
-        ]
-      }
+      "type": "Click"
     },
     "post_delay": 1000,
     "rate_limit": 0,
@@ -1015,7 +1151,19 @@
     "action": {
       "type": "Click"
     },
-    "post_delay": 1500,
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 2500
+    },
+    "post_delay": 400,
     "rate_limit": 0,
     "next": [
       "RunHilbert_ReturnWorld"
@@ -1025,7 +1173,7 @@
     }
   },
   "RunHilbert_ReturnWorld": {
-    "desc": "阶段 4（返回大世界）：完整覆盖结算页、暂停保留进度、大厅 X、Ariadne 动态拓扑与通用兜底链，确定性复位至 /world/idle",
+    "desc": "阶段 4（返回大世界）：先处理旅馆专用退场中断（结算页、客房寻珍确认、暂停保留进度、大厅 X），随后统一交棒公共场景接口 Interface_Scene_MainWorld 复位返回大世界",
     "recognition": {
       "type": "DirectHit"
     },
@@ -1037,18 +1185,14 @@
     "timeout": 30000,
     "rate_limit": 0,
     "next": [
-      "Scene_AnyEnterWorld",
-      "[JumpBack]Scene_RedlineGuard",
       "RunHilbert_LeaveSettlement",
       "RunHilbert_ConfirmSettlementExit",
       "RunHilbert_PauseAndKeepProgress",
       "RunHilbert_CloseLobbyAndReturn",
-      "[JumpBack]Scene_EnsureWorld",
-      "[JumpBack]Wait_LoadingExit",
-      "[JumpBack]Popup_Dismiss",
-      "[JumpBack]Scene_ExitToWorld",
-      "[JumpBack]Scene_ReturnHome",
-      "[JumpBack]Scene_PressEsc"
+      "Interface_Scene_MainWorld"
+    ],
+    "on_error": [
+      "Action_ReturnFalse"
     ],
     "focus": {
       "Node.Action.Starting": "希尔伯特旅馆流程结束，正在返回大世界"

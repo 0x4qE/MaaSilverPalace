@@ -1,4 +1,109 @@
 {
+  "ScarletGambit_StateDefeatSummary": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Out\\s*of\\s*Plays"
+      }
+    }
+  },
+  "ScarletGambit_StateDefeatActions": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "sg_defeat_exit_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  295,
+                  605,
+                  360,
+                  82
+                ],
+                "expected": "(?i)Exit"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_defeat_retry_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  655,
+                  605,
+                  600,
+                  82
+                ],
+                "expected": "(?i)Try\\s*Again"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_defeat_mid",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  360,
+                  250,
+                  560,
+                  140
+                ],
+                "expected": "(?i)Items\\s*Obtained|No\\s*Rewards"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "ScarletGambit_StateRefillModal": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "sg_refill_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  310,
+                  180,
+                  180,
+                  42
+                ],
+                "expected": "(?i)Replenish\\s*Free\\s*Time"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_refill_cancel_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  400,
+                  445,
+                  230,
+                  85
+                ],
+                "expected": "(?i)Cancel"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Detected Scarlet Gambit Free Time refill modal (policy none); clicked Cancel and stopping"
+    }
+  },
   "ScarletGambit_StateRefillUseItem": {
     "recognition": {
       "type": "And",
@@ -38,14 +143,46 @@
       }
     },
     "focus": {
-      "Node.Action.Succeeded": "Selected Schedule Planner card in Scarlet Gambit Free Time refill dialog; verifying description"
+      "Node.Action.Succeeded": "Selected Time Itinerary card in Scarlet Gambit Free Time refill dialog; verifying description"
     }
   },
   "ScarletGambit_StateRefillCancelIfFull": {
     "recognition": {
-      "type": "OCR",
+      "type": "And",
       "param": {
-        "expected": "(?i)Already\\s*Full|Full"
+        "all_of": [
+          {
+            "sub_name": "sg_refill_full_tip",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  540,
+                  430,
+                  200,
+                  40
+                ],
+                "expected": "(?i)Already\\s*Full|Full"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_refill_full_cancel_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  400,
+                  445,
+                  230,
+                  85
+                ],
+                "expected": "(?i)Cancel"
+              }
+            }
+          }
+        ],
+        "box_index": 1
       }
     }
   },
@@ -83,7 +220,7 @@
                   400,
                   76
                 ],
-                "expected": "(?i)Schedule\\s*Planner"
+                "expected": "(?i)Time\\s*Itinerary"
               }
             }
           },
@@ -125,7 +262,7 @@
       }
     },
     "focus": {
-      "Node.Action.Succeeded": "Confirmed using inventory Schedule Planner to replenish Free Time"
+      "Node.Action.Succeeded": "Confirmed using inventory Time Itinerary to replenish Free Time"
     }
   },
   "ScarletGambit_StateRefillExchangeConfirm": {
@@ -159,7 +296,7 @@
                   400,
                   76
                 ],
-                "expected": "(?i)Schedule\\s*Planner"
+                "expected": "(?i)Time\\s*Itinerary"
               }
             }
           },
@@ -201,7 +338,159 @@
       }
     },
     "focus": {
-      "Node.Action.Succeeded": "Confirmed Scarlet Gambit Schedule Planner exchange count"
+      "Node.Action.Succeeded": "Confirmed Scarlet Gambit Time Itinerary exchange count"
+    }
+  },
+  "ScarletGambit_StateRulesModal": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Scarlet\\s*Gambit\\s*Rules|Gambit\\s*Rules"
+      }
+    }
+  },
+  "ScarletGambit_StateTutorialModal": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "sg_tutorial_header",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  350,
+                  98,
+                  340,
+                  42
+                ],
+                "expected": "(?i)Secret\\s*Trade|Curio\\s*Exchange|Scarlet\\s*Gambit"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_tutorial_confirm",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  534,
+                  655,
+                  212,
+                  37
+                ],
+                "expected": "(?i)Confirm"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    }
+  },
+  "ScarletGambit_StateHandTypesOverlay": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Chips\\s*x\\s*Integrity|Straight\\s*Flush"
+      }
+    }
+  },
+  "ScarletGambit_StatePausedModal": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Leave\\s*for\\s*Now|End\\s*and\\s*Tally"
+      }
+    }
+  },
+  "ScarletGambit_StateWaxSealTarget": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "sg_wax_cancel_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  295,
+                  605,
+                  345,
+                  82
+                ],
+                "expected": "(?i)Cancel"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_wax_confirm_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  640,
+                  605,
+                  615,
+                  82
+                ],
+                "expected": "(?i)Confirm"
+              }
+            }
+          }
+        ],
+        "box_index": 0
+      }
+    }
+  },
+  "ScarletGambit_StateResumeOverlay": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "sg_resume_prompt",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  360,
+                  245,
+                  560,
+                  215
+                ],
+                "expected": "(?i)Resume|Unfinished"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_resume_confirm_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  640,
+                  385,
+                  240,
+                  80
+                ],
+                "expected": "(?i)Resume|Confirm"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    }
+  },
+  "ScarletGambit_StateOverlayDismiss": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Insignia|Seize|Bellow"
+      }
     }
   },
   "ScarletGambit_StateInsiderExchangeIntro": {
@@ -220,7 +509,9 @@
                   510,
                   75
                 ],
-                "expected": ["(?i)Scarlet\\s*Gambit.?\\s*Curio\\s*Exchange"]
+                "expected": [
+                  "(?i)Scarlet\\s*Gambit.?\\s*(Secret\\s*Trade|Curio\\s*Exchange)"
+                ]
               }
             }
           },

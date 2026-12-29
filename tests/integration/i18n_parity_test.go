@@ -411,14 +411,12 @@ func TestI18nInterfaceAndDataParity(t *testing.T) {
 		}
 	}
 
-	// 5. Ariadne 拓扑与 c3 布局 JSON 语法完整性校验。
+	// 5. Ariadne 设置守卫/接近词表与 c3 布局 JSON 语法完整性校验。
 	ariadneFiles := []string{
 		filepath.Join(root, "internal", "ariadne", "settings_layout.json"),
 		filepath.Join(root, "internal", "ariadne", "approach_terms.json"),
 		filepath.Join(root, "internal", "c3", "c3_layout.json"),
 	}
-	topoFiles, _ := filepath.Glob(filepath.Join(root, "internal", "ariadne", "topology", "*.json"))
-	ariadneFiles = append(ariadneFiles, topoFiles...)
 	for _, af := range ariadneFiles {
 		_ = readJSONMap(t, af)
 	}

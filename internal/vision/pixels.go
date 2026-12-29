@@ -107,56 +107,6 @@ func ResizeRGBA(src *image.RGBA, dstW, dstH int) *image.RGBA {
 	return dst
 }
 
-// Fingerprint32x18 computes a 32x18 4-bit quantized luma fingerprint (576 bytes) for frame deduplication and stuck checks.
-func Fingerprint32x18(src *image.RGBA) [576]uint8 {
-	var fp [576]uint8
-	if src == nil {
-		return fp
-	}
-	w := src.Bounds().Dx()
-	h := src.Bounds().Dy()
-	if w <= 0 || h <= 0 {
-		return fp
-	}
-	const cols, rows = 32, 18
-	for r := range rows {
-		y0 := r * h / rows
-		y1 := max((r+1)*h/rows, y0+1)
-		for c := range cols {
-			x0 := c * w / cols
-			x1 := max((c+1)*w/cols, x0+1)
-			var sum int
-			var cnt int
-			for y := y0; y < y1 && y < h; y++ {
-				rowOff := y * src.Stride
-				for x := x0; x < x1 && x < w; x++ {
-					p := rowOff + x*4
-					luma := (299*int(src.Pix[p]) + 587*int(src.Pix[p+1]) + 114*int(src.Pix[p+2])) / 1000
-					sum += luma
-					cnt++
-				}
-			}
-			if cnt > 0 {
-				fp[r*cols+c] = uint8((sum / cnt) >> 4)
-			}
-		}
-	}
-	return fp
-}
-
-// FingerprintL1 returns the mean absolute bucket delta across two 32x18 fingerprints.
-func FingerprintL1(a, b [576]uint8) float64 {
-	var diff int
-	for i := range 576 {
-		d := int(a[i]) - int(b[i])
-		if d < 0 {
-			d = -d
-		}
-		diff += d
-	}
-	return float64(diff) / 576.0
-}
-
 // MeanLuma computes average grayscale luminance [0..255] inside roi.
 func MeanLuma(src *image.RGBA, roi contract.Rect) float64 {
 	if src == nil {

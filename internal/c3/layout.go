@@ -5,6 +5,7 @@ import (
 	_ "embed"
 	"encoding/hex"
 	"encoding/json"
+	"maps"
 	"strconv"
 	"strings"
 	"sync"
@@ -195,21 +196,13 @@ func ResolveLayout(sess *platform.Session) Layout {
 	lay := DefaultLayout()
 	if lay.HUDROIs != nil {
 		rois := make(map[string]ROISpec, len(lay.HUDROIs))
-		for k, v := range lay.HUDROIs {
-			rois[k] = v
-		}
+		maps.Copy(rois, lay.HUDROIs)
 		lay.HUDROIs = rois
 	}
 	if sess == nil {
 		return lay
 	}
-	for rawName, rawVal := range sess.Config().Input.Keymap {
-		vk, ok := parseKeyOverrideVK(rawVal)
-		if !ok {
-			continue
-		}
-		applyKeymapOverride(&lay.Keymap, rawName, vk)
-	}
+	ApplyKeymapOverrides(&lay.Keymap, sess.Config().Input.Keymap)
 	pipelineNodes := []struct {
 		node  string
 		defVK int
@@ -239,6 +232,18 @@ func ResolveLayout(sess *platform.Session) Layout {
 		}
 	}
 	return lay
+}
+
+// ApplyKeymapOverrides 将配置项中的自定义按键名称或虚拟键码覆盖到 KeymapSpec。
+func ApplyKeymapOverrides(km *KeymapSpec, overrides map[string]string) {
+	if km == nil {
+		return
+	}
+	for rawName, rawVal := range overrides {
+		if vk, ok := parseKeyOverrideVK(rawVal); ok {
+			applyKeymapOverride(km, rawName, vk)
+		}
+	}
 }
 
 func parseKeyOverrideVK(raw string) (int, bool) {

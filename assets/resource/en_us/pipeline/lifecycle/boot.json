@@ -25,7 +25,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)CLICK"
+        "expected": "(?i)C\\s*L\\s*I\\s*C\\s*K|CLICK\\s*TO\\s*START"
       }
     },
     "focus": {
@@ -132,7 +132,7 @@
                   260,
                   140
                 ],
-                "expected": "(?i)Return\\s*to\\s*Silver\\s*Palace|Silver\\s*Palace"
+                "expected": "(?i)Back\\s*to\\s*Silvernia|Silvernia"
               }
             }
           },

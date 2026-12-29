@@ -10,25 +10,6 @@
       "Node.PipelineNode.Succeeded": "Returned to world HUD"
     }
   },
-  "Scene_ExitToWorld": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "expected": "(?i)Unstuck"
-      }
-    }
-  },
-  "Scene_ReturnHome": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "expected": "(?i)Mail|City\\s*Events|City\\s*Affairs|All.?Purpose\\s*Affairs|Agenda|City\\s*Roaming|Detective.?s\\s*Gauntlets|Truthfinder.?s\\s*Warrant|Property|Phase\\s*Plan|Commissions|Map|Settings"
-      }
-    },
-    "focus": {
-      "Node.Action.Succeeded": "Clicked home icon to return to world HUD"
-    }
-  },
   "Popup_Dismiss": {
     "recognition": {
       "type": "OCR",
@@ -42,22 +23,6 @@
       "type": "OCR",
       "param": {
         "expected": "(?i)City\\s*Events"
-      }
-    }
-  },
-  "Scene_Page2Back": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "expected": "(?i)Craft|Bounty\\s*Registry|Detective\\s*Circle|Tutorials|Achievements"
-      }
-    }
-  },
-  "Scene_FromMainWorld": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "expected": "(?i)Function\\s*Wheel"
       }
     }
   }

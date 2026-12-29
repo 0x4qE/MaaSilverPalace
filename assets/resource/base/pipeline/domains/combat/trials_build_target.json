@@ -28,7 +28,7 @@
       "param": {
         "all_of": [
           {
-            "sub_name": "首行来源",
+            "sub_name": "row1_source",
             "recognition": {
               "type": "OCR",
               "param": {"roi": [
@@ -40,7 +40,7 @@
             }
           },
           {
-            "sub_name": "首行前往",
+            "sub_name": "row1_go",
             "recognition": {
               "type": "OCR",
               "param": {"roi": [
@@ -73,7 +73,7 @@
       "param": {
         "all_of": [
           {
-            "sub_name": "次行来源",
+            "sub_name": "row2_source",
             "recognition": {
               "type": "OCR",
               "param": {"roi": [
@@ -85,7 +85,7 @@
             }
           },
           {
-            "sub_name": "次行前往",
+            "sub_name": "row2_go",
             "recognition": {
               "type": "OCR",
               "param": {"roi": [
@@ -147,7 +147,7 @@
       "param": {
         "all_of": [
           {
-            "sub_name": "前往",
+            "sub_name": "map_go",
             "recognition": {
               "type": "OCR",
               "param": {"roi": [
@@ -159,7 +159,7 @@
             }
           },
           {
-            "sub_name": "追踪",
+            "sub_name": "map_track",
             "recognition": {
               "type": "OCR",
               "param": {"roi": [

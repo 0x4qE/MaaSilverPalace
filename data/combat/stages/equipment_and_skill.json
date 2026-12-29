@@ -101,9 +101,17 @@
       },
       "descriptions": {
         "zh_cn": "街头泥土联盟（凝结生存治疗）；侍从的准则（生存治疗）",
-        "en_us": "Glacies sustain & healing implements (offscreen card, pending live verification)"
+        "en_us": "City Grime Alliance: Glacies Sustain Healer; Retainer's Code: Sustain Healer"
       },
-      "aliases": ["异国的挑战", "街头泥土联盟", "侍从的准则", "Foreign Challenge", "foreign_challenge"],
+      "aliases": [
+        "异国的挑战",
+        "街头泥土联盟",
+        "侍从的准则",
+        "Foreign Challenge",
+        "City Grime Alliance",
+        "Retainer's Code",
+        "foreign_challenge"
+      ],
       "patterns": ["异国的挑战", "(?i)Foreign\\s*Challenge"],
       "stamina_cost": 30,
       "drop_tags": ["equip_street_mud_league", "equip_squire_code"],
@@ -119,14 +127,22 @@
       "category_id": "equipment_prep",
       "names": {
         "zh_cn": "骑士的决斗",
-        "en_us": "Knight's Duel"
+        "en_us": "Knightly Joust"
       },
       "descriptions": {
         "zh_cn": "比银河更早的光（战技支援）；医者的宣誓（生存治疗）",
-        "en_us": "Skill support & healing implements (offscreen card, pending live verification)"
+        "en_us": "The Pre-Argent Light: Skill Support; Hippocratic Oath: Sustain Healer"
       },
-      "aliases": ["骑士的决斗", "比银河更早的光", "医者的宣誓", "Knight's Duel", "knights_duel"],
-      "patterns": ["骑士的决斗", "(?i)Knight.?s\\s*Duel"],
+      "aliases": [
+        "骑士的决斗",
+        "比银河更早的光",
+        "医者的宣誓",
+        "Knightly Joust",
+        "The Pre-Argent Light",
+        "Hippocratic Oath",
+        "knights_duel"
+      ],
+      "patterns": ["骑士的决斗", "(?i)Knightly\\s*Joust"],
       "stamina_cost": 30,
       "drop_tags": ["equip_light_before_galaxy", "equip_healer_oath"],
       "entry_route": "world_map_fast_travel",

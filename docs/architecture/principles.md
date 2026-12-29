@@ -36,7 +36,7 @@ L0  internal/contract, internal/config, internal/platform  (<- native/sp_native 
 ### 2.2 官方 JSON Schema 与 Pipeline 契约（`tools/validate_schema.py`）
 
 - 校验目录 `tools/schema/`：`interface.schema.json`、`interface_import.schema.json`、`interface_config.schema.json`、`pipeline.schema.json`、`custom.action.schema.json`、`custom.recognition.schema.json`。
-- 执行入口：`npm run check:schema`（`uv run python tools/validate_schema.py`）与 `npm run check`（`maa-tools check`）。
+- 执行入口：`pnpm check:schema`（`uv run python tools/validate_schema.py`）与 `pnpm check`（`maa-tools check`）。
 - Pipeline 与 `assets/interface.json` 必须通过 JSON Schema 校验、节点 DAG 悬空引用检查以及 Custom 动作/识别器双端注册校验。
 
 ---

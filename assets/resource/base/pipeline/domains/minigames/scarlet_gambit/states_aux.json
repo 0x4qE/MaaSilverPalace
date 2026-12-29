@@ -1,16 +1,19 @@
 {
   "ScarletGambit_StateDefeatSummary": {
-    "desc": "纯 Pipeline 失败总览点击继续 (640,360)",
+    "desc": "原生失败总览页：识别顶部「竞秘失败」后点击画面中央 (640,360) 进入操作页（无独立按钮）",
     "recognition": {
-      "type": "Custom",
+      "type": "OCR",
       "param": {
-        "custom_recognition": "SGStateClassifier",
-        "custom_recognition_param": {
-          "target_state": "defeat_summary"
-        }
+        "roi": [
+          530,
+          110,
+          220,
+          70
+        ],
+        "expected": "竞秘失败"
       }
     },
-    "pre_delay": 200,
+    "pre_delay": 0,
     "action": {
       "type": "Click",
       "param": {
@@ -22,23 +25,74 @@
         ]
       }
     },
-    "post_delay": 900,
-    "rate_limit": 0,
-    "next": [
-      "ScarletGambit_StateLoop"
-    ]
+    "post_wait_freezes": {
+      "time": 250,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "rate_limit": 100,
+      "timeout": 1500
+    },
+    "next": ["ScarletGambit_StateLoop"]
   },
   "ScarletGambit_StateDefeatActions": {
+    "desc": "失败操作页（原生 And OCR 严格匹配退出与重新挑战双按钮）：动作保留 SGNavigationAction(defeat_actions) 以执行连续失败重试计次与推图切人决策",
     "recognition": {
-      "type": "Custom",
+      "type": "And",
       "param": {
-        "custom_recognition": "SGStateClassifier",
-        "custom_recognition_param": {
-          "target_state": "defeat_actions"
-        }
+        "all_of": [
+          {
+            "sub_name": "sg_defeat_exit_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  295,
+                  605,
+                  360,
+                  82
+                ],
+                "expected": "退出"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_defeat_retry_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  655,
+                  605,
+                  600,
+                  82
+                ],
+                "expected": "重新挑战"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_defeat_mid",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  360,
+                  250,
+                  560,
+                  140
+                ],
+                "expected": "获得道具|无可领取的竞秘奖励"
+              }
+            }
+          }
+        ]
       }
     },
-    "pre_delay": 200,
+    "pre_delay": 0,
     "action": {
       "type": "Custom",
       "param": {
@@ -48,38 +102,79 @@
         }
       }
     },
-    "post_delay": 1200,
-    "next": [
-      "ScarletGambit_StateLoop"
-    ]
+    "post_wait_freezes": {
+      "time": 250,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "rate_limit": 100,
+      "timeout": 1500
+    },
+    "next": ["ScarletGambit_StateLoop"]
   },
   "ScarletGambit_StateRefillModal": {
-    "desc": "空闲行程补充弹窗安全拦截（SG_FreeTimeRefill=none）：绝不确认消耗道具，通知 tracker 标记阻塞并点击取消",
+    "desc": "原生空闲行程补充弹窗安全拦截（SG_FreeTimeRefill=none）：直接识别「空闲行程补充」与「取消」按钮并点击取消后停机，绝不消耗道具",
     "enabled": true,
     "recognition": {
-      "type": "Custom",
+      "type": "And",
       "param": {
-        "custom_recognition": "SGStateClassifier",
-        "custom_recognition_param": {
-          "target_state": "refill_modal"
-        }
+        "all_of": [
+          {
+            "sub_name": "sg_refill_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  310,
+                  180,
+                  180,
+                  42
+                ],
+                "expected": "空闲行程补充"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_refill_cancel_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  400,
+                  445,
+                  230,
+                  85
+                ],
+                "expected": "取消"
+              }
+            }
+          }
+        ],
+        "box_index": 1
       }
     },
-    "pre_delay": 50,
+    "pre_delay": 0,
     "action": {
-      "type": "Custom",
-      "param": {
-        "custom_action": "SGNavigationAction",
-        "custom_action_param": {
-          "command": "refill_modal"
-        }
-      }
+      "type": "Click"
     },
-    "post_delay": 450,
-    "rate_limit": 0,
-    "next": [
-      "ScarletGambit_StateLoop"
-    ]
+    "post_wait_freezes": {
+      "time": 200,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "rate_limit": 100,
+      "timeout": 1200
+    },
+    "next": ["ScarletGambit_Stop"],
+    "focus": {
+      "Node.Action.Succeeded": "检测到红藤「空闲行程补充」弹窗（策略 none），已点击取消并停止对局"
+    }
   },
   "ScarletGambit_StateRefillUseItem": {
     "desc": "空闲行程背包补充（SG_FreeTimeRefill=schedule_item，实证自 14d_freetime_refill_modal.png）：点击左卡 (592,300) 后校验说明行命中「行程计划表」，严禁消耗反应釜晶体或哲人石",
@@ -147,36 +242,61 @@
     }
   },
   "ScarletGambit_StateRefillCancelIfFull": {
-    "desc": "若弹窗提示已满则点击取消 (524,503) 并停止",
+    "desc": "若弹窗提示已满则直接点击「取消」按钮并停止",
     "recognition": {
-      "type": "OCR",
+      "type": "And",
       "param": {
-        "roi": [
-          540,
-          430,
-          200,
-          40
+        "all_of": [
+          {
+            "sub_name": "sg_refill_full_tip",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  540,
+                  430,
+                  200,
+                  40
+                ],
+                "expected": "已满"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_refill_full_cancel_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  400,
+                  445,
+                  230,
+                  85
+                ],
+                "expected": "取消"
+              }
+            }
+          }
         ],
-        "expected": "已满"
+        "box_index": 1
       }
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          514,
-          493,
-          20,
-          20
-        ]
-      }
+      "type": "Click"
     },
-    "post_delay": 450,
-    "rate_limit": 0,
-    "next": [
-      "ScarletGambit_Stop"
-    ]
+    "post_wait_freezes": {
+      "time": 200,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "rate_limit": 100,
+      "timeout": 1200
+    },
+    "next": ["ScarletGambit_Stop"]
   },
   "ScarletGambit_StateRefillCrystalOrPaidAbort": {
     "desc": "安全护栏：若说明行出现反应釜晶体/哲人石/￥而非行程计划表，立即按 ESC 关闭并停止",
@@ -201,9 +321,7 @@
     },
     "post_delay": 450,
     "rate_limit": 0,
-    "next": [
-      "Action_ReturnFalse"
-    ],
+    "next": ["Action_ReturnFalse"],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "安全拦截：红藤空闲行程补充命中晶体/付费词条，已取消并停止",
@@ -216,7 +334,7 @@
     }
   },
   "ScarletGambit_StateRefillConfirm": {
-    "desc": "步骤 1：校验说明行包含「行程计划表」且出现「确认」按钮后点击确认，进入步骤 2 兑换次数确认或回到主流程",
+    "desc": "步骤 1：校验说明行包含「行程计划表」且出现亮起「确认」按钮后点击确认，进入步骤 2 兑换次数确认或回到主流程",
     "max_hit": 2,
     "recognition": {
       "type": "And",
@@ -264,12 +382,8 @@
                   62
                 ],
                 "method": 6,
-                "lower": [
-                  150
-                ],
-                "upper": [
-                  255
-                ],
+                "lower": [150],
+                "upper": [255],
                 "count": 1000
               }
             }
@@ -282,8 +396,17 @@
     "action": {
       "type": "Click"
     },
-    "post_delay": 700,
-    "rate_limit": 0,
+    "post_wait_freezes": {
+      "time": 250,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "rate_limit": 100,
+      "timeout": 1500
+    },
     "next": [
       "ScarletGambit_StateRefillCrystalOrPaidAbort",
       "ScarletGambit_StateRefillExchangeConfirm",
@@ -294,7 +417,7 @@
     }
   },
   "ScarletGambit_StateRefillExchangeConfirm": {
-    "desc": "步骤 2（实证自两段式补体弹窗）：识别「兑换次数」且命中「行程计划表」与亮起确认钮时点击二次确认 (y≈478)",
+    "desc": "步骤 2（实证自两段式补体弹窗）：识别「兑换次数」且命中「行程计划表」与亮起确认钮时点击二次确认",
     "max_hit": 2,
     "recognition": {
       "type": "And",
@@ -357,12 +480,8 @@
                   62
                 ],
                 "method": 6,
-                "lower": [
-                  150
-                ],
-                "upper": [
-                  255
-                ],
+                "lower": [150],
+                "upper": [255],
                 "count": 1000
               }
             }
@@ -375,11 +494,18 @@
     "action": {
       "type": "Click"
     },
-    "post_delay": 750,
-    "rate_limit": 0,
-    "next": [
-      "ScarletGambit_StateLoop"
-    ],
+    "post_wait_freezes": {
+      "time": 250,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "rate_limit": 100,
+      "timeout": 1500
+    },
+    "next": ["ScarletGambit_StateLoop"],
     "focus": {
       "Node.Action.Succeeded": "已完成红藤「行程计划表」兑换次数二次确认"
     }
@@ -398,22 +524,23 @@
     },
     "post_delay": 450,
     "rate_limit": 0,
-    "next": [
-      "ScarletGambit_Stop"
-    ]
+    "next": ["ScarletGambit_Stop"]
   },
   "ScarletGambit_StateRulesModal": {
-    "desc": "纯 Pipeline 关闭规则说明弹窗 (902,224)",
+    "desc": "原生关闭规则说明弹窗：识别弹窗标题后点击右上角无文字关闭图标 (902,224)",
     "recognition": {
-      "type": "Custom",
+      "type": "OCR",
       "param": {
-        "custom_recognition": "SGStateClassifier",
-        "custom_recognition_param": {
-          "target_state": "rules_modal"
-        }
+        "roi": [
+          350,
+          200,
+          270,
+          55
+        ],
+        "expected": "红藤秘弈规则|玩法说明|规则说明"
       }
     },
-    "pre_delay": 80,
+    "pre_delay": 0,
     "action": {
       "type": "Click",
       "param": {
@@ -425,53 +552,91 @@
         ]
       }
     },
-    "post_delay": 350,
-    "rate_limit": 0,
-    "next": [
-      "ScarletGambit_StateLoop"
-    ]
+    "post_wait_freezes": {
+      "time": 200,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "rate_limit": 100,
+      "timeout": 1000
+    },
+    "next": ["ScarletGambit_StateLoop"]
   },
   "ScarletGambit_StateTutorialModal": {
-    "desc": "纯 Pipeline 确认教程引导弹窗 (640,673)",
+    "desc": "原生教程引导弹窗：识别标题与底部「确认」后直接点击「确认」识别框",
     "recognition": {
-      "type": "Custom",
+      "type": "And",
       "param": {
-        "custom_recognition": "SGStateClassifier",
-        "custom_recognition_param": {
-          "target_state": "tutorial_modal"
-        }
+        "all_of": [
+          {
+            "sub_name": "sg_tutorial_header",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  350,
+                  98,
+                  340,
+                  42
+                ],
+                "expected": "红藤秘弈|奇物交易|交易行"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_tutorial_confirm",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  534,
+                  655,
+                  212,
+                  37
+                ],
+                "expected": "确认"
+              }
+            }
+          }
+        ],
+        "box_index": 1
       }
     },
-    "pre_delay": 80,
+    "pre_delay": 0,
     "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          630,
-          663,
-          20,
-          20
-        ]
-      }
+      "type": "Click"
     },
-    "post_delay": 350,
-    "rate_limit": 0,
-    "next": [
-      "ScarletGambit_StateLoop"
-    ]
+    "post_wait_freezes": {
+      "time": 200,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "rate_limit": 100,
+      "timeout": 1000
+    },
+    "next": ["ScarletGambit_StateLoop"]
   },
   "ScarletGambit_StateHandTypesOverlay": {
-    "desc": "纯 Pipeline 关闭牌型一览浮层 (640,660)",
+    "desc": "原生牌型一览浮层：识别表头后点击底部空白区 (640,660) 关闭浮层",
     "recognition": {
-      "type": "Custom",
+      "type": "OCR",
       "param": {
-        "custom_recognition": "SGStateClassifier",
-        "custom_recognition_param": {
-          "target_state": "hand_types_overlay"
-        }
+        "roi": [
+          360,
+          185,
+          360,
+          115
+        ],
+        "expected": "传闻\\s*[Xx×]\\s*可信度|牌型|族中秘闻"
       }
     },
-    "pre_delay": 80,
+    "pre_delay": 0,
     "action": {
       "type": "Click",
       "param": {
@@ -483,24 +648,34 @@
         ]
       }
     },
-    "post_delay": 350,
-    "rate_limit": 0,
-    "next": [
-      "ScarletGambit_StateLoop"
-    ]
+    "post_wait_freezes": {
+      "time": 200,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "rate_limit": 100,
+      "timeout": 1000
+    },
+    "next": ["ScarletGambit_StateLoop"]
   },
   "ScarletGambit_StatePausedModal": {
-    "desc": "纯 Pipeline 从暂停弹窗点击继续游戏 (120,540)",
+    "desc": "原生暂停弹窗：识别左侧暂停菜单项后点击上方第 1 项「继续游戏」(120,540) 恢复对局",
     "recognition": {
-      "type": "Custom",
+      "type": "OCR",
       "param": {
-        "custom_recognition": "SGStateClassifier",
-        "custom_recognition_param": {
-          "target_state": "paused_modal"
-        }
+        "roi": [
+          30,
+          515,
+          225,
+          175
+        ],
+        "expected": "暂时离开|终止并结算"
       }
     },
-    "pre_delay": 80,
+    "pre_delay": 0,
     "action": {
       "type": "Click",
       "param": {
@@ -512,93 +687,174 @@
         ]
       }
     },
-    "post_delay": 350,
-    "rate_limit": 0,
-    "next": [
-      "ScarletGambit_StateLoop"
-    ]
+    "post_wait_freezes": {
+      "time": 200,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "rate_limit": 100,
+      "timeout": 1000
+    },
+    "next": ["ScarletGambit_StateLoop"]
   },
   "ScarletGambit_StateWaxSealTarget": {
-    "desc": "纯 Pipeline 取消封蜡目标选择浮层 (473,661)",
+    "desc": "原生封蜡目标选择浮层：同时识别底栏「取消」与「确认」按钮后直接点击「取消」识别框",
     "recognition": {
-      "type": "Custom",
+      "type": "And",
       "param": {
-        "custom_recognition": "SGStateClassifier",
-        "custom_recognition_param": {
-          "target_state": "wax_seal_target"
-        }
+        "all_of": [
+          {
+            "sub_name": "sg_wax_cancel_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  295,
+                  605,
+                  345,
+                  82
+                ],
+                "expected": "取消"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_wax_confirm_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  640,
+                  605,
+                  615,
+                  82
+                ],
+                "expected": "确认"
+              }
+            }
+          }
+        ],
+        "box_index": 0
       }
     },
-    "pre_delay": 80,
+    "pre_delay": 0,
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": {
+      "time": 200,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "rate_limit": 100,
+      "timeout": 1000
+    },
+    "next": ["ScarletGambit_StateLoop"]
+  },
+  "ScarletGambit_StateResumeOverlay": {
+    "desc": "原生未完成对局确认框：识别中部「未完成」提示与右侧「继续/确认」按钮后直接点击确认按钮",
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "sg_resume_prompt",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  360,
+                  245,
+                  560,
+                  215
+                ],
+                "expected": "未完成"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_resume_confirm_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  640,
+                  385,
+                  240,
+                  80
+                ],
+                "expected": "继续|确认"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": {
+      "time": 200,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "rate_limit": 100,
+      "timeout": 1000
+    },
+    "next": ["ScarletGambit_StateLoop"]
+  },
+  "ScarletGambit_StateOverlayDismiss": {
+    "desc": "原生牌库查看浮层关闭：识别牌库印记表头后点击空白区 (640,360) 返回牌桌",
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          700,
+          445,
+          220,
+          65
+        ],
+        "expected": "印记牌|劫夺|重啸"
+      }
+    },
+    "pre_delay": 0,
     "action": {
       "type": "Click",
       "param": {
         "target": [
-          463,
-          651,
+          630,
+          350,
           20,
           20
         ]
       }
     },
-    "post_delay": 350,
-    "rate_limit": 0,
-    "next": [
-      "ScarletGambit_StateLoop"
-    ]
-  },
-  "ScarletGambit_StateOverlayDismiss": {
-    "desc": "处理其余未完成确认框或牌库查看浮层",
-    "recognition": {
-      "type": "Custom",
-      "param": {
-        "custom_recognition": "SGStateClassifier",
-        "custom_recognition_param": {
-          "target_state": [
-            "deck_view_popup"
-          ]
-        }
-      }
+    "post_wait_freezes": {
+      "time": 200,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "rate_limit": 100,
+      "timeout": 1000
     },
-    "pre_delay": 100,
-    "action": {
-      "type": "Custom",
-      "param": {
-        "custom_action": "SGNavigationAction",
-        "custom_action_param": {
-          "command": "dismiss_overlay"
-        }
-      }
-    },
-    "post_delay": 500,
-    "rate_limit": 0,
-    "next": [
-      "ScarletGambit_StateLoop"
-    ]
-  },
-  "ScarletGambit_StateUnknownRecover": {
-    "desc": "纯 Pipeline 未知状态短暂等待后重判",
-    "recognition": {
-      "type": "Custom",
-      "param": {
-        "custom_recognition": "SGStateClassifier",
-        "custom_recognition_param": {
-          "target_state": "unknown"
-        }
-      }
-    },
-    "pre_delay": 0,
-    "action": {
-      "type": "DoNothing"
-    },
-    "post_delay": 250,
-    "rate_limit": 0,
-    "next": [
-      "ScarletGambit_StateLoop"
-    ]
+    "next": ["ScarletGambit_StateLoop"]
   },
   "ScarletGambit_StateInsiderExchangeIntro": {
-    "desc": "初次打开红藤秘弈时，确认内幕交换说明并回到流程。",
+    "desc": "初次打开红藤秘弈时，确认内幕交换说明并直接点击「确定」按钮回到主循环",
     "recognition": {
       "type": "And",
       "param": {
@@ -614,9 +870,7 @@
                   510,
                   75
                 ],
-                "expected": [
-                  "红藤秘弈.?内幕交换"
-                ]
+                "expected": ["红藤秘弈.?内幕交换"]
               }
             }
           },
@@ -631,9 +885,7 @@
                   235,
                   55
                 ],
-                "expected": [
-                  "确定"
-                ]
+                "expected": ["确定"]
               }
             }
           }
@@ -645,10 +897,17 @@
     "action": {
       "type": "Click"
     },
-    "post_delay": 0,
-    "rate_limit": 0,
-    "next": [
-      "ScarletGambit_StateLoop"
-    ]
+    "post_wait_freezes": {
+      "time": 200,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "rate_limit": 100,
+      "timeout": 1000
+    },
+    "next": ["ScarletGambit_StateLoop"]
   }
 }

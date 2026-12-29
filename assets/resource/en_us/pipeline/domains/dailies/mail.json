@@ -31,9 +31,9 @@
       "Node.Action.Succeeded": "Attempted to claim all mail attachments"
     }
   },
-  "ClaimMail_End": {
+  "ClaimMail_Exit": {
     "focus": {
-      "Node.PipelineNode.Succeeded": "Mail check complete"
+      "Node.Action.Starting": "Mail check complete; returning to world"
     }
   }
 }

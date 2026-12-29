@@ -1,54 +1,40 @@
 # 更新日志
 
-自纯 Go 原生重构首版起按 MAA 分类规范持续维护更新日志，编写规范见 [CHANGELOG_ENTRY.md](./docs/templates/CHANGELOG_ENTRY.md)。
+按 MAA 分类规范持续维护更新日志，编写规范见 [CHANGELOG_ENTRY.md](./docs/templates/CHANGELOG_ENTRY.md)。
 
 ## [Unreleased]
 
-### 代码重构 | Refactor
-
-- 全仓减法清理废弃启动与旧咖啡选关管线、遗留僵尸组件与死代码，收敛角色配置缓存、空闲行程补体原语与单一标定状态文件；合并重复导航节点至公共门面、补齐全部 2D 业务循环的 `[JumpBack]Scene_RedlineGuard` 安全防线，并规范 `en_us` 英文薄覆盖层。
-
-### 改进 | Improved
-
-- 咖啡工坊支持队列第 2 单预判与纯净配料模板缓存，移除旧 2 帧指纹停顿与误触发 `R` 重置逻辑；一键开荒辅助接入统一战斗内核与纯 Go 内存模板匹配，降低交互与战斗场景开销。
-
-### 修复 | Fixed
-
-- 修复 `SilverCue` 音画唤醒丢失、过场动画 OCR 节流与 60 Hz 热点内存分配；修复 17 项热键配置数组解析、CLI 实机命令入口及 2D 任务默认选用后台控制器的问题。
-
-## 1.1.0 (2026-12-28)
-
-### 代码重构 | Refactor
-
-- 全仓统一 MaaFramework 管线节点与自定义识别/动作命名规范，拆分 `ProjectInterface` 为手写纯英文 `assets/tasks/**/*.json` 模块，统一本地热开发与发布安装目录，并引入官方 `maafw-{pipeline,interface,custom,debug}` 技能基座。
-- 重组项目文档体系为 Diátaxis 四象限结构（`docs/README.md`、`docs/development/`、`docs/architecture/`、`docs/domains/`），收敛根目录 `AGENTS.md` 为双层技能路由入口，清理过时调研稿与悬空截图引用。
-
 ### 新增 | New
 
-- 咖啡工坊支持 4 局与「清光行程」（`spend_remaining`，含 `52/300` 余量与高峰 2 点消耗校验，按当前模式与关卡重复领奖，#9）；新增队列第 2 单提前预判以消除杯间 `2 → 1` 滑动等待。
-- 探索与成就巡检新增「声望等级奖励」（`reputation`）自动领奖。
-- 对齐 `MaaEnd`（`v2`）与 `MaaFramework` ProjectInterface V2 标准生态：支持级联 `cases[].option` 选项分层、`assets/tasks/setting/Keymap.json` 原生 `hotkey` 键位覆盖，以及 `Interface/{Scene,InScene,AutoFight}.json` 与 `SceneManager/SceneCommon.json` 公共场景管线。
-- 引入 C++20 原生视听与空间加速库 `sp_native`（`SilverCue` 48 kHz WASAPI 进程音频 + `320×180` 正交十字线因果融合，以及带底图 LCN 缓存与多级抗混叠金字塔的亚 `10 ms` 小地图定位算子），Windows 下优先通过 `vswhere.exe` 选用本机已安装的 MSVC 工具链构建。
-- 新增 `ZZZ-OneDragon` 风格可抢占战斗执行器（`PreemptiveExecutor` + `SingleConsumerArbiter` 单一预警消费仲裁 + `ExitGuard` `5 s` 节流退场守卫）、`data/combat/schemes/ashley_cordelia_cynthia_tinsley.json` 声明式角色连招方案，以及 `MaaEnd` 风格 `FIND + TRIGGER` 3D 寻路器（`FindNavigator`）。
-- 新增安全政策（`SECURITY.md`）、私密漏洞报告入口（#7）与用户协议（`TERMS_OF_SERVICE.md`，#8）。
+- **英文客户端与全仓国际化**：基于 70 张实机英文客户端截图完成全仓 `en_us` 管线覆盖层、界面词表与领域静态数据核验对齐（覆盖启动、大世界、日常、历练战斗与结算、希尔伯特旅馆局内与商店、咖啡工坊、红藤秘弈、同谋赠礼、城市地产与活动页），清理运行时硬编码文案。
+- **咖啡工坊连刷扩展（#9）**：支持 4 局与「清光行程」模式（自动校验空闲行程余量与高峰消耗），并加入队列第 2 单预判以减少杯间滑动等待。
+- **声望奖励自动领取**：探索与成就巡检新增「声望等级奖励」自动领奖。
+- **战斗与 3D 寻路升级**：引入 C++20 原生视听预警与高速小地图定位加速库；新增可抢占战斗执行、角色连招配置方案，以及支持 1–4 人编队人数自适应的零 OCR 统一 HUD 状态机与大世界雷达门控。
+- **界面与键位配置**：支持界面原生级联选项分层与 17 项战斗/移动热键自定义覆盖。
+- **合规与安全文档**：新增安全政策、私密漏洞报告入口（#7）与用户协议（#8）。
 
 ### 改进 | Improved
 
-- 移除 `tools/ifgen`、`tools/configgen`、`config/registry.toml`、`scripts/resgate.py` 与 `ARCHITECTURE_MAP.md` 代码生成双真相源，统一采用官方 `tools/validate_schema.py`（JSONC + `interface` / `interface_import` / `pipeline` / `custom` Schema）与 `@nekosu/maa-tools` / `prettier-plugin-maafw-sort` 工作流。
-- 收口固定单账号本地状态存储 `LocalStateStore`（镜头/速度标定、退出立即同步的已校验设置、防残缺覆盖的四人确认配队、仅作起始提示的解锁档位），并在 `Session` 中强制单次借用句柄与跨帧 `CloneROI` 深拷贝。
-- 收敛单一前台安全 `InputBus`：移除全部虚拟手柄死代码与盲发松键广播，仅跟踪并释放本进程持有的按键，失焦立即中断注入；`Win32-Background` 改用 `SendMessageWithWindowPos` 无光标闪烁控制且仅挂载于纯 2D 任务。
-- CLI 预设（`daily` / `minigames` / `prologue`）统一直接读取 `assets/tasks/preset/` 声明，日常预设调整为咖啡工坊默认清光行程并允许使用行程计划表；官方发布平台收敛至 Windows x64、Linux x64 与 macOS Apple Silicon。
-- 拆分 Beta 平台发布与 Mirror 酱镜像同步流水线，纯文档变更自动跳过 Beta 打包，并新增 `PR Base Branch Gate` 门禁规范 `dev` 优先协作流。
+- **一键开荒辅助性能与体验**：接入统一战斗内核并改用内存模板直匹，消除交互阶段半屏 OCR 开销，显著降低运行掉帧并缩短宝箱与交互响应延迟。
+- **输入安全与稳定性**：移除虚拟手柄死代码，仅跟踪并释放本进程按下的按键、失焦立即中止输入；纯 2D 任务改用无光标闪烁后台点击，并收口单账号本地标定与配队缓存。
+- **预设与分发精简**：CLI 预设直接对齐界面预设，日常预设默认开启咖啡工坊清光行程并允许使用行程计划表；正式发布收敛至 Windows x64、Linux x64 与 macOS Apple Silicon。
 
 ### 修复 | Fixed
 
-- 一键开荒辅助接入统一战斗内核 `c3.CombatKernel`（经全局战斗设置继承模式、连招方案与主 C 槽位），模板匹配全面迁入 Go 内存直匹并消除交互时半屏 GPU OCR，显著降低掉帧并缩短宝箱交互延迟。
-- 修复咖啡工坊配料选中角标污染自模板导致的重复点击取消与误触重置弹窗问题，移除冗余的指纹冻结门控与重置兜底。
-- 修复 `sp_native` 进程音频线程捕获启动函数栈局部变量导致的退出悬垂写内存隐患，并将多 hop 音频帧改为逐 hop 即时提交；修复 Windows 原生库构建脚本按已安装 Visual Studio 版本自动选择 CMake 生成器。
-- 修复月卡每日领取弹窗需手动开关的问题，现统一收口至 `SceneAnyEnterWorld` 自动点击；移除右上角 `280×65` 像素硬禁点区，保留纯语义付费/抽卡红线检测，不再阻碍序章右上角剧情跳过与主页按钮。
-- 修复满血白色血条被白屏闪光保护误判为未知、周本击杀演出/血条残留与超时混淆、希尔伯特旅馆门牌与传送门错绑钩索、卡牌高亮复用帧缓冲别名、切人时 HUD 遮挡导致误按 ESC、悬赏选中即计数及咖啡结算重复计数等问题。
-- 修复历练「培养目标」大地图跳转入口、悬赏万事公契栏当前区域已全部完成判定与英文界面 `Civic Commissions Board` 识别。
-- 修复 macOS ARM64 CI 构建镜像版本与 Beta 公测发布说明生成问题，并升级 GitHub Actions 工作流组件版本。
+- **英文客户端红线与识别纠偏**：修复英文模式下安全红线误拦希尔伯特旅馆局内商店标题、回血交互、`Summon Mount` / 同谋界面以及活动页首项页签的问题；修正空闲行程道具、行装整顿、咖啡退出/失败结算与希尔伯特选卡/商店等实机官方英文匹配。
+- **咖啡工坊与小游戏**：修复配料选中角标污染导致重复点击取消、误触重置弹窗及结算重复计数的问题，移除冗余的 2 帧停顿与重置兜底。
+- **战斗、悬赏与历练**：修复原生音画预警唤醒丢失、过场动画 OCR 节流与高频热点内存分配；修复白屏闪光误判满血条、周本击杀演出残留、切人 HUD 遮挡误按 ESC、希尔伯特旅馆门牌错绑钩索、历练「培养目标」大地图跳转、悬赏编队索引边界与万事公契栏空板/英文识别问题。
+- **日常与安全红线**：月卡每日弹窗统一收口至进入大世界自动领取；移除右上角像素硬禁点区，保留纯语义付费/抽卡拦截并为全部 2D 循环补齐红线守卫，不再误挡序章剧情跳过与主页按钮。
+- **配置与构建发布**：修复 17 项热键配置数组解析、启动器压缩包解压单文件上限校验、CLI 实机命令入口、2D 任务默认后台控制器选择、Windows 原生库自动匹配本机 Visual Studio 工具链、macOS ARM64 构建镜像与 Beta 公测发布流水线问题。
+
+### 代码重构 | Refactor
+
+- **全面对齐 MAA / MSE 管线与开发生态**：补齐 `default_pipeline.json` 与 MSE 调试映射，全仓迁移至 Pipeline v2 并统一复用公共 `Interface/` 场景接口；移除 2D 双轨黑盒路由与红藤 2D 状态分类组件并迁回声明式管线，清除全部任务级硬编码选关坐标、盲目长延迟、0 引用历史僵尸节点与 15 张孤儿模板图。
+- **入口瘦身、巨石文件拆分与测试目录归口**：拆分 `ProjectInterface` 为模块化 `assets/tasks/**/*.json`，移除旧代码生成工具链与僵尸组件/死代码；将启动器入口、CLI 根命令、校验脚本与全部 23 个超 500 行生产 Go 文件按职责模块化拆分；将全仓 31 个单元测试统一迁入 `tests/unit/` 与 `tests/integration/`，源码目录不再混放测试文件。
+
+### 其他 | Other
+
+- **工具链、机械门禁与工程文档升级**：全仓前端校验切换至 `pnpm` 并在 CI 接入 `pnpm/setup@v3`；新增架构门禁 `AG-07`（测试归口）与 `AG-08`（文件体量上限）、Pipeline 全图 100% 可达与模板闭环校验、`maa-tools check`、`deadcode`、`go mod tidy -diff`、强化 `golangci-lint`（`nolintlint`/`gosec`/`modernize`/`bodyclose`）与 `-race` 竞态检测；接入版本锁定 `maallmwiki` 官方知识库并同步更新工程手册与编码规范。
 
 ## 1.0.0 (2026-12-26)
 

@@ -32,18 +32,17 @@
       "type": "DoNothing"
     },
     "post_delay": 0,
+    "timeout": 25000,
     "rate_limit": 0,
     "next": [
       "ClaimMilestones_DistrictPageReady",
       "ClaimMilestones_ExplorationOverviewReady",
-      "[JumpBack]Scene_RedlineGuard",
       "[JumpBack]ClaimMilestones_ExpClickTile",
-      "[JumpBack]__ScenePrivateNextMenuPage",
-      "[JumpBack]Scene_FromMainWorld",
-      "[JumpBack]Popup_Dismiss",
-      "[JumpBack]Wait_LoadingExit",
-      "[JumpBack]Scene_ReturnHome",
-      "[JumpBack]Scene_PressEsc"
+      "[JumpBack]Interface_InScene_Interrupts",
+      "[JumpBack]Interface_Scene_EscMenuPage2"
+    ],
+    "on_error": [
+      "Action_ReturnFalse"
     ]
   },
   "ClaimMilestones_ExpClickTile": {
@@ -333,7 +332,7 @@
     ]
   },
   "ClaimMilestones_NextDistrict": {
-    "desc": "点击左下切换子城区右箭头 (268,555)（实证自 09b_exploration_inner.png）",
+    "desc": "无文字纯图标箭头按钮（前置已由 ClaimMilestones_DistrictPageReady 校验且 max_hit=3）：点击左下切换子城区右箭头图标 (268,555)（实证自 09b_exploration_inner.png）",
     "max_hit": 3,
     "recognition": {
       "type": "DirectHit"
@@ -374,6 +373,9 @@
       "[JumpBack]ClaimMilestones_ReturnHomeFromExploration",
       "[JumpBack]ClaimMilestones_CloseExplorationOverview",
       "[JumpBack]Scene_PressEsc"
+    ],
+    "on_error": [
+      "Action_ReturnFalse"
     ]
   },
   "ClaimMilestones_OpenStagePlanAfterExit": {
@@ -443,7 +445,7 @@
     ]
   },
   "ClaimMilestones_CloseDistrictDetails": {
-    "desc": "子城区宝箱页右上无主页图标，点击 X (1230,40) 退回二级街区总览（实证自 09b_exploration_inner.png）",
+    "desc": "无文字纯图标按钮：子城区宝箱页右上无主页图标，点击关闭 X 图标 (1230,40) 退回二级街区总览（实证自 09b_exploration_inner.png）",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -472,7 +474,7 @@
     "rate_limit": 0
   },
   "ClaimMilestones_ReturnHomeFromExploration": {
-    "desc": "位于城区探索二级街区总览页时点击主页图标 (1180,41) 返回大世界（实证自 09_exploration.png）",
+    "desc": "无文字纯图标按钮：位于城区探索二级街区总览页时点击右上主页图标 (1180,41) 返回大世界（实证自 09_exploration.png）",
     "max_hit": 2,
     "recognition": {
       "type": "And",
@@ -527,7 +529,7 @@
     "rate_limit": 0
   },
   "ClaimMilestones_CloseExplorationOverview": {
-    "desc": "城区探索二级街区总览兜底退出：点击 X (1230,40) 退回 ESC 第 2 页",
+    "desc": "无文字纯图标按钮：城区探索二级街区总览兜底退出，点击右上关闭 X 图标 (1230,40) 退回 ESC 第 2 页",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -566,17 +568,16 @@
       "type": "DoNothing"
     },
     "post_delay": 0,
+    "timeout": 25000,
     "rate_limit": 0,
     "next": [
       "ClaimMilestones_StagePlanPageReady",
-      "[JumpBack]Scene_RedlineGuard",
       "[JumpBack]ClaimMilestones_StagePlanClickTile",
-      "[JumpBack]Scene_Page2Back",
-      "[JumpBack]Scene_FromMainWorld",
-      "[JumpBack]Popup_Dismiss",
-      "[JumpBack]Wait_LoadingExit",
-      "[JumpBack]Scene_ReturnHome",
-      "[JumpBack]Scene_PressEsc"
+      "[JumpBack]Interface_InScene_Interrupts",
+      "[JumpBack]Interface_Scene_EscMenuPage1"
+    ],
+    "on_error": [
+      "Action_ReturnFalse"
     ]
   },
   "ClaimMilestones_StagePlanClickTile": {
@@ -740,6 +741,9 @@
       "[JumpBack]ClaimMilestones_ReturnHomeFromStagePlan",
       "[JumpBack]ClaimMilestones_CloseStagePlan",
       "[JumpBack]Scene_PressEsc"
+    ],
+    "on_error": [
+      "Action_ReturnFalse"
     ]
   },
   "ClaimMilestones_OpenAchievementsAfterExit": {
@@ -808,7 +812,7 @@
     ]
   },
   "ClaimMilestones_ReturnHomeFromStagePlan": {
-    "desc": "处于阶段计划时点击右上主页图标 (1180,41) 返回大世界（实证自 08_stage_plan.png）",
+    "desc": "无文字纯图标按钮：处于阶段计划时点击右上主页图标 (1180,41) 返回大世界（实证自 08_stage_plan.png）",
     "max_hit": 2,
     "recognition": {
       "type": "OCR",
@@ -838,7 +842,7 @@
     "rate_limit": 0
   },
   "ClaimMilestones_CloseStagePlan": {
-    "desc": "阶段计划兜底退出：若主页图标未离场则点击关闭 X (1230,41) 返回 ESC 第 1 页",
+    "desc": "无文字纯图标按钮：阶段计划兜底退出，点击右上关闭 X 图标 (1230,41) 返回 ESC 第 1 页",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -877,18 +881,17 @@
       "type": "DoNothing"
     },
     "post_delay": 0,
+    "timeout": 25000,
     "rate_limit": 0,
     "next": [
       "ClaimMilestones_AchievementPageReady",
       "ClaimMilestones_AchievementOverviewReady",
-      "[JumpBack]Scene_RedlineGuard",
       "[JumpBack]ClaimMilestones_AchClickTile",
-      "[JumpBack]__ScenePrivateNextMenuPage",
-      "[JumpBack]Scene_FromMainWorld",
-      "[JumpBack]Popup_Dismiss",
-      "[JumpBack]Wait_LoadingExit",
-      "[JumpBack]Scene_ReturnHome",
-      "[JumpBack]Scene_PressEsc"
+      "[JumpBack]Interface_InScene_Interrupts",
+      "[JumpBack]Interface_Scene_EscMenuPage2"
+    ],
+    "on_error": [
+      "Action_ReturnFalse"
     ]
   },
   "ClaimMilestones_AchClickTile": {
@@ -962,7 +965,7 @@
     ]
   },
   "ClaimMilestones_OpenFirstAchievementPillar": {
-    "desc": "点击第 1 柱「英雄之旅」(120,410) 进入成就列表内页（实证自 10_achievements.png / 10b_achievements_inner.png）",
+    "desc": "无横排文字纯立柱卡片（前置已由 ClaimMilestones_AchievementOverviewReady 校验且 max_hit=1）：点击第 1 柱「英雄之旅」(120,410) 进入成就列表内页（实证自 10_achievements.png）",
     "max_hit": 1,
     "recognition": {
       "type": "DirectHit"
@@ -1119,10 +1122,13 @@
       "[JumpBack]ClaimMilestones_CloseAchievements",
       "[JumpBack]Scene_PressEsc",
       "ClaimMilestones_ReturnWorld"
+    ],
+    "on_error": [
+      "Action_ReturnFalse"
     ]
   },
   "ClaimMilestones_ReturnHomeFromAchievements": {
-    "desc": "在成就界面点击右上主页图标 (1180,41) 直返大世界（实证自 10b_achievements_inner.png）",
+    "desc": "无文字纯图标按钮：在成就界面点击右上主页图标 (1180,41) 直返大世界（实证自 10b_achievements_inner.png）",
     "max_hit": 2,
     "recognition": {
       "type": "OCR",
@@ -1152,7 +1158,7 @@
     "rate_limit": 0
   },
   "ClaimMilestones_CloseAchievements": {
-    "desc": "成就界面兜底逐级关闭：点击 X (1230,41) 退回总览或 ESC 第 2 页",
+    "desc": "无文字纯图标按钮：成就界面兜底逐级关闭，点击右上关闭 X 图标 (1230,41) 退回总览或 ESC 第 2 页",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -1181,7 +1187,7 @@
     "rate_limit": 0
   },
   "ClaimMilestones_ReturnWorld": {
-    "desc": "里程碑巡检结束或异常后确定性复位至大世界 /world/idle",
+    "desc": "里程碑巡检结束：统一交棒公共场景接口 Interface_Scene_MainWorld 复位返回大世界",
     "recognition": {
       "type": "DirectHit"
     },
@@ -1190,17 +1196,12 @@
       "type": "DoNothing"
     },
     "post_delay": 0,
-    "timeout": 25000,
     "rate_limit": 0,
     "next": [
-      "Scene_AnyEnterWorld",
-      "[JumpBack]Scene_RedlineGuard",
-      "[JumpBack]Scene_EnsureWorld",
-      "[JumpBack]Wait_LoadingExit",
-      "[JumpBack]Popup_Dismiss",
-      "[JumpBack]Scene_ExitToWorld",
-      "[JumpBack]Scene_ReturnHome",
-      "[JumpBack]Scene_PressEsc"
+      "Interface_Scene_MainWorld"
+    ],
+    "on_error": [
+      "Action_ReturnFalse"
     ],
     "focus": {
       "Node.Action.Starting": "里程碑巡检结束，正在返回大世界"

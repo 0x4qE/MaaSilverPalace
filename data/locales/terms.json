@@ -28,6 +28,9 @@
         "Luna's Grace",
         "Purchase Levels",
         "Starlight Gleaning",
+        "Open Treasure Eggs",
+        "Please play in moderation and spend responsibly",
+        "Double (Once Only)",
         "Top Up",
         "Recharge"
       ]
@@ -45,7 +48,6 @@
         "Revelation ×1",
         "Revelation ×10",
         "Curtain Call",
-        "Summon",
         "Recruit",
         "Gacha"
       ]
@@ -76,8 +78,8 @@
         "Paid",
         "Buy",
         "Recharge",
+        "Replenish Free Time",
         "Revelation",
-        "Summon",
         "Recruit",
         "Gacha"
       ]
@@ -118,7 +120,6 @@
         "philosophy shop",
         "revelation",
         "gacha",
-        "summon",
         "recruit"
       ]
     },
@@ -153,7 +154,7 @@
     },
     "refill.schedule_item": {
       "zh_cn": ["行程计划表", "计划表"],
-      "en_us": ["schedule planner", "schedule", "planner"]
+      "en_us": ["time itinerary", "itinerary"]
     },
     "refill.blocked_button_terms": {
       "zh_cn": [
@@ -188,7 +189,7 @@
     },
     "refill.freetime_modal": {
       "zh_cn": ["空闲行程补充", "选择空闲行程补充方式", "行程计划表", "补充空闲行程"],
-      "en_us": ["Refill", "Refill Free Time", "Insufficient Free Time", "Schedule Planner"]
+      "en_us": ["Replenish Free Time", "Select how to replenish Free Time", "Time Itinerary"]
     },
     "refill.exchange_count": {
       "zh_cn": ["兑换次数"],
@@ -220,7 +221,7 @@
     },
     "coffeehouse.business_failed": {
       "zh_cn": ["营业失败", "确认后退出"],
-      "en_us": ["Failed", "Confirm to Exit"]
+      "en_us": ["Service Failed", "Service failed. Exit?"]
     },
     "coffeehouse.business_complete": {
       "zh_cn": ["营业完成", "经营评分"],
@@ -236,19 +237,19 @@
     },
     "coffeehouse.settlement_exit": {
       "zh_cn": ["退出"],
-      "en_us": ["Exit", "Leave"]
+      "en_us": ["Exit"]
     },
     "coffeehouse.settlement_retry": {
       "zh_cn": ["重新挑战", "再来一局"],
-      "en_us": ["Retry", "Try Again"]
+      "en_us": ["Try Again"]
     },
     "coffeehouse.peak_start": {
       "zh_cn": ["开始制作"],
-      "en_us": ["Start Making", "Start Brewing", "Start"]
+      "en_us": ["Start", "Start Making", "Start Brewing"]
     },
     "coffeehouse.peak_locked": {
       "zh_cn": ["需要通关经典模式"],
-      "en_us": ["Classic Mode", "Clear Classic"]
+      "en_us": ["Clear Previous Stages First", "Classic Mode", "Clear Classic"]
     },
     "prologue.story_heading": {
       "zh_cn": ["剧情梗概", "剧情概要"],
@@ -273,15 +274,15 @@
     },
     "hilbert.room_event": {
       "zh_cn": ["随机事件", "事件"],
-      "en_us": ["Random Event", "Event"]
+      "en_us": ["Random Event", "Event Ended", "Event"]
     },
     "hilbert.shop_interact": {
       "zh_cn": ["恢复生命值", "购买"],
-      "en_us": ["Restore HP", "Heal", "Purchase", "Buy"]
+      "en_us": ["Restore HP", "Purchase", "Supplies Shop", "Heal", "Buy"]
     },
     "hilbert.room_combat": {
       "zh_cn": ["战斗", "开启战斗"],
-      "en_us": ["Combat", "Start Combat"]
+      "en_us": ["Start Battle", "Combat", "Start Combat"]
     },
     "hilbert.door_boss": {
       "zh_cn": ["首领"],
@@ -289,7 +290,7 @@
     },
     "hilbert.door_shop": {
       "zh_cn": ["补给", "商店"],
-      "en_us": ["Supply", "Shop"]
+      "en_us": ["Supplies Shop", "Supply", "Shop"]
     },
     "hilbert.door_event": {
       "zh_cn": ["随机事件", "事件"],
@@ -301,7 +302,7 @@
     },
     "hilbert.door_hard": {
       "zh_cn": ["困难"],
-      "en_us": ["Hard"]
+      "en_us": ["Elite Battle", "Hard"]
     },
     "hilbert.door_combat": {
       "zh_cn": ["战斗"],
@@ -361,7 +362,7 @@
     },
     "scarletgambit.level_select_title": {
       "zh_cn": ["关卡选择"],
-      "en_us": ["Level Select", "Select Stage"]
+      "en_us": ["Level Selection", "Level Select", "Select Stage"]
     },
     "scarletgambit.informant_meta": {
       "zh_cn": ["知情者"],

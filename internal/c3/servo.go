@@ -2,7 +2,6 @@ package c3
 
 import (
 	"math"
-	"slices"
 	"time"
 
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/config"
@@ -188,51 +187,13 @@ func (cs *CameraServo) OverShoulderAimX(frameW, frameH int, distM float64) float
 }
 
 func (cs *CameraServo) DegPerPx() float64 { return cs.degPerPx }
+func (cs *CameraServo) Calibrated() bool  { return cs.calibrated }
+func (cs *CameraServo) PitchAccumPx() int { return cs.pitchAccumPx }
 
 func (cs *CameraServo) SetDegPerPx(rate float64) {
 	if rate > 0.005 && rate < 2.0 {
 		cs.degPerPx, cs.calibrated = rate, true
 	}
-}
-
-func (cs *CameraServo) Calibrate(sess *platform.Session, saveDir string) (float64, bool) {
-	probe, pairs := max(cs.cfg.ProbeDxPx, 900), max(cs.cfg.CalibrationPairs, 1)
-	var samples []float64
-	for range pairs {
-		img0, err := sess.Capture()
-		if err != nil {
-			break
-		}
-		y0, _, ok0 := cs.compass.ReadYaw(img0, sess.Viewport())
-		if !ok0 || cs.act.RotateCamera(sess, probe, 0) != nil {
-			break
-		}
-		img1, err := sess.Capture()
-		if err != nil {
-			break
-		}
-		y1, _, ok1 := cs.compass.ReadYaw(img1, sess.Viewport())
-		_ = cs.act.RotateCamera(sess, -probe, 0)
-		img2, err := sess.Capture()
-		if err != nil || !ok1 {
-			break
-		}
-		if y2, _, ok2 := cs.compass.ReadYaw(img2, sess.Viewport()); ok2 {
-			d1, d2 := math.Abs(ShortestAngleDiff(y0, y1)), math.Abs(ShortestAngleDiff(y1, y2))
-			if hi := max(d1, d2); hi >= 5.0 && math.Abs(d1-d2)/hi <= cs.cfg.MaxAsymmetryRatio {
-				samples = append(samples, ((d1+d2)*0.5)/float64(probe))
-			}
-		}
-	}
-	if len(samples) == 0 {
-		return cs.degPerPx, false
-	}
-	slices.Sort(samples)
-	cs.degPerPx, cs.calibrated = samples[len(samples)/2], true
-	if saveDir != "" {
-		cs.saveCached(saveDir)
-	}
-	return cs.degPerPx, true
 }
 
 // PxForDeg converts a desired yaw angle in degrees into calibrated OS mouse counts.
@@ -353,14 +314,15 @@ func (cs *CameraServo) StepScreenTrackingWithDist(
 		return aligned, nil
 	}
 	cs.history.Record(time.Now(), cmdDeg, 0)
-	dx := cs.computeDeltaXFromDeg(cmdDeg)
+	dx := cs.ComputeDeltaXFromDeg(cmdDeg)
 	if dx == 0 {
 		return aligned, nil
 	}
 	return aligned, cs.act.RotateCamera(sess, dx, 0)
 }
 
-func (cs *CameraServo) computeDeltaXFromDeg(deg float64) int {
+// ComputeDeltaXFromDeg 按当前标定增益与亚像素误差累积，将偏航角度换算为整数鼠标位移。
+func (cs *CameraServo) ComputeDeltaXFromDeg(deg float64) int {
 	maxStep := max(max(cs.cfg.ServoMaxStepDx, 1200), int(math.Abs(float64(cs.PxForDeg(115)))))
 	raw := deg/max(cs.degPerPx, 0.008) + cs.fracPx
 	step := int(math.Round(raw))
@@ -369,6 +331,11 @@ func (cs *CameraServo) computeDeltaXFromDeg(deg float64) int {
 }
 
 func (cs *CameraServo) clampPitchStep(rawDy int, cal config.C3CalibrationConfig) int {
+	return ClampPitchDelta(cs.pitchAccumPx, rawDy, cs.cfg.ServoMaxStepDx, cal)
+}
+
+// ClampPitchDelta 按非对称俯仰限幅区间裁剪单步垂直位移，防止抬头/低头越界漂移。
+func ClampPitchDelta(accumPx, rawDy, maxStep int, cal config.C3CalibrationConfig) int {
 	downMax, upMin := cal.PitchClampDownPx, cal.PitchClampUpPx
 	if downMax <= 0 {
 		downMax = 1500
@@ -376,8 +343,8 @@ func (cs *CameraServo) clampPitchStep(rawDy int, cal config.C3CalibrationConfig)
 	if upMin >= 0 {
 		upMin = -2000
 	}
-	dy := clampStep(rawDy, cs.cfg.ServoMaxStepDx)
-	return min(max(dy, min(upMin-cs.pitchAccumPx, 0)), max(downMax-cs.pitchAccumPx, 0))
+	dy := clampStep(rawDy, maxStep)
+	return min(max(dy, min(upMin-accumPx, 0)), max(downMax-accumPx, 0))
 }
 
 func ShortestAngleDiff(fromDeg, toDeg float64) float64 {
@@ -393,16 +360,6 @@ func (cs *CameraServo) loadCached(userDataDir string) {
 	if prof.Calibrated && prof.YawDegPerPx > 0.005 && prof.YawDegPerPx < 2.0 {
 		cs.degPerPx, cs.calibrated = prof.YawDegPerPx, true
 	}
-}
-
-func (cs *CameraServo) saveCached(userDataDir string) {
-	var calCfg config.C3CalibrationConfig
-	if cs.act != nil {
-		calCfg = cs.act.cfg.Calibration
-	}
-	mc := NewMotionCalibrator(userDataDir, calCfg)
-	mc.SetYawDegPerPx(cs.degPerPx)
-	_ = mc.Save()
 }
 
 func clampStep(v, maxAbs int) int {

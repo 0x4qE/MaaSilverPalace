@@ -227,7 +227,7 @@ func (r *CheckBudgetRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognitio
 			return nil, false
 		}
 		if ShouldClaimDoubleReward(cur, minCost, p.MinStaminaReserve, p.RefillPolicy) {
-			r.tracker.prepareClaim(cur - minCost*2)
+			r.tracker.PrepareClaim(cur - minCost*2)
 			r.diag.Emit("combat", "stamina_claim_2x", map[string]any{
 				"current":             cur,
 				"double_cost":         minCost * 2,
@@ -247,7 +247,7 @@ func (r *CheckBudgetRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognitio
 
 	case "record_1x_claim":
 		if cur, ok := readCur(); ok && (isItemOnlyRefill(p.RefillPolicy) || cur-minCost >= max(0, p.MinStaminaReserve)) {
-			r.tracker.prepareClaim(cur - minCost)
+			r.tracker.PrepareClaim(cur - minCost)
 			r.diag.Emit("combat", "stamina_claim_1x", map[string]any{
 				"current":             cur,
 				"single_cost":         minCost,
@@ -282,7 +282,8 @@ func (r *CheckBudgetRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognitio
 	}
 }
 
-func (t *StaminaTracker) prepareClaim(remaining int) {
+// PrepareClaim 记录待结算的预计剩余精力，待胜利结算页确认后由 ClaimSettledAction 落账。
+func (t *StaminaTracker) PrepareClaim(remaining int) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	t.pending, t.hasPending = max(remaining, 0), true

@@ -94,7 +94,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Wolf\\s*King.?s\\s*Hunt|Superintendence|Rebels.?\\s*Turmoil|Stonefall\\s*Artillery|Foreign\\s*Challenge|Knight.?s\\s*Duel"
+        "expected": "(?i)Wolf\\s*King.?s\\s*Hunt|Superintendence|Rebels.?\\s*Turmoil|Stonefall\\s*Artillery|Foreign\\s*Challenge|Knightly\\s*Joust|Fleeting\\s*Lamplight|The\\s*Fugitive.?s\\s*Ploy"
       }
     }
   },

@@ -9,15 +9,16 @@
       "type": "DoNothing"
     },
     "post_delay": 0,
+    "timeout": 25000,
     "rate_limit": 0,
     "next": [
       "RunBounties_RecordsReady",
-      "[JumpBack]Scene_RedlineGuard",
       "[JumpBack]RunBounties_ClickEscTile",
-      "[JumpBack]__ScenePrivateNextMenuPage",
-      "[JumpBack]Scene_FromMainWorld",
-      "[JumpBack]Popup_Dismiss",
-      "[JumpBack]Wait_LoadingExit"
+      "[JumpBack]Interface_InScene_Interrupts",
+      "[JumpBack]Interface_Scene_EscMenuPage2"
+    ],
+    "on_error": [
+      "Action_ReturnFalse"
     ],
     "focus": {
       "Node.Action.Starting": "开始执行「悬赏缉录」"
@@ -175,6 +176,9 @@
       "RunBounties_ExitAfterScopeComplete",
       "RunBounties_WalkToCommissionBoardFromMarker",
       "RunBounties_NavigateAndFightBounty"
+    ],
+    "on_error": [
+      "Action_ReturnFalse"
     ]
   },
   "RunBounties_MajorBountyComplete": {
@@ -258,7 +262,19 @@
     "action": {
       "type": "Click"
     },
-    "post_delay": 2000,
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 2500
+    },
+    "post_delay": 400,
     "rate_limit": 0,
     "next": [
       "RunBounties_MainLoop"
@@ -377,7 +393,7 @@
     ]
   },
   "RunBounties_FastTravel": {
-    "desc": "世界地图标点详情页点击「快速移动」前往公契栏或悬赏目标点",
+    "desc": "世界地图标点详情页继承 OCR「快速移动」区域点击前往公契栏或悬赏目标点",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -392,15 +408,7 @@
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          1073,
-          648,
-          20,
-          20
-        ]
-      }
+      "type": "Click"
     },
     "post_delay": 800,
     "rate_limit": 0,
@@ -428,10 +436,13 @@
       "RunBounties_ViewBountyCard",
       "RunBounties_WalkToCommissionBoardFromMarker",
       "RunBounties_NavigateAndFightBounty"
+    ],
+    "on_error": [
+      "Action_ReturnFalse"
     ]
   },
   "RunBounties_TrackBountyFromPanel": {
-    "desc": "悬赏子节点详情面板点击右下「追踪调查」（实证自 bounty/04_small_node_click.png、11_big_node_panel.png）",
+    "desc": "悬赏子节点详情面板继承 OCR「追踪调查」区域点击（实证自 bounty/04_small_node_click.png、11_big_node_panel.png）",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -446,15 +457,7 @@
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          1070,
-          648,
-          20,
-          20
-        ]
-      }
+      "type": "Click"
     },
     "post_delay": 600,
     "rate_limit": 0,
@@ -533,10 +536,13 @@
       "RunBounties_FastTravelToCommissionBoard",
       "RunBounties_WalkToCommissionBoardFromMarker",
       "[JumpBack]RunBounties_RetryIfStillInRecords"
+    ],
+    "on_error": [
+      "Action_ReturnFalse"
     ]
   },
   "RunBounties_FastTravelToCommissionBoard": {
-    "desc": "从悬赏缉录「前往万事公契栏」打开地图后点击「快速移动」，落地后直接走直走靠近公契栏链路（绝不误入大世界战斗寻路）",
+    "desc": "从悬赏缉录「前往万事公契栏」打开地图后继承 OCR「快速移动」区域点击传送，落地后直接走直走靠近公契栏链路（绝不误入大世界战斗寻路）",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -551,15 +557,7 @@
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          1073,
-          648,
-          20,
-          20
-        ]
-      }
+      "type": "Click"
     },
     "post_delay": 1000,
     "rate_limit": 0,
@@ -593,6 +591,9 @@
       "RunBounties_SelectPoster2",
       "RunBounties_SelectPoster3",
       "RunBounties_WalkToCommissionBoardAfterLanding"
+    ],
+    "on_error": [
+      "Action_ReturnFalse"
     ]
   },
   "RunBounties_WalkToCommissionBoardAfterLanding": {
@@ -627,7 +628,7 @@
     }
   },
   "RunBounties_AcceptBountyCard": {
-    "desc": "公契卡片轮播页点击「接取」按钮（实证自 bounty/01_after_goto_board.png、bounty_dialogue/04_board_0.png）",
+    "desc": "公契卡片轮播页继承 OCR「接取」按钮区域点击（实证自 bounty/01_after_goto_board.png、bounty_dialogue/04_board_0.png）",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -642,15 +643,7 @@
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          724,
-          484,
-          20,
-          20
-        ]
-      }
+      "type": "Click"
     },
     "post_delay": 1000,
     "rate_limit": 0,
@@ -837,20 +830,13 @@
               }
             }
           }
-        ]
+        ],
+        "box_index": 2
       }
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          338,
-          320,
-          20,
-          20
-        ]
-      }
+      "type": "Click"
     },
     "post_delay": 900,
     "rate_limit": 0,
@@ -862,7 +848,7 @@
     }
   },
   "RunBounties_SelectPoster2": {
-    "desc": "实证自万事公契栏实机截图：中 2 号海报为可接悬赏（灰阶>=140 像素充足，空卡/空板为 0），点击 (648,327) 展开公契卡",
+    "desc": "实证自万事公契栏实机截图：中 2 号海报为可接悬赏（灰阶>=140 像素充足），通过 box_index=2 直接点击匹配到的 2 号海报区域",
     "max_hit": 2,
     "recognition": {
       "type": "And",
@@ -916,20 +902,13 @@
               }
             }
           }
-        ]
+        ],
+        "box_index": 2
       }
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          638,
-          317,
-          20,
-          20
-        ]
-      }
+      "type": "Click"
     },
     "post_delay": 900,
     "rate_limit": 0,
@@ -941,7 +920,7 @@
     }
   },
   "RunBounties_SelectPoster3": {
-    "desc": "实证自万事公契栏实机截图：右 3 号海报为可接悬赏（灰阶>=140 像素充足，空卡/空板为 0），点击 (946,329) 展开公契卡",
+    "desc": "实证自万事公契栏实机截图：右 3 号海报为可接悬赏（灰阶>=140 像素充足），通过 box_index=2 直接点击匹配到的 3 号海报区域",
     "max_hit": 2,
     "recognition": {
       "type": "And",
@@ -995,20 +974,13 @@
               }
             }
           }
-        ]
+        ],
+        "box_index": 2
       }
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          936,
-          319,
-          20,
-          20
-        ]
-      }
+      "type": "Click"
     },
     "post_delay": 900,
     "rate_limit": 0,
@@ -1095,7 +1067,7 @@
             }
           },
           {
-            "sub_name": "当前区域悬赏已完成",
+            "sub_name": "area_bounties_done",
             "recognition": {
               "type": "OCR",
               "param": {
@@ -1126,7 +1098,7 @@
     }
   },
   "RunBounties_ViewBountyCard": {
-    "desc": "公契卡片轮播页显示「查看」时点击进入详情（实证自 bounty/02_after_accept.png、bounty_dialogue/board_0.png）",
+    "desc": "公契卡片轮播页继承 OCR「查看」按钮区域点击进入详情（实证自 bounty/02_after_accept.png、bounty_dialogue/board_0.png）",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -1141,15 +1113,7 @@
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          724,
-          484,
-          20,
-          20
-        ]
-      }
+      "type": "Click"
     },
     "post_delay": 1000,
     "rate_limit": 0,
@@ -1158,7 +1122,7 @@
     ]
   },
   "RunBounties_NextPosterPage": {
-    "desc": "处于公契卡片轮播页且当前卡无可点按钮时点击底部右侧箭头 > (935,648)（实证自 bounty/01_after_goto_board.png）",
+    "desc": "无文字纯图标按钮：处于公契卡片轮播页且当前卡无可点按钮时点击底部右侧箭头 > 图标 (935,648)（实证自 bounty/01_after_goto_board.png）",
     "max_hit": 6,
     "recognition": {
       "type": "OCR",
@@ -1367,7 +1331,7 @@
     ]
   },
   "RunBounties_ReturnWorld": {
-    "desc": "悬赏结束或异常后确定性复位至大世界 /world/idle",
+    "desc": "悬赏流程结束：统一交棒公共场景接口 Interface_Scene_MainWorld 复位返回大世界",
     "recognition": {
       "type": "DirectHit"
     },
@@ -1376,17 +1340,12 @@
       "type": "DoNothing"
     },
     "post_delay": 0,
-    "timeout": 25000,
     "rate_limit": 0,
     "next": [
-      "Scene_AnyEnterWorld",
-      "[JumpBack]Scene_RedlineGuard",
-      "[JumpBack]Scene_EnsureWorld",
-      "[JumpBack]Wait_LoadingExit",
-      "[JumpBack]Popup_Dismiss",
-      "[JumpBack]Scene_ExitToWorld",
-      "[JumpBack]Scene_ReturnHome",
-      "[JumpBack]Scene_PressEsc"
+      "Interface_Scene_MainWorld"
+    ],
+    "on_error": [
+      "Action_ReturnFalse"
     ],
     "focus": {
       "Node.Action.Starting": "悬赏流程结束，正在返回大世界"

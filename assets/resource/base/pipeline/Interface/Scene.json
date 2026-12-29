@@ -1,6 +1,6 @@
 {
   "Interface_Scene_MainWorld": {
-    "desc": "Public Scene Interface: ensure main world idle (/world/idle).",
+    "desc": "公共场景接口：确保复位至大世界主界面（/world/idle）",
     "recognition": {
       "type": "DirectHit"
     },
@@ -15,7 +15,7 @@
     ]
   },
   "Interface_Scene_EscMenuPage1": {
-    "desc": "Public Scene Interface: ensure ESC menu page 1.",
+    "desc": "公共场景接口：确保处于 ESC 主菜单第 1 页",
     "recognition": {
       "type": "DirectHit"
     },
@@ -30,7 +30,7 @@
     ]
   },
   "Interface_Scene_EscMenuPage2": {
-    "desc": "Public Scene Interface: ensure ESC menu page 2.",
+    "desc": "公共场景接口：确保处于 ESC 主菜单第 2 页",
     "recognition": {
       "type": "DirectHit"
     },
@@ -45,7 +45,7 @@
     ]
   },
   "Interface_Scene_Todo": {
-    "desc": "Public Scene Interface: ensure Todo screen.",
+    "desc": "公共场景接口：确保进入「待办事项」界面",
     "recognition": {
       "type": "DirectHit"
     },

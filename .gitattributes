@@ -33,6 +33,12 @@
 *.zip binary
 *.bundle binary
 
+# Count PI, pipeline, and domain data assets in GitHub language stats
+assets/**/*.json linguist-detectable=true
+assets/**/*.jsonc linguist-detectable=true
+assets/**/*.jsonc linguist-language=JSON
+data/**/*.json linguist-detectable=true
+
 # Generated artifacts (collapsed in GitHub PR diffs)
 uv.lock linguist-generated=true
 assets/interface.json linguist-generated=true

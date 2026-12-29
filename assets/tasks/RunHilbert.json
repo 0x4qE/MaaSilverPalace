@@ -41,17 +41,14 @@
                 "tier": 1
               }
             },
-            "RunHilbert_ZoneLobby": {
-              "action": {
-                "param": {
-                  "target": [
-                    785,
-                    640,
-                    20,
-                    20
-                  ]
-                }
-              }
+            "RunHilbert_Tier1": {
+              "enabled": true
+            },
+            "RunHilbert_Tier2": {
+              "enabled": false
+            },
+            "RunHilbert_Tier3": {
+              "enabled": false
             }
           }
         },
@@ -64,17 +61,14 @@
                 "tier": 2
               }
             },
-            "RunHilbert_ZoneLobby": {
-              "action": {
-                "param": {
-                  "target": [
-                    985,
-                    585,
-                    20,
-                    20
-                  ]
-                }
-              }
+            "RunHilbert_Tier1": {
+              "enabled": false
+            },
+            "RunHilbert_Tier2": {
+              "enabled": true
+            },
+            "RunHilbert_Tier3": {
+              "enabled": false
             }
           }
         },
@@ -87,17 +81,14 @@
                 "tier": 3
               }
             },
-            "RunHilbert_ZoneLobby": {
-              "action": {
-                "param": {
-                  "target": [
-                    1140,
-                    525,
-                    20,
-                    20
-                  ]
-                }
-              }
+            "RunHilbert_Tier1": {
+              "enabled": false
+            },
+            "RunHilbert_Tier2": {
+              "enabled": false
+            },
+            "RunHilbert_Tier3": {
+              "enabled": true
             }
           }
         }
@@ -118,17 +109,17 @@
                 "difficulty": 1
               }
             },
-            "RunHilbert_SelectDifficulty": {
-              "action": {
-                "param": {
-                  "target": [
-                    105,
-                    640,
-                    20,
-                    20
-                  ]
-                }
-              }
+            "RunHilbert_Difficulty1": {
+              "enabled": true
+            },
+            "RunHilbert_Difficulty2": {
+              "enabled": false
+            },
+            "RunHilbert_Difficulty3": {
+              "enabled": false
+            },
+            "RunHilbert_Difficulty4": {
+              "enabled": false
             }
           }
         },
@@ -141,17 +132,17 @@
                 "difficulty": 2
               }
             },
-            "RunHilbert_SelectDifficulty": {
-              "action": {
-                "param": {
-                  "target": [
-                    295,
-                    640,
-                    20,
-                    20
-                  ]
-                }
-              }
+            "RunHilbert_Difficulty1": {
+              "enabled": false
+            },
+            "RunHilbert_Difficulty2": {
+              "enabled": true
+            },
+            "RunHilbert_Difficulty3": {
+              "enabled": false
+            },
+            "RunHilbert_Difficulty4": {
+              "enabled": false
             }
           }
         },
@@ -164,17 +155,17 @@
                 "difficulty": 3
               }
             },
-            "RunHilbert_SelectDifficulty": {
-              "action": {
-                "param": {
-                  "target": [
-                    485,
-                    640,
-                    20,
-                    20
-                  ]
-                }
-              }
+            "RunHilbert_Difficulty1": {
+              "enabled": false
+            },
+            "RunHilbert_Difficulty2": {
+              "enabled": false
+            },
+            "RunHilbert_Difficulty3": {
+              "enabled": true
+            },
+            "RunHilbert_Difficulty4": {
+              "enabled": false
             }
           }
         },
@@ -187,17 +178,17 @@
                 "difficulty": 4
               }
             },
-            "RunHilbert_SelectDifficulty": {
-              "action": {
-                "param": {
-                  "target": [
-                    670,
-                    640,
-                    20,
-                    20
-                  ]
-                }
-              }
+            "RunHilbert_Difficulty1": {
+              "enabled": false
+            },
+            "RunHilbert_Difficulty2": {
+              "enabled": false
+            },
+            "RunHilbert_Difficulty3": {
+              "enabled": false
+            },
+            "RunHilbert_Difficulty4": {
+              "enabled": true
             }
           }
         }

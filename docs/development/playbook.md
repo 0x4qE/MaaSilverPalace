@@ -62,11 +62,32 @@
 3. **补齐双语 i18n 文案**：
    - 在 `assets/locales/interface/zh_cn.json` 与 `assets/locales/interface/en_us.json` 同步添加 `$` 前缀显示键。
 4. **编写声明式管线（`assets/resource/base/pipeline/domains/<domain>/`）**：
-   - 复用 `Interface_Scene_*`、`Interface_InScene_Interrupts`、`Scene_EnsureMainWorld` 与 `Action_ReturnFalse`。
+   - 复用 `Interface_Scene_*`、`Interface_InScene_Interrupts`、`Scene_AnyEnterWorld` 与 `Action_ReturnFalse`。
    - 节点说明写 `"desc"`（禁止 `"doc"`），英文 OCR 使用 `(?i)...\\s*`。
 5. **（可选）添加 Go Custom 组件（`internal/domain/<domain>/`）**：
-   - 遵守 `AG-01`（零兄弟域导入）与 `AG-02..04, AG-06`；添加编译期接口断言与 `platform.NewSession(...)`。
+   - 遵守 `AG-01..AG-04, AG-06..AG-08`（零兄弟域导入、单文件 `<= 500` 行、`internal/` 禁放 `*_test.go`）；添加编译期接口断言与 `platform.NewSession(...)`。
    - **双处同步注册**：`internal/host/runtime.go` + `tools/schema/custom.{action,recognition}.schema.json`。
 6. **无窗口 `CustomController` 回归测试与校验**：
-   - 编写内存帧 `maa.NewCustomController` 测试驱动真实 C++ 管线引擎与回退链路（无需真实游戏窗口）。
-   - 执行 `npm run format && npm run check && npm run check:schema && uv run python scripts/verify_repo.py --dev`。
+   - 单元测试放入 `tests/unit/<pkg>/`，跨模块与 C++ 管线回放放入 `tests/integration/`（禁止把 `*_test.go` 混进 `internal/` 或 `cmd/`）。
+   - 执行 `pnpm format && pnpm check && uv run python scripts/verify_repo.py --dev`。
+
+---
+
+## 5. 实战踩坑与反回归纪律
+
+1. **禁止凭记忆猜协议字段、坐标与英文文案**：
+   - 凡涉及 MaaFW / PI V2 / Binding / MSE 字段名与语义，必须先查 `maallmwiki` 与本地 `.cache/{maallmwiki,maafw-docs,mse-docs}/`。
+   - 英文客户端文案必须来自 `1280×720` 实机截图，严禁拍脑袋翻译（实证纠偏：`Time Itinerary` 而非 `Schedule Planner`、`Knightly Joust` 而非 `Knight's Duel`、`Select Catalysts` / `Privilege Card` / `Memento` 而非 `Boon` / `Courtesy Card` / `Souvenir`、`Shut Up Shop` / `Service Failed` / `Gauntlet Complete`）。
+2. **禁止在既有巨石文件或入口脚本上无限叠补丁（`AG-08`）**：
+   - `cmd/*`、`scripts/*`、`internal/cli/root.go` 是组合根与入口，严禁塞入具体业务逻辑（`cmd/**/*.go <= 200` 行，生产 Go 文件硬上限 `<= 500` 行）。
+   - 同一模块出现多职责时必须按职责分文件或建子目录，禁止平铺堆叠 800~1600 行单文件。
+   - 修 Bug 先删除错误逻辑与历史兼容别名，禁止通过叠加 `post_delay`、`max_hit`、重试壳或旁路补丁让代码越写越长却不增功能。
+3. **管线与 Go 代码双端零容忍死代码 / 0 引用僵尸**：
+   - 迁移旧架构时必须同步清除旧节点与旧覆盖层，绝不保留 0 引用的「兼容别名」（曾因 `navigation/world.json` 残留 7 个 0 引用旧节点在 MSE 中暴露坏味道）。
+   - 依赖机械门禁守底：`pipelines/dag` 从 `interface.json` + `tasks/` + 生产 Go 代码（排除 `*_test.go`）做全图 BFS 反向可达检查 + 模板图 0 引用闭环；Go 侧以 `deadcode -test ./...` 拦截不可达导出符号。
+4. **语义红线严禁使用高频歧义裸词**：
+   - 实机复核证明三个高危误杀源：裸词 `Store` 会误拦希尔伯特旅馆局内商店标题 `Store` 与回血桌 `Restore HP`；裸词 `Summon` 会误拦大世界 `Summon Mount` 与同谋 `Summon`；活动页首项页签 `Starlight Gleaning` 放入红线会导致刚进 `City Events` 即被 ESC 退场。
+   - 红线只能匹配强语义付费/抽卡短语（如 `哲石炼取`、`Philosopher's Stone`、`Please play in moderation and spend responsibly`、`Open Treasure Eggs`、`¥/￥/$`），并用回归单测永久锁死白名单。
+5. **测试统一归口 `tests/`，严禁污染源码目录（`AG-07`）**：
+   - `internal/` 与 `cmd/` 仅存放生产源码；所有单元测试归入 `tests/unit/`，集成与实机回放归入 `tests/integration/`。
+   - 测试文件一律按业务语义命名，严禁出现 `fixwave_test.go`、`track_b_test.go`、`trackc_*_test.go` 这类按历史开发批次起名的杂乱文件。

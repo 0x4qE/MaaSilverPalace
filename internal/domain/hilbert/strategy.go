@@ -127,13 +127,14 @@ func EvaluateCards(eng *vision.Engine, img *image.RGBA, lay Layout, carry Charac
 		if eng != nil && img != nil {
 			txt, _ = eng.OCRText(img, contract.RectFromArray(box), contract.AnchorCenter, false)
 		}
-		ev := scoreCardText(i, txt, rarity, carry, isCatalyst)
+		ev := ScoreCardText(i, txt, rarity, carry, isCatalyst)
 		evals = append(evals, ev)
 	}
 	return evals
 }
 
-func scoreCardText(idx int, txt, rarity string, carry CharacterSynergy, isCatalyst bool) CardEval {
+// ScoreCardText 依据稀有度、升级链、主 C 元素匹配与词条权重计算单张卡片综合评分。
+func ScoreCardText(idx int, txt, rarity string, carry CharacterSynergy, isCatalyst bool) CardEval {
 	sc := 0
 	switch rarity {
 	case "gold":

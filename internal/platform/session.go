@@ -1,6 +1,7 @@
 package platform
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"image"
@@ -51,29 +52,6 @@ func NewSession(ctx *maa.Context, cfg config.Snapshot, paths Paths, diag *DiagSt
 	vp := NewViewport(cfg.Viewport)
 	return &Session{
 		ctx:      ctx,
-		tasker:   tasker,
-		ctrl:     ctrl,
-		res:      res,
-		frameW:   vp.RefW,
-		frameH:   vp.RefH,
-		cfg:      cfg,
-		viewport: vp,
-		diag:     diag,
-		paths:    paths,
-	}, nil
-}
-
-// NewDirectSession constructs a Session around an explicitly owned *maa.Tasker and *maa.Controller.
-func NewDirectSession(tasker *maa.Tasker, ctrl *maa.Controller, cfg config.Snapshot, paths Paths, diag *DiagStream) (*Session, error) {
-	if ctrl == nil {
-		return nil, contract.NewFault(contract.ErrControllerFailed, "nil maa.Controller in direct session")
-	}
-	var res *maa.Resource
-	if tasker != nil {
-		res = tasker.GetResource()
-	}
-	vp := NewViewport(cfg.Viewport)
-	return &Session{
 		tasker:   tasker,
 		ctrl:     ctrl,
 		res:      res,
@@ -161,7 +139,7 @@ func (s *Session) ClickActual(x, y int, _ bool) error {
 	if s.tasker != nil && s.tasker.Stopping() {
 		return contract.NewFault(contract.ErrCancelled, "tasker stopping before click")
 	}
-	cx, cy := jitterClickPoint(x, y, s.frameW, s.frameH, s.viewport.RefH, s.cfg.Input.ClickJitterRadiusPx)
+	cx, cy := JitterClickPoint(x, y, s.frameW, s.frameH, s.viewport.RefH, s.cfg.Input.ClickJitterRadiusPx)
 	job, err := s.ctrl.PostClick(int32(cx), int32(cy))
 	if err != nil {
 		return contract.WrapFault(contract.ErrControllerFailed, fmt.Sprintf("post click (%d,%d)", cx, cy), err)
@@ -172,14 +150,15 @@ func (s *Session) ClickActual(x, y int, _ bool) error {
 	return nil
 }
 
-func jitterClickPoint(x, y, frameW, frameH, refH, radiusPx int) (int, int) {
+// JitterClickPoint 在基准圆盘半径内对点击坐标施加缩放抖动，并裁剪到帧边界内。
+func JitterClickPoint(x, y, frameW, frameH, refH, radiusPx int) (int, int) {
 	if radiusPx <= 0 || frameW <= 0 || frameH <= 0 {
 		return x, y
 	}
 	scale := float64(frameH) / float64(max(refH, 1))
 	rMax := float64(radiusPx) * scale
-	r := rMax * math.Sqrt(rand.Float64())
-	theta := 2 * math.Pi * rand.Float64()
+	r := rMax * math.Sqrt(rand.Float64()) //nolint:gosec // 点击坐标拟人微抖动无需密码学随机数
+	theta := 2 * math.Pi * rand.Float64() //nolint:gosec // 点击坐标拟人微抖动无需密码学随机数
 	dx := int(math.Round(r * math.Cos(theta)))
 	dy := int(math.Round(r * math.Sin(theta)))
 	if float64(dx*dx+dy*dy) > rMax*rMax {
@@ -374,8 +353,8 @@ func (s *Session) GetNodeJSON(name string) (string, error) {
 	return raw, nil
 }
 
-// NodeActionVK reads nodeName from the active MaaFramework pipeline context and extracts
-// its Win32 virtual-key code from v2 action.param.key (int or [int]) or v1 top-level key.
+// NodeActionVK 从当前 MaaFramework 管线上下文读取节点定义，提取 Win32 虚拟键码；
+// 优先解析 Pipeline v2 的 action.param.key（支持单值整数与整数数组），同时兼容 v1 扁平顶层 key。
 func (s *Session) NodeActionVK(nodeName string) (int, bool) {
 	if s == nil || s.ctx == nil || nodeName == "" {
 		return 0, false
@@ -384,10 +363,11 @@ func (s *Session) NodeActionVK(nodeName string) (int, bool) {
 	if err != nil || raw == "" {
 		return 0, false
 	}
-	return parseActionVKFromNodeJSON([]byte(raw))
+	return ParseActionVKFromNodeJSON([]byte(raw))
 }
 
-func parseActionVKFromNodeJSON(raw []byte) (int, bool) {
+// ParseActionVKFromNodeJSON 从管线节点 JSON 中解析 Win32 虚拟键码（兼容 Pipeline v2 嵌套与 v1 扁平写法）。
+func ParseActionVKFromNodeJSON(raw []byte) (int, bool) {
 	var node struct {
 		Action json.RawMessage `json:"action"`
 		Key    json.RawMessage `json:"key"`
@@ -395,20 +375,22 @@ func parseActionVKFromNodeJSON(raw []byte) (int, bool) {
 	if err := json.Unmarshal(raw, &node); err != nil {
 		return 0, false
 	}
-	// Pipeline v2 normalized format from PipelineDumper::dump: {"action":{"type":"ClickKey","param":{"key":[69]}}}
-	if len(node.Action) > 0 && node.Action[0] == '{' {
+	// Pipeline v2 嵌套格式（及 MaaFramework PipelineDumper::dump 规范化输出）：
+	// {"action":{"type":"ClickKey","param":{"key":69}}} 或 {"action":{"type":"ClickKey","param":{"key":[69]}}}
+	trimmedAction := bytes.TrimSpace(node.Action)
+	if len(trimmedAction) > 0 && trimmedAction[0] == '{' {
 		var act struct {
 			Param struct {
 				Key json.RawMessage `json:"key"`
 			} `json:"param"`
 		}
-		if json.Unmarshal(node.Action, &act) == nil && len(act.Param.Key) > 0 {
+		if json.Unmarshal(trimmedAction, &act) == nil && len(act.Param.Key) > 0 {
 			if vk, ok := parseVKValue(act.Param.Key); ok {
 				return vk, true
 			}
 		}
 	}
-	// Pipeline v1 flat fallback: {"action":"ClickKey","key":69} or {"key":[69]}
+	// Pipeline v1 扁平兜底格式：{"action":"ClickKey","key":69} 或 {"key":[69]}
 	if len(node.Key) > 0 {
 		return parseVKValue(node.Key)
 	}

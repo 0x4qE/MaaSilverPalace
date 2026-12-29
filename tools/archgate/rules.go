@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"go/token"
 	"go/types"
+	"io/fs"
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -34,7 +36,7 @@ type pkgClass struct {
 }
 
 var (
-	productionLayers = toSet("contract", "config", "platform", "vision", "c3", "ariadne", "domain", "catalog", "host", "cli", "cmd")
+	productionLayers = toSet("contract", "config", "platform", "vision", "c3", "ariadne", "domain", "catalog", "host", "cli", "launcher", "cmd")
 
 	layerImports = map[string][]string{
 		"contract": {"contract"},
@@ -47,7 +49,8 @@ var (
 		"catalog":  {"contract", "config", "catalog"},
 		"host":     {"contract", "config", "platform", "vision", "c3", "ariadne", "domain", "catalog", "host"},
 		"cli":      {"contract", "config", "platform", "vision", "c3", "ariadne", "domain", "catalog", "host", "cli"},
-		"cmd":      {"contract", "config", "platform", "catalog", "host", "cli", "cmd"},
+		"launcher": {"contract", "launcher"},
+		"cmd":      {"contract", "config", "platform", "catalog", "host", "cli", "launcher", "cmd"},
 	}
 )
 
@@ -88,6 +91,16 @@ func checkWorkspace(rootDir, modPath string) ([]Violation, error) {
 		violations = append(violations, checkTypeInfoRules(rootDir, pkg, fromClass)...)
 		violations = append(violations, checkSyntaxRules(rootDir, modPath, pkg, fromClass)...)
 	}
+	testViolations, err := checkNoInlineTests(rootDir)
+	if err != nil {
+		return nil, err
+	}
+	violations = append(violations, testViolations...)
+	lineViolations, err := checkFileLineLimits(rootDir)
+	if err != nil {
+		return nil, err
+	}
+	violations = append(violations, lineViolations...)
 	slices.SortFunc(violations, func(a, b Violation) int {
 		return cmp.Or(
 			strings.Compare(a.Rule, b.Rule),
@@ -121,7 +134,7 @@ func classifyPackage(pkgPath, modPath string) (pkgClass, bool) {
 		}
 	case "internal":
 		if len(parts) >= 2 {
-			if slices.Contains([]string{"contract", "config", "platform", "vision", "c3", "ariadne", "catalog", "host", "cli"}, parts[1]) {
+			if slices.Contains([]string{"contract", "config", "platform", "vision", "c3", "ariadne", "catalog", "host", "cli", "launcher"}, parts[1]) {
 				return pkgClass{layer: parts[1], rel: rel}, true
 			}
 			if parts[1] == "domain" && len(parts) >= 3 {
@@ -233,4 +246,97 @@ func relPackageFile(rootDir string, pkg *packages.Package) string {
 		return filepath.ToSlash(pkg.GoFiles[0])
 	}
 	return filepath.ToSlash(rel)
+}
+
+// checkNoInlineTests 强制执行 AG-07：严禁在 internal/ 与 cmd/ 目录下放置 *_test.go，
+// 所有 Go 测试必须统一迁入 tests/ 目录。
+func checkNoInlineTests(rootDir string) ([]Violation, error) {
+	var violations []Violation
+	for _, sub := range []string{"internal", "cmd"} {
+		base := filepath.Join(rootDir, sub)
+		if _, err := os.Stat(base); os.IsNotExist(err) {
+			continue
+		}
+		err := filepath.WalkDir(base, func(path string, d fs.DirEntry, walkErr error) error {
+			if walkErr != nil {
+				return walkErr
+			}
+			if d.IsDir() || !strings.HasSuffix(d.Name(), "_test.go") {
+				return nil
+			}
+			rel, relErr := filepath.Rel(rootDir, path)
+			if relErr != nil {
+				rel = path
+			}
+			violations = append(violations, Violation{
+				Rule:    "AG-07",
+				File:    filepath.ToSlash(rel),
+				Message: "test file under internal/ or cmd/ is forbidden; move Go tests into tests/",
+			})
+			return nil
+		})
+		if err != nil {
+			return nil, fmt.Errorf("walk %s for AG-07: %w", sub, err)
+		}
+	}
+	return violations, nil
+}
+
+// checkFileLineLimits 强制执行 AG-08：限制单文件体量与组合根膨胀，
+// cmd/**/*.go 不得超过 200 行，internal/**/*.go 生产文件不得超过 500 行。
+func checkFileLineLimits(rootDir string) ([]Violation, error) {
+	limits := []struct {
+		dir      string
+		maxLines int
+	}{
+		{dir: "cmd", maxLines: 200},
+		{dir: "internal", maxLines: 500},
+	}
+	var violations []Violation
+	for _, spec := range limits {
+		base := filepath.Join(rootDir, spec.dir)
+		if _, err := os.Stat(base); os.IsNotExist(err) {
+			continue
+		}
+		err := filepath.WalkDir(base, func(path string, d fs.DirEntry, walkErr error) error {
+			if walkErr != nil {
+				return walkErr
+			}
+			if d.IsDir() || !strings.HasSuffix(d.Name(), ".go") || strings.HasSuffix(d.Name(), "_test.go") {
+				return nil
+			}
+			raw, rErr := os.ReadFile(path) //nolint:gosec // 本地仓库静态门禁按工作区路径只读源码
+			if rErr != nil {
+				return rErr
+			}
+			lines := countFileLines(raw)
+			if lines > spec.maxLines {
+				rel, relErr := filepath.Rel(rootDir, path)
+				if relErr != nil {
+					rel = path
+				}
+				violations = append(violations, Violation{
+					Rule:    "AG-08",
+					File:    filepath.ToSlash(rel),
+					Message: fmt.Sprintf("file has %d lines, exceeding %s/ limit of %d lines", lines, spec.dir, spec.maxLines),
+				})
+			}
+			return nil
+		})
+		if err != nil {
+			return nil, fmt.Errorf("walk %s for AG-08: %w", spec.dir, err)
+		}
+	}
+	return violations, nil
+}
+
+func countFileLines(raw []byte) int {
+	if len(raw) == 0 {
+		return 0
+	}
+	n := strings.Count(string(raw), "\n")
+	if raw[len(raw)-1] != '\n' {
+		n++
+	}
+	return n
 }

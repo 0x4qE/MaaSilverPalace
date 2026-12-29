@@ -367,7 +367,8 @@
               }
             }
           }
-        ]
+        ],
+        "box_index": 2
       }
     },
     "focus": {
@@ -427,7 +428,8 @@
               }
             }
           }
-        ]
+        ],
+        "box_index": 2
       }
     },
     "focus": {
@@ -487,7 +489,8 @@
               }
             }
           }
-        ]
+        ],
+        "box_index": 2
       }
     },
     "focus": {
@@ -558,7 +561,7 @@
             }
           },
           {
-            "sub_name": "当前区域悬赏已完成",
+            "sub_name": "area_bounties_done",
             "recognition": {
               "type": "OCR",
               "param": {

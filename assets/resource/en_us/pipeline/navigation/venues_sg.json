@@ -35,7 +35,7 @@
                   1210,
                   160
                 ],
-                "expected": "(?i)Challenge|Cleared|Scarlet\\s*Roam"
+                "expected": "(?i)Challenge|Cleared|Scarlet\\s*Sojourn"
               }
             }
           }
@@ -155,7 +155,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)All.?Purpose\\s*Affairs|Affairs"
+        "expected": "(?i)Recreational\\s*Pursuits"
       }
     }
   },

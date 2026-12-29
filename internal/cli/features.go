@@ -48,7 +48,7 @@ func runNewspaperNoun(args []string, stdout, stderr io.Writer) int {
 		return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "newspaper", nil, lErr)
 	}
 	if !*dryRun {
-		req, e := projectTask(rt, "PublishNewspaper", nil, nil)
+		req, e := ProjectTask(rt, "PublishNewspaper", nil, nil)
 		if e != nil {
 			return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "newspaper", nil, e)
 		}
@@ -63,7 +63,8 @@ func runNewspaperNoun(args []string, stdout, stderr io.Writer) int {
 	}, nil)
 }
 
-func buildGiftingChoicesAndPatch(count int, tier, target string) (map[string]any, map[string]any) {
+// BuildGiftingChoicesAndPatch 将同谋赠礼 CLI 参数映射为任务选项与管线补丁。
+func BuildGiftingChoicesAndPatch(count int, tier, target string) (map[string]any, map[string]any) {
 	n := max(count, 1)
 	choices := map[string]any{
 		"Gifting_Tier":   strings.TrimSpace(tier),
@@ -114,8 +115,8 @@ func runGiftingNoun(args []string, stdout, stderr io.Writer) int {
 		return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "gifting", nil, rErr)
 	}
 	if !*dryRun {
-		choices, patch := buildGiftingChoicesAndPatch(*count, *tier, *target)
-		req, e := projectTask(rt, "GiftAccomplices", choices, patch)
+		choices, patch := BuildGiftingChoicesAndPatch(*count, *tier, *target)
+		req, e := ProjectTask(rt, "GiftAccomplices", choices, patch)
 		if e != nil {
 			return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "gifting", nil, e)
 		}
@@ -134,7 +135,8 @@ func runGiftingNoun(args []string, stdout, stderr io.Writer) int {
 	}, nil)
 }
 
-func buildMilestonesChoices(reputation, exploration, stagePlan, achievements bool) map[string]any {
+// BuildMilestonesChoices 将里程碑领奖开关映射为 ClaimMilestones 任务选项。
+func BuildMilestonesChoices(reputation, exploration, stagePlan, achievements bool) map[string]any {
 	scopes := make([]string, 0, 4)
 	if reputation {
 		scopes = append(scopes, "reputation")
@@ -171,8 +173,8 @@ func runMilestonesNoun(args []string, stdout, stderr io.Writer) int {
 		return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "milestones", nil, lErr)
 	}
 	if !*dryRun {
-		choices := buildMilestonesChoices(*reputation, *exploration, *stagePlan, *achievements)
-		req, e := projectTask(rt, "ClaimMilestones", choices, nil)
+		choices := BuildMilestonesChoices(*reputation, *exploration, *stagePlan, *achievements)
+		req, e := ProjectTask(rt, "ClaimMilestones", choices, nil)
 		if e != nil {
 			return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "milestones", nil, e)
 		}
@@ -191,7 +193,8 @@ func runMilestonesNoun(args []string, stdout, stderr io.Writer) int {
 	}, nil)
 }
 
-func buildTradePortChoicesAndPatch(items []string, minReserve int) (map[string]any, map[string]any) {
+// BuildTradePortChoicesAndPatch 将贸易港采买白名单与银币保底映射为任务选项与补丁。
+func BuildTradePortChoicesAndPatch(items []string, minReserve int) (map[string]any, map[string]any) {
 	choices := map[string]any{}
 	patch := map[string]any{}
 	attach := map[string]any{}
@@ -260,14 +263,14 @@ func runTradePortNoun(args []string, stdout, stderr io.Writer) int {
 		return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "tradeport", nil, lErr)
 	}
 	var items []string
-	for _, part := range strings.Split(*itemsCSV, ",") {
+	for part := range strings.SplitSeq(*itemsCSV, ",") {
 		if t := strings.TrimSpace(part); t != "" {
 			items = append(items, t)
 		}
 	}
 	if !*dryRun {
-		choices, patch := buildTradePortChoicesAndPatch(items, *minReserve)
-		req, e := projectTask(rt, "TradePortBuy", choices, patch)
+		choices, patch := BuildTradePortChoicesAndPatch(items, *minReserve)
+		req, e := ProjectTask(rt, "TradePortBuy", choices, patch)
 		if e != nil {
 			return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "tradeport", nil, e)
 		}

@@ -100,11 +100,11 @@
     },
     "tier_select": {
       "zh_cn": ["登记入住", "续订客房", "推荐队伍等级"],
-      "en_us": ["Check In", "Renew Room", "Recommended Level"]
+      "en_us": ["Check In", "Renew Room", "Suggested Team Level", "Begin Stay", "Tiers of Glory"]
     },
     "catalyst_pick": {
       "zh_cn": ["催化剂选择", "选择催化剂"],
-      "en_us": ["Select Catalyst", "Catalyst"]
+      "en_us": ["Select Catalysts", "View Catalysts", "Catalyst"]
     },
     "catalyst_reforge": {
       "zh_cn": ["催化剂重塑", "进行重塑"],
@@ -112,15 +112,15 @@
     },
     "courtesy_pick": {
       "zh_cn": ["礼宾卡选择", "选择礼宾卡"],
-      "en_us": ["Select Courtesy Card", "Courtesy Card"]
+      "en_us": ["Privilege Card", "Select Privilege Card"]
     },
     "souvenir_pick": {
       "zh_cn": ["纪念品选择", "选择纪念品"],
-      "en_us": ["Select Souvenir", "Souvenir"]
+      "en_us": ["Memento", "Select Memento"]
     },
     "shop_screen": {
       "zh_cn": ["商店"],
-      "en_us": ["Supply Shop", "Shop"]
+      "en_us": ["Store", "Supplies Shop", "Privilege Card", "Memento", "Purchase"]
     },
     "shop_buy": {
       "zh_cn": ["购买", "购入"],
@@ -132,11 +132,11 @@
     },
     "room_idle": {
       "zh_cn": ["开启战斗", "与目标交互后开启战斗"],
-      "en_us": ["Start Combat", "Interact to start combat"]
+      "en_us": ["Start Battle", "Interact with the target to start battling."]
     },
     "room_event": {
       "zh_cn": ["与目标交互后进行随机事件", "进行随机事件"],
-      "en_us": ["Random Event", "Event"]
+      "en_us": ["Interact with the target to start a random event.", "Random Event", "Event Ended"]
     },
     "room_checkout": {
       "zh_cn": ["交互后结算本局", "结算本局"],
@@ -144,27 +144,27 @@
     },
     "room_shop": {
       "zh_cn": ["补给商店", "恢复生命值"],
-      "en_us": ["Supply Shop", "Restore HP"]
+      "en_us": ["Supplies Shop", "Restore HP"]
     },
     "room_transition": {
       "zh_cn": ["选择一扇门", "进入下一房间"],
-      "en_us": ["Choose a door", "Next Room"]
+      "en_us": ["Select a room door to enter.", "Choose a door", "Next Room"]
     },
     "door_labels": {
       "zh_cn": ["首领", "补给商店", "随机事件", "战斗·困难", "战斗困难", "战斗", "休整"],
-      "en_us": ["Boss", "Supply", "Shop", "Random Event", "Event", "Hard", "Combat", "Rest"]
+      "en_us": ["Boss", "Supplies Shop", "Random Event", "Elite Battle", "Combat", "Rest"]
     },
     "grapple": {
       "zh_cn": ["钩索"],
-      "en_us": ["Grapple", "Grappling Hook"]
+      "en_us": ["Grappling Hook", "Grapple"]
     },
     "combat_active": {
       "zh_cn": ["击败所有敌人", "击败", "简化模式"],
-      "en_us": ["Defeat all", "Defeat", "Casual Mode"]
+      "en_us": ["Defeat all enemies", "Defeat all", "Defeat", "Casual Mode", "Lock-On", "Parry", "Dodge"]
     },
     "pause_menu": {
       "zh_cn": ["暂停中", "保留进度", "退出战斗"],
-      "en_us": ["Paused", "Save Progress", "Exit Battle"]
+      "en_us": ["Paused", "Continue", "Save Progress", "Exit Battle"]
     },
     "exit_confirm": {
       "zh_cn": ["确认退出", "结束探索", "是否退出", "是否结算", "客房寻珍"],
@@ -180,11 +180,11 @@
     },
     "refill_guard": {
       "zh_cn": ["空闲行程补充", "选择空闲行程补充方式", "行程计划表", "补充空闲行程"],
-      "en_us": ["Refill Free Time", "Schedule Planner", "Replenish Free Time"]
+      "en_us": ["Replenish Free Time", "Select how to replenish Free Time", "Time Itinerary"]
     },
     "interact_any": {
       "zh_cn": ["开启战斗", "希尔伯特旅馆", "恢复生命值", "购买", "随机事件", "交互", "对话"],
-      "en_us": ["Start Combat", "Hilbert's Hotel", "Restore HP", "Purchase", "Random Event", "Interact", "Talk"]
+      "en_us": ["Start Battle", "Start Combat", "Hilbert's Hotel", "Restore HP", "Purchase", "Random Event", "Interact", "Talk", "Grappling Hook"]
     },
     "world_idle": {
       "zh_cn": ["功能轮盘"],
@@ -192,7 +192,7 @@
     },
     "loading": {
       "zh_cn": ["重归白银城", "百年旅馆", "加载中", "连接中"],
-      "en_us": ["Return to Silver Palace", "Loading", "Connecting"]
+      "en_us": ["Back to Silvernia", "Loading", "Connecting"]
     }
   }
 }

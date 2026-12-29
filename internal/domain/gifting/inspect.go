@@ -263,7 +263,8 @@ func NewMatchCharRecognition(cfg config.Snapshot, paths platform.Paths, diag *pl
 
 var _ maa.CustomRecognitionRunner = (*MatchCharRecognition)(nil)
 
-func matchTargetCharacter(
+// MatchTargetCharacter 校验当前选中角色是否命中目标策略（any_liked 短路或精确角色 ID 匹配）。
+func MatchTargetCharacter(
 	p RunParams,
 	lay Layout,
 	identify func() (cur string, roster CharacterRoster, ok bool),
@@ -318,7 +319,7 @@ func (r *MatchCharRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognitionA
 	}
 	p := decodeRunAttach(sess, paramJSON)
 
-	box, detail, cur, ok := matchTargetCharacter(p, lay, func() (string, CharacterRoster, bool) {
+	box, detail, cur, ok := MatchTargetCharacter(p, lay, func() (string, CharacterRoster, bool) {
 		roster, _ := LoadCharacterRoster(r.paths.DataPath())
 		img, capErr := rgbaFromRecoArg(sess, arg)
 		if capErr != nil || img == nil {

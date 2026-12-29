@@ -9,7 +9,6 @@ import (
 
 	maa "github.com/MaaXYZ/maa-framework-go/v4"
 
-	"github.com/ArsvineZhu/MaaSilverPalace/internal/ariadne"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/config"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/contract"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/domain/bounties"
@@ -75,7 +74,6 @@ func NewRuntime(explicitInstallDir, explicitUserDir string) (*Runtime, error) {
 
 func (rt *Runtime) buildComponentRegistry() {
 	rt.recognitions = map[string]maa.CustomRecognitionRunner{
-		"SGStateClassifier":              scarletgambit.NewStateClassifierRecognition(rt.Cfg, rt.Paths, rt.Diag, rt.sgTracker),
 		"GiftAccomplices_InspectSlot":    gifting.NewInspectSlotRecognition(rt.Cfg, rt.Paths, rt.Diag),
 		"GiftAccomplices_MatchCharacter": gifting.NewMatchCharRecognition(rt.Cfg, rt.Paths, rt.Diag),
 		"TradePortBuy_CheckBudget":       tradeport.NewCheckBudgetRecognition(rt.Cfg, rt.Paths, rt.Diag),
@@ -85,7 +83,6 @@ func (rt *Runtime) buildComponentRegistry() {
 	}
 	rt.actions = map[string]maa.CustomActionRunner{
 		"CloseGame_CloseDesktop":       &CloseGameAction{cfg: rt.Cfg, paths: rt.Paths, diag: rt.Diag},
-		"Scene_NavigateToTarget":       ariadne.NewGotoAction(rt.Cfg, rt.Paths, rt.Diag, rt.Bus),
 		"Arena_CombatKernel":           combat.NewArenaCombatKernelAction(rt.Cfg, rt.Paths, rt.Diag, rt.Bus),
 		"Arena_ClaimSettled":           &combat.ClaimSettledAction{Tracker: rt.staminaTracker},
 		"Arena_RewardHoming":           combat.NewArenaRewardHomingAction(rt.Cfg, rt.Paths, rt.Diag, rt.Bus),

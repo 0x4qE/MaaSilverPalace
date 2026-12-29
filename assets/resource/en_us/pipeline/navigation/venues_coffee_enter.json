@@ -20,7 +20,7 @@
                   140,
                   50
                 ],
-                "expected": "(?i)Coffeehouse|Coffee\\s*Workshop"
+                "expected": "(?i)Coffeehouse"
               }
             }
           },
@@ -35,7 +35,7 @@
                   290,
                   50
                 ],
-                "expected": "(?i)Daily\\s*Business|Peak\\s*Business"
+                "expected": "(?i)Standard\\s*Service|Peak\\s*Service"
               }
             }
           }
@@ -88,7 +88,7 @@
                   140,
                   55
                 ],
-                "expected": "(?i)Coffeehouse|Coffee\\s*Workshop"
+                "expected": "(?i)Coffeehouse"
               }
             }
           }
@@ -130,7 +130,7 @@
                   300,
                   200
                 ],
-                "expected": "(?i)Coffeehouse|Coffee\\s*Workshop"
+                "expected": "(?i)Coffeehouse"
               }
             }
           }
@@ -153,7 +153,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)All.?Purpose\\s*Affairs|Affairs"
+        "expected": "(?i)Recreational\\s*Pursuits"
       }
     }
   },
@@ -161,7 +161,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Coffeehouse|Coffee\\s*Workshop"
+        "expected": "(?i)Coffeehouse"
       }
     }
   },
@@ -181,7 +181,7 @@
                   220,
                   55
                 ],
-                "expected": "(?i)Coffeehouse|Coffee\\s*Workshop"
+                "expected": "(?i)Coffeehouse"
               }
             }
           },
@@ -200,7 +200,8 @@
               }
             }
           }
-        ]
+        ],
+        "box_index": 1
       }
     },
     "focus": {

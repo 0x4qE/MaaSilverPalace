@@ -3,6 +3,7 @@ package dailies
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 
@@ -161,9 +162,7 @@ func CompilePlan(prof DailyProfile, filterNames []string, allowStamina bool) ([]
 		override := map[string]map[string]any{}
 		for node, patch := range item.PipelineOverride {
 			cloned := make(map[string]any, len(patch))
-			for k, v := range patch {
-				cloned[k] = v
-			}
+			maps.Copy(cloned, patch)
 			override[node] = cloned
 		}
 		steps = append(steps, PlannedStep{

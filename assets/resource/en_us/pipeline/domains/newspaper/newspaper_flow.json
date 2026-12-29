@@ -116,9 +116,41 @@
   },
   "PublishNewspaper_ConfirmLeave": {
     "recognition": {
-      "type": "OCR",
+      "type": "And",
       "param": {
-        "expected": "(?i)Leave\\s*Layout|Leave\\s*this\\s*issue|Discard\\s*Layout"
+        "all_of": [
+          {
+            "sub_name": "leave_layout_title",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  420,
+                  240,
+                  440,
+                  140
+                ],
+                "expected": "(?i)Leave\\s*Layout|Leave\\s*this\\s*issue|Discard\\s*Layout"
+              }
+            }
+          },
+          {
+            "sub_name": "leave_layout_confirm_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  650,
+                  395,
+                  210,
+                  60
+                ],
+                "expected": "(?i)Confirm|OK"
+              }
+            }
+          }
+        ],
+        "box_index": 1
       }
     }
   },
