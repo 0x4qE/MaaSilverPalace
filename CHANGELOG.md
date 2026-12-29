@@ -6,27 +6,35 @@
 
 ## 1.1.0 (2026-12-28)
 
+### 代码重构 | Refactor
+
+- 全仓统一 MaaFramework 管线节点与自定义识别/动作命名规范，拆分 `ProjectInterface` 为手写纯英文 `assets/tasks/**/*.json` 模块，统一本地热开发与发布安装目录，并引入官方 `maafw-{pipeline,interface,custom,debug}` 技能基座。
+- 重组项目文档体系为 Diátaxis 四象限结构（`docs/README.md`、`docs/development/`、`docs/architecture/`、`docs/domains/`），收敛根目录 `AGENTS.md` 为双层技能路由入口，清理过时调研稿与悬空截图引用。
+
 ### 新增 | New
 
-- 咖啡工坊支持四局和刷至行程不足，按当前模式与关卡重复领奖。
-- 对齐 `MaaEnd`（`v2`）与 `MaaFramework` ProjectInterface V2 标准生态：全量手写纯英文文件名 `assets/tasks/**/*.json` 任务配置、级联 `cases[].option` 选项分层、`assets/tasks/setting/Keymap.json` 原生 `hotkey` 键位覆盖，以及 `Interface/{Scene,InScene,AutoFight}.json` 与 `SceneManager/SceneCommon.json` 公共场景管线。
-- 引入 C++20 原生视听与空间加速库 `sp_native`（`SilverCue` 48 kHz WASAPI 进程音频 + `320×180` 正交十字线因果融合，以及带底图 LCN 缓存与多级抗混叠金字塔的亚 `10 ms` 小地图定位算子），Windows 下优先通过 `vswhere.exe` 选用 MSVC 2022 x64 工具链构建。
+- 咖啡工坊支持 4 局与「清光行程」（`spend_remaining`，含 `52/300` 余量与高峰 2 点消耗校验，按当前模式与关卡重复领奖，#9）。
+- 探索与成就巡检新增「声望等级奖励」（`reputation`）自动领奖。
+- 对齐 `MaaEnd`（`v2`）与 `MaaFramework` ProjectInterface V2 标准生态：支持级联 `cases[].option` 选项分层、`assets/tasks/setting/Keymap.json` 原生 `hotkey` 键位覆盖，以及 `Interface/{Scene,InScene,AutoFight}.json` 与 `SceneManager/SceneCommon.json` 公共场景管线。
+- 引入 C++20 原生视听与空间加速库 `sp_native`（`SilverCue` 48 kHz WASAPI 进程音频 + `320×180` 正交十字线因果融合，以及带底图 LCN 缓存与多级抗混叠金字塔的亚 `10 ms` 小地图定位算子），Windows 下优先通过 `vswhere.exe` 选用本机已安装的 MSVC 工具链构建。
 - 新增 `ZZZ-OneDragon` 风格可抢占战斗执行器（`PreemptiveExecutor` + `SingleConsumerArbiter` 单一预警消费仲裁 + `ExitGuard` `5 s` 节流退场守卫）、`data/combat/schemes/ashley_cordelia_cynthia_tinsley.json` 声明式角色连招方案，以及 `MaaEnd` 风格 `FIND + TRIGGER` 3D 寻路器（`FindNavigator`）。
-- 咖啡工坊支持 4 局与「清光行程」（`spend_remaining`，含 `52/300` 余量与高峰 2 点消耗校验，#9）。
+- 新增安全政策（`SECURITY.md`）、私密漏洞报告入口（#7）与用户协议（`TERMS_OF_SERVICE.md`，#8）。
 
 ### 改进 | Improved
 
 - 移除 `tools/ifgen`、`tools/configgen`、`config/registry.toml`、`scripts/resgate.py` 与 `ARCHITECTURE_MAP.md` 代码生成双真相源，统一采用官方 `tools/validate_schema.py`（JSONC + `interface` / `interface_import` / `pipeline` / `custom` Schema）与 `@nekosu/maa-tools` / `prettier-plugin-maafw-sort` 工作流。
 - 收口固定单账号本地状态存储 `LocalStateStore`（镜头/速度标定、退出立即同步的已校验设置、防残缺覆盖的四人确认配队、仅作起始提示的解锁档位），并在 `Session` 中强制单次借用句柄与跨帧 `CloneROI` 深拷贝。
 - 收敛单一前台安全 `InputBus`：移除全部虚拟手柄死代码与盲发松键广播，仅跟踪并释放本进程持有的按键，失焦立即中断注入；`Win32-Background` 改用 `SendMessageWithWindowPos` 无光标闪烁控制且仅挂载于纯 2D 任务。
+- CLI 预设（`daily` / `minigames` / `prologue`）统一直接读取 `assets/tasks/preset/` 声明，日常预设调整为咖啡工坊默认清光行程并允许使用行程计划表；官方发布平台收敛至 Windows x64、Linux x64 与 macOS Apple Silicon。
+- 拆分 Beta 平台发布与 Mirror 酱镜像同步流水线，纯文档变更自动跳过 Beta 打包，并新增 `PR Base Branch Gate` 门禁规范 `dev` 优先协作流。
 
 ### 修复 | Fixed
 
-- 修复 `sp_native` 进程音频线程捕获启动函数栈局部变量导致的退出悬垂写内存隐患，并将多 hop 音频帧改为逐 hop 即时提交。
+- 修复 `sp_native` 进程音频线程捕获启动函数栈局部变量导致的退出悬垂写内存隐患，并将多 hop 音频帧改为逐 hop 即时提交；修复 Windows 原生库构建脚本按已安装 Visual Studio 版本自动选择 CMake 生成器。
 - 修复月卡每日领取弹窗需手动开关的问题，现统一收口至 `SceneAnyEnterWorld` 自动点击；移除右上角 `280×65` 像素硬禁点区，保留纯语义付费/抽卡红线检测，不再阻碍序章右上角剧情跳过与主页按钮。
-- 修复满血白色血条被白屏闪光保护误判为未知、周本击杀演出/血条残留与超时混淆、希尔伯特旅馆门牌与传送门错绑钩索及卡牌高亮复用帧缓冲别名等问题。
-- 修复切人时 HUD 遮挡导致误按 ESC、悬赏选中即计数和咖啡结算重复计数。
-- 拆分 ProjectInterface，统一安装目录，并接通现有玩法命令的执行入口。
+- 修复满血白色血条被白屏闪光保护误判为未知、周本击杀演出/血条残留与超时混淆、希尔伯特旅馆门牌与传送门错绑钩索、卡牌高亮复用帧缓冲别名、切人时 HUD 遮挡导致误按 ESC、悬赏选中即计数及咖啡结算重复计数等问题。
+- 修复历练「培养目标」大地图跳转入口、悬赏万事公契栏当前区域已全部完成判定与英文界面 `Civic Commissions Board` 识别。
+- 修复 macOS ARM64 CI 构建镜像版本与 Beta 公测发布说明生成问题，并升级 GitHub Actions 工作流组件版本。
 
 ## 1.0.0 (2026-12-26)
 

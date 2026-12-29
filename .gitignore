@@ -31,10 +31,13 @@ local.toml
 /.agents/*
 !/.agents/skills/
 /.agents/skills/*
+!/.agents/skills/README.md
 !/.agents/skills/maafw-pipeline/
 !/.agents/skills/maafw-interface/
 !/.agents/skills/maafw-custom/
 !/.agents/skills/maafw-debug/
+!/.agents/skills/pipeline-guide/
+!/.agents/skills/go-agent-guide/
 .winc/
 /.vscode/mse_config.json
 

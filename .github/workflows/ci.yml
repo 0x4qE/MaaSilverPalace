@@ -4,6 +4,7 @@ on:
   push:
     branches: ["main", "dev"]
   pull_request:
+    types: [opened, reopened, synchronize, edited]
     branches: ["main", "dev"]
 
 concurrency:
@@ -11,6 +12,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  branch-gate:
+    name: PR Base Branch Gate
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    steps:
+      - name: Reject non-release PRs targeting main
+        env:
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          if [ "$HEAD_REPO" = "$BASE_REPO" ] && { [ "$HEAD_REF" = "dev" ] || [[ "$HEAD_REF" == hotfix/* ]]; }; then
+            echo "Allowed PR to main from $HEAD_REPO:$HEAD_REF"
+            exit 0
+          fi
+          echo "::error::日常开发与修复 PR 请将目标分支（base）从 main 切换为 dev（仅允许同仓库 dev 或 hotfix/* 合入 main）。 / Non-release PRs must target 'dev' instead of 'main'. Please retarget this PR's base branch to 'dev' in GitHub UI."
+          exit 1
+
   static:
     name: Static, Cross-Build & Resource Checks
     runs-on: ubuntu-latest
@@ -103,9 +122,9 @@ jobs:
             echo "### Guardrails Advisory (Non-blocking)"
             echo ""
             if [ "$status" -eq 0 ]; then
-              echo "All architecture (\`archgate\`) and resource (\`resgate\`) guardrails passed."
+              echo "All architecture (\`archgate\`) and resource (\`schemas\` / \`pipelines\`) guardrails passed."
             else
-              echo "One or more internal guardrails (\`archgate\` / \`resgate\`) reported a warning."
+              echo "One or more internal guardrails (\`archgate\` / \`schemas\` / \`pipelines\`) reported a warning."
               echo ""
               echo "These checks protect module layering, handle safety, and pipeline/template integrity."
             fi

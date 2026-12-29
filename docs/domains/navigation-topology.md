@@ -2,9 +2,9 @@
 
 本文档属于 MaaSilverPalace (MaaSP) **Layer 1（游戏外壳与全局导航）**，基于 `SilverPalace` 简体中文客户端（实测版本号 `1.0.0.36`，`1280×720` 归一化坐标空间，`FramePool` + `SendMessageWithCursorPos` + `ppocr_v6/small`）的实机只读探索建立，为所有 Layer 2 领域模块提供统一的层级状态机模型、标准复位锚定点、预期后置状态契约与跨界回退规则。
 
-顶层分层架构与依赖约束见 [TOPOLOGY.md](../architecture/TOPOLOGY.md)；日常流清查与导入 Pipeline 审计见 [docs/domains/dailies/README.md](../domains/dailies/README.md)。
+顶层分层架构与依赖约束见 [topology.md](../architecture/topology.md)；日常流清查与导入 Pipeline 审计见 [docs/domains/dailies/README.md](dailies/README.md)。
 
-> **模块化交互状态拓扑（单一真相源）**：全游戏运行态 Ariadne 节点、ROI、显式边与自动合成返回边已模块化拆分至 `internal/ariadne/topology/*.json`，逐域 Mermaid 状态图与契约表见 **[docs/game/topology/README.md](topology/README.md)**（含 [core](topology/core.md)、[dailies](topology/dailies.md)、[hilbert](topology/hilbert.md)、[combat](topology/combat.md)、[bounties](topology/bounties.md)、[coffeehouse](topology/coffeehouse.md)、[scarlet_gambit](topology/scarlet_gambit.md)）。本文保留实机坐标与热键规律备查。
+> **模块化交互状态拓扑（单一真相源）**：全游戏运行态 Ariadne 节点、ROI、显式边与自动合成返回边已模块化拆分至 `internal/ariadne/topology/*.json`，逐域 Mermaid 状态图与契约表见 **[docs/domains/topology/README.md](topology/README.md)**（含 [core](topology/core.md)、[dailies](topology/dailies.md)、[hilbert](topology/hilbert.md)、[combat](topology/combat.md)、[bounties](topology/bounties.md)、[coffeehouse](topology/coffeehouse.md)、[scarlet_gambit](topology/scarlet_gambit.md)）。本文保留实机坐标与热键规律备查。
 
 ---
 
@@ -284,7 +284,7 @@ flowchart TD
    - Click `城中动向` `(300, 399)`（等待 `~2.2s`）-> `/menu/city_trends`（显示 `空闲行程 144/300` 及 `地产` / `万能事务` / `内幕交换` / `UP 知名度`）
    - Click `万能事务` `(639, 267)`（等待 `~1.6s`）-> `/menu/city_trends/universal_affairs`（4 个竖版横幅：`咖啡工坊 (121, 400)`、`皇家骑术竞技赛 (324, 400)`、`红藤秘弈 (525, 400)`、`侦破高危人员 (727, 400)`）
    - Click `红藤秘弈` `(525, 400)` -> `/menu/map_pin`（定位 `爵区莫戈街临河区`）
-   - Click **`快速移动`** `[1046, 648, 63, 20]` 中心 `(1077, 658)` -> `/world/loading` -> 传送落地于牌桌后方 2–3 步（位于 `[F]` 范围外）-> `ScarletGambit_WalkToTable` 识别 3D 悬浮标识 `红藤秘弈` `[480, 90, 300, 190]` 并以非侵入 `SendMessageWithCursorPos` 发送 `LongPressKey W (vk=87, 1200ms)` 走近牌桌 -> 出现 `[F] 红藤秘弈` -> 按 `F (vk=70)`（实测 `3.9s`）-> **`/minigames/scarlet-gambit/lobby`**（衔接 [scarlet-gambit/rules.md](../domains/minigames/scarlet-gambit/rules.md) 中的 18 状态机）。
+   - Click **`快速移动`** `[1046, 648, 63, 20]` 中心 `(1077, 658)` -> `/world/loading` -> 传送落地于牌桌后方 2–3 步（位于 `[F]` 范围外）-> `ScarletGambit_WalkToTable` 识别 3D 悬浮标识 `红藤秘弈` `[480, 90, 300, 190]` 并以非侵入 `SendMessageWithCursorPos` 发送 `LongPressKey W (vk=87, 1200ms)` 走近牌桌 -> 出现 `[F] 红藤秘弈` -> 按 `F (vk=70)`（实测 `3.9s`）-> **`/minigames/scarlet-gambit/lobby`**（衔接 [scarlet-gambit/rules.md](minigames/scarlet-gambit/rules.md) 中的 18 状态机）。
 2. **原地往返与子树卸载（`Scene_ExitScarletGambit`，实机验收 `7.24s`）**：
    - 进入（已停靠红藤牌桌前）：`/world/idle`（可见 `[F] 红藤秘弈` `[693, 366, 69, 19]`）-> `Key F (vk=70)` -> `3.9s` 进入 `/minigames/scarlet-gambit/lobby`。
    - 退出（`go run ./cmd/maasp dev run-task --entry Scene_ExitScarletGambit`）：`/minigames/scarlet-gambit/lobby` -> Click 右上 `X (1230, 42)`（**无确认弹窗**）-> `/world/loading`（`重归白银城`）-> 实机 `7.24s` 返回牌桌前 `/world/idle`。
@@ -294,7 +294,7 @@ flowchart TD
 
 ---
 
-## 6. 实机参考截图索引（`docs/captures/world/`）
+## 6. 实机参考抓帧索引（实机 `1280×720` 框架抓帧：`PI_USER_DATA_DIR/debug/` 或 MSE 实时取帧）
 
 | 截图文件                                                                            | 对应 HSM 路径                         | 核心覆盖内容                                                                         |
 | :---------------------------------------------------------------------------------- | :------------------------------------ | :----------------------------------------------------------------------------------- |

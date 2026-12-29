@@ -2,9 +2,10 @@
 
 本文档记录 MaaSilverPalace (MaaSP) 面向 3D 战斗与有限场景移动的底层基础设施（已按 5 层 DAG 拆分落地）：
 
-- **设置保护（Settings Guard）**：`internal/ariadne/settings_guard.go`（L2）— `snapshot -> apply -> restore` 临时接管与确定性还原。
-- **镜头闭环标定（`/world/camera_calibrated`）**：`internal/c3/minimap.go` 与 `internal/c3/servo.go`（L1）— 北向固定小地图视锥角提取、抗人工鼠标干扰的对称灵敏度标定与闭环转向。
-- **3C 基础操作与战斗原语**：`internal/c3/`（`actuators.go`、`sensors.go`、`skills.go`、`alerts.go`、`battle_state.go`、`combat.go`、`hud_sensor.go`）— 基于 `键鼠` 默认键位、`简化模式` 与实机标定音画预警的安全移动/技能/战斗原语。
+- **设置保护（Settings Guard）**：`internal/ariadne/settings_guard.go`（L2）— `snapshot -> apply -> restore` 临时接管与确定性还原，并在 `Restore` 完成时立即将 `VerifiedSettings`（`NorthLocked` / `SimplifiedCombat`）同步回 `platform.LocalStateStore`（避免跨任务重复进出设置页）。
+- **镜头闭环标定（`/world/camera_calibrated`）**：`internal/c3/minimap.go`、`internal/c3/servo.go`（L1）与 C++20 `sp_native` `LocateMinimapLCN` — 北向固定小地图视锥角提取、4 槽 LRU 底图 LCN 缓存 + `d8 -> d4 -> full` 金字塔 + `{1.00, 1.05, 1.10}` 冲刺缩放尺度（`r=90` 实测 `~5.9ms`）与抗人工鼠标干扰的对称灵敏度标定。
+- **寻路与导航控制（`c3.FindNavigator`）**：`internal/c3/find_navigator.go`（L1）— 支持 `|offsetBasePx| <= 180` 边走边转向（steer-while-walking）、`lastSeenSide` 镜头背后回扫、以及仅基于物理位移的卡死计数重置（physical-motion-only stall reset）。
+- **3C 基础操作、热键与战斗内核**：`internal/c3/`（`actuators.go`、`layout.go`、`sensors.go`、`skills.go`、`alerts.go`、`battle_state.go`、`combat.go`、`preempt_executor.go`、`exit_guard.go`、`silver_cue_sensor.go`、`hud_sensor.go`）— 通过 `c3.ResolveLayout(sess)` 运行时统一解析 `Interface/AutoFight.json` 17 个扁平热键，并以 `SingleConsumerArbiter` + `PreemptiveExecutor` + `ExitGuard` + `SilverCue`（48kHz WASAPI + 320×180 十字闪光因果融合，实测 `AV=62/62`）驱动安全移动/技能/战斗原语。
 
 所有模块严格遵守 `tools/archgate` 边界：L1 `c3` 仅依赖 L0 与 `internal/vision`；L2 `ariadne` 仅依赖 L0/L1；严禁导入 `internal/domain/*` 或 `internal/cli`。
 
@@ -71,7 +72,7 @@ back_in_world_idle     = True
 
 ## 3. 3C 键位映射与简化战斗循环（`Controls3C`）
 
-以下默认键鼠映射均来自实机 `设置 -> 键鼠` 截图（`docs/captures/stamina/settings_tab3*.png`）OCR 核验：
+以下默认键鼠映射均来自实机 `设置 -> 键鼠` `1280×720` 框架抓帧（`PI_USER_DATA_DIR/debug/` 或 MSE 实时取帧）OCR 核验，并由 `c3.ResolveLayout(sess)` 在运行时从 `Interface/AutoFight.json` 统一解析全部 17 个扁平热键：
 
 | 动作                      | 键位 / 按键           |           虚拟键码 (VK)           | 输入通道                              |
 | :------------------------ | :-------------------- | :-------------------------------: | :------------------------------------ |
@@ -91,23 +92,23 @@ back_in_world_idle     = True
 
 > 该模式的伤害只有经典模式的 92.0%，但短按或长按普通攻击可让角色按预设手法顺序进行攻击，且敌方攻击即将命中时将会触发时间缓速效果，并显示本次攻击的应对提示。操作模式可在后续游戏中随时切换。
 
-配合 Tab 7 下半区默认开启的 `自动释放切人 = 开`、`自动释放大招 = 开`、`索敌偏好 = 智能推荐`、`受击时镜头转向攻击目标 = 开`、`屏幕内无敌人时相机自动转向屏幕外敌人 = 开` 与 `辅助瞄准 = 开`，Go 战斗内核 `CombatKernel`（`internal/c3/combat.go` + `alerts.go` + `battle_state.go`）在简化模式下持续长按 `LMB` 维持连贯预设手法，通过音画融合早期预警（全屏正交十字金/红光 + 48kHz 进程音频 `7.8–10.2kHz` 金属预警声）与紧致 `(632,458)` QTE 检测按 `P0 → P3` 优先级即时化解/闪避/处决，大招完全交由游戏内置「自动释放大招」托管（避免厄什栗等两段大招角色提前引爆强化态），并在退出租约或停止时确定性释放所有键鼠按住态。
+配合 Tab 7 下半区默认开启的 `自动释放切人 = 开`、`自动释放大招 = 开`、`索敌偏好 = 智能推荐`、`受击时镜头转向攻击目标 = 开`、`屏幕内无敌人时相机自动转向屏幕外敌人 = 开` 与 `辅助瞄准 = 开`，Go 战斗内核 `CombatKernel`（`internal/c3/combat.go` + `alerts.go` + `battle_state.go` + `preempt_executor.go` + `exit_guard.go` + `silver_cue_sensor.go`）在简化模式下持续长按 `LMB` 维持连贯预设手法，通过 `SingleConsumerArbiter` + `PreemptiveExecutor` 仲裁 `SilverCue`（48kHz WASAPI + 320×180 十字金/红光因果融合，实测 `AV=62/62`）与紧致 `(632,458)` QTE 检测即时化解/闪避/处决，`ExitGuard` 统一节流退出/暂停识别，并在退出租约或停止时确定性释放所有键鼠按住态。
 
 ---
 
-## 4. 小地图镜头朝向算法（`internal/c3/minimap.go` & `sensors.go`）
+## 4. 小地图镜头朝向算法（`internal/c3/minimap.go` & `sp_native`）
 
 在 `1280×720` 归一化画面中，北向固定小地图的视锥中心位于 **`(128, 95)`**（大世界标定圆心 `(134, 103)`，战斗/希尔伯特圆心 `(127, 95)`），裁剪半径 `crop_radius = 28`（`57×57` 区域）。镜头视锥表现为叠加在底图上的半透明白色 90° 平顶等腰三角形（半角 `45°`，内径 `6 px`，前向投影深度 `20 px`），中心叠加金色玩家朝向箭头（按颜色阈值掩膜剔除）。
 
 罗盘约定：`0° = 正北（上）`，`90° = 正东（右）`，`180° = 正南（下）`，`270° = 正西（左）`。
 
-算法提供三种读取模式（预计算 360 个 1° 模板，峰值处使用抛物线亚度插值，纯 Go 图像算子实现）：
+底层同时提供 C++20 `sp_native` `LocateMinimapLCN`（4 槽 LRU 底图 LCN 缓存 + `d8 -> d4 -> full` 金字塔 + `{1.00, 1.05, 1.10}` 冲刺缩放尺度，`r=90` 实测 `~5.9ms`）与三种朝向读取模式（预计算 360 个 1° 模板，峰值处使用抛物线亚度插值）：
 
 1. **差分底图模式（首选）**：
    - 利用白色视锥严格增亮底图的性质，对 2 帧及以上视锥不重叠的小地图裁剪取像素最小值得到静态底图。
-   - 对正残差做余弦模板匹配；在 `docs/captures/stamina/cam_yaw_0..3.png` 实测置信度 **`0.77–0.84`**，准确还原 4 个正交方向（`1.5° -> 83.7° -> 171.8° -> 277.3°`）。
+   - 对正残差做余弦模板匹配；在实机 `1280×720` 框架抓帧（`PI_USER_DATA_DIR/debug/` 或 MSE 实时取帧）4 个正交朝向样本中实测置信度 **`0.77–0.84`**，准确还原 4 个正交方向（`1.5° -> 83.7° -> 171.8° -> 277.3°`）。
 2. **双帧相对差分模式**：
-   - 直接对旋转前后两帧作差（正残差对应新视锥、负残差对应旧视锥），无需预先缓存底图即可抵消街道、建筑和图标干扰；在 `cam_yaw_0..3.png` 实测连续转角 `+92.9°`、`+93.9°`、`+101.5°`。
+   - 直接对旋转前后两帧作差（正残差对应新视锥、负残差对应旧视锥），无需预先缓存底图即可抵消街道、建筑和图标干扰；在连续 4 帧正交旋转实测中得到连续转角 `+92.9°`、`+93.9°`、`+101.5°`。
 3. **单帧环带对比模式（回退）**：
    - 在无静态底图时用内锥与外环亮度/饱和度差估算；但在街道/广场高亮区域较密集的点位易被静态亮地标拉偏。因此 `CameraServo` 在标定与闭环转向中优先采用双帧差分与缓存底图模式。
 

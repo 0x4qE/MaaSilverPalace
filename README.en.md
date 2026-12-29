@@ -12,7 +12,6 @@ Free open-source automation assistant for Silver Palace — unzip and run dailie
 [![Release](https://img.shields.io/github/v/release/ArsvineZhu/MaaSilverPalace?label=release)](https://github.com/ArsvineZhu/MaaSilverPalace/releases/latest)
 [![MirrorChyan](https://img.shields.io/badge/MirrorChyan-Fast%20Updates-5B6CF9)](https://mirrorchyan.com/en/projects?rid=MaaSilverPalace)
 [![Downloads](https://img.shields.io/github/downloads/ArsvineZhu/MaaSilverPalace/total?label=downloads)](https://github.com/ArsvineZhu/MaaSilverPalace/releases)
-[![QQ Group](https://img.shields.io/badge/QQ%20Group-1125166753-12B7F5)](https://github.com/ArsvineZhu/MaaSilverPalace/issues)
 [![Platform](https://img.shields.io/badge/platform-Win%20%7C%20Linux%20%7C%20macOS%20%7C%20ADB-blueviolet)](https://github.com/ArsvineZhu/MaaSilverPalace/releases)
 [![Website](https://img.shields.io/badge/website-maasp.arsvine.com-E85D2A)](https://maasp.arsvine.com)
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue)](./LICENSE)
@@ -45,26 +44,7 @@ Extract to a short path (such as `D:\MaaSilverPalace`) and run:
 
 ---
 
-## Features & Status
-
-Includes 3 ready-to-run presets (**Daily Routine** / **Minigames** / **Prologue Assist**) with individual toggles and reserve limits for stamina, Free Time, and Silver Coins:
-
-| Module                               | What It Does                                                                                                                                                                                                                     |    Status     |
-| :----------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-----------: |
-| **Start & Core Dailies**             | Launches or attaches to Official, Bilibili, and Global clients, pauses for Bilibili QR login, claims monthly card, event check-ins, mail, estate, Roam Todo 20–100, free Detective Pass, milestones, and closes the game cleanly | Live Verified |
-| **Newspaper · Gifting · Trade Port** | Fills Daily Newspaper for free Silver, gifts liked items to accomplices, and buys whitelisted Silver items in Trade Port (off by default, with balance floor)                                                                    | Live Verified |
-| **Scarlet Gambit**                   | Full card play & shop solver across Difficulties I–VIII, 6 character decks, and Finale; supports **Auto MAX** and **all-character progression**, with optional Skip Rewards                                                      | Live Verified |
-| **Coffeehouse**                      | Supports **Daily Business** (Auto MAX unlocked stage) and **Peak Mode** with automatic serving, Heat/Foam QTE, and optional Skip Rewards                                                                                         | Live Verified |
-| **Trials Combat**                    | Covers all 24 stamina stages plus Build Target; simplified combat, stamina reserve floor, 2x-to-1x fallback, and restores in-game settings on exit                                                                               | Live Verified |
-| **Bounties**                         | Takes notice-board posters, clears combat and clue-observation sub-nodes, defeats the Big Bounty, and claims rewards                                                                                                             | Live Verified |
-| **Prologue Assist**                  | Bilingual CN/EN story skip and tutorial turning (desktop & mobile), plus Windows grapple, F-key interaction, and combat assist                                                                                                   | Live Verified |
-| **Hilbert Hotel**                    | Zero-stamina roguelike: enters directly, clears rooms, drafts catalysts & courtesy cards, and exits via Save Progress after hitting target rooms                                                                                 |   Iterating   |
-
----
-
 ## Interface Preview
-
-![MaaSilverPalace GUI preview](./docs/images/gui-preview-en.png)
 
 <table>
   <tr>
@@ -83,7 +63,22 @@ Includes 3 ready-to-run presets (**Daily Routine** / **Minigames** / **Prologue 
   </tr>
 </table>
 
----
+![MaaSilverPalace GUI preview](./docs/images/gui-preview-en.png)
+
+## Features & Status
+
+Includes 3 ready-to-run presets (**Daily Routine** / **Minigames** / **Prologue Assist**) with individual toggles and reserve limits for stamina, Free Time, and Silver Coins:
+
+| Module                               | What It Does                                                                                                                                                                                                                     |    Status     |
+| :----------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-----------: |
+| **Start & Core Dailies**             | Launches or attaches to Official, Bilibili, and Global clients, pauses for Bilibili QR login, claims monthly card, event check-ins, mail, estate, Roam Todo 20–100, free Detective Pass, milestones, and closes the game cleanly | Live Verified |
+| **Newspaper · Gifting · Trade Port** | Fills Daily Newspaper for free Silver, gifts liked items to accomplices, and buys whitelisted Silver items in Trade Port (off by default, with balance floor)                                                                    | Live Verified |
+| **Scarlet Gambit**                   | Full card play & shop solver across Difficulties I–VIII, 6 character decks, and Finale; supports **Auto MAX** and **all-character progression**, with optional Skip Rewards                                                      | Live Verified |
+| **Coffeehouse**                      | Supports **Daily Business** (Auto MAX unlocked stage) and **Peak Mode** with automatic serving, Heat/Foam QTE, and optional Skip Rewards                                                                                         | Live Verified |
+| **Trials Combat**                    | Covers all 24 stamina stages plus Build Target; simplified combat, stamina reserve floor, 2x-to-1x fallback, and restores in-game settings on exit                                                                               | Live Verified |
+| **Bounties**                         | Takes notice-board posters, clears combat and clue-observation sub-nodes, defeats the Big Bounty, and claims rewards                                                                                                             | Live Verified |
+| **Prologue Assist**                  | Bilingual CN/EN story skip and tutorial turning (desktop & mobile), plus Windows grapple, F-key interaction, and combat assist                                                                                                   | Live Verified |
+| **Hilbert Hotel**                    | Zero-stamina roguelike: enters directly, clears rooms, drafts catalysts & courtesy cards, and exits via Save Progress after hitting target rooms                                                                                 |   Iterating   |
 
 ## Quick Start
 
@@ -93,8 +88,6 @@ Includes 3 ready-to-run presets (**Daily Routine** / **Minigames** / **Prologue 
    - Choose `Daily Routine`, `Minigames`, or `Prologue Assist` at the top, and click any task name to tune its toggles and options;
    - Set server channel, monthly card, and shared 3D combat preferences under **Settings → Task Settings**;
    - Click **Start Tasks** — login prompts, safety alerts, and completion send clear popups or desktop notifications.
-
----
 
 ## Supported Game Versions
 
@@ -116,25 +109,22 @@ Each framed badge marks a Silver Palace game phase supported by MaaSilverPalace.
 
 ## FAQ & Disclaimer
 
-- **Will it spend paid currency, pull gacha, or burn refill items?** No. Top-ups, Philosopher's Stone, bundles, gacha, and the top-right `+` zone are blocked; stamina and Free Time refills are off by default and only use owned bag items when enabled.
-- **Can I use my PC while it runs?** Menus, dailies, Scarlet Gambit, and Coffeehouse run in the background; 3D combat briefly focuses the game window and returns focus afterward.
-- **Disclaimer**: Visual recognition and simulated input only — never reads or modifies game memory and is not affiliated with Silver Palace.
+- **Will it spend paid currency, pull gacha, or burn refill items?** - No. Top-ups, Philosopher's Stone, bundles, and gacha screens are semantically intercepted and exited immediately by `Scene_RedlineGuard`; stamina and Free Time refills are off by default and only use owned bag items when enabled.
+- **Can I use my PC while it runs?** - Menus, dailies, Scarlet Gambit, and Coffeehouse run in the background; 3D combat briefly focuses the game window and returns focus afterward.
+- **Disclaimer**: - Visual recognition and simulated input only — never reads or modifies game memory and is not affiliated with Silver Palace.
 
 ## Feedback & Contributing
 
 - **Players**: Open an [Issue](https://github.com/ArsvineZhu/MaaSilverPalace/issues/new/choose) with a screenshot or `debug/` log if anything gets stuck.
-- **Contributors**: PRs (including AI-assisted / Vibe Coding) are welcome — simply note the model and reasoning effort at the end of your PR description (e.g. `Assisted by: Gemini 4 Neon (high)`). Licensed under `AGPL-3.0` (submissions involving Anthropic or Claude are not accepted).
+- **Contributors**: Active development lives on the **`dev`** branch — please target all feature/fix PRs to `base: dev` (AI-assisted / Vibe Coding welcome; note the model and reasoning effort at the end of your PR description, e.g. `Assisted by: Gemini 4 Neon (high)`). Licensed under `AGPL-3.0` (submissions involving Anthropic or Claude are not accepted).
 
-<details>
-<summary><strong>Developer & Engineering Docs (expand)</strong></summary>
+**Developer & Engineering Docs**
 
 - **Changelog & Contributing**: [CHANGELOG.md](./CHANGELOG.md) · [CONTRIBUTING.md](./CONTRIBUTING.md)
-- **Modular UI Topology (Ariadne)**: [docs/game/topology/README.md](./docs/game/topology/README.md)
-- **Tooling, MSE & CLI**: [docs/architecture/tooling.md](./docs/architecture/tooling.md) · [docs/cli-and-agent.md](./docs/cli-and-agent.md)
-- **Playbook & Architecture**: [docs/playbook/PLAYBOOK.md](./docs/playbook/PLAYBOOK.md) · [docs/INDEX.md](./docs/INDEX.md)
+- **Modular UI Topology (Ariadne)**: [docs/domains/topology/README.md](./docs/domains/topology/README.md)
+- **Tooling, MSE & CLI**: [docs/development/tooling.md](./docs/development/tooling.md) · [docs/development/cli-and-agent.md](./docs/development/cli-and-agent.md)
+- **Architecture & Playbook**: [docs/architecture/design-decisions.md](./docs/architecture/design-decisions.md) · [docs/development/playbook.md](./docs/development/playbook.md) · [docs/README.md](./docs/README.md)
 - **Rules & Notices**: [AGENTS.md](./AGENTS.md) · [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)
-
-</details>
 
 ## License & Acknowledgements
 
