@@ -66,24 +66,21 @@ type CombatKernelConfig struct {
 	AttackBursts       int
 	IncludeSkill       bool
 	IncludeUltimate    bool
-	AudioTap           AudioTapReader
 	SilverCue          *SilverCueSensor
 	Scheme             *ComboScheme
-	FlashClassifier    FlashClassifier
 	Diag               *platform.DiagStream
 	CheckTerminal      func(img *image.RGBA, tick int) (CombatOutcome, bool)
 	FastTerminalCheck  bool
 }
 
 // CombatKernel 运行非阻塞高频事件驱动战斗状态树，协同简化模式（或经典轮切），
-// 融合 QTESensor、BattleAlertSensor（正交十字闪光 + 进程音频预警）、RadarSensor 与 CombatHUDSensor。
+// 融合 QTESensor、SilverCueSensor（48kHz WASAPI + 320×180 正交十字光因果融合）、RadarSensor 与 CombatHUDSensor。
 type CombatKernel struct {
 	act                       *Actuators
 	qte                       *QTESensor
 	radar                     *RadarSensor
 	servo                     *CameraServo
 	hud                       *CombatHUDSensor
-	alerts                    *BattleAlertSensor
 	silverCue                 *SilverCueSensor
 	arbiter                   *SingleConsumerArbiter
 	executor                  *PreemptiveExecutor
@@ -236,10 +233,6 @@ func (ck *CombatKernel) Run(sess *platform.Session, kcfg CombatKernelConfig) (Co
 		if ck.act != nil {
 			ck.act.SetCombatMode(mode)
 		}
-		ck.alerts = NewBattleAlertSensor(kcfg.AudioTap)
-		if kcfg.FlashClassifier != nil {
-			ck.alerts.SetFlashClassifier(kcfg.FlashClassifier)
-		}
 		if kcfg.MainDPSSlot >= 1 && kcfg.MainDPSSlot <= 4 && ck.swapFn == nil {
 			_ = ck.execSwap(sess, kcfg.MainDPSSlot)
 		}
@@ -270,7 +263,7 @@ func (ck *CombatKernel) Run(sess *platform.Session, kcfg CombatKernelConfig) (Co
 			}
 			ck.refreshActiveChar(img, vp, tick, kcfg, &st)
 			ck.observeHUD(img, vp, &st)
-			if out, done := ck.checkTerminalDue(img, tick, kcfg, diag, &st); done {
+			if out, done := ck.checkTerminalDue(sess, img, tick, kcfg, diag, &st); done {
 				tickSpan.End(string(out))
 				outcome = out
 				return nil
@@ -303,7 +296,7 @@ func (ck *CombatKernel) observeHUD(img *image.RGBA, vp viewportMapper, st *comba
 // checkTerminalDue delegates exit/pause/cutscene throttling to MaaEnd-aligned ExitGuard:
 // active HUD throttles fallback exit OCR to once per 5s (eliminating 430ms per-tick OCR stalls),
 // 1-2 frame HUD flicker never triggers ESC or premature exit, and synthetic captureFn unit tests bypass throttling cleanly.
-func (ck *CombatKernel) checkTerminalDue(img *image.RGBA, tick int, kcfg CombatKernelConfig, diag *platform.DiagStream, st *combatTickState) (CombatOutcome, bool) {
+func (ck *CombatKernel) checkTerminalDue(sess *platform.Session, img *image.RGBA, tick int, kcfg CombatKernelConfig, diag *platform.DiagStream, st *combatTickState) (CombatOutcome, bool) {
 	if kcfg.CheckTerminal == nil {
 		return "", false
 	}
@@ -367,7 +360,8 @@ func (ck *CombatKernel) checkTerminalDue(img *image.RGBA, tick int, kcfg CombatK
 	}
 	if dec.PauseLockTimer {
 		// Cutscene or brief HUD flicker: release held attack/move keys without pressing ESC.
-		ck.stopAttackHold(nil, st)
+		ck.stopAttackHold(sess, st)
+		ck.stopMoveHold(sess, st)
 	}
 	return "", false
 }
@@ -472,7 +466,7 @@ func (ck *CombatKernel) stepGapCloseAndLockOn(sess *platform.Session, img *image
 			if yaw, _, ok := ck.servo.compass.ReadYawMode(img, vp, kcfg.ArenaMinimap); ok {
 				if relDeg := ShortestAngleDiff(yaw, rd.BearingDeg); math.Abs(relDeg) > 45.0 {
 					_ = ck.servo.TurnByDeg(sess, relDeg*0.85)
-					_ = ck.execSleep(sess, 40*time.Millisecond)
+					_ = ck.execSleep(sess, st, 40*time.Millisecond)
 				}
 			}
 		}
@@ -836,13 +830,16 @@ func (ck *CombatKernel) execSwap(sess *platform.Session, slot int) error {
 	}
 	return ck.act.SwitchPartySlot(sess, slot)
 }
-func (ck *CombatKernel) execSleep(sess *platform.Session, d time.Duration) error {
+func (ck *CombatKernel) execSleep(sess *platform.Session, st *combatTickState, d time.Duration) error {
+	if ck.silverCue != nil && ck.silverCue.Available() {
+		evs, err := ck.silverCue.SleepWithCuePoll(sess, d, ck.sleepFn)
+		if len(evs) > 0 && st != nil {
+			st.pendingWakeCues = append(st.pendingWakeCues, evs...)
+		}
+		return err
+	}
 	if ck.sleepFn != nil {
 		return ck.sleepFn(d)
-	}
-	if ck.silverCue != nil && ck.silverCue.Available() {
-		_, err := ck.silverCue.SleepWithCuePoll(sess, d, nil)
-		return err
 	}
 	if sess == nil {
 		return nil

@@ -10,9 +10,10 @@ import (
 // SilverCueSensor 封装 sp_native C++ SilverCue 实时视听融合句柄，严格保持原生 210ms 同色不应期（零额外软件冷却），
 // 并将每次 A/V/AV 因果融合触发事件直接写入统一的 platform.DiagStream。
 type SilverCueSensor struct {
-	handle   *platform.SilverCueHandle
-	diag     *platform.DiagStream
-	injectFn func() []platform.SilverCueEvent
+	handle       *platform.SilverCueHandle
+	diag         *platform.DiagStream
+	injectFn     func() []platform.SilverCueEvent
+	pollInjectFn func() []platform.SilverCueEvent
 }
 
 func NewSilverCueSensor(paths platform.Paths, diag *platform.DiagStream) *SilverCueSensor {
@@ -25,6 +26,10 @@ func NewSilverCueSensor(paths platform.Paths, diag *platform.DiagStream) *Silver
 
 func NewInjectedSilverCueSensor(fn func() []platform.SilverCueEvent) *SilverCueSensor {
 	return &SilverCueSensor{injectFn: fn}
+}
+
+func NewInjectedSilverCueSensorWithPoll(frameFn, pollFn func() []platform.SilverCueEvent) *SilverCueSensor {
+	return &SilverCueSensor{injectFn: frameFn, pollInjectFn: pollFn}
 }
 
 // StartLiveSilverCueSensor 创建连接当前会话 DiagStream 的 SilverCueSensor，并在检测到游戏进程 PID 时自动启动 48kHz WASAPI 音频回路。
@@ -51,7 +56,7 @@ func StartLiveSilverCueSensor(sess *platform.Session) *SilverCueSensor {
 }
 
 func (s *SilverCueSensor) Available() bool {
-	return s != nil && (s.handle != nil || s.injectFn != nil)
+	return s != nil && (s.handle != nil || s.injectFn != nil || s.pollInjectFn != nil)
 }
 
 func (s *SilverCueSensor) Reset() {
@@ -109,7 +114,15 @@ func (s *SilverCueSensor) ObserveFrame(img *image.RGBA) []platform.SilverCueEven
 
 // PollEventsOnly 在两次抓帧之间的 <=4ms 等待切片内零开销弹出 WASAPI 音频线程触发的实时事件。
 func (s *SilverCueSensor) PollEventsOnly() []platform.SilverCueEvent {
-	if s == nil || s.injectFn != nil || s.handle == nil {
+	if s == nil {
+		return nil
+	}
+	if s.pollInjectFn != nil {
+		evs := s.pollInjectFn()
+		s.recordEvents(evs)
+		return evs
+	}
+	if s.injectFn != nil || s.handle == nil {
 		return nil
 	}
 	evs := s.handle.PopEvents()

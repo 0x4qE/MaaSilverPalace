@@ -287,18 +287,17 @@ func matchKWAt(eng *vision.Engine, img *image.RGBA, roi [4]int, anchor contract.
 	return hit
 }
 
-// IsCardConfirmActive clones the card confirm button ROI and checks whether the button
-// is lit/enabled (mean luma >= 145) rather than disabled gray.
+// IsCardConfirmActive checks whether the card confirm button ROI is lit/enabled
+// (mean luma >= 145) rather than disabled gray.
 func IsCardConfirmActive(img *image.RGBA, lay Layout) bool {
 	if img == nil {
 		return false
 	}
-	cloned := vision.CloneRGBA(img)
 	xy, ok := lay.ClickPoints["card_confirm"]
 	if !ok {
 		return false
 	}
-	b := cloned.Bounds()
+	b := img.Bounds()
 	x0, y0 := max(xy[0]-36, b.Min.X), max(xy[1]-14, b.Min.Y)
 	x1, y1 := min(xy[0]+36, b.Max.X), min(xy[1]+14, b.Max.Y)
 	if x1 <= x0 || y1 <= y0 {
@@ -306,10 +305,10 @@ func IsCardConfirmActive(img *image.RGBA, lay Layout) bool {
 	}
 	var sumLuma, count int
 	for y := y0; y < y1; y++ {
-		off := y * cloned.Stride
+		off := (y - b.Min.Y) * img.Stride
 		for x := x0; x < x1; x++ {
-			p := off + x*4
-			luma := (299*int(cloned.Pix[p]) + 587*int(cloned.Pix[p+1]) + 114*int(cloned.Pix[p+2])) / 1000
+			p := off + (x-b.Min.X)*4
+			luma := (299*int(img.Pix[p]) + 587*int(img.Pix[p+1]) + 114*int(img.Pix[p+2])) / 1000
 			sumLuma += luma
 			count++
 		}
@@ -549,7 +548,7 @@ func (a *CombatKernelAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) boo
 	avatarMatcher, _ := vision.LoadAvatarMatcher(filepath.Join(a.paths.ResourceRoot(), "base", "image", "avatars"))
 	matches := c3.ScanSquadWheel(img, avatarMatcher, c3Lay)
 	squadRoles := BuildSquadRolesFromSynergies(syns, matches)
-	slot, syn := DetectCarrySynergy(img, avatarMatcher, syns, c3Lay)
+	slot, syn := DetectCarrySynergyFromMatches(matches, syns)
 	if p.MainDPSSlot > 0 {
 		slot = p.MainDPSSlot
 	}

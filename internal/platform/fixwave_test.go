@@ -183,3 +183,27 @@ func TestInputBusInjectableHooks(t *testing.T) {
 		t.Fatalf("wheelDelta = %d, want -120", wheelDelta)
 	}
 }
+
+func TestInputBus_PrecompilesForegroundRegexes(t *testing.T) {
+	valid := NewInputBus(config.Default().Input, "^UnrealWindow$", "^SilverPalace\\s*$")
+	if valid.compiledRegexFailed || valid.compiledClassRe == nil || valid.compiledTitleRe == nil {
+		t.Fatalf("expected valid regexes to precompile: failed=%v class=%v title=%v",
+			valid.compiledRegexFailed, valid.compiledClassRe, valid.compiledTitleRe)
+	}
+
+	empty := NewInputBus(config.Default().Input, "", "")
+	if empty.compiledRegexFailed || empty.compiledClassRe != nil || empty.compiledTitleRe != nil {
+		t.Fatalf("expected empty regexes to remain nil without failure: failed=%v class=%v title=%v",
+			empty.compiledRegexFailed, empty.compiledClassRe, empty.compiledTitleRe)
+	}
+
+	badClass := NewInputBus(config.Default().Input, "[invalid", "^SilverPalace$")
+	if !badClass.compiledRegexFailed || badClass.VerifyForeground() {
+		t.Fatalf("expected invalid class regex to fail precompile and return VerifyForeground()=false")
+	}
+
+	badTitle := NewInputBus(config.Default().Input, "^UnrealWindow$", "[invalid")
+	if !badTitle.compiledRegexFailed || badTitle.VerifyForeground() {
+		t.Fatalf("expected invalid title regex to fail precompile and return VerifyForeground()=false")
+	}
+}

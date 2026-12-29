@@ -15,13 +15,19 @@ type CompassSensor struct {
 	layout    Layout
 	side      int
 	templates [360][]float32
+	signal    []float32
 	decoder   *minimapDecoder
 }
 
 func NewCompassSensor(layout Layout) *CompassSensor {
 	rad := max(layout.Minimap.CropRadius, 24)
 	side := 2*rad + 1
-	cs := &CompassSensor{layout: layout, side: side, decoder: newMinimapDecoder(layout)}
+	cs := &CompassSensor{
+		layout:  layout,
+		side:    side,
+		signal:  make([]float32, side*side),
+		decoder: newMinimapDecoder(layout),
+	}
 	f := layout.Minimap.Frustum
 	halfRad := f.HalfAngleDeg * math.Pi / 180.0
 	cx, cy := float64(rad), float64(rad)
@@ -85,11 +91,6 @@ func (cs *CompassSensor) ResetBackground() {
 func (cs *CompassSensor) ReadYaw(img *image.RGBA, vp interface {
 	MapPoint(contract.Point, int, int, contract.AnchorMode) contract.Point
 }) (float64, float64, bool) {
-	if cs.decoder != nil {
-		if mr := cs.decoder.Decode(img, vp, false); mr.HasCameraYaw {
-			return mr.CameraYawDeg, mr.Confidence, true
-		}
-	}
 	return cs.ReadYawMode(img, vp, false)
 }
 
@@ -114,7 +115,13 @@ func (cs *CompassSensor) ReadYawMode(img *image.RGBA, vp interface {
 		center = vp.MapPoint(centerRef, b.Dx(), b.Dy(), cs.layout.Minimap.Anchor)
 	}
 	rad := cs.side / 2
-	signal := make([]float32, cs.side*cs.side)
+	nPix := cs.side * cs.side
+	if len(cs.signal) != nPix {
+		cs.signal = make([]float32, nPix)
+	} else {
+		clear(cs.signal)
+	}
+	signal := cs.signal
 	f := cs.layout.Minimap.Frustum
 	var active int
 	var sigSq float64
@@ -201,11 +208,27 @@ type RadarReading struct {
 // RED = attacking / incoming attack (outer-rim red arc -> AttackAlert; interior red dot -> priority attacking target),
 // YELLOW/GOLD = enemy position / off-minimap distant enemy bearing ONLY (never triggers parry/dodge).
 type RadarSensor struct {
-	layout Layout
+	layout          Layout
+	rimRedMask      []uint8
+	rimOrangeMask   []uint8
+	innerRedMask    []uint8
+	innerYellowMask []uint8
+	rimYellowMask   []uint8
+	ccWS            vision.CC8Workspace
 }
 
 func NewRadarSensor(layout Layout) *RadarSensor {
-	return &RadarSensor{layout: layout}
+	rad := int(math.Ceil(layout.Minimap.Radar.RimOuterRadiusPx)) + 2
+	side := 2*rad + 1
+	n := side * side
+	return &RadarSensor{
+		layout:          layout,
+		rimRedMask:      make([]uint8, n),
+		rimOrangeMask:   make([]uint8, n),
+		innerRedMask:    make([]uint8, n),
+		innerYellowMask: make([]uint8, n),
+		rimYellowMask:   make([]uint8, n),
+	}
 }
 
 func (rs *RadarSensor) Read(img *image.RGBA, vp interface {
@@ -214,10 +237,26 @@ func (rs *RadarSensor) Read(img *image.RGBA, vp interface {
 	return rs.ReadMode(img, vp, true)
 }
 
+func (rs *RadarSensor) ensureScratch(n int) {
+	if len(rs.rimRedMask) != n {
+		rs.rimRedMask = make([]uint8, n)
+		rs.rimOrangeMask = make([]uint8, n)
+		rs.innerRedMask = make([]uint8, n)
+		rs.innerYellowMask = make([]uint8, n)
+		rs.rimYellowMask = make([]uint8, n)
+		return
+	}
+	clear(rs.rimRedMask)
+	clear(rs.rimOrangeMask)
+	clear(rs.innerRedMask)
+	clear(rs.innerYellowMask)
+	clear(rs.rimYellowMask)
+}
+
 func (rs *RadarSensor) ReadMode(img *image.RGBA, vp interface {
 	MapPoint(contract.Point, int, int, contract.AnchorMode) contract.Point
 }, arena bool) RadarReading {
-	if img == nil {
+	if rs == nil || img == nil {
 		return RadarReading{Cue: RadarCueNone}
 	}
 	b := img.Bounds()
@@ -228,70 +267,95 @@ func (rs *RadarSensor) ReadMode(img *image.RGBA, vp interface {
 	}
 	rad := int(math.Ceil(rs.layout.Minimap.Radar.RimOuterRadiusPx)) + 2
 	side, spec := 2*rad+1, rs.layout.Minimap.Radar
-	rimRedMask, rimOrangeMask := make([]uint8, side*side), make([]uint8, side*side)
-	innerRedMask, innerYellowMask, rimYellowMask := make([]uint8, side*side), make([]uint8, side*side), make([]uint8, side*side)
+	rs.ensureScratch(side * side)
+	rimRedMask, rimOrangeMask := rs.rimRedMask, rs.rimOrangeMask
+	innerRedMask, innerYellowMask, rimYellowMask := rs.innerRedMask, rs.innerYellowMask, rs.rimYellowMask
 
 	chromaticMinDist := min(spec.InnerExcludeRadiusPx, 4.5)
+	minDist2 := chromaticMinDist * chromaticMinDist
+	rimInner2 := spec.RimInnerRadiusPx * spec.RimInnerRadiusPx
+	rimOuter2 := spec.RimOuterRadiusPx * spec.RimOuterRadiusPx
+	var rimRedCnt, rimOrangeCnt, innerRedCnt, innerYellowCnt, rimYellowCnt int
+
 	for y := range side {
 		sy := center.Y - rad + y
 		if sy < 0 || sy >= b.Dy() {
 			continue
 		}
+		dy := float64(y - rad)
+		dy2 := dy * dy
 		off := sy * img.Stride
+		rowIdx := y * side
 		for x := range side {
 			sx := center.X - rad + x
 			if sx < 0 || sx >= b.Dx() {
 				continue
 			}
-			dist := math.Hypot(float64(x-rad), float64(y-rad))
-			if dist < chromaticMinDist || dist > spec.RimOuterRadiusPx {
+			dx := float64(x - rad)
+			d2 := dx*dx + dy2
+			if d2 < minDist2 || d2 > rimOuter2 {
 				continue
 			}
 			p := off + sx*4
 			h, s, v := vision.RGBToHSV(img.Pix[p], img.Pix[p+1], img.Pix[p+2])
-			idx := y*side + x
+			idx := rowIdx + x
 			isRed := matchHSV(h, s, v, spec.DodgeRed, true)
 			isOrange := !isRed && spec.ParryOrange.MinPixels > 0 && matchHSV(h, s, v, spec.ParryOrange, false)
 			isYellow := !isRed && !isOrange && (matchHSV(h, s, v, spec.CalmYellow, false) || matchHSV(h, s, v, spec.RimArcGold, false))
+			inRim := d2 >= rimInner2
 			switch {
-			case dist >= spec.RimInnerRadiusPx && isRed:
+			case inRim && isRed:
 				rimRedMask[idx] = 1
-			case dist >= spec.RimInnerRadiusPx && isOrange:
+				rimRedCnt++
+			case inRim && isOrange:
 				rimOrangeMask[idx] = 1
-			case dist >= spec.RimInnerRadiusPx && isYellow:
+				rimOrangeCnt++
+			case inRim && isYellow:
 				rimYellowMask[idx] = 1
+				rimYellowCnt++
 			case isRed:
 				innerRedMask[idx] = 1
+				innerRedCnt++
 			case isOrange || isYellow:
 				innerYellowMask[idx] = 1
+				innerYellowCnt++
 			}
 		}
 	}
 
-	if c := vision.ConnectedComponents8(rimRedMask, side, side, spec.DodgeRed.MinPixels); len(c) > 0 {
-		rd := componentToRadar(c[0], float64(rad), spec.MeleeRadiusPx, RadarCueAttackAlert)
-		rd.Attacking, rd.InMelee = true, false
-		return rd
+	if rimRedCnt >= max(spec.DodgeRed.MinPixels, 1) {
+		if c := vision.ConnectedComponents8Into(&rs.ccWS, rimRedMask, side, side, spec.DodgeRed.MinPixels); len(c) > 0 {
+			rd := componentToRadar(c[0], float64(rad), spec.MeleeRadiusPx, RadarCueAttackAlert)
+			rd.Attacking, rd.InMelee = true, false
+			return rd
+		}
 	}
-	if spec.ParryOrange.MinPixels > 0 {
-		if c := vision.ConnectedComponents8(rimOrangeMask, side, side, spec.ParryOrange.MinPixels); len(c) > 0 {
+	if spec.ParryOrange.MinPixels > 0 && rimOrangeCnt >= spec.ParryOrange.MinPixels {
+		if c := vision.ConnectedComponents8Into(&rs.ccWS, rimOrangeMask, side, side, spec.ParryOrange.MinPixels); len(c) > 0 {
 			rd := componentToRadar(c[0], float64(rad), spec.MeleeRadiusPx, RadarCueParryAlert)
 			rd.Attacking, rd.ParryAlert, rd.InMelee = true, true, false
 			return rd
 		}
 	}
-	if c := vision.ConnectedComponents8(innerRedMask, side, side, max(spec.DodgeRed.MinPixels, 24)); len(c) > 0 {
-		rd := componentToRadar(c[0], float64(rad), spec.MeleeRadiusPx, RadarCueTarget)
-		rd.Attacking = true
-		return rd
+	innerRedMin := max(spec.DodgeRed.MinPixels, 24)
+	if innerRedCnt >= innerRedMin {
+		if c := vision.ConnectedComponents8Into(&rs.ccWS, innerRedMask, side, side, innerRedMin); len(c) > 0 {
+			rd := componentToRadar(c[0], float64(rad), spec.MeleeRadiusPx, RadarCueTarget)
+			rd.Attacking = true
+			return rd
+		}
 	}
-	if c := vision.ConnectedComponents8(innerYellowMask, side, side, spec.CalmYellow.MinPixels); len(c) > 0 {
-		return componentToRadar(c[0], float64(rad), spec.MeleeRadiusPx, RadarCueTarget)
+	if innerYellowCnt >= max(spec.CalmYellow.MinPixels, 1) {
+		if c := vision.ConnectedComponents8Into(&rs.ccWS, innerYellowMask, side, side, spec.CalmYellow.MinPixels); len(c) > 0 {
+			return componentToRadar(c[0], float64(rad), spec.MeleeRadiusPx, RadarCueTarget)
+		}
 	}
-	if c := vision.ConnectedComponents8(rimYellowMask, side, side, spec.RimArcGold.MinPixels); len(c) > 0 {
-		rd := componentToRadar(c[0], float64(rad), spec.MeleeRadiusPx, RadarCueTarget)
-		rd.HasDistantEnemy, rd.InMelee = true, false
-		return rd
+	if rimYellowCnt >= max(spec.RimArcGold.MinPixels, 1) {
+		if c := vision.ConnectedComponents8Into(&rs.ccWS, rimYellowMask, side, side, spec.RimArcGold.MinPixels); len(c) > 0 {
+			rd := componentToRadar(c[0], float64(rad), spec.MeleeRadiusPx, RadarCueTarget)
+			rd.HasDistantEnemy, rd.InMelee = true, false
+			return rd
+		}
 	}
 	return RadarReading{Cue: RadarCueNone}
 }

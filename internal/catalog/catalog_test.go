@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -244,5 +245,166 @@ func TestLoadRepoInterfaceJSON(t *testing.T) {
 	attach := overrides["Coffeehouse_PlayMatch"].(map[string]any)["attach"].(map[string]any)
 	if attach["spend_remaining"] != true {
 		t.Fatal("expected spend_remaining=true override on Coffeehouse_PlayMatch")
+	}
+	if attach["free_time_refill"] != "none" {
+		t.Fatalf("expected free_time_refill=none under spend_remaining, got %v", attach["free_time_refill"])
+	}
+}
+
+func TestResolveRepoKeymapHotkeys(t *testing.T) {
+	ifacePath := filepath.Clean(filepath.Join("..", "..", "assets", "interface.json"))
+	doc, err := LoadProject(ifacePath)
+	if err != nil {
+		t.Fatalf("LoadProject(assets/interface.json) failed: %v", err)
+	}
+
+	wantDefaults := map[string]int{
+		"__AutoFightActionInteract": 70, // F
+		"__NavActionInteract":       70, // F
+		"__NavActionMount":          86, // V
+		"__NavActionMap":            77, // M
+		"__AutoFightActionSkill":    69, // E
+		"__AutoFightActionUlt":      81, // Q
+		"__AutoFightActionDodge":    16, // Shift
+		"__AutoFightActionSwitch1":  49, // 1
+		"__AutoFightActionSwitch2":  50, // 2
+		"__AutoFightActionSwitch3":  51, // 3
+		"__AutoFightActionSwitch4":  52, // 4
+		"__NavActionMoveForward":    87, // W
+		"__NavActionMoveBackward":   83, // S
+		"__NavActionMoveLeft":       65, // A
+		"__NavActionMoveRight":      68, // D
+		"__NavActionSprint":         16, // Shift
+		"__NavActionJump":           32, // Space
+	}
+
+	_, _, overrides, err := doc.ResolveTask("CombatStamina", "Win32-Front", "CN", nil)
+	if err != nil {
+		t.Fatalf("ResolveTask(CombatStamina) failed: %v", err)
+	}
+	raw, err := json.Marshal(overrides)
+	if err != nil {
+		t.Fatalf("json.Marshal(overrides) failed: %v", err)
+	}
+	if strings.Contains(string(raw), "{Keymap") {
+		t.Fatalf("resolved overrides still contain unsubstituted Keymap placeholder: %s", string(raw))
+	}
+	for node, wantVK := range wantDefaults {
+		patch, ok := overrides[node].(map[string]any)
+		if !ok {
+			t.Fatalf("missing hotkey override for %s", node)
+		}
+		gotVK, ok := patch["key"].(int)
+		if !ok || gotVK != wantVK {
+			t.Fatalf("hotkey override %s.key = %#v (%T), want %d", node, patch["key"], patch["key"], wantVK)
+		}
+	}
+
+	// Verify user overrides via nested option map (PI v2 format) and flat fallback.
+	_, _, customOverrides, err := doc.ResolveTask("CombatStamina", "Win32-Front", "CN", map[string]any{
+		"KeymapGeneral": map[string]any{"KeymapInteract": "G"},
+		"KeymapFight":   map[string]any{"KeymapSkill": "R", "KeymapDodge": "Alt+C"},
+		"KeymapMove":    map[string]string{"KeymapJump": "F1"},
+		"KeymapUlt":     "T",
+	})
+	if err != nil {
+		t.Fatalf("ResolveTask(custom keymap) failed: %v", err)
+	}
+	customRaw, err := json.Marshal(customOverrides)
+	if err != nil {
+		t.Fatalf("json.Marshal(customOverrides) failed: %v", err)
+	}
+	if strings.Contains(string(customRaw), "{Keymap") {
+		t.Fatalf("custom overrides still contain unsubstituted Keymap placeholder: %s", string(customRaw))
+	}
+	wantCustom := map[string]int{
+		"__AutoFightActionInteract": 71,  // G
+		"__NavActionInteract":       71,  // G
+		"__AutoFightActionSkill":    82,  // R
+		"__AutoFightActionDodge":    67,  // C (primary of Alt+C)
+		"__AutoFightActionUlt":      84,  // T (flat fallback)
+		"__NavActionJump":           112, // F1
+		"__NavActionMoveForward":    87,  // W (default preserved)
+	}
+	for node, wantVK := range wantCustom {
+		patch := customOverrides[node].(map[string]any)
+		gotVK, ok := patch["key"].(int)
+		if !ok || gotVK != wantVK {
+			t.Fatalf("custom hotkey override %s.key = %#v (%T), want %d", node, patch["key"], patch["key"], wantVK)
+		}
+	}
+
+	// Invalid key name must fail closed.
+	if _, _, _, err := doc.ResolveTask("CombatStamina", "Win32-Front", "CN", map[string]any{
+		"KeymapFight": map[string]any{"KeymapSkill": "NOT_A_KEY"},
+	}); err == nil {
+		t.Fatal("expected invalid hotkey choice to return error")
+	}
+}
+
+func TestDailyRoutinePresetCoffeehouseRefillGuard(t *testing.T) {
+	ifacePath := filepath.Clean(filepath.Join("..", "..", "assets", "interface.json"))
+	doc, err := LoadProject(ifacePath)
+	if err != nil {
+		t.Fatalf("LoadProject(assets/interface.json) failed: %v", err)
+	}
+	var coffeeChoices map[string]any
+	for _, preset := range doc.Preset {
+		if preset["name"] != "DailyRoutine" {
+			continue
+		}
+		tasks, _ := preset["task"].([]any)
+		for _, rawTask := range tasks {
+			tk, _ := rawTask.(map[string]any)
+			if tk["name"] == "Coffeehouse" {
+				coffeeChoices, _ = tk["option"].(map[string]any)
+				break
+			}
+		}
+	}
+	if coffeeChoices == nil {
+		t.Fatal("DailyRoutine preset missing Coffeehouse task options")
+	}
+	if coffeeChoices["Coffee_FreeTimeRefill"] != "No" {
+		t.Fatalf("DailyRoutine Coffee_FreeTimeRefill = %v, want \"No\"", coffeeChoices["Coffee_FreeTimeRefill"])
+	}
+	_, _, overrides, err := doc.ResolveTask("Coffeehouse", "Win32-Front", "CN", coffeeChoices)
+	if err != nil {
+		t.Fatalf("ResolveTask(DailyRoutine Coffeehouse) failed: %v", err)
+	}
+	attach := overrides["Coffeehouse_PlayMatch"].(map[string]any)["attach"].(map[string]any)
+	if attach["spend_remaining"] != true || attach["free_time_refill"] != "none" {
+		t.Fatalf("DailyRoutine Coffeehouse attach mismatch: %+v", attach)
+	}
+	if overrides["Coffeehouse_RefillGuard"].(map[string]any)["enabled"] != true {
+		t.Fatalf("expected Coffeehouse_RefillGuard enabled=true, got %+v", overrides["Coffeehouse_RefillGuard"])
+	}
+	if overrides["Coffeehouse_RefillUseItem"].(map[string]any)["enabled"] != false {
+		t.Fatalf("expected Coffeehouse_RefillUseItem enabled=false, got %+v", overrides["Coffeehouse_RefillUseItem"])
+	}
+
+	// Verify SG_ReorderInformants is fully removed from options and Minigames preset.
+	if _, exists := doc.Option["SG_ReorderInformants"]; exists {
+		t.Fatal("SG_ReorderInformants option should have been removed")
+	}
+	for _, preset := range doc.Preset {
+		if preset["name"] != "Minigames" {
+			continue
+		}
+		tasks, _ := preset["task"].([]any)
+		for _, rawTask := range tasks {
+			tk, _ := rawTask.(map[string]any)
+			if tk["name"] == "ScarletGambit" {
+				opts, _ := tk["option"].(map[string]any)
+				if _, exists := opts["SG_ReorderInformants"]; exists {
+					t.Fatal("Minigames preset ScarletGambit should not reference SG_ReorderInformants")
+				}
+				if _, _, sgOverrides, err := doc.ResolveTask("ScarletGambit", "Win32-Front", "CN", opts); err != nil {
+					t.Fatalf("ResolveTask(Minigames ScarletGambit) failed: %v", err)
+				} else if raw, _ := json.Marshal(sgOverrides); strings.Contains(string(raw), "{Keymap") {
+					t.Fatalf("Minigames ScarletGambit overrides still contain Keymap placeholder: %s", string(raw))
+				}
+			}
+		}
 	}
 }

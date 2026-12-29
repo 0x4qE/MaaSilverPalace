@@ -31,6 +31,7 @@ type PauseExitDecision struct {
 // ExitGuardConfig tunes throttled exit checks following the MaaEnd autofight.go model.
 type ExitGuardConfig struct {
 	ActiveHUDOCRInterval time.Duration // default: 5s while combat HUD is visible
+	CutsceneOCRInterval  time.Duration // default: 450ms while HUD is persistently absent (>= HUDFlickerFrames)
 	HUDFlickerFrames     int           // default: 3 frames to ignore post-switch flicker
 	MaxCutsceneWait      time.Duration // default: 12s before considering HUD loss abnormal
 }
@@ -39,6 +40,7 @@ type ExitGuardConfig struct {
 func DefaultExitGuardConfig() ExitGuardConfig {
 	return ExitGuardConfig{
 		ActiveHUDOCRInterval: 5 * time.Second,
+		CutsceneOCRInterval:  450 * time.Millisecond,
 		HUDFlickerFrames:     3,
 		MaxCutsceneWait:      12 * time.Second,
 	}
@@ -101,16 +103,20 @@ func ClassifyPauseExitText(text string) (PauseExitKind, string) {
 //     (c) Pause menu ("继续") -> resume/exit cleanly,
 //     (d) Real combat timeout while boss HP/HUD still active -> fail honestly.
 type ExitGuard struct {
-	cfg            ExitGuardConfig
-	lastActiveOCR  time.Time
-	hudMissStreak  int
-	hudHiddenSince time.Time
+	cfg             ExitGuardConfig
+	lastActiveOCR   time.Time
+	lastCutsceneOCR time.Time
+	hudMissStreak   int
+	hudHiddenSince  time.Time
 }
 
 func NewExitGuard(cfg ExitGuardConfig) *ExitGuard {
 	def := DefaultExitGuardConfig()
 	if cfg.ActiveHUDOCRInterval <= 0 {
 		cfg.ActiveHUDOCRInterval = def.ActiveHUDOCRInterval
+	}
+	if cfg.CutsceneOCRInterval <= 0 {
+		cfg.CutsceneOCRInterval = def.CutsceneOCRInterval
 	}
 	if cfg.HUDFlickerFrames <= 0 {
 		cfg.HUDFlickerFrames = def.HUDFlickerFrames
@@ -123,6 +129,7 @@ func NewExitGuard(cfg ExitGuardConfig) *ExitGuard {
 
 func (g *ExitGuard) Reset() {
 	g.lastActiveOCR = time.Time{}
+	g.lastCutsceneOCR = time.Time{}
 	g.hudMissStreak = 0
 	g.hudHiddenSince = time.Time{}
 }
@@ -132,6 +139,7 @@ func (g *ExitGuard) HUDMissStreak() int { return g.hudMissStreak }
 // ArmActiveAt marks combat entry at now so active-HUD fallback exit OCR waits a full 5s interval instead of firing on tick 0.
 func (g *ExitGuard) ArmActiveAt(now time.Time) {
 	g.lastActiveOCR = now
+	g.lastCutsceneOCR = time.Time{}
 	g.hudMissStreak = 0
 	g.hudHiddenSince = time.Time{}
 }
@@ -147,6 +155,7 @@ func (g *ExitGuard) Evaluate(
 	if inFightSpace {
 		g.hudMissStreak = 0
 		g.hudHiddenSince = time.Time{}
+		g.lastCutsceneOCR = time.Time{}
 
 		// Throttle fallback exit OCR during active HUD to once per ActiveHUDOCRInterval (5s).
 		if checkFn != nil && (g.lastActiveOCR.IsZero() || now.Sub(g.lastActiveOCR) >= g.cfg.ActiveHUDOCRInterval) {
@@ -197,8 +206,12 @@ func (g *ExitGuard) Evaluate(
 		}
 	}
 
-	// Check PauseExitNodes immediately once HUD is persistently absent.
-	if checkFn != nil {
+	// Check PauseExitNodes immediately on cutscene entry, then throttle by CutsceneOCRInterval (450ms)
+	// so 15ms combat ticks never spam cross-IPC OCR during up to 12s cutscenes.
+	ranOCR := false
+	if checkFn != nil && (g.lastCutsceneOCR.IsZero() || now.Sub(g.lastCutsceneOCR) >= g.cfg.CutsceneOCRInterval) {
+		g.lastCutsceneOCR = now
+		ranOCR = true
 		if kind, node := checkFn(img, false); kind != ExitNone {
 			return PauseExitDecision{
 				Kind:           kind,
@@ -217,7 +230,7 @@ func (g *ExitGuard) Evaluate(
 			Kind:           ExitCutsceneWait,
 			ShouldPressESC: false,
 			PauseLockTimer: true,
-			RanOCR:         checkFn != nil,
+			RanOCR:         ranOCR,
 			Detail:         "cutscene_or_phase_transition",
 		}
 	}
@@ -226,7 +239,7 @@ func (g *ExitGuard) Evaluate(
 		return PauseExitDecision{
 			Kind:           ExitTimeout,
 			ShouldPressESC: false,
-			RanOCR:         checkFn != nil,
+			RanOCR:         ranOCR,
 			Detail:         "timeout_after_hud_absent",
 		}
 	}
@@ -234,7 +247,7 @@ func (g *ExitGuard) Evaluate(
 	return PauseExitDecision{
 		Kind:           ExitNone,
 		ShouldPressESC: false,
-		RanOCR:         checkFn != nil,
+		RanOCR:         ranOCR,
 		Detail:         "hud_absent_beyond_cutscene_window",
 	}
 }

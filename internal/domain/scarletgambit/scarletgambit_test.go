@@ -650,3 +650,35 @@ func TestScarletGambitPrecheckSkipAndSessionRefillBlocked(t *testing.T) {
 		t.Fatal("Configure must reset session-scoped refillBlocked and progressionDone")
 	}
 }
+
+func TestRecordShopRerollClearsBlacklistAndIncrementsCount(t *testing.T) {
+	rt := NewRuntimeTracker()
+	rt.Configure(SessionConfig{Difficulty: 1, Runs: 1})
+
+	// Two failed buy attempts on the same slot & balance blacklist that slot.
+	if !rt.RecordShopBuyAttempt(1, 15) {
+		t.Fatal("first buy attempt must be allowed")
+	}
+	if rt.RecordShopBuyAttempt(1, 15) {
+		t.Fatal("second identical buy attempt must blacklist slot 1")
+	}
+	if !rt.IsShopSlotBlocked(1) {
+		t.Fatal("expected slot 1 to be blacklisted before reroll")
+	}
+
+	rt.RecordShopReroll()
+	if rt.IsShopSlotBlocked(1) {
+		t.Fatal("RecordShopReroll must clear old shop slot blacklist")
+	}
+	if _, _, rerolls := rt.Snapshot(); rerolls != 1 {
+		t.Fatalf("rerolls after first RecordShopReroll = %d, want 1", rerolls)
+	}
+	if !rt.RecordShopBuyAttempt(1, 15) {
+		t.Fatal("fresh buy attempt on slot 1 after reroll must be allowed")
+	}
+
+	rt.RecordShopReroll()
+	if _, _, rerolls := rt.Snapshot(); rerolls != 2 {
+		t.Fatalf("rerolls after second RecordShopReroll = %d, want 2", rerolls)
+	}
+}

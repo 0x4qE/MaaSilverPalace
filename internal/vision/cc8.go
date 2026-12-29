@@ -14,16 +14,49 @@ type Component struct {
 	Box       contract.Rect
 }
 
+// CC8Workspace holds reusable scratch buffers for zero-allocation ConnectedComponents8Into calls
+// on single-goroutine 60Hz hot paths.
+type CC8Workspace struct {
+	visited []uint8
+	queue   []int
+	out     []Component
+}
+
 // ConnectedComponents8 labels 8-connected foreground pixels (mask[i] != 0), filters by minArea,
 // and returns components sorted descending by area.
 func ConnectedComponents8(mask []uint8, w, h, minArea int) []Component {
-	if w <= 0 || h <= 0 || len(mask) < w*h {
+	return ConnectedComponents8Into(nil, mask, w, h, minArea)
+}
+
+// ConnectedComponents8Into labels 8-connected foreground pixels (mask[i] != 0) reusing ws scratch
+// buffers when non-nil, filters by minArea, and returns components sorted descending by area.
+// When ws != nil, the returned slice aliases ws internal storage until the next call on ws.
+func ConnectedComponents8Into(ws *CC8Workspace, mask []uint8, w, h, minArea int) []Component {
+	n := w * h
+	if w <= 0 || h <= 0 || len(mask) < n {
 		return nil
 	}
-	visited := make([]uint8, w*h)
-	queue := make([]int, 0, 256)
+	var visited []uint8
+	var queue []int
 	var out []Component
+	if ws != nil {
+		if len(ws.visited) < n {
+			ws.visited = make([]uint8, n)
+		} else {
+			clear(ws.visited[:n])
+		}
+		visited = ws.visited[:n]
+		if cap(ws.queue) < 256 {
+			ws.queue = make([]int, 0, 256)
+		}
+		queue = ws.queue[:0]
+		out = ws.out[:0]
+	} else {
+		visited = make([]uint8, n)
+		queue = make([]int, 0, 256)
+	}
 
+	minA := max(minArea, 1)
 	for y := range h {
 		rowOff := y * w
 		for x := range w {
@@ -80,7 +113,7 @@ func ConnectedComponents8(mask []uint8, w, h, minArea int) []Component {
 				}
 			}
 
-			if area >= max(minArea, 1) {
+			if area >= minA {
 				out = append(out, Component{
 					Area:      area,
 					CentroidX: float64(sumX) / float64(area),
@@ -93,5 +126,9 @@ func ConnectedComponents8(mask []uint8, w, h, minArea int) []Component {
 	slices.SortFunc(out, func(a, b Component) int {
 		return cmp.Compare(b.Area, a.Area)
 	})
+	if ws != nil {
+		ws.queue = queue[:0]
+		ws.out = out
+	}
 	return out
 }

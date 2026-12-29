@@ -168,6 +168,68 @@ func TestExitGuard_WeeklyBossStateSeparationAnd5sThrottle(t *testing.T) {
 	}
 }
 
+func TestExitGuard_CutsceneOCRThrottledAt450ms(t *testing.T) {
+	cfg := DefaultExitGuardConfig()
+	if cfg.CutsceneOCRInterval != 450*time.Millisecond {
+		t.Fatalf("DefaultExitGuardConfig().CutsceneOCRInterval = %v, want 450ms", cfg.CutsceneOCRInterval)
+	}
+	guard := NewExitGuard(cfg)
+	t0 := time.Date(2026, 12, 29, 10, 0, 0, 0, time.UTC)
+	guard.ArmActiveAt(t0)
+
+	ocrCalls := 0
+	noBanner := func(_ *image.RGBA, inFightSpace bool) (PauseExitKind, string) {
+		if inFightSpace {
+			t.Fatal("unexpected inFightSpace=true during cutscene throttle test")
+		}
+		ocrCalls++
+		return ExitNone, ""
+	}
+
+	// Frames 1-2: flicker guard (0 OCR calls).
+	for i := range 2 {
+		dec := guard.Evaluate(t0.Add(time.Duration(i*15)*time.Millisecond), false, false, nil, noBanner)
+		if dec.RanOCR || dec.ShouldPressESC || !dec.PauseLockTimer {
+			t.Fatalf("flicker frame %d unexpected: %+v", i+1, dec)
+		}
+	}
+	if ocrCalls != 0 {
+		t.Fatalf("expected 0 OCR calls during flicker guard, got %d", ocrCalls)
+	}
+
+	// Frame 3 (t=30ms): enters cutscene window -> checks OCR immediately once.
+	d3 := guard.Evaluate(t0.Add(30*time.Millisecond), false, false, nil, noBanner)
+	if d3.Kind != ExitCutsceneWait || !d3.RanOCR || !d3.PauseLockTimer || d3.ShouldPressESC || ocrCalls != 1 {
+		t.Fatalf("3rd missed frame should run OCR immediately once: dec=%+v calls=%d", d3, ocrCalls)
+	}
+
+	// Next 29 frames at 15ms cadence (t=45ms..465ms, elapsed 15ms..435ms < 450ms): MUST skip OCR!
+	for step := 1; step <= 29; step++ {
+		dec := guard.Evaluate(t0.Add(time.Duration(30+step*15)*time.Millisecond), false, false, nil, noBanner)
+		if dec.Kind != ExitCutsceneWait || dec.RanOCR || !dec.PauseLockTimer || dec.ShouldPressESC {
+			t.Fatalf("cutscene step %d (+%dms) should throttle OCR: dec=%+v", step, step*15, dec)
+		}
+	}
+	if ocrCalls != 1 {
+		t.Fatalf("expected strictly 1 OCR call across 435ms of 15ms cutscene ticks, got %d", ocrCalls)
+	}
+
+	// At t=480ms (elapsed 450ms since lastCutsceneOCR): runs 2nd OCR check.
+	dDue := guard.Evaluate(t0.Add(480*time.Millisecond), false, false, nil, noBanner)
+	if dDue.Kind != ExitCutsceneWait || !dDue.RanOCR || ocrCalls != 2 {
+		t.Fatalf("expected 2nd cutscene OCR at +450ms: dec=%+v calls=%d", dDue, ocrCalls)
+	}
+
+	// Returning to active HUD resets cutscene throttle so the next HUD-loss burst checks immediately on frame 3.
+	_ = guard.Evaluate(t0.Add(500*time.Millisecond), true, false, nil, noBanner)
+	_ = guard.Evaluate(t0.Add(515*time.Millisecond), false, false, nil, noBanner)
+	_ = guard.Evaluate(t0.Add(530*time.Millisecond), false, false, nil, noBanner)
+	dNext := guard.Evaluate(t0.Add(545*time.Millisecond), false, false, nil, noBanner)
+	if !dNext.RanOCR || ocrCalls != 3 {
+		t.Fatalf("expected immediate OCR on next cutscene entry after HUD recovery: dec=%+v calls=%d", dNext, ocrCalls)
+	}
+}
+
 func TestReadHPPercent_WhiteFlashOverexposureReturnsUnknown(t *testing.T) {
 	img := image.NewRGBA(image.Rect(0, 0, 1280, 720))
 	// Paint the entire frame pure white (>95% bright overexposed flash).

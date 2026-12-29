@@ -22,8 +22,7 @@
             "SG_FinaleMode": "tally",
             "SG_ClaimRewards": "No",
             "SG_Advanced": "Yes",
-            "SG_RetryOnDefeat": "3",
-            "SG_ReorderInformants": "Yes"
+            "SG_RetryOnDefeat": "3"
           }
         },
         {

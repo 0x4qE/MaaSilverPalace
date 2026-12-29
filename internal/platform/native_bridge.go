@@ -488,10 +488,6 @@ func (t *ProcessAudioTap) Cue() *SilverCueHandle {
 	return t.cue
 }
 
-func (t *ProcessAudioTap) SnapshotRecent(_ []float32) (int, int64) {
-	return 0, t.TotalSamples()
-}
-
 func (t *ProcessAudioTap) TotalSamples() int64 {
 	if t == nil || t.cue == nil {
 		return 0

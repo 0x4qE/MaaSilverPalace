@@ -154,6 +154,27 @@ func TestArenaCheckTerminalAlignment(t *testing.T) {
 	if out, done := arenaCheckTerminal(weeklyObjectiveEng, blank, arenaUI); !done || out != c3.CombatVictory {
 		t.Fatalf("expected victory on weekly boss combat_objective 历练完成, got (%q, %v)", out, done)
 	}
+
+	// Multi-locale pause detection via arenaUI.ROIs["pause_title"] and arenaUI.OCRKeywords["paused"].
+	pauseROI := contract.RectFromArray(arenaUI.ROIs["pause_title"])
+	for _, tc := range []struct {
+		locale contract.LocaleCode
+		text   string
+	}{
+		{contract.LocaleZHCN, "战斗暂停中"},
+		{contract.LocaleENUS, "Battle Paused"},
+		{contract.LocaleENUS, "Paused"},
+	} {
+		pauseEng := vision.NewEngineWithOCR(nil, tc.locale, func(_ *image.RGBA, r contract.Rect, _ bool) ([]vision.OCRLine, error) {
+			if r == pauseROI {
+				return []vision.OCRLine{{Text: tc.text, Score: 0.99, Box: r}}, nil
+			}
+			return nil, nil
+		})
+		if out, done := arenaCheckTerminal(pauseEng, blank, arenaUI); !done || out != c3.CombatPaused {
+			t.Fatalf("expected CombatPaused for locale=%s text=%q, got (%q, %v)", tc.locale, tc.text, out, done)
+		}
+	}
 }
 
 func TestCombatStaminaBudgetAndDoubleDowngrade(t *testing.T) {

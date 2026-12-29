@@ -587,36 +587,6 @@
       ],
       "default_case": "No"
     },
-    "SG_ReorderInformants": {
-      "type": "switch",
-      "label": "$option.SG_ReorderInformants.label",
-      "description": "$option.SG_ReorderInformants.description",
-      "cases": [
-        {
-          "name": "No",
-          "label": "$case.SG_ReorderInformants.No.label",
-          "pipeline_override": {
-            "ScarletGambit_Init": {
-              "attach": {
-                "reorder_informants": false
-              }
-            }
-          }
-        },
-        {
-          "name": "Yes",
-          "label": "$case.SG_ReorderInformants.Yes.label",
-          "pipeline_override": {
-            "ScarletGambit_Init": {
-              "attach": {
-                "reorder_informants": true
-              }
-            }
-          }
-        }
-      ],
-      "default_case": "No"
-    },
     "SG_Advanced": {
       "type": "switch",
       "label": "$option.SG_Advanced.label",
@@ -631,8 +601,7 @@
           "label": "$case.SG_Advanced.Yes.label",
           "option": [
             "SG_AutoNavigate",
-            "SG_RetryOnDefeat",
-            "SG_ReorderInformants"
+            "SG_RetryOnDefeat"
           ]
         }
       ],

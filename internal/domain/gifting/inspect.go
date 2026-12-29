@@ -263,6 +263,46 @@ func NewMatchCharRecognition(cfg config.Snapshot, paths platform.Paths, diag *pl
 
 var _ maa.CustomRecognitionRunner = (*MatchCharRecognition)(nil)
 
+func matchTargetCharacter(
+	p RunParams,
+	lay Layout,
+	identify func() (cur string, roster CharacterRoster, ok bool),
+) (box maa.Rect, detail string, matchedChar string, ok bool) {
+	if !IsAnyLikedTarget(p.Target) {
+		cur, roster, ready := identify()
+		if !ready {
+			return maa.Rect{}, "", "", false
+		}
+		wanted := strings.ToLower(strings.TrimSpace(p.Target))
+		if id, resolved := roster.ResolveName(p.Target); resolved {
+			wanted = id
+		}
+		if cur == "" || cur != wanted {
+			return maa.Rect{}, "", "", false
+		}
+		matchedChar = cur
+	}
+
+	roi := lay.ROIs["gift_entry_btn"]
+	if roi[2] <= 0 || roi[3] <= 0 {
+		roi = [4]int{510, 155, 72, 65}
+	}
+	type matchDetail struct {
+		Target          string `json:"target"`
+		MatchedChar     string `json:"matched_char"`
+		TargetCommitted bool   `json:"target_committed"`
+	}
+	raw, err := json.Marshal(matchDetail{
+		Target:          p.Target,
+		MatchedChar:     matchedChar,
+		TargetCommitted: true,
+	})
+	if err != nil {
+		return maa.Rect{}, "", "", false
+	}
+	return maa.Rect{roi[0], roi[1], roi[2], roi[3]}, string(raw), matchedChar, true
+}
+
 func (r *MatchCharRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognitionArg) (*maa.CustomRecognitionResult, bool) {
 	sess, err := platform.NewSession(ctx, r.cfg, r.paths, r.diag)
 	if err != nil {
@@ -277,41 +317,19 @@ func (r *MatchCharRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognitionA
 		paramJSON = arg.CustomRecognitionParam
 	}
 	p := decodeRunAttach(sess, paramJSON)
-	roster, _ := LoadCharacterRoster(r.paths.DataPath())
-	img, err := rgbaFromRecoArg(sess, arg)
-	if err != nil || img == nil {
-		return nil, false
-	}
-	eng := vision.NewEngine(sess, sess.Paths().ActiveLocale())
-	avatarsDir := filepath.Join(r.paths.ResourceRoot(), "base", "image", "avatars")
-	matcher, _ := vision.LoadAvatarMatcher(avatarsDir)
-	cur := IdentifySelectedCharacter(eng, img, lay, roster, matcher)
 
-	if !IsAnyLikedTarget(p.Target) {
-		wanted := strings.ToLower(strings.TrimSpace(p.Target))
-		if id, ok := roster.ResolveName(p.Target); ok {
-			wanted = id
+	box, detail, cur, ok := matchTargetCharacter(p, lay, func() (string, CharacterRoster, bool) {
+		roster, _ := LoadCharacterRoster(r.paths.DataPath())
+		img, capErr := rgbaFromRecoArg(sess, arg)
+		if capErr != nil || img == nil {
+			return "", roster, false
 		}
-		if cur == "" || cur != wanted {
-			return nil, false
-		}
-	}
-
-	roi := lay.ROIs["gift_entry_btn"]
-	if roi[2] <= 0 || roi[3] <= 0 {
-		roi = [4]int{510, 155, 72, 65}
-	}
-	type matchDetail struct {
-		Target          string `json:"target"`
-		MatchedChar     string `json:"matched_char"`
-		TargetCommitted bool   `json:"target_committed"`
-	}
-	detail, err := json.Marshal(matchDetail{
-		Target:          p.Target,
-		MatchedChar:     cur,
-		TargetCommitted: true,
+		eng := vision.NewEngine(sess, sess.Paths().ActiveLocale())
+		avatarsDir := filepath.Join(r.paths.ResourceRoot(), "base", "image", "avatars")
+		matcher, _ := vision.LoadAvatarMatcher(avatarsDir)
+		return IdentifySelectedCharacter(eng, img, lay, roster, matcher), roster, true
 	})
-	if err != nil {
+	if !ok {
 		return nil, false
 	}
 	r.diag.Emit("gifting", "target_committed", map[string]any{
@@ -319,8 +337,8 @@ func (r *MatchCharRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognitionA
 		"matched_char": cur,
 	})
 	return &maa.CustomRecognitionResult{
-		Box:    maa.Rect{roi[0], roi[1], roi[2], roi[3]},
-		Detail: string(detail),
+		Box:    box,
+		Detail: detail,
 	}, true
 }
 

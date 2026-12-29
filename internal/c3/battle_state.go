@@ -18,11 +18,10 @@ type BattleFrameContext struct {
 	InHUD  bool
 	QTE    QTEKind
 	Silver []platform.SilverCueEvent
-	Alert  BattleAlert
 	Radar  RadarReading
 }
 
-// observeBattleFrame 集中完成单帧 QTE、音画十字预警与小地图雷达观测。
+// observeBattleFrame 集中完成单帧 QTE、SilverCue 视听预警与小地图雷达观测。
 func (ck *CombatKernel) observeBattleFrame(img *image.RGBA, vp viewportMapper, kcfg CombatKernelConfig, capDur time.Duration, holdMs int, poll time.Duration, st *combatTickState) BattleFrameContext {
 	now := ck.now()
 	inHUD := st.hudMissStreak == 0
@@ -40,10 +39,6 @@ func (ck *CombatKernel) observeBattleFrame(img *image.RGBA, vp viewportMapper, k
 	if ck.silverCue != nil && ck.silverCue.Available() && inHUD {
 		silverEvs = append(silverEvs, ck.silverCue.ObserveFrame(img)...)
 	}
-	var alert BattleAlert
-	if ck.alerts != nil {
-		alert = ck.alerts.Observe(img, inHUD, now)
-	}
 	rd := ck.radar.ReadMode(img, vp, kcfg.ArenaMinimap)
 	if rd.HasEnemy || ck.isLockedOn(img, vp) {
 		st.lastEnemySeenAt = now
@@ -58,7 +53,6 @@ func (ck *CombatKernel) observeBattleFrame(img *image.RGBA, vp viewportMapper, k
 		InHUD:  inHUD,
 		QTE:    cue,
 		Silver: silverEvs,
-		Alert:  alert,
 		Radar:  rd,
 	}
 }
@@ -79,7 +73,7 @@ func (ck *CombatKernel) dispatchBattleState(sess *platform.Session, fc BattleFra
 		return "mode_action"
 	}
 	ck.ensureAttackAction(sess, mode, fc.HoldMs, st)
-	_ = ck.execSleep(sess, fc.Poll)
+	_ = ck.execSleep(sess, st, fc.Poll)
 	return "attack"
 }
 
@@ -133,13 +127,10 @@ func (ck *CombatKernel) handleP0Defensive(sess *platform.Session, fc BattleFrame
 		ck.stopAttackHold(sess, st)
 		ck.stopMoveHold(sess, st)
 		st.pendingCounter = false
-		if ck.alerts != nil {
-			ck.alerts.NotifyDefensiveActionHandled(fc.Now)
-		}
 		// 切回主 C 槽位后再按 [F] 处决，确保主 C 吃满爆发伤害与能量。
 		if kcfg.MainDPSSlot >= 1 && kcfg.MainDPSSlot <= 4 && st.activeSlot != 0 && st.activeSlot != kcfg.MainDPSSlot {
 			_ = ck.execSwap(sess, kcfg.MainDPSSlot)
-			_ = ck.execSleep(sess, 60*time.Millisecond)
+			_ = ck.execSleep(sess, st, 60*time.Millisecond)
 		}
 		_ = ck.callOr(ck.executeFn, func() error { return ck.act.TapExecute(sess) })
 		qteSpan.End("execute")
@@ -148,32 +139,9 @@ func (ck *CombatKernel) handleP0Defensive(sess *platform.Session, fc BattleFrame
 		// QTE 预警帧严禁反手普攻或长休眠；<=10ms 内立即重采样确认。
 		ck.stopAttackHold(sess, st)
 		ck.stopMoveHold(sess, st)
-		_ = ck.execSleep(sess, min(fc.Poll, 10*time.Millisecond))
+		_ = ck.execSleep(sess, st, min(fc.Poll, 10*time.Millisecond))
 		return true, "qte_pre_alert"
 	case QTENone:
-	}
-
-	// 音画融合预警通道：全屏十字红光立即闪避；十字金光 260ms 触发主动化解，前期 <=10ms 高频抢抓 [RMB]。
-	switch fc.Alert.Action {
-	case AlertDodgeNow:
-		ck.emitAlertDiag(diag, fc.Alert, "dodge_now")
-		ck.emitDefensiveAction(sess, diag, fc, st, "alert_dodge", func() error {
-			return ck.callOr(ck.dodgeFn, func() error { return ck.act.TapDodge(sess) })
-		})
-		return true, "alert_dodge"
-	case AlertParryNow:
-		ck.emitAlertDiag(diag, fc.Alert, "parry_now")
-		ck.emitDefensiveAction(sess, diag, fc, st, "alert_parry", func() error {
-			return ck.callOr(ck.parryFn, func() error { return ck.act.TapParry(sess) })
-		})
-		return true, "alert_parry"
-	case AlertArmedWait:
-		ck.emitAlertDiag(diag, fc.Alert, "armed_wait")
-		ck.stopAttackHold(sess, st)
-		ck.stopMoveHold(sess, st)
-		_ = ck.execSleep(sess, min(fc.Poll, 10*time.Millisecond))
-		return true, "alert_armed_wait"
-	case AlertNone:
 	}
 
 	if st.pendingCounter {
@@ -208,30 +176,9 @@ func (ck *CombatKernel) emitDefensiveAction(sess *platform.Session, diag *platfo
 	}
 	ck.stopAttackHold(sess, st)
 	ck.stopMoveHold(sess, st)
-	if ck.alerts != nil {
-		ck.alerts.NotifyDefensiveActionHandled(fc.Now)
-	}
 	_ = exec()
 	st.pendingCounter = true
 	span.End(kind)
-}
-
-func (ck *CombatKernel) emitAlertDiag(diag *platform.DiagStream, a BattleAlert, decision string) {
-	if diag == nil {
-		return
-	}
-	diag.Emit("combat", "battle_alert", map[string]any{
-		"decision":   decision,
-		"source":     a.Source,
-		"flash_kind": a.Flash.Kind,
-		"h_cov":      a.Flash.HCov,
-		"v_cov":      a.Flash.VCov,
-		"gold_ratio": a.Flash.GoldRatio,
-		"red_ratio":  a.Flash.RedRatio,
-		"audio_hit":  a.Audio.Triggered,
-		"audio_jump": a.Audio.JumpRatio,
-		"audio_pur":  a.Audio.Purity,
-	})
 }
 
 func (ck *CombatKernel) handleP1ForwardAndSurvival(sess *platform.Session, fc BattleFrameContext, kcfg CombatKernelConfig, st *combatTickState) bool {
@@ -242,7 +189,7 @@ func (ck *CombatKernel) handleP1ForwardAndSurvival(sess *platform.Session, fc Ba
 			if (sess != nil || ck.lockOnFn != nil) && !ck.isLockedOn(fc.Img, fc.VP) && fc.Now.Sub(st.lastLockAttempt) >= 900*time.Millisecond {
 				ck.execLockOn(sess, st)
 			}
-			_ = ck.execSleep(sess, min(max(fc.Poll, 10*time.Millisecond), 20*time.Millisecond))
+			_ = ck.execSleep(sess, st, min(max(fc.Poll, 10*time.Millisecond), 20*time.Millisecond))
 			return true
 		}
 	}

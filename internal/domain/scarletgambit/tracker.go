@@ -18,7 +18,6 @@ type SessionConfig struct {
 	FinaleMode         string `json:"finale_mode"`
 	ClaimRewards       bool   `json:"claim_rewards"`
 	FreeTimeRefill     string `json:"free_time_refill"`
-	ReorderInformants  bool   `json:"reorder_informants"`
 	DryRun             bool   `json:"dry_run"`
 }
 
@@ -844,10 +843,14 @@ func (rt *RuntimeTracker) IncrementRunOnce() int {
 	return rt.runsCompleted
 }
 
-func (rt *RuntimeTracker) IncrementReroll() {
+// RecordShopReroll 在商店刷新后清空旧槽位购买黑名单并递增当前商店刷新计数。
+func (rt *RuntimeTracker) RecordShopReroll() {
 	rt.mu.Lock()
 	defer rt.mu.Unlock()
 	rt.rerollsInShop++
+	rt.lastShopSlot = -1
+	rt.lastShopAttempts = 0
+	rt.shopBlacklist = map[int]bool{}
 }
 
 func (rt *RuntimeTracker) ResetShopRerolls() {

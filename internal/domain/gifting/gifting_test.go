@@ -124,3 +124,64 @@ func TestInspectGiftSlotBrightBackgroundEmptyGuard(t *testing.T) {
 		t.Fatalf("expected ScanGiftBar to return 0 slots on bright empty background, got %d", len(got))
 	}
 }
+
+func TestMatchTargetCharacterAnyLikedShortCircuit(t *testing.T) {
+	dataDir := filepath.Join("..", "..", "..", "data")
+	lay, err := LoadLayout(dataDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	roster, err := LoadCharacterRoster(dataDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// any_liked / empty / auto targets must short-circuit with zero identify/OCR/avatar-matcher calls.
+	for _, target := range []string{"any_liked", "", "auto"} {
+		identifyCalls := 0
+		box, rawDetail, matched, ok := matchTargetCharacter(RunParams{Target: target}, lay, func() (string, CharacterRoster, bool) {
+			identifyCalls++
+			return "ashley", roster, true
+		})
+		if !ok {
+			t.Fatalf("target=%q expected hit=true", target)
+		}
+		if identifyCalls != 0 {
+			t.Fatalf("target=%q expected 0 identify calls, got %d", target, identifyCalls)
+		}
+		wantROI := lay.ROIs["gift_entry_btn"]
+		if box[0] != wantROI[0] || box[1] != wantROI[1] || box[2] != wantROI[2] || box[3] != wantROI[3] {
+			t.Fatalf("target=%q box = %v, want %v", target, box, wantROI)
+		}
+		if matched != "" {
+			t.Fatalf("target=%q expected empty matched_char on short-circuit, got %q", target, matched)
+		}
+		var detail struct {
+			Target          string `json:"target"`
+			MatchedChar     string `json:"matched_char"`
+			TargetCommitted bool   `json:"target_committed"`
+		}
+		if err := json.Unmarshal([]byte(rawDetail), &detail); err != nil {
+			t.Fatalf("unmarshal detail: %v", err)
+		}
+		if !detail.TargetCommitted || detail.Target != target || detail.MatchedChar != "" {
+			t.Fatalf("unexpected match detail: %+v", detail)
+		}
+	}
+
+	// Specific character target must invoke identify and enforce exact character ID match.
+	identifyCalls := 0
+	_, rawDetail, matched, ok := matchTargetCharacter(RunParams{Target: "馨西亚二世"}, lay, func() (string, CharacterRoster, bool) {
+		identifyCalls++
+		return "cynthia_ii", roster, true
+	})
+	if !ok || identifyCalls != 1 || matched != "cynthia_ii" || !strings.Contains(rawDetail, `"target_committed":true`) {
+		t.Fatalf("specific target match failed: ok=%v calls=%d matched=%q detail=%s", ok, identifyCalls, matched, rawDetail)
+	}
+
+	if _, _, _, hit := matchTargetCharacter(RunParams{Target: "cynthia_ii"}, lay, func() (string, CharacterRoster, bool) {
+		return "ashley", roster, true
+	}); hit {
+		t.Fatal("mismatched character must return ok=false")
+	}
+}

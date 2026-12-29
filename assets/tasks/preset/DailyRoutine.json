@@ -65,7 +65,7 @@
             "Coffee_Stage": "auto_max",
             "Coffee_Runs": "spend_remaining",
             "Coffee_ClaimRewards": "Yes",
-            "Coffee_FreeTimeRefill": "Yes",
+            "Coffee_FreeTimeRefill": "No",
             "Coffee_Advanced": "No"
           }
         },

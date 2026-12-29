@@ -193,6 +193,81 @@ func NewSelectNodeRecognition(cfg config.Snapshot, paths platform.Paths, diag *p
 
 var _ maa.CustomRecognitionRunner = (*SelectNodeRecognition)(nil)
 
+type detailEvalOutcome struct {
+	Hit          bool
+	Complete     bool
+	OnDetailPage bool
+	Kind         string
+	Index        int
+	Pos          [2]int
+}
+
+func isQuotaComplete(p RunParams, smallUsed, bigUsed int) bool {
+	if IsSmallOnlyScope(p) {
+		return smallUsed >= max(p.MaxSmall, 1)
+	}
+	return bigUsed >= max(p.MaxBounties, 1)
+}
+
+// findNextSmallCandidate 按槽位顺序懒扫描未尝试且有头像标记的小悬赏节点，
+// 仅在必要时触发单个节点 ROI 的已完成 OCR，命中首个可选节点即刻停止。
+func findNextSmallCandidate(eng *vision.Engine, img *image.RGBA, lay Layout, tried map[int]bool) (int, [2]int, bool) {
+	for i, pos := range lay.SubNodePositions {
+		if tried[i] || !hasSubNodePortrait(img, pos) {
+			continue
+		}
+		compROI := [4]int{pos[0] - 70, pos[1] - 55, 140, 110}
+		if matchKW(eng, img, compROI, lay.OCRKeywords["node_complete"]) {
+			continue
+		}
+		return i, pos, true
+	}
+	return -1, [2]int{}, false
+}
+
+func evaluateDetailNode(
+	eng *vision.Engine,
+	img *image.RGBA,
+	lay Layout,
+	p RunParams,
+	completeMode bool,
+	smallUsed, bigUsed int,
+	tried map[int]bool,
+) detailEvalOutcome {
+	if completeMode && !IsSmallOnlyScope(p) && !isQuotaComplete(p, smallUsed, bigUsed) {
+		return detailEvalOutcome{}
+	}
+	if !matchKWAt(eng, img, lay.ROIs["detail_header"], contract.AnchorLeft, lay.OCRKeywords["detail_page"]) {
+		return detailEvalOutcome{}
+	}
+	if matchKW(eng, img, lay.ROIs["target_panel_action"], lay.OCRKeywords["panel_track"]) {
+		return detailEvalOutcome{}
+	}
+
+	if completeMode {
+		if isQuotaComplete(p, smallUsed, bigUsed) {
+			return detailEvalOutcome{Hit: true, Complete: true, OnDetailPage: true}
+		}
+		// small_only 且小悬赏计数未达 MaxSmall：仅扫描板上是否还有未完成且未尝试的小悬赏；若全部完成则完结退出。
+		if _, _, hasMore := findNextSmallCandidate(eng, img, lay, tried); !hasMore {
+			return detailEvalOutcome{Hit: true, Complete: true, OnDetailPage: true}
+		}
+		return detailEvalOutcome{OnDetailPage: true}
+	}
+
+	var cands []detailNodeCandidate
+	if smallUsed < max(p.MaxSmall, 1) {
+		if idx, pos, ok := findNextSmallCandidate(eng, img, lay, tried); ok {
+			cands = []detailNodeCandidate{{Index: idx, Pos: pos, HasMarker: true, Completed: false}}
+		}
+	}
+	kind, idx, pt, ok := chooseDetailTarget(p, lay, cands, smallUsed, bigUsed, tried)
+	if !ok {
+		return detailEvalOutcome{OnDetailPage: true}
+	}
+	return detailEvalOutcome{Hit: true, OnDetailPage: true, Kind: kind, Index: idx, Pos: pt}
+}
+
 func (r *SelectNodeRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognitionArg) (*maa.CustomRecognitionResult, bool) {
 	sess, err := platform.NewSession(ctx, r.cfg, r.paths, r.diag)
 	if err != nil {
@@ -210,6 +285,10 @@ func (r *SelectNodeRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognition
 	if p.DryRun {
 		return nil, false
 	}
+	smallUsed, bigUsed, tried := r.tracker.counts()
+	if mode.Complete && !IsSmallOnlyScope(p) && !isQuotaComplete(p, smallUsed, bigUsed) {
+		return nil, false
+	}
 	lay, err := LoadLayout(r.paths.DataPath())
 	if err != nil {
 		return nil, false
@@ -224,61 +303,37 @@ func (r *SelectNodeRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognition
 		return nil, false
 	}
 	eng := vision.NewEngine(sess, sess.Paths().ActiveLocale())
-	if !matchKWAt(eng, img, lay.ROIs["detail_header"], contract.AnchorLeft, lay.OCRKeywords["detail_page"]) {
-		return nil, false
-	}
-	if matchKW(eng, img, lay.ROIs["target_panel_action"], lay.OCRKeywords["panel_track"]) {
-		return nil, false
-	}
-
-	cands := make([]detailNodeCandidate, 0, len(lay.SubNodePositions))
-	for i, pos := range lay.SubNodePositions {
-		hasMarker := hasSubNodePortrait(img, pos)
-		completed := false
-		if hasMarker {
-			compROI := [4]int{pos[0] - 70, pos[1] - 55, 140, 110}
-			completed = matchKW(eng, img, compROI, lay.OCRKeywords["node_complete"])
-		}
-		cands = append(cands, detailNodeCandidate{
-			Index:     i,
-			Pos:       pos,
-			HasMarker: hasMarker,
-			Completed: completed,
-		})
-	}
-	smallUsed, bigUsed, tried := r.tracker.counts()
-	if mode.Complete {
-		if IsSmallOnlyScope(p) && smallUsed >= max(p.MaxSmall, 1) || !IsSmallOnlyScope(p) && bigUsed >= max(p.MaxBounties, 1) {
-			return &maa.CustomRecognitionResult{Box: maa.Rect{20, 15, 220, 60}}, true
+	out := evaluateDetailNode(eng, img, lay, p, mode.Complete, smallUsed, bigUsed, tried)
+	if !out.Hit {
+		if !mode.Complete && out.OnDetailPage {
+			r.diag.Emit("bounties", "detail_scope_done", map[string]any{
+				"scope":      p.Scope,
+				"small_used": smallUsed,
+				"big_used":   bigUsed,
+			})
 		}
 		return nil, false
 	}
-	kind, idx, pt, ok := chooseDetailTarget(p, lay, cands, smallUsed, bigUsed, tried)
-	if !ok {
-		r.diag.Emit("bounties", "detail_scope_done", map[string]any{
-			"scope":      p.Scope,
-			"small_used": smallUsed,
-			"big_used":   bigUsed,
-		})
-		return nil, false
+	if out.Complete {
+		return &maa.CustomRecognitionResult{Box: maa.Rect{20, 15, 220, 60}}, true
 	}
 	detail, err := json.Marshal(bountySelection{
-		Kind:  kind,
-		Index: idx,
+		Kind:  out.Kind,
+		Index: out.Index,
 		Scope: p.Scope,
 	})
 	if err != nil {
 		return nil, false
 	}
 	r.diag.Emit("bounties", "detail_node_selected", map[string]any{
-		"kind":  kind,
-		"index": idx,
+		"kind":  out.Kind,
+		"index": out.Index,
 		"scope": p.Scope,
-		"x":     pt[0],
-		"y":     pt[1],
+		"x":     out.Pos[0],
+		"y":     out.Pos[1],
 	})
 	return &maa.CustomRecognitionResult{
-		Box:    maa.Rect{pt[0] - 15, pt[1] - 15, 30, 30},
+		Box:    maa.Rect{out.Pos[0] - 15, out.Pos[1] - 15, 30, 30},
 		Detail: string(detail),
 	}, true
 }

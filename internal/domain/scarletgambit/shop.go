@@ -206,10 +206,7 @@ func (a *ShopAction) Run(ctx *maa.Context, _ *maa.CustomActionArg) bool {
 		}
 		if dec.Reroll {
 			if xy, ok := cat.UI.Buttons["shop_reroll"]; ok {
-				a.tracker.ResetShopRerolls()
-				for range rerolls + 1 {
-					a.tracker.IncrementReroll()
-				}
+				a.tracker.RecordShopReroll()
 				_ = a.bus.ClickRef(sess, xy[0], xy[1], contract.AnchorCenter, false)
 				_ = sess.SleepInterruptible(650 * time.Millisecond)
 				continue

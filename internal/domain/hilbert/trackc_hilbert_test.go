@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/contract"
+	"github.com/ArsvineZhu/MaaSilverPalace/internal/vision"
 )
 
 func TestBindDoorLabelToPortal_MultiDoorAndMiddleGrapple(t *testing.T) {
@@ -88,5 +89,38 @@ func TestRuntimeTracker_CountsAllRoomTypes(t *testing.T) {
 	reached, cleared, maxRooms := rt.QuotaReached()
 	if !reached || cleared != 4 || maxRooms != 4 {
 		t.Fatalf("expected quota reached after 4 mixed rooms, got reached=%v cleared=%d max=%d", reached, cleared, maxRooms)
+	}
+}
+
+func TestDetectCarrySynergyFromMatches(t *testing.T) {
+	syns := map[string]CharacterSynergy{
+		"gratia": {ID: "gratia", Element: "aqua", CarryPriority: 50},
+		"ashley": {ID: "ashley", Element: "ignis", CarryPriority: 98},
+	}
+
+	// Slot 1 active (gratia) with higher-priority carry at slot 2 (ashley):
+	// returns main DPS slot 2 and active character synergy (matching DetectCarrySynergy semantics).
+	matches := [4]vision.AvatarMatch{
+		{Hit: true, CharID: "gratia"},
+		{Hit: true, CharID: "ashley"},
+	}
+	slot, syn := DetectCarrySynergyFromMatches(matches, syns)
+	if slot != 2 || syn.ID != "gratia" || syn.Element != "aqua" {
+		t.Fatalf("DetectCarrySynergyFromMatches(active+carry) = (%d, %+v), want (2, gratia/aqua)", slot, syn)
+	}
+
+	// Empty slot 1 falls back to first matched slot with known synergy.
+	slot, syn = DetectCarrySynergyFromMatches([4]vision.AvatarMatch{
+		{},
+		{Hit: true, CharID: "ashley"},
+	}, syns)
+	if slot != 2 || syn.ID != "ashley" || syn.Element != "ignis" {
+		t.Fatalf("DetectCarrySynergyFromMatches(fallback) = (%d, %+v), want (2, ashley/ignis)", slot, syn)
+	}
+
+	// Empty matches default cleanly to (1, ignis).
+	slot, syn = DetectCarrySynergyFromMatches([4]vision.AvatarMatch{}, syns)
+	if slot != 1 || syn.Element != "ignis" {
+		t.Fatalf("DetectCarrySynergyFromMatches(empty) = (%d, %+v), want (1, ignis)", slot, syn)
 	}
 }

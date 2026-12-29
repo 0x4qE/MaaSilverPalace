@@ -162,3 +162,70 @@ func TestStepScreenTracking2D_NoPitchCreepAndAnalyzeSquad(t *testing.T) {
 		t.Fatalf("AnalyzeSquad unexpected: %+v", plan)
 	}
 }
+
+func TestRadarSensor_ZeroAllocReuseAndCompassReadYawSingleDecode(t *testing.T) {
+	lay := DefaultLayout()
+	vp := platform.NewViewport(config.Default().Viewport)
+	radar := NewRadarSensor(lay)
+	cx, cy := lay.Minimap.ArenaCenter[0], lay.Minimap.ArenaCenter[1]
+
+	// Synthesize frame with interior yellow dot so ConnectedComponents8Into runs on every ReadMode call.
+	frame := image.NewRGBA(image.Rect(0, 0, 1280, 720))
+	for y := range 720 {
+		for x := range 1280 {
+			frame.SetRGBA(x, y, color.RGBA{R: 28, G: 32, B: 38, A: 255})
+		}
+	}
+	for dy := -3; dy <= 3; dy++ {
+		for dx := -3; dx <= 3; dx++ {
+			frame.SetRGBA(cx+dx, cy+24+dy, color.RGBA{R: 245, G: 205, B: 30, A: 255})
+		}
+	}
+
+	// Warm up workspace buffers once, then assert steady-state ReadMode performs 0 heap allocations.
+	var vpIface interface {
+		MapPoint(contract.Point, int, int, contract.AnchorMode) contract.Point
+	} = vp
+	first := radar.ReadMode(frame, vpIface, true)
+	if first.Cue != RadarCueTarget || !first.HasEnemy {
+		t.Fatalf("unexpected first RadarReading: %+v", first)
+	}
+	allocs := testing.AllocsPerRun(50, func() {
+		rd := radar.ReadMode(frame, vpIface, true)
+		if rd.Cue != RadarCueTarget || !rd.HasEnemy {
+			t.Fatalf("unexpected steady-state RadarReading: %+v", rd)
+		}
+	})
+	if allocs != 0 {
+		t.Fatalf("RadarSensor.ReadMode allocated %.1f times/op, want 0", allocs)
+	}
+
+	// Verify CompassSensor.ReadYaw invokes minimapDecoder.Decode AT MOST ONCE even when Decode fails
+	// to extract camera yaw (no duplicate Decode call inside ReadYawMode).
+	compass := NewCompassSensor(lay)
+	// Paint a crisp white player dart at center on dark arena background (so Decode enters readPolarFrustum90
+	// and increments decoder.bgSamples) with NO frustum cone (so readPolarFrustum90 fails and falls back).
+	dartFrame := image.NewRGBA(image.Rect(0, 0, 1280, 720))
+	for y := range 720 {
+		for x := range 1280 {
+			dartFrame.SetRGBA(x, y, color.RGBA{R: 20, G: 22, B: 26, A: 255})
+		}
+	}
+	ocx, ocy := lay.Minimap.Center[0], lay.Minimap.Center[1]
+	// Paint north-pointing twin-wing dart matching dartKernels[0].
+	for dy := -10; dy <= 5; dy++ {
+		for dx := -7; dx <= 7; dx++ {
+			fwd := float64(-dy)
+			lat := math.Abs(float64(dx))
+			if fwd >= -4.5 && fwd <= 10.0 && lat <= (10.5-fwd)*0.48 && !(fwd < -1.0 && lat < (-fwd)*0.85) {
+				dartFrame.SetRGBA(ocx+dx, ocy+dy, color.RGBA{R: 248, G: 248, B: 250, A: 255})
+			}
+		}
+	}
+	before := compass.decoder.bgSamples
+	_, _, _ = compass.ReadYaw(dartFrame, vp)
+	delta := compass.decoder.bgSamples - before
+	if delta != 1 {
+		t.Fatalf("CompassSensor.ReadYaw incremented minimapDecoder.bgSamples by %d, want 1 (must not call Decode twice)", delta)
+	}
+}

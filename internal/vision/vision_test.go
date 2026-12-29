@@ -75,6 +75,21 @@ func TestHSVHistogramAndConnectedComponents8(t *testing.T) {
 	if len(comps) != 1 || comps[0].Area != 4 {
 		t.Fatalf("ConnectedComponents8 expected 1 diagonal component of area 4, got %+v", comps)
 	}
+
+	var ws CC8Workspace
+	warm := ConnectedComponents8Into(&ws, mask, 10, 10, 3)
+	if len(warm) != 1 || warm[0].Area != 4 {
+		t.Fatalf("ConnectedComponents8Into expected 1 component of area 4, got %+v", warm)
+	}
+	allocs := testing.AllocsPerRun(50, func() {
+		got := ConnectedComponents8Into(&ws, mask, 10, 10, 3)
+		if len(got) != 1 || got[0].Area != 4 {
+			t.Fatalf("ConnectedComponents8Into steady-state mismatch: %+v", got)
+		}
+	})
+	if allocs != 0 {
+		t.Fatalf("ConnectedComponents8Into allocated %.1f times/op, want 0", allocs)
+	}
 }
 
 func TestFingerprintMeanLumaAndOCRNormalization(t *testing.T) {

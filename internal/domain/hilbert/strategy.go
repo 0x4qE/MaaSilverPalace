@@ -94,11 +94,7 @@ func BuildSquadRolesFromSynergies(syns map[string]CharacterSynergy, matches [4]v
 	return out
 }
 
-func DetectCarrySynergy(img *image.RGBA, matcher *vision.AvatarMatcher, syns map[string]CharacterSynergy, lay c3.Layout) (int, CharacterSynergy) {
-	if img == nil || matcher == nil {
-		return 1, CharacterSynergy{Element: "ignis"}
-	}
-	matches := c3.ScanSquadWheel(img, matcher, lay)
+func DetectCarrySynergyFromMatches(matches [4]vision.AvatarMatch, syns map[string]CharacterSynergy) (int, CharacterSynergy) {
 	prios := make(map[string]int, len(syns))
 	for id, s := range syns {
 		prios[id] = s.CarryPriority
@@ -118,6 +114,13 @@ func DetectCarrySynergy(img *image.RGBA, matcher *vision.AvatarMatcher, syns map
 		}
 	}
 	return slot, CharacterSynergy{Element: "ignis"}
+}
+
+func DetectCarrySynergy(img *image.RGBA, matcher *vision.AvatarMatcher, syns map[string]CharacterSynergy, lay c3.Layout) (int, CharacterSynergy) {
+	if img == nil || matcher == nil {
+		return 1, CharacterSynergy{Element: "ignis"}
+	}
+	return DetectCarrySynergyFromMatches(c3.ScanSquadWheel(img, matcher, lay), syns)
 }
 
 type CardEval struct {

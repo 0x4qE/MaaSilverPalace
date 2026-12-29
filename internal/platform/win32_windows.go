@@ -354,28 +354,16 @@ func RestoreAndMoveToPrimary(hwnd uintptr) {
 	_, _, _ = procSetWindowPos.Call(hwnd, hwndNoTopMost, 60, 60, 0, 0, swpNoSize|swpNoActivate)
 }
 
-func isOSWindowForeground(classRe, titleRe string) bool {
+func isOSWindowForeground(classRe, titleRe *regexp.Regexp) bool {
 	fg, _, _ := procGetForegroundWindow.Call()
 	if fg == 0 {
 		return false
 	}
-	if classRe != "" {
-		re, err := regexp.Compile(classRe)
-		if err != nil {
-			return false
-		}
-		if !re.MatchString(getWindowString(procGetClassNameW, fg)) {
-			return false
-		}
+	if classRe != nil && !classRe.MatchString(getWindowString(procGetClassNameW, fg)) {
+		return false
 	}
-	if titleRe != "" {
-		re, err := regexp.Compile(titleRe)
-		if err != nil {
-			return false
-		}
-		if !re.MatchString(getWindowString(procGetWindowTextW, fg)) {
-			return false
-		}
+	if titleRe != nil && !titleRe.MatchString(getWindowString(procGetWindowTextW, fg)) {
+		return false
 	}
 	return true
 }

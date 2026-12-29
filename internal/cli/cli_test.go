@@ -7,7 +7,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/ArsvineZhu/MaaSilverPalace/internal/catalog"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/contract"
+	"github.com/ArsvineZhu/MaaSilverPalace/internal/domain/combat"
 )
 
 func TestCLIJSONEnvelopeExitCodesAndRedlines(t *testing.T) {
@@ -162,6 +164,152 @@ func TestCLIJSONEnvelopeExitCodesAndRedlines(t *testing.T) {
 				if err := json.Unmarshal(outBuf.Bytes(), &parsed); err != nil {
 					t.Fatalf("invalid JSON envelope on stdout: %v\nraw=%s", err, outBuf.String())
 				}
+			}
+		})
+	}
+}
+
+func TestBuildCombatStaminaChoicesResolvesCategoryStageOptions(t *testing.T) {
+	repoRoot := filepath.Clean(filepath.Join("..", ".."))
+	cat, err := combat.LoadCatalog(filepath.Join(repoRoot, "data"))
+	if err != nil {
+		t.Fatalf("LoadCatalog failed: %v", err)
+	}
+	doc, err := catalog.LoadProject(filepath.Join(repoRoot, "assets", "interface.json"))
+	if err != nil {
+		t.Fatalf("LoadProject failed: %v", err)
+	}
+
+	cases := []struct {
+		name         string
+		category     string
+		stage        string
+		mult         int
+		wantCategory string
+		wantStageOpt string
+		wantStageVal string
+		wantCatNode  string
+	}{
+		{
+			name:         "daily_prep_specific_stage",
+			category:     "daily_prep",
+			stage:        "fund_raising",
+			mult:         2,
+			wantCategory: "daily_prep",
+			wantStageOpt: "Stamina_Stage_DailyPrep",
+			wantStageVal: "fund_raising",
+			wantCatNode:  "CombatStamina_CatDailyPrep",
+		},
+		{
+			name:         "potential_explore_specific_stage",
+			category:     "potential_explore",
+			stage:        "burn_experiment",
+			mult:         1,
+			wantCategory: "potential_explore",
+			wantStageOpt: "Stamina_Stage_Potential",
+			wantStageVal: "burn_experiment",
+			wantCatNode:  "CombatStamina_CatPotentialExplore",
+		},
+		{
+			name:         "equipment_stage_infers_category_over_default",
+			category:     "daily_prep",
+			stage:        "wolf_king_hunt",
+			mult:         2,
+			wantCategory: "equipment_prep",
+			wantStageOpt: "Stamina_Stage_Equipment",
+			wantStageVal: "wolf_king_hunt",
+			wantCatNode:  "CombatStamina_CatEquipmentPrep",
+		},
+		{
+			name:         "skill_accum_specific_stage",
+			category:     "skill_accum",
+			stage:        "hero_path",
+			mult:         2,
+			wantCategory: "skill_accum",
+			wantStageOpt: "Stamina_Stage_Skill",
+			wantStageVal: "hero_path",
+			wantCatNode:  "CombatStamina_CatSkillAccum",
+		},
+		{
+			name:         "weekly_boss_alias_and_stage",
+			category:     "weekly_boss",
+			stage:        "eternity_and_instant",
+			mult:         2,
+			wantCategory: "major_case_review",
+			wantStageOpt: "Stamina_Stage_WeeklyBoss",
+			wantStageVal: "eternity_and_instant",
+			wantCatNode:  "CombatStamina_CatMajorCaseReview",
+		},
+		{
+			name:         "category_auto_stage",
+			category:     "potential_explore",
+			stage:        "auto",
+			mult:         1,
+			wantCategory: "potential_explore",
+			wantStageOpt: "Stamina_Stage_Potential",
+			wantStageVal: "auto",
+			wantCatNode:  "CombatStamina_CatPotentialExplore",
+		},
+		{
+			name:         "build_target_no_stage_option",
+			category:     "build_target",
+			stage:        "auto",
+			mult:         0,
+			wantCategory: "build_target",
+			wantStageOpt: "",
+			wantStageVal: "",
+			wantCatNode:  "CombatStamina_BuildTargetEntry",
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			choices := buildCombatStaminaChoices(cat, tc.category, tc.stage, tc.mult)
+			if _, stale := choices["Stamina_Stage"]; stale {
+				t.Fatalf("obsolete option key Stamina_Stage must not be set: %+v", choices)
+			}
+			if choices["Stamina_Category"] != tc.wantCategory {
+				t.Fatalf("Stamina_Category = %v, want %q", choices["Stamina_Category"], tc.wantCategory)
+			}
+			if tc.wantStageOpt != "" {
+				if choices[tc.wantStageOpt] != tc.wantStageVal {
+					t.Fatalf("%s = %v, want %q", tc.wantStageOpt, choices[tc.wantStageOpt], tc.wantStageVal)
+				}
+			}
+
+			entry, okCtrl, overrides, err := doc.ResolveTask("CombatStamina", "Win32-Front", "CN", choices)
+			if err != nil || entry != "CombatStamina_Start" || !okCtrl {
+				t.Fatalf("ResolveTask(CombatStamina) failed: entry=%q okCtrl=%v err=%v", entry, okCtrl, err)
+			}
+			if overrides[tc.wantCatNode].(map[string]any)["enabled"] != true {
+				t.Fatalf("expected %s enabled=true, got %+v", tc.wantCatNode, overrides[tc.wantCatNode])
+			}
+			attach := overrides["CombatStamina_CombatNode"].(map[string]any)["attach"].(map[string]any)
+			if attach["category"] != tc.wantCategory {
+				t.Fatalf("attach.category = %v, want %q", attach["category"], tc.wantCategory)
+			}
+			if tc.wantStageVal != "" && attach["stage_id"] != tc.wantStageVal {
+				t.Fatalf("attach.stage_id = %v, want %q", attach["stage_id"], tc.wantStageVal)
+			}
+		})
+	}
+}
+
+func TestDailyPlanPresetsResolveWithoutKeymapPlaceholders(t *testing.T) {
+	t.Setenv("PI_USER_DATA_DIR", t.TempDir())
+	for _, preset := range []string{"daily", "minigames"} {
+		t.Run(preset, func(t *testing.T) {
+			var outBuf, errBuf bytes.Buffer
+			code := Execute([]string{"daily", "plan", "--preset", preset, "--json"}, &outBuf, &errBuf)
+			if code != contract.ExitOK {
+				t.Fatalf("daily plan --preset %s exited %d: stdout=%s stderr=%s", preset, code, outBuf.String(), errBuf.String())
+			}
+			out := outBuf.String()
+			if strings.Contains(out, "{Keymap") {
+				t.Fatalf("daily plan --preset %s contains unresolved Keymap placeholder:\n%s", preset, out)
+			}
+			if strings.Contains(out, "SG_ReorderInformants") {
+				t.Fatalf("daily plan --preset %s still references SG_ReorderInformants:\n%s", preset, out)
 			}
 		})
 	}

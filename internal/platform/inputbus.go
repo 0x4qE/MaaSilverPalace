@@ -3,6 +3,7 @@ package platform
 import (
 	"context"
 	"os"
+	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -88,14 +89,17 @@ const (
 // InputBus arbitrates foreground-safe keyboard and mouse input injection with strict ownership
 // tracking so ReleaseOwned() only releases keys/buttons actually held by this bus.
 type InputBus struct {
-	mu           sync.Mutex
-	leaseDepth   int
-	heldKeys     map[int]struct{}
-	heldMouse    map[string]struct{}
-	restoreFocus func()
-	gameClassRe  string
-	gameTitleRe  string
-	cfg          config.InputConfig
+	mu                  sync.Mutex
+	leaseDepth          int
+	heldKeys            map[int]struct{}
+	heldMouse           map[string]struct{}
+	restoreFocus        func()
+	gameClassRe         string
+	gameTitleRe         string
+	compiledClassRe     *regexp.Regexp
+	compiledTitleRe     *regexp.Regexp
+	compiledRegexFailed bool
+	cfg                 config.InputConfig
 
 	// Injectable OS transport hooks (default to Win32 SendInput helpers).
 	keyDownFn      func(vk int) bool
@@ -116,12 +120,31 @@ type InputBus struct {
 }
 
 func NewInputBus(cfg config.InputConfig, gameClassRe, gameTitleRe string) *InputBus {
+	var compiledClassRe, compiledTitleRe *regexp.Regexp
+	var regexFailed bool
+	if gameClassRe != "" {
+		if re, err := regexp.Compile(gameClassRe); err != nil {
+			regexFailed = true
+		} else {
+			compiledClassRe = re
+		}
+	}
+	if gameTitleRe != "" {
+		if re, err := regexp.Compile(gameTitleRe); err != nil {
+			regexFailed = true
+		} else {
+			compiledTitleRe = re
+		}
+	}
 	b := &InputBus{
-		cfg:         cfg,
-		gameClassRe: gameClassRe,
-		gameTitleRe: gameTitleRe,
-		heldKeys:    make(map[int]struct{}),
-		heldMouse:   make(map[string]struct{}),
+		cfg:                 cfg,
+		gameClassRe:         gameClassRe,
+		gameTitleRe:         gameTitleRe,
+		compiledClassRe:     compiledClassRe,
+		compiledTitleRe:     compiledTitleRe,
+		compiledRegexFailed: regexFailed,
+		heldKeys:            make(map[int]struct{}),
+		heldMouse:           make(map[string]struct{}),
 	}
 	b.keyDownFn = sendOSScancodeDown
 	b.keyUpFn = sendOSScancodeUp
@@ -137,7 +160,10 @@ func NewInputBus(cfg config.InputConfig, gameClassRe, gameTitleRe string) *Input
 	b.parkCursorFn = parkOSCursorInWindow
 	b.dragFn = sendOSDrag
 	b.foregroundFn = func() bool {
-		return isOSWindowForeground(b.gameClassRe, b.gameTitleRe)
+		if b.compiledRegexFailed {
+			return false
+		}
+		return isOSWindowForeground(b.compiledClassRe, b.compiledTitleRe)
 	}
 	b.acquireFGFn = acquireOSForeground
 	return b

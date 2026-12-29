@@ -361,7 +361,6 @@ func runMinigameNoun(args []string, stdout, stderr io.Writer) int {
 		runs := fs.Int("runs", 1, "number of runs")
 		progMode := fs.String("progression-mode", scarletgambit.ProgressionClimbAllCharacters, "single | climb_difficulties | climb_all_characters")
 		skipCleared := fs.Bool("skip-cleared", true, "skip cleared stages in progression modes")
-		reorder := fs.Bool("reorder-informants", true, "reorder informants before play")
 		maxRetries := fs.Int("max-retries", 3, "max consecutive retries on defeat")
 		claim := fs.Bool("claim-rewards", false, "claim rewards (consumes Free Time)")
 		allowFT := fs.Bool("allow-free-time", false, "authorize Free Time expenditure")
@@ -383,7 +382,7 @@ func runMinigameNoun(args []string, stdout, stderr io.Writer) int {
 			if *diff == 0 {
 				diffCase = "auto_max"
 			}
-			choices := map[string]any{"SG_Difficulty": diffCase, "SG_Runs": strconv.Itoa(*runs), "SG_ProgressionMode": scarletgambit.NormalizeProgressionMode(*progMode), "SG_SkipCleared": yesNo(*skipCleared), "SG_RetryOnDefeat": strconv.Itoa(max(*maxRetries, 0)), "SG_ClaimRewards": yesNo(*claim), "SG_ReorderInformants": yesNo(*reorder)}
+			choices := map[string]any{"SG_Difficulty": diffCase, "SG_Runs": strconv.Itoa(*runs), "SG_ProgressionMode": scarletgambit.NormalizeProgressionMode(*progMode), "SG_SkipCleared": yesNo(*skipCleared), "SG_RetryOnDefeat": strconv.Itoa(max(*maxRetries, 0)), "SG_ClaimRewards": yesNo(*claim)}
 			req, e := projectTask(rt, "ScarletGambit", choices, nil)
 			if e != nil {
 				return emitResult(stdout, *asJSON, "minigame.scarlet-gambit", nil, e)
@@ -516,7 +515,7 @@ func runCombatNoun(args []string, stdout, stderr io.Writer) int {
 		p.MainDPSSlot = *mainDPS
 		p.DryRun = *dryRun
 		if !*dryRun {
-			choices := map[string]any{"Stamina_Category": *category, "Stamina_Stage": *stage, "Stamina_RewardMultiplier": map[int]string{1: "x1_30", 2: "x2_60"}[*mult]}
+			choices := buildCombatStaminaChoices(cat, *category, *stage, *mult)
 			patch := map[string]any{"CombatStamina_CombatNode": map[string]any{"attach": map[string]any{"max_runs": *maxRuns, "min_stamina_reserve": *minReserve, "main_dps_slot": *mainDPS}}, "CombatStamina_Retry": map[string]any{"enabled": *maxRuns > 1, "max_hit": max(0, *maxRuns-1)}}
 			req, e := projectTask(rt, "CombatStamina", choices, patch)
 			if e != nil {
@@ -786,6 +785,45 @@ Exit Codes:
   2  Configuration / usage error
   4  Safety redline or UIPI elevation block
 `, contract.Build)
+}
+
+var combatStageOptionByCategory = map[string]string{
+	"daily_prep":        "Stamina_Stage_DailyPrep",
+	"potential_explore": "Stamina_Stage_Potential",
+	"equipment_prep":    "Stamina_Stage_Equipment",
+	"skill_accum":       "Stamina_Stage_Skill",
+	"major_case_review": "Stamina_Stage_WeeklyBoss",
+}
+
+func buildCombatStaminaChoices(cat *combat.Catalog, category, stage string, mult int) map[string]any {
+	resolvedCategory := strings.TrimSpace(category)
+	resolvedStage := strings.TrimSpace(stage)
+	if resolvedStage == "" || strings.EqualFold(resolvedStage, "auto") {
+		resolvedStage = "auto"
+	}
+	if cat != nil {
+		if strings.EqualFold(resolvedCategory, "build_target") || strings.EqualFold(resolvedStage, "build_target") {
+			resolvedCategory = "build_target"
+		} else if resolvedStage != "auto" {
+			if st, ok := cat.FindStage(resolvedCategory, resolvedStage); ok {
+				resolvedCategory = st.CategoryID
+				resolvedStage = st.ID
+			} else if c, ok := cat.FindCategory(resolvedCategory); ok {
+				resolvedCategory = c.ID
+			}
+		} else if c, ok := cat.FindCategory(resolvedCategory); ok {
+			resolvedCategory = c.ID
+		}
+	}
+	multCase := map[int]string{0: "no_claim", 1: "x1_30", 2: "x2_60"}[mult]
+	choices := map[string]any{
+		"Stamina_Category":         resolvedCategory,
+		"Stamina_RewardMultiplier": multCase,
+	}
+	if stageOpt, ok := combatStageOptionByCategory[resolvedCategory]; ok {
+		choices[stageOpt] = resolvedStage
+	}
+	return choices
 }
 
 func yesNo(v bool) string {

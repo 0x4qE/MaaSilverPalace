@@ -446,7 +446,11 @@ func arenaCheckTerminal(eng *vision.Engine, frame *image.RGBA, arenaUI arenaUISp
 	if frame == nil || eng == nil {
 		return "", false
 	}
-	if hasAnyTerm(eng, frame, [4]int{540, 255, 200, 50}, []string{"战斗暂停中"}) {
+	pauseROI := arenaUI.ROIs["pause_title"]
+	if pauseROI[2] <= 0 || pauseROI[3] <= 0 {
+		pauseROI = [4]int{540, 255, 200, 50}
+	}
+	if hasAnyTerm(eng, frame, pauseROI, arenaUI.OCRKeywords["paused"]) {
 		return c3.CombatPaused, true
 	}
 	if hasAnyTerm(eng, frame, arenaUI.ROIs["banner"], arenaUI.OCRKeywords["defeat"]) {

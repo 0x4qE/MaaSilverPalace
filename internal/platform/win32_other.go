@@ -3,6 +3,7 @@
 package platform
 
 import (
+	"regexp"
 	"runtime"
 	"time"
 
@@ -83,4 +84,4 @@ func MeasureWindowOcclusion(_ uintptr, _, _ int) float64 { return 0 }
 
 func CloseWindowGracefully(_ uintptr, _ time.Duration) bool { return true }
 
-func isOSWindowForeground(_, _ string) bool { return true }
+func isOSWindowForeground(_, _ *regexp.Regexp) bool { return true }

@@ -842,3 +842,185 @@ func TestCombatKernel_SlowTerminalCheckOnWeeklyBossKillWithPersistentHPBar(t *te
 		t.Fatalf("expected slow-tick CheckTerminal to fire once after 1.5s without enemy, got %d", termCalls)
 	}
 }
+
+func TestCombatHUDSensor_RejectsFullScreenUltFireCutscene(t *testing.T) {
+	hud := NewCombatHUDSensor(DefaultLayout())
+	vp := platform.NewViewport(config.Default().Viewport)
+
+	// 模拟厄什栗大招过场全屏橙金火光（左下轮盘与血条均被过场特效覆盖）
+	ultCutscene := image.NewRGBA(image.Rect(0, 0, 1280, 720))
+	for y := range 720 {
+		for x := range 1280 {
+			ultCutscene.SetRGBA(x, y, color.RGBA{R: 245, G: 175, B: 110, A: 255})
+		}
+	}
+	if hud.HasRadialWheel(ultCutscene, vp) {
+		t.Fatal("full-screen bright fire cutscene must report HasRadialWheel=false")
+	}
+	if hud.InCombatHUD(ultCutscene, vp) {
+		t.Fatal("full-screen bright fire Ult cutscene must NOT report InCombatHUD=true")
+	}
+}
+
+func TestCombatKernel_SilverCueWakeCuesConsumedNextFrame(t *testing.T) {
+	def := config.Default()
+	lay := DefaultLayout()
+	bus := platform.NewInputBus(def.Input, "", "")
+	act := NewActuators(bus, def.C3, lay)
+
+	combatFrame := image.NewRGBA(image.Rect(0, 0, 1280, 720))
+	for y := range 720 {
+		for x := range 1280 {
+			combatFrame.SetRGBA(x, y, color.RGBA{R: 28, G: 32, B: 42, A: 255})
+		}
+	}
+	for y := 668; y < 674; y++ {
+		for x := 524; x < 756; x++ {
+			combatFrame.SetRGBA(x, y, color.RGBA{R: 235, G: 235, B: 235, A: 255})
+		}
+	}
+
+	// Case 1: Deterministic sleepFn path — wake cues emitted during tick 0's execSleep (yellow -> parry)
+	// and tick 3's execSleep (red -> dodge, >210ms later) MUST be queued into st.pendingWakeCues
+	// and consumed by the immediately following observeBattleFrame (ObserveFrame itself returns nil).
+	base := time.Date(2026, 12, 29, 8, 0, 0, 0, time.UTC)
+	tickTimes := []time.Duration{
+		0,
+		20 * time.Millisecond,
+		40 * time.Millisecond,
+		320 * time.Millisecond,
+		340 * time.Millisecond,
+		360 * time.Millisecond,
+	}
+	var pollCalls, frameIdx int
+	cueSensor := NewInjectedSilverCueSensorWithPoll(nil, func() []platform.SilverCueEvent {
+		pollCalls++
+		switch pollCalls {
+		case 1:
+			return []platform.SilverCueEvent{{
+				TimestampMs: 12,
+				Color:       platform.SilverCueYellow,
+				Reason:      platform.SilverCueReasonAudio,
+			}}
+		case 2:
+			return []platform.SilverCueEvent{{
+				TimestampMs: 330,
+				Color:       platform.SilverCueRed,
+				Reason:      platform.SilverCueReasonAudio,
+			}}
+		default:
+			return nil
+		}
+	})
+
+	var actions []string
+	k := NewCombatKernel(act, NewQTESensor(nil, lay), NewRadarSensor(lay), nil, def.C3.Combat)
+	k.nowFn = func() time.Time { return base.Add(tickTimes[min(max(frameIdx-1, 0), len(tickTimes)-1)]) }
+	k.captureFn = func() (*image.RGBA, error) {
+		frameIdx++
+		return combatFrame, nil
+	}
+	k.qteFn = func(_ *image.RGBA) QTEKind { return QTENone }
+	k.lockedOnFn = func(_ *image.RGBA) bool { return true }
+	k.parryFn = func() error { actions = append(actions, "parry"); return nil }
+	k.dodgeFn = func() error { actions = append(actions, "dodge"); return nil }
+	k.attackFn = func(_ int) error { actions = append(actions, "attack"); return nil }
+	k.sleepFn = func(_ time.Duration) error { return nil }
+
+	out, err := k.Run(nil, CombatKernelConfig{
+		Timeout:      2 * time.Second,
+		Mode:         CombatModeSimplifiedAssist,
+		ArenaMinimap: true,
+		SilverCue:    cueSensor,
+		CheckTerminal: func(_ *image.RGBA, tick int) (CombatOutcome, bool) {
+			return CombatVictory, tick >= 5
+		},
+	})
+	if err != nil || out != CombatVictory {
+		t.Fatalf("CombatKernel.Run = (%q, %v), want victory (actions=%v)", out, err, actions)
+	}
+	// Tick 0: attack + execSleep(poll #1 -> yellow wake cue)
+	// Tick 1: pendingWakeCues consumed -> silver_cue_parry (sets pendingCounter)
+	// Tick 2: pendingCounter -> counter attack
+	// Tick 3: attack + execSleep(poll #2 -> red wake cue)
+	// Tick 4: pendingWakeCues consumed -> silver_cue_dodge
+	want := []string{"attack", "parry", "attack", "attack", "dodge"}
+	if len(actions) != len(want) {
+		t.Fatalf("wake-cue action sequence = %v, want %v", actions, want)
+	}
+	for i := range want {
+		if actions[i] != want[i] {
+			t.Fatalf("actions[%d] = %q, want %q (all=%v)", i, actions[i], want[i], actions)
+		}
+	}
+
+	// Case 2: Real 4ms polling path (sleepFn == nil) wakes early on 2nd poll and populates st.pendingWakeCues.
+	var realPolls int
+	earlySensor := NewInjectedSilverCueSensorWithPoll(nil, func() []platform.SilverCueEvent {
+		realPolls++
+		if realPolls == 2 {
+			return []platform.SilverCueEvent{{
+				TimestampMs: 8,
+				Color:       platform.SilverCueYellow,
+				Reason:      platform.SilverCueReasonAudio,
+			}}
+		}
+		return nil
+	})
+	k2 := NewCombatKernel(act, NewQTESensor(nil, lay), NewRadarSensor(lay), nil, def.C3.Combat)
+	k2.silverCue = earlySensor
+	var st combatTickState
+	tStart := time.Now()
+	if err := k2.execSleep(nil, &st, 120*time.Millisecond); err != nil {
+		t.Fatalf("execSleep returned err: %v", err)
+	}
+	elapsed := time.Since(tStart)
+	if elapsed >= 80*time.Millisecond {
+		t.Fatalf("execSleep did not wake early on WASAPI cue: elapsed=%v", elapsed)
+	}
+	if len(st.pendingWakeCues) != 1 || st.pendingWakeCues[0].Color != platform.SilverCueYellow {
+		t.Fatalf("st.pendingWakeCues = %+v, want 1 yellow wake cue", st.pendingWakeCues)
+	}
+	fc := k2.observeBattleFrame(combatFrame, nil, CombatKernelConfig{ArenaMinimap: true}, 0, 40, 15*time.Millisecond, &st)
+	if len(fc.Silver) != 1 || fc.Silver[0].Color != platform.SilverCueYellow || len(st.pendingWakeCues) != 0 {
+		t.Fatalf("observeBattleFrame did not consume pendingWakeCues cleanly: fc.Silver=%+v remaining=%+v", fc.Silver, st.pendingWakeCues)
+	}
+}
+
+func TestCombatKernel_CutscenePauseLockReleasesAttackAndMoveHold(t *testing.T) {
+	def := config.Default()
+	lay := DefaultLayout()
+	bus := platform.NewInputBus(def.Input, "", "")
+	act := NewActuators(bus, def.C3, lay)
+
+	k := NewCombatKernel(act, NewQTESensor(nil, lay), NewRadarSensor(lay), nil, def.C3.Combat)
+	k.skipCaptureTerminalBypass = true
+
+	var moveEnded int
+	k.endForwardFn = func() error { moveEnded++; return nil }
+
+	base := time.Date(2026, 12, 29, 9, 0, 0, 0, time.UTC)
+	k.nowFn = func() time.Time { return base }
+	k.exitGuard.ArmActiveAt(base)
+
+	st := combatTickState{
+		holdingAttack:  true,
+		holdingForward: true,
+		hudMissStreak:  1, // triggers PauseLockTimer via flicker/cutscene guard
+	}
+	endImg := image.NewRGBA(image.Rect(0, 0, 1280, 720))
+	out, done := k.checkTerminalDue(nil, endImg, 1, CombatKernelConfig{
+		CheckTerminal: func(_ *image.RGBA, _ int) (CombatOutcome, bool) {
+			return "", false
+		},
+	}, nil, &st)
+	if done || out != "" {
+		t.Fatalf("checkTerminalDue = (%q, %v), want (\"\", false)", out, done)
+	}
+	if st.holdingAttack {
+		t.Fatal("PauseLockTimer must release holdingAttack")
+	}
+	if st.holdingForward || moveEnded != 1 {
+		t.Fatalf("PauseLockTimer must release holdingForward via stopMoveHold: holdingForward=%v moveEnded=%d", st.holdingForward, moveEnded)
+	}
+}

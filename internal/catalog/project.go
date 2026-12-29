@@ -397,39 +397,145 @@ func coercePipelineType(val any, pipeType string) any {
 	}
 }
 
-func buildHotkeySubstitutions(optKey string, opt map[string]any, rawChoice any) (map[string]any, error) {
+func buildHotkeySubstitutions(optKey string, opt map[string]any, rawChoice any, allChoices map[string]any) (map[string]any, error) {
 	subst := map[string]any{}
-	var chosenKey string
-	switch v := rawChoice.(type) {
-	case string:
-		chosenKey = v
-	case map[string]any:
-		if p, ok := v["primary"].(string); ok {
-			chosenKey = p
-		} else if k, ok := v["key"].(string); ok {
-			chosenKey = k
-		}
-	}
-	if strings.TrimSpace(chosenKey) == "" {
-		switch d := opt["default"].(type) {
-		case string:
-			chosenKey = d
-		case map[string]any:
-			if p, ok := d["primary"].(string); ok {
-				chosenKey = p
+
+	// PI v2.8.0+ multi-key array: "hotkeys": [{"name": "KeymapInteract", "default": "F"}, ...]
+	if items := extractHotkeyItems(opt["hotkeys"]); len(items) > 0 {
+		choiceMap := toAnyMap(rawChoice)
+		for _, item := range items {
+			name, _ := item["name"].(string)
+			name = strings.TrimSpace(name)
+			if name == "" {
+				continue
+			}
+			var rawVal any
+			if choiceMap != nil {
+				rawVal = choiceMap[name]
+			}
+			if rawVal == nil && len(items) == 1 && name == optKey {
+				rawVal = rawChoice
+			}
+			if rawVal == nil && allChoices != nil && name != optKey {
+				rawVal = allChoices[name]
+			}
+			chosenKey := extractHotkeyKey(rawVal)
+			if chosenKey == "" {
+				chosenKey = extractHotkeyKey(item["default"])
+			}
+			if chosenKey == "" {
+				continue
+			}
+			if err := putHotkeySubstitutions(subst, optKey+"."+name, name, chosenKey); err != nil {
+				return nil, err
 			}
 		}
-	}
-	if strings.TrimSpace(chosenKey) == "" {
 		return subst, nil
+	}
+
+	// Legacy single-key top-level "default" compatibility.
+	chosenKey := extractHotkeyKey(rawChoice)
+	if chosenKey == "" {
+		chosenKey = extractHotkeyKey(opt["default"])
+	}
+	if chosenKey == "" {
+		return subst, nil
+	}
+	if err := putHotkeySubstitutions(subst, optKey, optKey, chosenKey); err != nil {
+		return nil, err
+	}
+	return subst, nil
+}
+
+func extractHotkeyItems(raw any) []map[string]any {
+	switch list := raw.(type) {
+	case []any:
+		out := make([]map[string]any, 0, len(list))
+		for _, item := range list {
+			if m, ok := item.(map[string]any); ok {
+				out = append(out, m)
+			}
+		}
+		return out
+	case []map[string]any:
+		return list
+	default:
+		return nil
+	}
+}
+
+func toAnyMap(raw any) map[string]any {
+	switch m := raw.(type) {
+	case map[string]any:
+		return m
+	case map[string]string:
+		out := make(map[string]any, len(m))
+		for k, v := range m {
+			out[k] = v
+		}
+		return out
+	default:
+		return nil
+	}
+}
+
+func extractHotkeyKey(raw any) string {
+	switch v := raw.(type) {
+	case string:
+		return strings.TrimSpace(v)
+	case map[string]any:
+		if p, ok := v["primary"].(string); ok && strings.TrimSpace(p) != "" {
+			return strings.TrimSpace(p)
+		}
+		if k, ok := v["key"].(string); ok && strings.TrimSpace(k) != "" {
+			return strings.TrimSpace(k)
+		}
+	case map[string]string:
+		if p := strings.TrimSpace(v["primary"]); p != "" {
+			return p
+		}
+		if k := strings.TrimSpace(v["key"]); k != "" {
+			return k
+		}
+	}
+	return ""
+}
+
+func putHotkeySubstitutions(subst map[string]any, errLabel, name, chosenKey string) error {
+	parts := strings.Split(chosenKey, "+")
+	if len(parts) > 1 {
+		trimmed := make([]string, 0, len(parts))
+		for _, p := range parts {
+			p = strings.TrimSpace(p)
+			if p != "" {
+				trimmed = append(trimmed, p)
+			}
+		}
+		if len(trimmed) > 1 {
+			primaryName := trimmed[len(trimmed)-1]
+			primaryVK, ok := ResolveHotkeyVK(primaryName)
+			if !ok {
+				return fmt.Errorf("选项 %s 的按键 %q 无法映射为 Win32 VK 码", errLabel, chosenKey)
+			}
+			subst["{"+name+"}"] = primaryVK
+			subst["{"+name+".primary}"] = primaryVK
+			for i, mod := range trimmed[:len(trimmed)-1] {
+				modVK, ok := ResolveHotkeyVK(mod)
+				if !ok {
+					return fmt.Errorf("选项 %s 的修饰键 %q 无法映射为 Win32 VK 码", errLabel, mod)
+				}
+				subst[fmt.Sprintf("{%s.modifier%d}", name, i+1)] = modVK
+			}
+			return nil
+		}
 	}
 	vk, ok := ResolveHotkeyVK(chosenKey)
 	if !ok {
-		return nil, fmt.Errorf("选项 %s 的按键 %q 无法映射为 Win32 VK 码", optKey, chosenKey)
+		return fmt.Errorf("选项 %s 的按键 %q 无法映射为 Win32 VK 码", errLabel, chosenKey)
 	}
-	subst["{"+optKey+"}"] = vk
-	subst["{"+optKey+".primary}"] = vk
-	return subst, nil
+	subst["{"+name+"}"] = vk
+	subst["{"+name+".primary}"] = vk
+	return nil
 }
 
 // ResolveHotkeyVK maps common key names to Win32 virtual key codes.
@@ -588,7 +694,7 @@ func (doc *OrderedDoc) applyResolveOption(
 		if len(patch) == 0 {
 			return nil
 		}
-		subst, err := buildHotkeySubstitutions(key, opt, choices[key])
+		subst, err := buildHotkeySubstitutions(key, opt, choices[key], choices)
 		if err != nil {
 			return err
 		}

@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"sync"
 )
 
 const (
@@ -43,8 +44,38 @@ type AvatarMatcher struct {
 	threshold float64
 }
 
+var (
+	avatarMatcherCacheMu sync.RWMutex
+	avatarMatcherCache   = map[string]*AvatarMatcher{}
+)
+
 // LoadAvatarMatcher loads all avatars/<char_id>/*.png templates from avatarsDir.
+// Returned *AvatarMatcher instances are strictly immutable and cached process-wide by cleaned path.
 func LoadAvatarMatcher(avatarsDir string) (*AvatarMatcher, error) {
+	key := filepath.Clean(avatarsDir)
+	avatarMatcherCacheMu.RLock()
+	if cached, ok := avatarMatcherCache[key]; ok {
+		avatarMatcherCacheMu.RUnlock()
+		return cached, nil
+	}
+	avatarMatcherCacheMu.RUnlock()
+
+	m, err := loadAvatarMatcherUncached(key)
+	if err != nil {
+		return nil, err
+	}
+
+	avatarMatcherCacheMu.Lock()
+	if cached, ok := avatarMatcherCache[key]; ok {
+		avatarMatcherCacheMu.Unlock()
+		return cached, nil
+	}
+	avatarMatcherCache[key] = m
+	avatarMatcherCacheMu.Unlock()
+	return m, nil
+}
+
+func loadAvatarMatcherUncached(avatarsDir string) (*AvatarMatcher, error) {
 	entries, err := os.ReadDir(avatarsDir)
 	if err != nil {
 		return nil, fmt.Errorf("read avatars dir %s: %w", avatarsDir, err)

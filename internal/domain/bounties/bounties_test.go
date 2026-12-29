@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/ArsvineZhu/MaaSilverPalace/internal/contract"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/vision"
 )
 
@@ -110,5 +111,100 @@ func TestBountyScopeFilteringAndLimits(t *testing.T) {
 	}
 	if _, _, _, ok = chooseDetailTarget(pAll, lay, cands, 2, 1, map[int]bool{0: true, 4: true}); ok {
 		t.Fatal("all scope must stop once max_bounties reached")
+	}
+}
+
+func paintSubNodePortrait(img *image.RGBA, center [2]int) {
+	for y := center[1] - 12; y < center[1]+12; y++ {
+		for x := center[0] - 12; x < center[0]+12; x++ {
+			img.SetRGBA(x, y, color.RGBA{R: 230, G: 230, B: 230, A: 255})
+		}
+	}
+}
+
+func TestSelectNodeCompleteShortCircuitsAndSmallOnlyBoardExhausted(t *testing.T) {
+	dataDir := filepath.Clean(filepath.Join("..", "..", "..", "data"))
+	lay, err := LoadLayout(dataDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	detailHeader := contract.RectFromArray(lay.ROIs["detail_header"])
+	panelTrack := contract.RectFromArray(lay.ROIs["target_panel_action"])
+
+	newCountedEng := func(completedSlots map[int]bool) (*vision.Engine, *int, *int) {
+		totalCalls := 0
+		subNodeCalls := 0
+		eng := vision.NewEngineWithOCR(nil, contract.LocaleZHCN, func(_ *image.RGBA, r contract.Rect, _ bool) ([]vision.OCRLine, error) {
+			totalCalls++
+			if r == detailHeader {
+				return []vision.OCRLine{{Text: "悬赏缉录", Score: 0.99, Box: r}}, nil
+			}
+			if r == panelTrack {
+				return nil, nil
+			}
+			subNodeCalls++
+			for i, pos := range lay.SubNodePositions {
+				compROI := contract.Rect{X: pos[0] - 70, Y: pos[1] - 55, W: 140, H: 110}
+				if r == compROI && completedSlots[i] {
+					return []vision.OCRLine{{Text: "已完成", Score: 0.99, Box: r}}, nil
+				}
+			}
+			return nil, nil
+		})
+		return eng, &totalCalls, &subNodeCalls
+	}
+
+	fullBoard := image.NewRGBA(image.Rect(0, 0, 1280, 720))
+	for _, pos := range lay.SubNodePositions {
+		paintSubNodePortrait(fullBoard, pos)
+	}
+
+	// 1. completeMode + small_only quota already reached: must return Complete with 0 sub-node OCRs.
+	eng, _, subCalls := newCountedEng(nil)
+	out := evaluateDetailNode(eng, fullBoard, lay, RunParams{Scope: "small_only", MaxSmall: 1}, true, 1, 0, map[int]bool{})
+	if !out.Hit || !out.Complete || *subCalls != 0 {
+		t.Fatalf("small_only quota reached: out=%+v subNodeCalls=%d, want Complete with 0 sub-node OCRs", out, *subCalls)
+	}
+
+	// 2. completeMode + all quota already reached: must return Complete with 0 sub-node OCRs.
+	eng, _, subCalls = newCountedEng(nil)
+	out = evaluateDetailNode(eng, fullBoard, lay, RunParams{Scope: "all", MaxBounties: 1, MaxSmall: 5}, true, 0, 1, map[int]bool{})
+	if !out.Hit || !out.Complete || *subCalls != 0 {
+		t.Fatalf("all quota reached: out=%+v subNodeCalls=%d, want Complete with 0 sub-node OCRs", out, *subCalls)
+	}
+
+	// 3. completeMode + all quota NOT reached: short-circuits with 0 total OCRs.
+	eng, totalCalls, _ := newCountedEng(nil)
+	out = evaluateDetailNode(eng, fullBoard, lay, RunParams{Scope: "all", MaxBounties: 1, MaxSmall: 5}, true, 5, 0, map[int]bool{})
+	if out.Hit || *totalCalls != 0 {
+		t.Fatalf("all not complete: out=%+v totalCalls=%d, want miss with 0 OCRs", out, *totalCalls)
+	}
+
+	// 4. Boundary case: small_only with smallUsed < MaxSmall, but all present small bounties on board are already completed.
+	twoSmallBoard := image.NewRGBA(image.Rect(0, 0, 1280, 720))
+	paintSubNodePortrait(twoSmallBoard, lay.SubNodePositions[0])
+	paintSubNodePortrait(twoSmallBoard, lay.SubNodePositions[2])
+	eng, _, subCalls = newCountedEng(map[int]bool{0: true, 2: true})
+	out = evaluateDetailNode(eng, twoSmallBoard, lay, RunParams{Scope: "small_only", MaxSmall: 5}, true, 2, 0, map[int]bool{})
+	if !out.Hit || !out.Complete {
+		t.Fatalf("small_only board exhausted (< MaxSmall) must return Complete, got out=%+v", out)
+	}
+	if *subCalls != 2 {
+		t.Fatalf("expected OCR only on the 2 present portraits, got %d", *subCalls)
+	}
+
+	// 5. small_only with remaining uncompleted small bounty: completeMode stops on first available node (1 sub-node OCR, not all 5).
+	eng, _, subCalls = newCountedEng(nil)
+	out = evaluateDetailNode(eng, fullBoard, lay, RunParams{Scope: "small_only", MaxSmall: 5}, true, 1, 0, map[int]bool{0: true})
+	if out.Hit || *subCalls != 1 {
+		t.Fatalf("small_only still has slot 1: out=%+v subNodeCalls=%d, want miss after 1 sub-node OCR", out, *subCalls)
+	}
+
+	// 6. Selection mode + all scope after small quota reached: picks big boss with 0 sub-node OCRs.
+	eng, _, subCalls = newCountedEng(nil)
+	out = evaluateDetailNode(eng, fullBoard, lay, RunParams{Scope: "all", MaxSmall: 2, MaxBounties: 1}, false, 2, 0, map[int]bool{0: true, 1: true})
+	if !out.Hit || out.Kind != "big" || *subCalls != 0 {
+		t.Fatalf("all scope big selection: out=%+v subNodeCalls=%d, want big with 0 sub-node OCRs", out, *subCalls)
 	}
 }
