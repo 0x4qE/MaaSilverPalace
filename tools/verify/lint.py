@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import shutil
+import subprocess
 import sys
 from concurrent.futures import Future, ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -22,16 +23,27 @@ def _check_gofmt(root: Path) -> CheckResult:
 
 
 def _check_go_mod_tidy(root: Path) -> CheckResult:
-    """校验 go.mod / go.sum 是否与当前代码依赖完全一致。"""
-    res = run_cmd("lint/go-mod-tidy", ["go", "mod", "tidy", "-diff"], cwd=root)
-    if res.exit_code != 0 or res.output:
-        return CheckResult(
-            "lint/go-mod-tidy",
-            1,
-            res.seconds,
-            res.output or "go.mod / go.sum 与代码不一致，请运行 go mod tidy。",
+    """校验 go.mod / go.sum 是否与当前代码依赖完全一致（忽略 stderr 模块下载提示）。"""
+    started = perf_counter()
+    env = toolchain_env(root)
+    try:
+        proc = subprocess.run(
+            [shutil.which("go", path=env.get("PATH")) or "go", "mod", "tidy", "-diff"],
+            cwd=root,
+            env=env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
         )
-    return res
+    except OSError as exc:
+        return CheckResult("lint/go-mod-tidy", 1, perf_counter() - started, str(exc))
+    diff_out = proc.stdout.strip()
+    if proc.returncode != 0 or diff_out:
+        detail = diff_out or proc.stderr.strip() or "go.mod / go.sum 与代码不一致，请运行 go mod tidy。"
+        return CheckResult("lint/go-mod-tidy", 1, perf_counter() - started, detail)
+    return CheckResult("lint/go-mod-tidy", 0, perf_counter() - started, "")
 
 
 def _check_deadcode(root: Path, env: dict[str, str]) -> CheckResult:
