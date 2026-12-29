@@ -9,6 +9,7 @@
     },
     "next": [
       "Scene_AnyEnterWorld",
+      "[JumpBack]Scene_RedlineGuard",
       "[JumpBack]Scene_EnsureWorld",
       "[JumpBack]Wait_LoadingExit",
       "[JumpBack]Popup_Dismiss",
@@ -140,6 +141,7 @@
     },
     "next": [
       "Scene_Page1Ready",
+      "[JumpBack]Scene_RedlineGuard",
       "[JumpBack]Scene_OpenEscMenu",
       "[JumpBack]Scene_Page2Back",
       "[JumpBack]Scene_FromMainWorld",

@@ -10,6 +10,7 @@ import (
 
 	maa "github.com/MaaXYZ/maa-framework-go/v4"
 
+	"github.com/ArsvineZhu/MaaSilverPalace/internal/ariadne"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/config"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/contract"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/platform"
@@ -573,11 +574,12 @@ func readTopRightFreeTime(eng *vision.Engine, img *image.RGBA, cat *Catalog) (in
 	if !ok {
 		roi = [4]int{1045, 22, 145, 38}
 	}
-	cur, total := readRoundPair(eng, img, roi)
-	if total < 100 || total > 500 || cur < 0 {
+	raw, err := eng.OCRText(img, contract.RectFromArray(roi), contract.AnchorCenter, false)
+	if err != nil {
 		return 0, false
 	}
-	return cur, true
+	cur, _, ok := ariadne.ParseFreeTimeCounter(raw)
+	return cur, ok
 }
 
 func (a *NavigationAction) handleLobby(sess *platform.Session, eng *vision.Engine, cat *Catalog, scfg SessionConfig, completed int, clickBtn func(string, bool)) {
@@ -1159,20 +1161,7 @@ func (a *NavigationAction) selectLobbyCharacter(sess *platform.Session, eng *vis
 }
 
 func evaluateRefillScheduleModal(descTxt, statusTxt, confirmTxt, modalTxt string) (bool, string) {
-	allTxt := descTxt + " " + statusTxt + " " + modalTxt
-	if kw, paid := vision.ContainsAnyNormalized(allTxt, platform.AllLocaleTerms("refill.blocked_currency")); paid {
-		return false, "paid_or_crystal:" + kw
-	}
-	if _, full := vision.ContainsAnyNormalized(statusTxt+" "+modalTxt, platform.AllLocaleTerms("refill.already_full")); full {
-		return false, "already_full"
-	}
-	if _, hasItem := vision.ContainsAnyNormalized(descTxt, platform.AllLocaleTerms("refill.schedule_item")); !hasItem {
-		return false, "missing_schedule_item"
-	}
-	if _, hasConfirm := vision.ContainsAnyNormalized(confirmTxt, platform.AllLocaleTerms("common.confirm")); !hasConfirm {
-		return false, "missing_confirm_btn"
-	}
-	return true, "schedule_item_ok"
+	return ariadne.EvaluateFreeTimeRefillModal("schedule_item", descTxt, statusTxt, confirmTxt, modalTxt)
 }
 
 func (a *NavigationAction) handleRefillModal(sess *platform.Session, eng *vision.Engine, cat *Catalog, scfg SessionConfig, clickBtn func(string, bool)) bool {

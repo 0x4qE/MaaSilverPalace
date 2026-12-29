@@ -1,10 +1,7 @@
 package c3
 
 import (
-	"encoding/json"
 	"math"
-	"os"
-	"path/filepath"
 	"slices"
 	"time"
 
@@ -12,11 +9,6 @@ import (
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/contract"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/platform"
 )
-
-type CalibrationRecord struct {
-	DegPerPx     float64 `json:"deg_per_px"`
-	LayoutDigest string  `json:"layout_digest"`
-}
 
 // ControlEvent records an issued camera rotation for OOSM / in-flight latency compensation.
 type ControlEvent struct {
@@ -161,7 +153,7 @@ func NewCameraServo(act *Actuators, compass *CompassSensor, cfg config.C3CameraC
 		excCal:   NewExcitationCalibrator(),
 	}
 	if userDataDir != "" {
-		cs.loadCached(filepath.Join(userDataDir, "config", "camera_calibration.json"))
+		cs.loadCached(userDataDir)
 	}
 	return cs
 }
@@ -238,7 +230,7 @@ func (cs *CameraServo) Calibrate(sess *platform.Session, saveDir string) (float6
 	slices.Sort(samples)
 	cs.degPerPx, cs.calibrated = samples[len(samples)/2], true
 	if saveDir != "" {
-		cs.saveCached(filepath.Join(saveDir, "config", "camera_calibration.json"))
+		cs.saveCached(saveDir)
 	}
 	return cs.degPerPx, true
 }
@@ -392,19 +384,25 @@ func ShortestAngleDiff(fromDeg, toDeg float64) float64 {
 	return math.Mod(toDeg-fromDeg+540.0, 360.0) - 180.0
 }
 
-func (cs *CameraServo) loadCached(path string) {
-	var rec CalibrationRecord
-	if raw, err := os.ReadFile(path); err == nil && json.Unmarshal(raw, &rec) == nil &&
-		rec.DegPerPx > 0.005 && rec.DegPerPx < 2.0 && rec.LayoutDigest == cs.act.Layout().Digest {
-		cs.degPerPx, cs.calibrated = rec.DegPerPx, true
+func (cs *CameraServo) loadCached(userDataDir string) {
+	var calCfg config.C3CalibrationConfig
+	if cs.act != nil {
+		calCfg = cs.act.cfg.Calibration
+	}
+	prof := NewMotionCalibrator(userDataDir, calCfg).Profile()
+	if prof.Calibrated && prof.YawDegPerPx > 0.005 && prof.YawDegPerPx < 2.0 {
+		cs.degPerPx, cs.calibrated = prof.YawDegPerPx, true
 	}
 }
 
-func (cs *CameraServo) saveCached(path string) {
-	_ = os.MkdirAll(filepath.Dir(path), 0o755)
-	if raw, err := json.MarshalIndent(CalibrationRecord{DegPerPx: cs.degPerPx, LayoutDigest: cs.act.Layout().Digest}, "", "  "); err == nil {
-		_ = os.WriteFile(path, raw, 0o644)
+func (cs *CameraServo) saveCached(userDataDir string) {
+	var calCfg config.C3CalibrationConfig
+	if cs.act != nil {
+		calCfg = cs.act.cfg.Calibration
 	}
+	mc := NewMotionCalibrator(userDataDir, calCfg)
+	mc.SetYawDegPerPx(cs.degPerPx)
+	_ = mc.Save()
 }
 
 func clampStep(v, maxAbs int) int {

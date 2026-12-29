@@ -4,6 +4,8 @@ import (
 	"image"
 	"image/color"
 	"math"
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -70,6 +72,33 @@ func TestMotionCalibrator_PersistenceAndEWMA(t *testing.T) {
 	if reloaded.SpeedFor(MoveRun) <= wantRun {
 		t.Fatalf("reloaded per-char run speed = %.4f, want > global %.4f", reloaded.SpeedFor(MoveRun), wantRun)
 	}
+
+	// Verify CameraServo shares the single c3_calibration.json without creating camera_calibration.json,
+	// and preserves MotionCalibrator speeds when persisting a new calibrated yaw gain.
+	def := config.Default()
+	bus := platform.NewInputBus(def.Input, "", "")
+	act := NewActuators(bus, def.C3, DefaultLayout())
+	servo := NewCameraServo(act, NewCompassSensor(DefaultLayout()), def.C3.Camera, dir)
+	if math.Abs(servo.DegPerPx()-0.046) > 1e-6 || !servo.calibrated {
+		t.Fatalf("CameraServo did not load calibrated YawDegPerPx from c3_calibration.json: rate=%.5f cal=%v", servo.DegPerPx(), servo.calibrated)
+	}
+	servo.SetDegPerPx(0.052)
+	servo.saveCached(dir)
+
+	if _, statErr := os.Stat(filepath.Join(dir, "config", "camera_calibration.json")); !os.IsNotExist(statErr) {
+		t.Fatalf("legacy camera_calibration.json must not be created: %v", statErr)
+	}
+	reloaded2 := NewMotionCalibrator(dir, cfg)
+	if math.Abs(reloaded2.Profile().YawDegPerPx-0.052) > 1e-6 {
+		t.Fatalf("reloaded2 YawDegPerPx = %.5f, want 0.052", reloaded2.Profile().YawDegPerPx)
+	}
+	if math.Abs(reloaded2.SpeedFor(MoveRun)-wantRun) > 0.02 {
+		t.Fatalf("CameraServo.saveCached clobbered global MoveRun speed: got %.4f, want %.4f", reloaded2.SpeedFor(MoveRun), wantRun)
+	}
+	reloaded2.SetActiveCharacter("ashley")
+	if reloaded2.SpeedFor(MoveRun) <= wantRun {
+		t.Fatalf("CameraServo.saveCached clobbered per-char MoveRun speed: got %.4f, want > %.4f", reloaded2.SpeedFor(MoveRun), wantRun)
+	}
 }
 
 func TestMovementEstimator_StraightRunNotStuck(t *testing.T) {
@@ -110,11 +139,11 @@ func CloneRGBAForTest(src *image.RGBA) *image.RGBA {
 
 func TestCompassSensor_DualMinimapCenter(t *testing.T) {
 	lay := DefaultLayout()
-	if lay.Minimap.OverworldCenter != [2]int{127, 95} {
-		t.Fatalf("OverworldCenter = %v, want [127 95]", lay.Minimap.OverworldCenter)
+	if lay.Minimap.Center != [2]int{127, 95} {
+		t.Fatalf("Minimap.Center = %v, want [127 95]", lay.Minimap.Center)
 	}
-	if lay.Minimap.ArenaCenter != [2]int{127, 95} {
-		t.Fatalf("ArenaCenter = %v, want [127 95]", lay.Minimap.ArenaCenter)
+	if lay.Minimap.CenterFor(false) != [2]int{127, 95} || lay.Minimap.CenterFor(true) != [2]int{127, 95} {
+		t.Fatalf("CenterFor mismatch: ow=%v arena=%v", lay.Minimap.CenterFor(false), lay.Minimap.CenterFor(true))
 	}
 
 	vp := platform.NewViewport(config.Default().Viewport)

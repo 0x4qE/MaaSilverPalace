@@ -25,11 +25,12 @@
     "timeout": 25000,
     "next": [
       "CombatStamina_TrialsReady",
+      "[JumpBack]Scene_RedlineGuard",
       "[JumpBack]CombatStamina_AriadneEnterTrials",
       "[JumpBack]CombatStamina_SwitchToTrialsTab",
-      "[JumpBack]CombatStamina_ClickTodoTile",
+      "[JumpBack]__ScenePrivateOpenTodo",
       "[JumpBack]__ScenePrivatePreviousMenuPage",
-      "[JumpBack]CombatStamina_OpenEscFromWorld",
+      "[JumpBack]Scene_FromMainWorld",
       "[JumpBack]Wait_LoadingExit",
       "[JumpBack]Popup_Dismiss",
       "[JumpBack]Scene_PressEscFallback"
@@ -37,55 +38,6 @@
     "on_error": [
       "Action_ReturnFalse"
     ]
-  },
-  "CombatStamina_OpenEscFromWorld": {
-    "desc": "在 /world/idle 主界面按 ESC (vk=27) 打开主菜单（禁用 F2 等可改快捷键）",
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [
-          1120,
-          665,
-          155,
-          45
-        ],
-        "expected": "功能轮盘"
-      }
-    },
-    "action": {
-      "type": "ClickKey",
-      "param": {
-        "key": 27
-      }
-    },
-    "post_delay": 1000
-  },
-  "CombatStamina_ClickTodoTile": {
-    "desc": "在 ESC 主菜单第 1 页点击「待办事项」(371,304) 进入待办/历练界面",
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [
-          320,
-          280,
-          120,
-          60
-        ],
-        "expected": "待办事项"
-      }
-    },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          371,
-          304,
-          20,
-          20
-        ]
-      }
-    },
-    "post_delay": 1000
   },
   "CombatStamina_SwitchToTrialsTab": {
     "desc": "在待办事项顶栏自适应 OCR 点击「历练」页签",
@@ -432,7 +384,8 @@
     "timeout": 25000,
     "next": [
       "Scene_AnyEnterWorld",
-      "[JumpBack]CombatStamina_AriadneReturnWorld",
+      "[JumpBack]Scene_RedlineGuard",
+      "[JumpBack]Scene_EnsureWorld",
       "[JumpBack]Wait_LoadingExit",
       "[JumpBack]Popup_Dismiss",
       "[JumpBack]CombatStamina_PauseConfirmExit",
@@ -443,24 +396,5 @@
     "focus": {
       "Node.Action.Starting": "历练流程结束，正在复位返回大世界 /world/idle"
     }
-  },
-  "CombatStamina_AriadneReturnWorld": {
-    "desc": "首选动态路由：调用 AriadneRouter 2D 优先最短路直返 sp://world/idle；未达则经 max_hit=1 自动回退声明式兜底链",
-    "max_hit": 1,
-    "recognition": {
-      "type": "DirectHit"
-    },
-    "action": {
-      "type": "Custom",
-      "param": {
-        "custom_action": "Scene_NavigateToTarget",
-        "custom_action_param": {
-          "target": "sp://world/idle",
-          "fallback_on_failure": true
-        }
-      }
-    },
-    "next": [],
-    "on_error": []
   }
 }

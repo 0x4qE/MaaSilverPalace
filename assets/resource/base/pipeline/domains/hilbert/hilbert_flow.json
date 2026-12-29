@@ -171,6 +171,7 @@
     "timeout": 90000,
     "rate_limit": 0,
     "next": [
+      "[JumpBack]Scene_RedlineGuard",
       "[JumpBack]Wait_LoadingExit",
       "RunHilbert_FreeTimeRefillGuard",
       "RunHilbert_DetectRoomEntry",
@@ -181,7 +182,7 @@
       "RunHilbert_EnterHotelFromWorld",
       "RunHilbert_FastTravel",
       "RunHilbert_OpenTodoTab",
-      "RunHilbert_OpenTodoFromMenu",
+      "[JumpBack]__ScenePrivateOpenTodo",
       "RunHilbert_OpenMenuInWorld"
     ]
   },
@@ -240,38 +241,6 @@
     "focus": {
       "Node.Action.Succeeded": "已在旅馆马车前按 [F] 进入「希尔伯特旅馆」"
     }
-  },
-  "RunHilbert_OpenTodoFromMenu": {
-    "desc": "在 ESC 主菜单第 1 页点击「待办事项」(371,304)（替代 F2 热键，免疫用户改键）",
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [
-          320,
-          280,
-          120,
-          60
-        ],
-        "expected": "待办事项"
-      }
-    },
-    "pre_delay": 0,
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          371,
-          304,
-          20,
-          20
-        ]
-      }
-    },
-    "post_delay": 800,
-    "rate_limit": 0,
-    "next": [
-      "RunHilbert_NavigateIntoHotel"
-    ]
   },
   "RunHilbert_OpenMenuInWorld": {
     "desc": "在大世界且不在旅馆马车旁时按 ESC (vk=27) 打开主菜单",
@@ -1069,11 +1038,12 @@
     "rate_limit": 0,
     "next": [
       "Scene_AnyEnterWorld",
+      "[JumpBack]Scene_RedlineGuard",
       "RunHilbert_LeaveSettlement",
       "RunHilbert_ConfirmSettlementExit",
       "RunHilbert_PauseAndKeepProgress",
       "RunHilbert_CloseLobbyAndReturn",
-      "[JumpBack]RunHilbert_AriadneReturnWorld",
+      "[JumpBack]Scene_EnsureWorld",
       "[JumpBack]Wait_LoadingExit",
       "[JumpBack]Popup_Dismiss",
       "[JumpBack]Scene_ExitToWorld",
@@ -1083,24 +1053,5 @@
     "focus": {
       "Node.Action.Starting": "希尔伯特旅馆流程结束，正在返回大世界"
     }
-  },
-  "RunHilbert_AriadneReturnWorld": {
-    "desc": "首选动态路由返回 sp://world/idle（已完整接入 hilbert 子拓扑）；未达则经 max_hit=1 回退声明式兜底链",
-    "max_hit": 1,
-    "recognition": {
-      "type": "DirectHit"
-    },
-    "action": {
-      "type": "Custom",
-      "param": {
-        "custom_action": "Scene_NavigateToTarget",
-        "custom_action_param": {
-          "target": "sp://world/idle",
-          "fallback_on_failure": true
-        }
-      }
-    },
-    "next": [],
-    "on_error": []
   }
 }

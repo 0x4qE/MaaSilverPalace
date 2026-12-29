@@ -912,3 +912,31 @@ func TestCoffeehouse_CleanTemplateCachePreventsReclickAndScanQueuedOrder2(t *tes
 		}
 	}
 }
+
+func TestPlanSettlementActionSpendRemainingAndRedCost(t *testing.T) {
+	// Normal claim without red cost -> claim & mark pending.
+	dec := planSettlementAction(SessionParams{ClaimRewards: true, FreeTimeRefill: "none"}, false, true, false, false)
+	if dec.Intent != settlementClaim || !dec.MarkPendingOnSuccess || dec.MarkRefillExhausted {
+		t.Fatalf("normal claim unexpected: %+v", dec)
+	}
+	// Red cost with schedule_item & NOT spend_remaining -> trigger refill.
+	dec = planSettlementAction(SessionParams{ClaimRewards: true, FreeTimeRefill: "schedule_item"}, true, true, false, false)
+	if dec.Intent != settlementTriggerRefill {
+		t.Fatalf("red cost with schedule_item must trigger refill, got %+v", dec)
+	}
+	// Red cost with spend_remaining=true MUST NEVER auto-refill even if FreeTimeRefill=schedule_item.
+	dec = planSettlementAction(SessionParams{ClaimRewards: true, SpendRemaining: true, FreeTimeRefill: "schedule_item"}, true, false, false, false)
+	if dec.Intent != settlementSkip || dec.MarkPendingOnSuccess || !dec.MarkRefillExhausted {
+		t.Fatalf("spend_remaining must skip and mark refillExhausted without auto-refill, got %+v", dec)
+	}
+	// Skip rewards mode (ClaimRewards=false) -> skip & mark pending so run counts as completed.
+	dec = planSettlementAction(SessionParams{ClaimRewards: false, FreeTimeRefill: "none"}, true, false, false, false)
+	if dec.Intent != settlementSkip || !dec.MarkPendingOnSuccess || dec.MarkRefillExhausted {
+		t.Fatalf("claim_rewards=false unexpected: %+v", dec)
+	}
+	// Pending settlement waits cleanly.
+	dec = planSettlementAction(SessionParams{ClaimRewards: true, FreeTimeRefill: "schedule_item"}, true, true, true, false)
+	if dec.Intent != settlementWaitPending {
+		t.Fatalf("pending settlement must wait, got %+v", dec)
+	}
+}

@@ -216,6 +216,7 @@
     },
     "timeout": 4000,
     "next": [
+      "[JumpBack]Scene_RedlineGuard",
       "[JumpBack]ClaimPass_ClickClaimAllSafeRewards",
       "ClaimPass_Exit"
     ]

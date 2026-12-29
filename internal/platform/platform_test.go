@@ -29,14 +29,6 @@ func TestViewportMultiAspectProjectionAndRedlineGuard(t *testing.T) {
 	if leftPt.X != 150 || centerPt.X != 1280 || rightPt.X != 2410 {
 		t.Fatalf("21:9 anchor projections unexpected: left=%+v center=%+v right=%+v", leftPt, centerPt, rightPt)
 	}
-
-	// Blanket top-right pixel ban is removed so Prologue skip, close, and home buttons work naturally.
-	if err := vp.AssertClickSafe(1120, 36, 1280, 720, false); err != nil {
-		t.Fatalf("top-right click should no longer be blocked by pixel ban: %v", err)
-	}
-	if err := vp.AssertClickSafe(2450, 45, 2560, 1080, false); err != nil {
-		t.Fatalf("ultrawide top-right click should no longer be blocked by pixel ban: %v", err)
-	}
 }
 
 func TestDiscoverPathsReadWriteSplitAndLocaleEnv(t *testing.T) {

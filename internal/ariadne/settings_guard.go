@@ -91,7 +91,14 @@ type SettingsSnapshot struct {
 
 // SettingsGuard traverses the 9-tab circular Settings ring to enforce and optionally restore
 // locked-north minimap, simplified combat mode, and Tab 7's 4 built-in combat assists.
-type SettingsGuard struct{ layout SettingsLayout }
+type SettingsGuard struct {
+	layout     SettingsLayout
+	captureFn  func() (*image.RGBA, error)
+	tapKeyFn   func(vk int) error
+	clickRefFn func(x, y int, anchor contract.AnchorMode, allowRedline bool) error
+	sleepFn    func(time.Duration) error
+	nowFn      func() time.Time
+}
 
 func NewSettingsGuard() (*SettingsGuard, error) {
 	var lay SettingsLayout
@@ -275,61 +282,168 @@ func (sg *SettingsGuard) detectTab(eng *vision.Engine, img *image.RGBA, roi cont
 	return -1
 }
 
+func (sg *SettingsGuard) doCapture(sess *platform.Session) (*image.RGBA, error) {
+	if sg.captureFn != nil {
+		return sg.captureFn()
+	}
+	if sess == nil {
+		return nil, contract.NewFault(contract.ErrControllerFailed, "settings guard: nil session")
+	}
+	return sess.Capture()
+}
+
+func (sg *SettingsGuard) doTapKey(sess *platform.Session, bus *platform.InputBus, vk int) error {
+	if sg.tapKeyFn != nil {
+		return sg.tapKeyFn(vk)
+	}
+	if bus == nil {
+		return nil
+	}
+	return bus.TapKey(sess, vk, 0)
+}
+
+func (sg *SettingsGuard) doClickRef(sess *platform.Session, bus *platform.InputBus, x, y int, anchor contract.AnchorMode, allowRedline bool) error {
+	if sg.clickRefFn != nil {
+		return sg.clickRefFn(x, y, anchor, allowRedline)
+	}
+	if bus == nil {
+		return nil
+	}
+	return bus.ClickRef(sess, x, y, anchor, allowRedline)
+}
+
+func (sg *SettingsGuard) doSleep(sess *platform.Session, d time.Duration) error {
+	if d <= 0 {
+		return nil
+	}
+	if sg.sleepFn != nil {
+		return sg.sleepFn(d)
+	}
+	if sess == nil {
+		return nil
+	}
+	return sess.SleepInterruptible(d)
+}
+
+func (sg *SettingsGuard) doNow() time.Time {
+	if sg.nowFn != nil {
+		return sg.nowFn()
+	}
+	return time.Now()
+}
+
+func (sg *SettingsGuard) pollUntil(sess *platform.Session, timeout, step time.Duration, check func() bool) (bool, error) {
+	if step <= 0 {
+		step = 200 * time.Millisecond
+	}
+	deadline := sg.doNow().Add(max(timeout, step))
+	for {
+		rem := deadline.Sub(sg.doNow())
+		if rem <= 0 {
+			return false, nil
+		}
+		if err := sg.doSleep(sess, min(step, rem)); err != nil {
+			return false, err
+		}
+		if check() {
+			return true, nil
+		}
+		if sess != nil && sess.Stopping() {
+			return false, contract.NewFault(contract.ErrCancelled, "settings guard stopped")
+		}
+	}
+}
+
 func (sg *SettingsGuard) openSettings(eng *vision.Engine, bus *platform.InputBus) error {
+	if eng == nil {
+		return contract.NewFault(contract.ErrConfigInvalid, "settings guard: nil vision engine")
+	}
 	sess := eng.Session()
 	headerROI, escROI, tm := contract.RectFromArray(sg.layout.TabHeaderROI), contract.RectFromArray(sg.layout.EscMenuROI), sg.layout.Timings
-	isEsc := func() bool {
-		img, err := sess.Capture()
-		if err != nil {
+	const pollStep = 200 * time.Millisecond
+
+	matchTab := func(img *image.RGBA) bool {
+		return img != nil && sg.detectTab(eng, img, headerROI) >= 0
+	}
+	matchEsc := func(img *image.RGBA) bool {
+		if img == nil {
 			return false
 		}
 		_, _, ok := eng.MatchKeywords(img, escROI, contract.AnchorCenter, sg.layout.EscMenuTerms)
 		return ok
 	}
-	if img, err := sess.Capture(); err == nil && sg.detectTab(eng, img, headerROI) >= 0 {
-		return nil
-	}
+
 	inEsc, sentEsc := false, false
-	for attempt := range tm.OpenPollAttempts {
-		if isEsc() {
-			inEsc = true
-			break
+	if img, err := sg.doCapture(sess); err == nil {
+		if matchTab(img) {
+			return nil
 		}
-		if attempt == 0 {
-			if err := bus.TapKey(sess, sg.layout.VK.Esc, 0); err != nil {
-				return err
+		inEsc = matchEsc(img)
+	}
+
+	if !inEsc {
+		if err := sg.doTapKey(sess, bus, sg.layout.VK.Esc); err != nil {
+			return err
+		}
+		sentEsc = true
+		escTimeout := time.Duration(max(tm.EscFadeMs+max(tm.OpenPollAttempts-1, 1)*tm.EscPollMs, 1500)) * time.Millisecond
+		tabReady := false
+		hit, err := sg.pollUntil(sess, escTimeout, pollStep, func() bool {
+			img, cErr := sg.doCapture(sess)
+			if cErr != nil {
+				return false
 			}
-			sentEsc = true
-			_ = sess.SleepInterruptible(time.Duration(tm.EscFadeMs) * time.Millisecond)
-		} else if attempt < tm.OpenPollAttempts-1 {
-			_ = sess.SleepInterruptible(time.Duration(tm.EscPollMs) * time.Millisecond)
+			if matchTab(img) {
+				tabReady = true
+				return true
+			}
+			return matchEsc(img)
+		})
+		if err != nil {
+			return err
 		}
+		if tabReady {
+			return nil
+		}
+		inEsc = hit
 	}
 	if !inEsc {
 		return contract.NewFault(contract.ErrNavigationTimeout, "settings guard: ESC menu not visible")
 	}
 	if sentEsc {
-		_ = sess.SleepInterruptible(time.Duration(tm.EscReadySettleMs) * time.Millisecond)
-	}
-	for attempt := range tm.GearClickAttempts {
-		if err := bus.ClickRef(sess, sg.layout.EscSettingsGearXY[0], sg.layout.EscSettingsGearXY[1], sg.layout.EscSettingsGearAnchor, false); err != nil {
+		// Short interactability settle once ESC menu text is already rendered on screen.
+		settleMs := min(max(tm.EscReadySettleMs, 0), 200)
+		if err := sg.doSleep(sess, time.Duration(settleMs)*time.Millisecond); err != nil {
 			return err
 		}
-		_ = sess.SleepInterruptible(time.Duration(tm.GearOpenMs) * time.Millisecond)
-		for range 2 {
-			if img, err := sess.Capture(); err == nil && sg.detectTab(eng, img, headerROI) >= 0 {
-				return nil
-			}
-			_ = sess.SleepInterruptible(time.Duration(tm.GearPollMs) * time.Millisecond)
+	}
+
+	gearAttempts := max(tm.GearClickAttempts, 1)
+	gearTimeout := time.Duration(max(tm.GearOpenMs+2*tm.GearPollMs, 1500)) * time.Millisecond
+	for attempt := range gearAttempts {
+		if err := sg.doClickRef(sess, bus, sg.layout.EscSettingsGearXY[0], sg.layout.EscSettingsGearXY[1], sg.layout.EscSettingsGearAnchor, false); err != nil {
+			return err
 		}
-		if attempt != 0 || !isEsc() {
+		hit, err := sg.pollUntil(sess, gearTimeout, pollStep, func() bool {
+			img, cErr := sg.doCapture(sess)
+			return cErr == nil && matchTab(img)
+		})
+		if err != nil {
+			return err
+		}
+		if hit {
+			return nil
+		}
+		if attempt >= gearAttempts-1 {
 			break
 		}
-		_ = sess.SleepInterruptible(time.Duration(tm.GearPollMs) * time.Millisecond)
+		if img, cErr := sg.doCapture(sess); cErr != nil || !matchEsc(img) {
+			break
+		}
 	}
-	if isEsc() {
-		_ = bus.TapKey(sess, sg.layout.VK.Esc, 0)
-		_ = sess.SleepInterruptible(time.Duration(tm.ExitSettleMs) * time.Millisecond)
+	if img, cErr := sg.doCapture(sess); cErr == nil && matchEsc(img) {
+		_ = sg.doTapKey(sess, bus, sg.layout.VK.Esc)
+		_ = sg.doSleep(sess, time.Duration(min(max(tm.ExitSettleMs, 200), 400))*time.Millisecond)
 	}
 	return contract.NewFault(contract.ErrNavigationTimeout, "settings guard: settings tab header not visible")
 }

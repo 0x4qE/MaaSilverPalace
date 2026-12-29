@@ -3,13 +3,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          860,
-          345,
-          90,
-          80
-        ],
-        "expected": "Estate"
+        "expected": "(?i)Estate"
       }
     }
   },
@@ -17,13 +11,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          540,
-          560,
-          200,
-          90
-        ],
-        "expected": "Confirm|OK"
+        "expected": "(?i)Confirm|OK"
       }
     }
   },
@@ -31,13 +19,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          45,
-          18,
-          160,
-          55
-        ],
-        "expected": "City Estate|Estate"
+        "expected": "(?i)City\\s*Estate|Estate"
       }
     }
   },
@@ -45,13 +27,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          160,
-          55,
-          160,
-          45
-        ],
-        "expected": "Claimable|Available to Claim"
+        "expected": "(?i)Claimable|Available\\s*to\\s*Claim"
       }
     }
   },
@@ -59,13 +35,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          1010,
-          90,
-          220,
-          45
-        ],
-        "expected": "Assist Complete|Claim Rewards"
+        "expected": "(?i)Assist\\s*Complete|Claim\\s*Rewards"
       }
     }
   },
@@ -73,13 +43,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          680,
-          620,
-          260,
-          75
-        ],
-        "expected": "Quick Assist|Claim All|Assist Again"
+        "expected": "(?i)Quick\\s*Assist|Claim\\s*All|Assist\\s*Again"
       }
     }
   },
@@ -87,12 +51,6 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          160,
-          55,
-          160,
-          45
-        ],
         "expected": "(?i)Claimable|Available\\s*to\\s*Claim"
       }
     }
@@ -101,13 +59,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          560,
-          20,
-          160,
-          100
-        ],
-        "expected": "Stage Plan"
+        "expected": "(?i)Stage\\s*Plan"
       }
     }
   },
@@ -115,13 +67,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          480,
-          65,
-          320,
-          80
-        ],
-        "expected": "Cannot Upgrade|Estate EXP"
+        "expected": "(?i)Cannot\\s*Upgrade|Estate\\s*EXP"
       }
     }
   },
@@ -129,13 +75,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          160,
-          55,
-          160,
-          45
-        ],
-        "expected": "Claimable|Available to Claim"
+        "expected": "(?i)Claimable|Available\\s*to\\s*Claim"
       }
     }
   },
@@ -143,13 +83,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          780,
-          540,
-          420,
-          140
-        ],
-        "expected": "Claim All|Claim Rewards|Claim"
+        "expected": "(?i)Claim\\s*All|Claim\\s*Rewards|Claim"
       }
     }
   }

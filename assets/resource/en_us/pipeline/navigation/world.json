@@ -3,13 +3,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          1120,
-          665,
-          155,
-          45
-        ],
-        "expected": "Function Wheel|Menu"
+        "expected": "(?i)Function\\s*Wheel|Menu"
       }
     }
   },
@@ -17,13 +11,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          980,
-          420,
-          130,
-          50
-        ],
-        "expected": "Unstuck|Escape"
+        "expected": "(?i)Unstuck|Escape"
       }
     }
   },
@@ -31,13 +19,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          20,
-          15,
-          220,
-          65
-        ],
-        "expected": "Mail|City Events|City Trends|All-Purpose Affairs|Todo|To-Do|City Roam|Trials|Detective Pass|Estate|Stage Plan|Commission|World Map|Settings"
+        "expected": "(?i)Mail|City\\s*Events|City\\s*Trends|All.?Purpose\\s*Affairs|To.?Do|City\\s*Roam|Trials|Detective\\s*Pass|Estate|Stage\\s*Plan|Commission|World\\s*Map|Settings"
       }
     }
   },
@@ -45,13 +27,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          360,
-          220,
-          560,
-          460
-        ],
-        "expected": "Tap blank space|Tap anywhere|Rewards Obtained|Obtained"
+        "expected": "(?i)Tap\\s*blank\\s*space|Tap\\s*anywhere|Rewards\\s*Obtained|Obtained"
       }
     }
   },
@@ -59,13 +35,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          240,
-          295,
-          110,
-          45
-        ],
-        "expected": "City Events|Events"
+        "expected": "(?i)City\\s*Events|Events"
       }
     }
   },
@@ -73,13 +43,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          170,
-          290,
-          920,
-          130
-        ],
-        "expected": "Synthesis|Bounty|Detective Alliance|Encyclopedia|Achievements"
+        "expected": "(?i)Synthesis|Bounty|Detective\\s*Alliance|Encyclopedia|Achievements"
       }
     }
   },
@@ -87,13 +51,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          1120,
-          665,
-          155,
-          45
-        ],
-        "expected": "Function Wheel|Menu"
+        "expected": "(?i)Function\\s*Wheel|Menu"
       }
     }
   }

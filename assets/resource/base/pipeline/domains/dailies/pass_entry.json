@@ -21,6 +21,7 @@
     },
     "next": [
       "ClaimPass_PageReady",
+      "[JumpBack]Scene_RedlineGuard",
       "[JumpBack]ClaimPass_AriadneEnter",
       "ClaimPass_EnterFromMenu",
       "[JumpBack]Scene_Page2Back",
@@ -69,6 +70,7 @@
     },
     "timeout": 8000,
     "next": [
+      "[JumpBack]Scene_RedlineGuard",
       "[JumpBack]ClaimPass_ChroniclesEntry",
       "ClaimPass_RewardsEntry",
       "ClaimPass_Exit"
@@ -125,6 +127,7 @@
     },
     "timeout": 4000,
     "next": [
+      "[JumpBack]Scene_RedlineGuard",
       "[JumpBack]ClaimPass_DailyEntry",
       "[JumpBack]ClaimPass_WeeklyEntry",
       "[JumpBack]ClaimPass_SeasonEntry",
@@ -135,7 +138,8 @@
     "recognition": {"type": "DirectHit"},
     "action": {"type": "DoNothing"},
     "next": [
-      "[JumpBack]ClaimPass_AriadneExit",
+      "[JumpBack]Scene_RedlineGuard",
+      "[JumpBack]Scene_EnsureWorld",
       "[JumpBack]Popup_Dismiss",
       "[JumpBack]Scene_ReturnHome",
       "[JumpBack]Scene_ExitToWorld",
@@ -156,20 +160,6 @@
       "param": {
         "custom_action": "Scene_NavigateToTarget",
         "custom_action_param": {"target": "sp://menu/detective_pass", "fallback_on_failure": true}
-      }
-    },
-    "next": [],
-    "on_error": []
-  },
-  "ClaimPass_AriadneExit": {
-    "desc": "首选动态路由：调用 AriadneRouter 返回 sp://world/idle；未达经 max_hit=1 回退主页图标/ESC 兜底",
-    "max_hit": 1,
-    "recognition": {"type": "DirectHit"},
-    "action": {
-      "type": "Custom",
-      "param": {
-        "custom_action": "Scene_NavigateToTarget",
-        "custom_action_param": {"target": "sp://world/idle", "fallback_on_failure": true}
       }
     },
     "next": [],

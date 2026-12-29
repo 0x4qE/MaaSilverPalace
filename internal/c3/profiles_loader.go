@@ -4,7 +4,10 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
+	"sync"
+	"sync/atomic"
 
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/contract"
 )
@@ -69,10 +72,54 @@ type characterProfilesFile struct {
 	Characters []CharacterProfile `json:"characters"`
 }
 
+type cachedProfilesEntry struct {
+	modTimeUnixNano int64
+	size            int64
+	chars           []CharacterProfile
+}
+
+var (
+	profilesCacheMu    sync.RWMutex
+	profilesCache      = map[string]cachedProfilesEntry{}
+	profilesParseCount atomic.Int64
+)
+
+func cloneCharacterProfiles(src []CharacterProfile) []CharacterProfile {
+	if src == nil {
+		return nil
+	}
+	dst := make([]CharacterProfile, len(src))
+	for i, ch := range src {
+		ch.Names.Aliases = slices.Clone(ch.Names.Aliases)
+		ch.Avatars = slices.Clone(ch.Avatars)
+		ch.Gifting.PreferredTags = slices.Clone(ch.Gifting.PreferredTags)
+		ch.Progression.MaterialTags = slices.Clone(ch.Progression.MaterialTags)
+		dst[i] = ch
+	}
+	return dst
+}
+
 // LoadCharacterProfiles is the single shared reader for data/characters/profiles.json
-// reused by c3, domain/combat, and domain/hilbert.
+// reused by c3, domain/combat, domain/hilbert, and domain/gifting.
+// Parsed slices are cached process-wide by cleaned path and validated via (ModTime, Size),
+// returning an isolated copy so caller mutations never corrupt the cache.
 func LoadCharacterProfiles(dataDir string) ([]CharacterProfile, error) {
-	raw, err := os.ReadFile(filepath.Join(dataDir, "characters", "profiles.json"))
+	path := filepath.Join(filepath.Clean(dataDir), "characters", "profiles.json")
+	info, err := os.Stat(path)
+	if err != nil {
+		return nil, contract.WrapFault(contract.ErrResourceInvalid, "read characters/profiles.json", err)
+	}
+	modNS, size := info.ModTime().UnixNano(), info.Size()
+
+	profilesCacheMu.RLock()
+	if entry, ok := profilesCache[path]; ok && entry.modTimeUnixNano == modNS && entry.size == size {
+		cached := cloneCharacterProfiles(entry.chars)
+		profilesCacheMu.RUnlock()
+		return cached, nil
+	}
+	profilesCacheMu.RUnlock()
+
+	raw, err := os.ReadFile(path)
 	if err != nil {
 		return nil, contract.WrapFault(contract.ErrResourceInvalid, "read characters/profiles.json", err)
 	}
@@ -80,7 +127,17 @@ func LoadCharacterProfiles(dataDir string) ([]CharacterProfile, error) {
 	if err := json.Unmarshal(raw, &doc); err != nil {
 		return nil, contract.WrapFault(contract.ErrResourceInvalid, "parse characters/profiles.json", err)
 	}
-	return doc.Characters, nil
+	profilesParseCount.Add(1)
+
+	stored := cloneCharacterProfiles(doc.Characters)
+	profilesCacheMu.Lock()
+	profilesCache[path] = cachedProfilesEntry{
+		modTimeUnixNano: modNS,
+		size:            size,
+		chars:           stored,
+	}
+	profilesCacheMu.Unlock()
+	return cloneCharacterProfiles(stored), nil
 }
 
 // FindCharacterProfile looks up a character by ID, English name, Chinese name, or alias.

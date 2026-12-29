@@ -11,7 +11,6 @@ import (
 
 	maa "github.com/MaaXYZ/maa-framework-go/v4"
 
-	"github.com/ArsvineZhu/MaaSilverPalace/internal/config"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/contract"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/host"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/platform"
@@ -60,6 +59,14 @@ func TestLiveONNXPPOCRv6BilingualAndENUSOverlayBundle(t *testing.T) {
 	}
 	if !res.Loaded() {
 		t.Fatal("expected MaaResource.Loaded() == true after base + en_us bundles")
+	}
+	// Verify thin en_us overlay preserves base ROI while applying case-insensitive expected regex.
+	mailJSON, err := res.GetNodeJSON("ClaimMail_PageReady")
+	if err != nil {
+		t.Fatalf("GetNodeJSON(ClaimMail_PageReady) failed: %v", err)
+	}
+	if !strings.Contains(mailJSON, "(?i)Mail") || !strings.Contains(mailJSON, "[45,18,120,50]") {
+		t.Fatalf("en_us thin overlay failed to merge expected while inheriting base ROI: %s", mailJSON)
 	}
 
 	sim := newInteractiveController("world_idle")
@@ -294,11 +301,7 @@ func TestInterfaceR5RoutineOptionsAndRedlineSafety(t *testing.T) {
 		t.Fatalf("TradePort_MinSilverReserve default_case = %v，期望为 100000", opt.DefaultCase)
 	}
 
-	// 校验已核实的唯一安全红线（右上角 + 区、实机商城/充值词条、实机破幕抽卡词条，且不误伤银河商港与反应釜晶体）。
-	vp := platform.NewViewport(config.Default().Viewport)
-	if err := vp.AssertClickSafe(1120, 36, 1280, 720, false); err != nil {
-		t.Fatalf("右上角常规跳过/主页区域不应被像素硬禁区误拦: %v", err)
-	}
+	// 校验已核实的唯一安全红线（实机商城/充值词条、实机破幕抽卡词条，且不误伤银河商港与反应釜晶体）。
 	for _, forbidden := range []string{"哲人石", "哲石炼取", "礼包中心", "当期特选", "￥648.00", "破幕", "破幕1次", "破幕10次", "审视弹"} {
 		if err := platform.AssertTextSafe(forbidden, false); !contract.IsRedline(err) {
 			t.Fatalf("实机红线文本 %q 未被拦截: %v", forbidden, err)

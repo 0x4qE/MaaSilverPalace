@@ -12,6 +12,7 @@
     "rate_limit": 0,
     "next": [
       "TradePortBuy_PageReady",
+      "[JumpBack]Scene_RedlineGuard",
       "[JumpBack]TradePortBuy_ClickEscTile",
       "[JumpBack]Scene_Page2Back",
       "[JumpBack]Scene_FromMainWorld",
@@ -466,7 +467,8 @@
     "rate_limit": 0,
     "next": [
       "Scene_AnyEnterWorld",
-      "[JumpBack]TradePortBuy_AriadneReturnWorld",
+      "[JumpBack]Scene_RedlineGuard",
+      "[JumpBack]Scene_EnsureWorld",
       "[JumpBack]Wait_LoadingExit",
       "[JumpBack]Popup_Dismiss",
       "[JumpBack]Scene_ExitToWorld",
@@ -476,24 +478,5 @@
     "focus": {
       "Node.Action.Starting": "银河商港兑换结束，正在返回大世界"
     }
-  },
-  "TradePortBuy_AriadneReturnWorld": {
-    "desc": "首选动态路由返回 sp://world/idle；未达则经 max_hit=1 回退声明式兜底链",
-    "max_hit": 1,
-    "recognition": {
-      "type": "DirectHit"
-    },
-    "action": {
-      "type": "Custom",
-      "param": {
-        "custom_action": "Scene_NavigateToTarget",
-        "custom_action_param": {
-          "target": "sp://world/idle",
-          "fallback_on_failure": true
-        }
-      }
-    },
-    "next": [],
-    "on_error": []
   }
 }

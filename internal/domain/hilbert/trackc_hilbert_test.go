@@ -96,3 +96,59 @@ func TestDetectCarrySynergyFromMatches(t *testing.T) {
 		t.Fatalf("DetectCarrySynergyFromMatches(empty) = (%d, %+v), want (1, ignis)", slot, syn)
 	}
 }
+
+func TestRuntimeTracker_NoDoubleCountAndNonCombatRooms(t *testing.T) {
+	// 1. Combat room + post-combat catalyst pick in same room must count as 1, not 2.
+	rt := NewRuntimeTracker()
+	rt.Reset(2)
+	rt.SyncRoomNumber(1)
+	rt.MarkRoomActivity("combat")
+	cleared, _, counted := rt.RecordCurrentRoomClearedOnce("combat")
+	if !counted || cleared != 1 {
+		t.Fatalf("combat clear = (%d, %v), want (1, true)", cleared, counted)
+	}
+	cleared, _, counted = rt.RecordCurrentRoomClearedOnce("catalyst")
+	if counted || cleared != 1 {
+		t.Fatalf("post-combat card pick must not double-count room 1: (%d, %v)", cleared, counted)
+	}
+	if reached, _, _ := rt.QuotaReached(); reached {
+		t.Fatal("1/2 rooms must not reach quota yet")
+	}
+
+	// 2. Next room (Shop) resets curRoomCleared and reaches quota 2/2.
+	rt.SyncRoomNumber(2)
+	cleared, _, counted = rt.RecordCurrentRoomClearedOnce("shop")
+	if !counted || cleared != 2 {
+		t.Fatalf("shop room 2 clear = (%d, %v), want (2, true)", cleared, counted)
+	}
+	if reached, _, _ := rt.QuotaReached(); !reached {
+		t.Fatal("expected quota reached at 2/2 after combat + shop")
+	}
+
+	// 3. Single-room event room (MaxRooms=1) commits on transition to door selection.
+	rtEvent := NewRuntimeTracker()
+	rtEvent.Reset(1)
+	rtEvent.SyncRoomNumber(1)
+	rtEvent.MarkRoomActivity("event")
+	if !rtEvent.HasPendingQuotaCompletion() {
+		t.Fatal("expected HasPendingQuotaCompletion=true for active event room when MaxRooms=1")
+	}
+	if committed, c, _ := rtEvent.CommitPendingRoomOnTransition(); !committed || c != 1 {
+		t.Fatalf("CommitPendingRoomOnTransition = (%v, %d), want (true, 1)", committed, c)
+	}
+	if reached, _, _ := rtEvent.QuotaReached(); !reached {
+		t.Fatal("expected single event room to reach MaxRooms=1")
+	}
+
+	// 4. Resuming already at room_transition (without MarkRoomActivity) must not prematurely count Room 3.
+	rtResume := NewRuntimeTracker()
+	rtResume.Reset(1)
+	rtResume.SyncRoomNumber(3)
+	if committed, c, _ := rtResume.CommitPendingRoomOnTransition(); committed || c != 0 {
+		t.Fatalf("resumed transition room must not count before entering next room: (%v, %d)", committed, c)
+	}
+	rtResume.SyncRoomNumber(4)
+	if reached, c, _ := rtResume.QuotaReached(); reached || c != 0 {
+		t.Fatalf("entering room 4 from resumed room 3 transition must still have 0 cleared: (%v, %d)", reached, c)
+	}
+}

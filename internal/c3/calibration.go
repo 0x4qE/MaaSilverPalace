@@ -40,6 +40,13 @@ type MotionCalibrator struct {
 	profile      MotionProfile
 }
 
+func calibrationFilePath(userDataDir string) string {
+	if userDataDir == "" {
+		return ""
+	}
+	return filepath.Join(userDataDir, "config", "c3_calibration.json")
+}
+
 func NewMotionCalibrator(userDataDir string, cfg config.C3CalibrationConfig) *MotionCalibrator {
 	mc := &MotionCalibrator{
 		cfg: cfg,
@@ -57,8 +64,8 @@ func NewMotionCalibrator(userDataDir string, cfg config.C3CalibrationConfig) *Mo
 			Samples:     map[MoveMode]int{},
 		},
 	}
-	if userDataDir != "" {
-		mc.path = filepath.Join(userDataDir, "config", "c3_calibration.json")
+	if path := calibrationFilePath(userDataDir); path != "" {
+		mc.path = path
 		mc.load()
 	}
 	return mc

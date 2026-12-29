@@ -142,13 +142,6 @@ func TestViewportNoBlanketTopRightBan(t *testing.T) {
 		t.Fatalf("1080p center = %+v, want (960,540)", p)
 	}
 
-	// Top-right clicks (Prologue skip, close, home) must NOT be blocked by a blanket pixel ban.
-	for _, pt := range [][2]int{{1180, 35}, {1240, 20}, {1050, 40}, {1120, 36}} {
-		if err := vp.AssertClickSafe(pt[0], pt[1], 1280, 720, false); err != nil {
-			t.Fatalf("blanket top-right ban unexpectedly blocked (%d,%d): %v", pt[0], pt[1], err)
-		}
-	}
-
 	// Semantic payment/gacha redline checks remain enforced.
 	for _, kw := range []string{"哲人石", "哲石炼取", "礼包中心", "破幕1次", "破幕10次", "¥648", "￥6.00"} {
 		if _, hit := DetectSafetyRedlineText(kw, false); !hit {

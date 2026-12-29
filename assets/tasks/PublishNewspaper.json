@@ -4,7 +4,7 @@
       "name": "PublishNewspaper",
       "label": "$task.PublishNewspaper.label",
       "entry": "PublishNewspaper_Start",
-      "default_check": true,
+      "default_check": false,
       "description": "$task.PublishNewspaper.description",
       "group": [
         "daily"

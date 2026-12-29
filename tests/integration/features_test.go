@@ -81,16 +81,9 @@ func TestLiveMaaFrameworkCPPEngineNewFeaturePipelinesDryRun(t *testing.T) {
 
 	allNodes, _ := res.GetNodeList()
 	ov := buildFastOverrides(allNodes, "", "")
-	for _, ariadneNode := range []string{
-		"PublishNewspaper_AriadneReturnWorld",
-		"GiftAccomplices_AriadneReturnWorld",
-		"ClaimMilestones_AriadneReturnWorld",
-		"TradePortBuy_AriadneReturnWorld",
-	} {
-		ov[ariadneNode] = map[string]any{"enabled": false}
-	}
+	ov["Scene_EnsureWorld"] = map[string]any{"enabled": false}
 	ov["PublishNewspaper_ConfirmLeave"] = map[string]any{"enabled": false}
-	// Newspaper: verify ESC p1 -> p2 via PublishNewspaper_EscNextPage -> PublishNewspaper_ClickEscTile -> AlreadyPublished -> ReturnWorld.
+	// Newspaper: verify ESC p1 -> p2 via __ScenePrivateNextMenuPage -> PublishNewspaper_ClickEscTile -> AlreadyPublished -> ReturnWorld.
 	ov["PublishNewspaper_AlreadyPublished"] = map[string]any{
 		"enabled": true,
 		"recognition": map[string]any{
@@ -126,7 +119,7 @@ func TestLiveMaaFrameworkCPPEngineNewFeaturePipelinesDryRun(t *testing.T) {
 		}
 		if entry == "PublishNewspaper_Start" {
 			exec := executedActions(t, job)
-			if !slices.Contains(exec, "PublishNewspaper_EscNextPage") || !slices.Contains(exec, "PublishNewspaper_ClickEscTile") {
+			if !slices.Contains(exec, "__ScenePrivateNextMenuPage") || !slices.Contains(exec, "PublishNewspaper_ClickEscTile") {
 				t.Fatalf("R4.2 newspaper must flip to ESC page 2 before clicking tile; executed=%v", exec)
 			}
 		}

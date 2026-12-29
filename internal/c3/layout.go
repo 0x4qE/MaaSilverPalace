@@ -71,25 +71,17 @@ type KeymapSpec struct {
 }
 
 type MinimapSpec struct {
-	Center          [2]int              `json:"center"`
-	OverworldCenter [2]int              `json:"overworld_center"`
-	ArenaCenter     [2]int              `json:"arena_center"`
-	BezelRadiusPx   float64             `json:"bezel_radius_px"`
-	ArenaVMax       float64             `json:"arena_v_max"`
-	CropRadius      int                 `json:"crop_radius"`
-	MaskRect        [4]int              `json:"mask_rect"`
-	Anchor          contract.AnchorMode `json:"anchor"`
-	Frustum         FrustumSpec         `json:"frustum"`
-	Radar           RadarSpec           `json:"radar"`
+	Center        [2]int              `json:"center"`
+	BezelRadiusPx float64             `json:"bezel_radius_px"`
+	ArenaVMax     float64             `json:"arena_v_max"`
+	CropRadius    int                 `json:"crop_radius"`
+	MaskRect      [4]int              `json:"mask_rect"`
+	Anchor        contract.AnchorMode `json:"anchor"`
+	Frustum       FrustumSpec         `json:"frustum"`
+	Radar         RadarSpec           `json:"radar"`
 }
 
-func (m MinimapSpec) CenterFor(arena bool) [2]int {
-	if arena && (m.ArenaCenter[0] > 0 || m.ArenaCenter[1] > 0) {
-		return m.ArenaCenter
-	}
-	if !arena && (m.OverworldCenter[0] > 0 || m.OverworldCenter[1] > 0) {
-		return m.OverworldCenter
-	}
+func (m MinimapSpec) CenterFor(_ bool) [2]int {
 	return m.Center
 }
 

@@ -168,7 +168,7 @@ func TestRadarSensor_ZeroAllocReuseAndCompassReadYawSingleDecode(t *testing.T) {
 	lay := DefaultLayout()
 	vp := platform.NewViewport(config.Default().Viewport)
 	radar := NewRadarSensor(lay)
-	cx, cy := lay.Minimap.ArenaCenter[0], lay.Minimap.ArenaCenter[1]
+	cx, cy := lay.Minimap.Center[0], lay.Minimap.Center[1]
 
 	// Synthesize frame with interior yellow dot so ConnectedComponents8Into runs on every ReadMode call.
 	frame := image.NewRGBA(image.Rect(0, 0, 1280, 720))
@@ -228,5 +228,12 @@ func TestRadarSensor_ZeroAllocReuseAndCompassReadYawSingleDecode(t *testing.T) {
 	delta := compass.decoder.bgSamples - before
 	if delta != 1 {
 		t.Fatalf("CompassSensor.ReadYaw incremented minimapDecoder.bgSamples by %d, want 1 (must not call Decode twice)", delta)
+	}
+
+	// Verify CompassSensor 360-deg fallback templates are lazily built and shared across instances.
+	bank1 := compassTemplateBank(compass.side, lay.Minimap.Frustum)
+	bank2 := compassTemplateBank(compass.side, lay.Minimap.Frustum)
+	if bank1 == nil || bank1 != bank2 {
+		t.Fatalf("expected shared process-cached compass template bank, got %p vs %p", bank1, bank2)
 	}
 }

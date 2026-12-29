@@ -12,8 +12,9 @@
     "rate_limit": 0,
     "next": [
       "PublishNewspaper_BoardReady",
+      "[JumpBack]Scene_RedlineGuard",
       "[JumpBack]PublishNewspaper_ClickEscTile",
-      "[JumpBack]PublishNewspaper_EscNextPage",
+      "[JumpBack]__ScenePrivateNextMenuPage",
       "[JumpBack]Scene_FromMainWorld",
       "[JumpBack]Popup_Dismiss",
       "[JumpBack]Wait_LoadingExit"
@@ -21,35 +22,6 @@
     "focus": {
       "Node.Action.Starting": "开始执行「每日发报」"
     }
-  },
-  "PublishNewspaper_EscNextPage": {
-    "desc": "位于 ESC 第 1 页时点击右侧箭头 (1125,348) 前往第 2 页（实证自 01_esc_p1.png）",
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [
-          240,
-          295,
-          110,
-          45
-        ],
-        "expected": "城中大事"
-      }
-    },
-    "pre_delay": 0,
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [
-          1115,
-          338,
-          22,
-          22
-        ]
-      }
-    },
-    "post_delay": 350,
-    "rate_limit": 0
   },
   "PublishNewspaper_ClickEscTile": {
     "desc": "在 ESC 第 2 页点击左下角「发报」(224,383)（实证自 02_esc_p2.png）",
@@ -112,6 +84,7 @@
     "timeout": 8000,
     "rate_limit": 0,
     "next": [
+      "[JumpBack]Scene_RedlineGuard",
       "PublishNewspaper_AlreadyPublished",
       "PublishNewspaper_NewspaperLayoutReady",
       "[JumpBack]Wait_LoadingExit"
@@ -539,7 +512,8 @@
     "rate_limit": 0,
     "next": [
       "Scene_AnyEnterWorld",
-      "[JumpBack]PublishNewspaper_AriadneReturnWorld",
+      "[JumpBack]Scene_RedlineGuard",
+      "[JumpBack]Scene_EnsureWorld",
       "[JumpBack]Wait_LoadingExit",
       "[JumpBack]Popup_Dismiss",
       "[JumpBack]Scene_ExitToWorld",
@@ -548,24 +522,5 @@
     "focus": {
       "Node.Action.Starting": "发报流程结束，正在返回大世界"
     }
-  },
-  "PublishNewspaper_AriadneReturnWorld": {
-    "desc": "首选动态路由返回 sp://world/idle；未达则经 max_hit=1 回退声明式兜底链",
-    "max_hit": 1,
-    "recognition": {
-      "type": "DirectHit"
-    },
-    "action": {
-      "type": "Custom",
-      "param": {
-        "custom_action": "Scene_NavigateToTarget",
-        "custom_action_param": {
-          "target": "sp://world/idle",
-          "fallback_on_failure": true
-        }
-      }
-    },
-    "next": [],
-    "on_error": []
   }
 }

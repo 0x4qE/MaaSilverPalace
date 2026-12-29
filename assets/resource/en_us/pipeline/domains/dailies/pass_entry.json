@@ -3,13 +3,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          925,
-          265,
-          110,
-          80
-        ],
-        "expected": "Detective Pass"
+        "expected": "(?i)Detective\\s*Pass"
       }
     }
   },
@@ -17,13 +11,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          50,
-          15,
-          150,
-          55
-        ],
-        "expected": "Detective Pass"
+        "expected": "(?i)Detective\\s*Pass"
       }
     }
   },
@@ -31,13 +19,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          50,
-          35,
-          120,
-          45
-        ],
-        "expected": "Chronicles"
+        "expected": "(?i)Chronicles"
       }
     }
   }

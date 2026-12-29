@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/ArsvineZhu/MaaSilverPalace/internal/c3"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/contract"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/vision"
 )
@@ -206,5 +207,40 @@ func TestSelectNodeCompleteShortCircuitsAndSmallOnlyBoardExhausted(t *testing.T)
 	out = evaluateDetailNode(eng, fullBoard, lay, RunParams{Scope: "all", MaxSmall: 2, MaxBounties: 1}, false, 2, 0, map[int]bool{0: true, 1: true})
 	if !out.Hit || out.Kind != "big" || *subCalls != 0 {
 		t.Fatalf("all scope big selection: out=%+v subNodeCalls=%d, want big with 0 sub-node OCRs", out, *subCalls)
+	}
+}
+
+func TestBountyCheckTerminal(t *testing.T) {
+	dataDir := filepath.Clean(filepath.Join("..", "..", "..", "data"))
+	lay, err := LoadLayout(dataDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	blank := image.NewRGBA(image.Rect(0, 0, 1280, 720))
+
+	makeEng := func(byROI map[contract.Rect]string) *vision.Engine {
+		return vision.NewEngineWithOCR(nil, contract.LocaleZHCN, func(_ *image.RGBA, r contract.Rect, _ bool) ([]vision.OCRLine, error) {
+			if txt, ok := byROI[r]; ok {
+				return []vision.OCRLine{{Text: txt, Score: 0.99, Box: r}}, nil
+			}
+			return nil, nil
+		})
+	}
+
+	banner := contract.RectFromArray(lay.ROIs["banner"])
+	worldHUD := contract.RectFromArray(lay.ROIs["world_hud"])
+	combatObj := contract.RectFromArray(lay.ROIs["combat_objective"])
+
+	if out, done := bountyCheckTerminal(makeEng(map[contract.Rect]string{banner: "战斗失败"}), blank, lay); !done || out != c3.CombatDefeat {
+		t.Fatalf("defeat banner = (%q, %v), want (CombatDefeat, true)", out, done)
+	}
+	if out, done := bountyCheckTerminal(makeEng(map[contract.Rect]string{banner: "悬赏目标已发现"}), blank, lay); !done || out != c3.CombatVictory {
+		t.Fatalf("challenge_success banner = (%q, %v), want (CombatVictory, true)", out, done)
+	}
+	if out, done := bountyCheckTerminal(makeEng(map[contract.Rect]string{worldHUD: "功能轮盘"}), blank, lay); !done || out != c3.CombatVictory {
+		t.Fatalf("world_idle without combat_active = (%q, %v), want (CombatVictory, true)", out, done)
+	}
+	if out, done := bountyCheckTerminal(makeEng(map[contract.Rect]string{worldHUD: "功能轮盘", combatObj: "击败所有敌人"}), blank, lay); done {
+		t.Fatalf("world_idle WITH combat_active must NOT terminate combat, got (%q, %v)", out, done)
 	}
 }

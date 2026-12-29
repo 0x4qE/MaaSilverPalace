@@ -4,7 +4,7 @@
       "name": "ClaimMilestones",
       "label": "$task.ClaimMilestones.label",
       "entry": "ClaimMilestones_Start",
-      "default_check": true,
+      "default_check": false,
       "description": "$task.ClaimMilestones.description",
       "group": [
         "daily"

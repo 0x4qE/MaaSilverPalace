@@ -407,10 +407,12 @@ func (a *WalkToBoardAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool
 // WorldHomingAndEngageAction 实现 RunBounties_NavigateAndFight CustomAction 原子动作：
 // 执行大世界 3C 目标趋近、主动开怪与有界战斗内核（CombatKernel）。
 type WorldHomingAndEngageAction struct {
-	cfg   config.Snapshot
-	paths platform.Paths
-	diag  *platform.DiagStream
-	bus   *platform.InputBus
+	cfg             config.Snapshot
+	paths           platform.Paths
+	diag            *platform.DiagStream
+	bus             *platform.InputBus
+	sgMu            sync.Mutex
+	sgVerifiedUntil time.Time
 }
 
 func NewWorldHomingAndEngageAction(cfg config.Snapshot, paths platform.Paths, diag *platform.DiagStream, bus *platform.InputBus) *WorldHomingAndEngageAction {
@@ -418,6 +420,18 @@ func NewWorldHomingAndEngageAction(cfg config.Snapshot, paths platform.Paths, di
 }
 
 var _ maa.CustomActionRunner = (*WorldHomingAndEngageAction)(nil)
+
+func (a *WorldHomingAndEngageAction) isSettingsGuardRecentlyVerified(now time.Time) bool {
+	a.sgMu.Lock()
+	defer a.sgMu.Unlock()
+	return now.Before(a.sgVerifiedUntil)
+}
+
+func (a *WorldHomingAndEngageAction) markSettingsGuardVerified(now time.Time) {
+	a.sgMu.Lock()
+	defer a.sgMu.Unlock()
+	a.sgVerifiedUntil = now.Add(5 * time.Minute)
+}
 
 func (a *WorldHomingAndEngageAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 	sess, err := platform.NewSession(ctx, a.cfg, a.paths, a.diag)
@@ -437,16 +451,27 @@ func (a *WorldHomingAndEngageAction) Run(ctx *maa.Context, arg *maa.CustomAction
 		return false
 	}
 	eng := vision.NewEngine(sess, a.paths.ActiveLocale())
+	img, err := sess.Capture()
+	if err != nil {
+		return false
+	}
 	var sg *ariadne.SettingsGuard
 	var snap ariadne.SettingsSnapshot
 	sgApplied := false
-	if p.UseSettingsGuard {
-		if frame, cErr := sess.Capture(); cErr == nil &&
-			matchKWAt(eng, frame, lay.ROIs["world_hud"], contract.AnchorRight, lay.OCRKeywords["world_idle"]) {
-			sg, _ = ariadne.NewSettingsGuard()
-			if sg != nil {
-				snap, _ = sg.Apply(eng, a.bus, true, true)
-				sgApplied = true
+	if p.UseSettingsGuard && !a.isSettingsGuardRecentlyVerified(time.Now()) &&
+		matchKWAt(eng, img, lay.ROIs["world_hud"], contract.AnchorRight, lay.OCRKeywords["world_idle"]) {
+		sg, _ = ariadne.NewSettingsGuard()
+		if sg != nil {
+			snap, _ = sg.Apply(eng, a.bus, true, true)
+			sgApplied = true
+			if snap.Captured && !snap.MinimapChanged && !snap.CombatChanged && len(snap.AssistsWereOff) == 0 {
+				a.markSettingsGuardVerified(time.Now())
+			}
+			// SettingsGuard 打开并关闭了设置页，重新抓帧以获取当前最新画面。
+			if fresh, cErr := sess.Capture(); cErr == nil {
+				img = fresh
+			} else {
+				return false
 			}
 		}
 	}
@@ -466,10 +491,6 @@ func (a *WorldHomingAndEngageAction) Run(ctx *maa.Context, arg *maa.CustomAction
 	avatarMatcher, _ := vision.LoadAvatarMatcher(filepath.Join(a.paths.ResourceRoot(), "base", "image", "avatars"))
 	ultRolesByID := c3.LoadCharacterUltRoles(a.paths.DataPath())
 
-	img, err := sess.Capture()
-	if err != nil {
-		return false
-	}
 	var squadRoles []c3.SquadSlotRole
 	mainDPSCharID := ""
 
@@ -488,21 +509,30 @@ func (a *WorldHomingAndEngageAction) Run(ctx *maa.Context, arg *maa.CustomAction
 		EngageAttackClose: true,
 		AllowMount:        true,
 	})
+	var postImg *image.RGBA
 	if !interacted {
-		if afterImg, cErr := sess.Capture(); cErr == nil &&
-			!matchKWAt(eng, afterImg, lay.ROIs["combat_objective"], contract.AnchorLeft, lay.OCRKeywords["combat_active"]) &&
-			!matchKW(eng, afterImg, lay.ROIs["dialogue_controls"], lay.OCRKeywords["dialogue_controls"]) {
-			res := engage.Engage(sess, c3.EngageOptions{
-				ArenaMinimap:      false,
-				OpeningStrikes:    2,
-				CombatCheckROI:    contract.RectFromArray(lay.ROIs["combat_objective"]),
-				CombatCheckAnchor: contract.AnchorLeft,
-				CombatTerms:       map[string][]string{"zh_cn": lay.OCRKeywords["combat_active"], "en_us": lay.OCRKeywords["combat_active"]},
-			})
-			a.diag.Emit("bounties", "world_engage_result", map[string]any{"aggro": res.AggroVerified})
+		if afterImg, cErr := sess.Capture(); cErr == nil {
+			postImg = afterImg
+			if !matchKWAt(eng, afterImg, lay.ROIs["combat_objective"], contract.AnchorLeft, lay.OCRKeywords["combat_active"]) &&
+				!matchKW(eng, afterImg, lay.ROIs["dialogue_controls"], lay.OCRKeywords["dialogue_controls"]) {
+				res := engage.Engage(sess, c3.EngageOptions{
+					ArenaMinimap:      false,
+					OpeningStrikes:    2,
+					CombatCheckROI:    contract.RectFromArray(lay.ROIs["combat_objective"]),
+					CombatCheckAnchor: contract.AnchorLeft,
+					CombatTerms:       map[string][]string{"zh_cn": lay.OCRKeywords["combat_active"], "en_us": lay.OCRKeywords["combat_active"]},
+				})
+				a.diag.Emit("bounties", "world_engage_result", map[string]any{"aggro": res.AggroVerified})
+				postImg = nil
+			}
 		}
 	}
-	if postImg, cErr := sess.Capture(); cErr == nil &&
+	if postImg == nil {
+		if fresh, cErr := sess.Capture(); cErr == nil {
+			postImg = fresh
+		}
+	}
+	if postImg != nil &&
 		matchKWAt(eng, postImg, lay.ROIs["combat_objective"], contract.AnchorLeft, lay.OCRKeywords["combat_active"]) {
 		return runBountyCombat(sess, eng, kernel, avatarMatcher, ultRolesByID, c3Lay, lay, postImg, p, &squadRoles, &mainDPSCharID)
 	}
@@ -598,6 +628,26 @@ func matchKWAt(eng *vision.Engine, img *image.RGBA, roi [4]int, anchor contract.
 	return hit
 }
 
+func bountyCheckTerminal(eng *vision.Engine, f *image.RGBA, lay Layout) (c3.CombatOutcome, bool) {
+	if f == nil || eng == nil {
+		return "", false
+	}
+	if matchKW(eng, f, lay.ROIs["banner"], lay.OCRKeywords["defeat_banner"]) {
+		return c3.CombatDefeat, true
+	}
+	if matchKW(eng, f, lay.ROIs["banner"], lay.OCRKeywords["victory_banner"]) ||
+		matchKW(eng, f, lay.ROIs["banner"], lay.OCRKeywords["challenge_success"]) ||
+		matchKW(eng, f, lay.ROIs["banner"], lay.OCRKeywords["bounty_complete"]) ||
+		matchKW(eng, f, lay.ROIs["settlement_actions"], lay.OCRKeywords["bounty_complete"]) {
+		return c3.CombatVictory, true
+	}
+	if matchKWAt(eng, f, lay.ROIs["world_hud"], contract.AnchorRight, lay.OCRKeywords["world_idle"]) &&
+		!matchKWAt(eng, f, lay.ROIs["combat_objective"], contract.AnchorLeft, lay.OCRKeywords["combat_active"]) {
+		return c3.CombatVictory, true
+	}
+	return "", false
+}
+
 func runBountyCombat(
 	sess *platform.Session,
 	eng *vision.Engine,
@@ -642,10 +692,7 @@ func runBountyCombat(
 		IncludeSkill:    true,
 		IncludeUltimate: true,
 		CheckTerminal: func(f *image.RGBA, _ int) (c3.CombatOutcome, bool) {
-			if matchKW(eng, f, lay.ROIs["banner"], lay.OCRKeywords["victory_banner"]) || matchKW(eng, f, lay.ROIs["settlement_actions"], lay.OCRKeywords["bounty_complete"]) {
-				return c3.CombatVictory, true
-			}
-			return "", false
+			return bountyCheckTerminal(eng, f, lay)
 		},
 	})
 	return err == nil && outcome == c3.CombatVictory

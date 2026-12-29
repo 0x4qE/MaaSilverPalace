@@ -3,37 +3,52 @@ package c3
 import (
 	"image"
 	"math"
+	"sync"
 	"time"
 
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/contract"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/vision"
 )
 
-// CompassSensor estimates camera yaw [0, 360) via unified 4-mode minimap decoding
-// (CAMERA_LOCKED 4-cardinal bezel, NORTH_LOCKED/ARENA Gia 90-deg orthogonal frustum + template fallback).
-type CompassSensor struct {
-	layout    Layout
-	side      int
-	templates [360][]float32
-	signal    []float32
-	decoder   *minimapDecoder
+type compassTemplateKey struct {
+	side         int
+	halfAngleDeg float64
+	innerRadPx   float64
+	outerDepthPx float64
 }
 
-func NewCompassSensor(layout Layout) *CompassSensor {
-	rad := max(layout.Minimap.CropRadius, 24)
-	side := 2*rad + 1
-	cs := &CompassSensor{
-		layout:  layout,
-		side:    side,
-		signal:  make([]float32, side*side),
-		decoder: newMinimapDecoder(layout),
+var (
+	compassTemplatesMu    sync.RWMutex
+	compassTemplatesCache = map[compassTemplateKey]*[360][]float32{}
+)
+
+// compassTemplateBank lazily builds and caches the immutable 360-degree cone correlation templates
+// (~4.68 MB at side=57) once per process so NewCompassSensor never eagerly allocates 4.68 MB per call.
+func compassTemplateBank(side int, f FrustumSpec) *[360][]float32 {
+	key := compassTemplateKey{
+		side:         side,
+		halfAngleDeg: f.HalfAngleDeg,
+		innerRadPx:   f.InnerRadiusPx,
+		outerDepthPx: f.OuterDepthPx,
 	}
-	f := layout.Minimap.Frustum
+	compassTemplatesMu.RLock()
+	if bank, ok := compassTemplatesCache[key]; ok {
+		compassTemplatesMu.RUnlock()
+		return bank
+	}
+	compassTemplatesMu.RUnlock()
+
+	rad := side / 2
 	halfRad := f.HalfAngleDeg * math.Pi / 180.0
+	cosHalf := math.Cos(halfRad)
+	invDenom := 1.0 / max(1.0-cosHalf, 1e-3)
 	cx, cy := float64(rad), float64(rad)
+	nPix := side * side
+	flat := make([]float32, 360*nPix)
+	bank := new([360][]float32)
 
 	for deg := range 360 {
-		vec := make([]float32, side*side)
+		vec := flat[deg*nPix : (deg+1)*nPix]
 		ang := float64(deg) * math.Pi / 180.0
 		dx0 := math.Sin(ang)
 		dy0 := -math.Cos(ang)
@@ -46,16 +61,15 @@ func NewCompassSensor(layout Layout) *CompassSensor {
 					continue
 				}
 				dot := (rx*dx0 + ry*dy0) / dist
-				cosHalf := math.Cos(halfRad)
 				if dot >= cosHalf {
-					w := (dot - cosHalf) / max(1.0-cosHalf, 1e-3)
+					w := (dot - cosHalf) * invDenom
 					vec[y*side+x] = float32(w)
 					sum += w
 				}
 			}
 		}
 		if sum > 0 {
-			mean := float32(sum / float64(side*side))
+			mean := float32(sum / float64(nPix))
 			var sq float64
 			for i := range vec {
 				vec[i] -= mean
@@ -68,9 +82,37 @@ func NewCompassSensor(layout Layout) *CompassSensor {
 				}
 			}
 		}
-		cs.templates[deg] = vec
+		bank[deg] = vec
 	}
-	return cs
+
+	compassTemplatesMu.Lock()
+	if existing, ok := compassTemplatesCache[key]; ok {
+		compassTemplatesMu.Unlock()
+		return existing
+	}
+	compassTemplatesCache[key] = bank
+	compassTemplatesMu.Unlock()
+	return bank
+}
+
+// CompassSensor estimates camera yaw [0, 360) via unified 4-mode minimap decoding
+// (CAMERA_LOCKED 4-cardinal bezel, NORTH_LOCKED/ARENA Gia 90-deg orthogonal frustum + lazy template fallback).
+type CompassSensor struct {
+	layout  Layout
+	side    int
+	signal  []float32
+	decoder *minimapDecoder
+}
+
+func NewCompassSensor(layout Layout) *CompassSensor {
+	rad := max(layout.Minimap.CropRadius, 24)
+	side := 2*rad + 1
+	return &CompassSensor{
+		layout:  layout,
+		side:    side,
+		signal:  make([]float32, side*side),
+		decoder: newMinimapDecoder(layout),
+	}
 }
 
 func (cs *CompassSensor) ReadYaw(img *image.RGBA, vp interface {
@@ -139,10 +181,11 @@ func (cs *CompassSensor) ReadYawMode(img *image.RGBA, vp interface {
 	}
 	sigNorm := float32(math.Sqrt(sigSq))
 
+	templates := compassTemplateBank(cs.side, f)
 	var scores [360]float64
 	bestDeg, bestScore := 0, -1.0
 	for deg := range 360 {
-		tpl := cs.templates[deg]
+		tpl := templates[deg]
 		var dot float32
 		for i, v := range signal {
 			if v != 0 {

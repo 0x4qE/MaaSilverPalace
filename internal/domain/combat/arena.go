@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"image"
 	"path/filepath"
+	"sync"
 	"time"
 
 	maa "github.com/MaaXYZ/maa-framework-go/v4"
@@ -291,10 +292,15 @@ func runRewardBookHomingOnce(sess *platform.Session, _ *vision.Engine, homing *c
 
 // ArenaCombatKernelAction 为纯 Pipeline 历练流程提供 Arena_CombatKernel 自定义动作入口。
 type ArenaCombatKernelAction struct {
-	cfg   config.Snapshot
-	paths platform.Paths
-	diag  *platform.DiagStream
-	bus   *platform.InputBus
+	cfg             config.Snapshot
+	paths           platform.Paths
+	diag            *platform.DiagStream
+	bus             *platform.InputBus
+	sgMu            sync.Mutex
+	sgVerifiedUntil time.Time
+	sgLockNorth     bool
+	sgSimplified    bool
+	sgCombatMode    string
 }
 
 func NewArenaCombatKernelAction(cfg config.Snapshot, paths platform.Paths, diag *platform.DiagStream, bus *platform.InputBus) *ArenaCombatKernelAction {
@@ -302,6 +308,24 @@ func NewArenaCombatKernelAction(cfg config.Snapshot, paths platform.Paths, diag 
 }
 
 var _ maa.CustomActionRunner = (*ArenaCombatKernelAction)(nil)
+
+func (a *ArenaCombatKernelAction) isSettingsGuardRecentlyVerified(now time.Time, lockNorth, simplified bool, combatMode string) bool {
+	a.sgMu.Lock()
+	defer a.sgMu.Unlock()
+	return now.Before(a.sgVerifiedUntil) &&
+		a.sgLockNorth == lockNorth &&
+		a.sgSimplified == simplified &&
+		a.sgCombatMode == combatMode
+}
+
+func (a *ArenaCombatKernelAction) markSettingsGuardVerified(now time.Time, lockNorth, simplified bool, combatMode string) {
+	a.sgMu.Lock()
+	defer a.sgMu.Unlock()
+	a.sgVerifiedUntil = now.Add(5 * time.Minute)
+	a.sgLockNorth = lockNorth
+	a.sgSimplified = simplified
+	a.sgCombatMode = combatMode
+}
 
 func (a *ArenaCombatKernelAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 	sess, err := platform.NewSession(ctx, a.cfg, a.paths, a.diag)
@@ -321,17 +345,26 @@ func (a *ArenaCombatKernelAction) Run(ctx *maa.Context, arg *maa.CustomActionArg
 	eng := vision.NewEngine(sess, a.paths.ActiveLocale())
 	arenaUI := cat.UILayout.ArenaUI
 
+	var frame *image.RGBA
+	if captured, capErr := sess.Capture(); capErr == nil {
+		frame = captured
+	}
+
 	var sg *ariadne.SettingsGuard
 	var snap ariadne.SettingsSnapshot
 	sgApplied := false
-	if params.UseSettingsGuard {
-		if frame, capErr := sess.Capture(); capErr == nil {
-			if hasAnyTermAt(eng, frame, arenaUI.ROIs["world_hud"], contract.AnchorRight, arenaUI.OCRKeywords["world_idle"]) {
-				sg, _ = ariadne.NewSettingsGuard()
-				if sg != nil {
-					snap, _ = sg.Apply(eng, a.bus, params.MinimapLockNorth, params.SimplifiedCombat, params.CombatMode)
-					sgApplied = true
-				}
+	if params.UseSettingsGuard && frame != nil &&
+		!a.isSettingsGuardRecentlyVerified(time.Now(), params.MinimapLockNorth, params.SimplifiedCombat, params.CombatMode) &&
+		hasAnyTermAt(eng, frame, arenaUI.ROIs["world_hud"], contract.AnchorRight, arenaUI.OCRKeywords["world_idle"]) {
+		sg, _ = ariadne.NewSettingsGuard()
+		if sg != nil {
+			snap, _ = sg.Apply(eng, a.bus, params.MinimapLockNorth, params.SimplifiedCombat, params.CombatMode)
+			sgApplied = true
+			if snap.Captured && !snap.MinimapChanged && !snap.CombatChanged && len(snap.AssistsWereOff) == 0 {
+				a.markSettingsGuardVerified(time.Now(), params.MinimapLockNorth, params.SimplifiedCombat, params.CombatMode)
+			}
+			if refreshed, capErr := sess.Capture(); capErr == nil {
+				frame = refreshed
 			}
 		}
 	}
@@ -358,7 +391,7 @@ func (a *ArenaCombatKernelAction) Run(ctx *maa.Context, arg *maa.CustomActionArg
 	}
 	avatarMatcher, _ := vision.LoadAvatarMatcher(filepath.Join(a.paths.ResourceRoot(), "base", "image", "avatars"))
 	mainDPSCharID := ""
-	if frame, capErr := sess.Capture(); capErr == nil {
+	if frame != nil {
 		maybeDetectSquad(eng, frame, avatarMatcher, reg, lay, arenaUI, &params, &squadRoles, &mainDPSCharID)
 	}
 

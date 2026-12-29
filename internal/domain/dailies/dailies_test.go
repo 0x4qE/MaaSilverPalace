@@ -1,6 +1,8 @@
 package dailies
 
 import (
+	"encoding/json"
+	"os"
 	"path/filepath"
 	"testing"
 
@@ -27,8 +29,61 @@ func TestLookupTaskAliasesAndDefaultProfile(t *testing.T) {
 		t.Fatalf("CompilePlan(DefaultProfile, allowStamina=true) failed: steps=%d err=%v", len(steps), err)
 	}
 	last := steps[len(steps)-1]
-	if last.Entry != "Scene_EnsureMainWorld" {
-		t.Fatalf("expected trailing return_world step Scene_EnsureMainWorld, got %+v", last)
+	if last.Entry != "Interface_Scene_MainWorld" {
+		t.Fatalf("expected trailing return_world step Interface_Scene_MainWorld, got %+v", last)
+	}
+}
+
+func TestBuiltinTasksMatchInterfaceManifest(t *testing.T) {
+	assetsDir := filepath.Clean(filepath.Join("..", "..", "..", "assets"))
+	rawIface, err := os.ReadFile(filepath.Join(assetsDir, "interface.json"))
+	if err != nil {
+		t.Fatalf("read interface.json: %v", err)
+	}
+	var iface struct {
+		Import []string `json:"import"`
+	}
+	if err := json.Unmarshal(rawIface, &iface); err != nil {
+		t.Fatalf("parse interface.json: %v", err)
+	}
+	byName := make(map[string]TaskSpec, len(BuiltinTasks))
+	for _, spec := range BuiltinTasks {
+		byName[spec.TaskName] = spec
+	}
+	seen := map[string]bool{}
+	for _, imp := range iface.Import {
+		rawTask, err := os.ReadFile(filepath.Join(assetsDir, imp))
+		if err != nil {
+			t.Fatalf("read imported %s: %v", imp, err)
+		}
+		var doc struct {
+			Task []struct {
+				Name         string `json:"name"`
+				Entry        string `json:"entry"`
+				DefaultCheck bool   `json:"default_check"`
+			} `json:"task"`
+		}
+		if err := json.Unmarshal(rawTask, &doc); err != nil {
+			t.Fatalf("parse %s: %v", imp, err)
+		}
+		for _, tk := range doc.Task {
+			seen[tk.Name] = true
+			spec, ok := byName[tk.Name]
+			if !ok {
+				t.Fatalf("interface task %q (%s) missing from dailies.BuiltinTasks", tk.Name, tk.Entry)
+			}
+			if spec.Entry != tk.Entry {
+				t.Fatalf("task %q entry mismatch: BuiltinTasks=%q interface=%q", tk.Name, spec.Entry, tk.Entry)
+			}
+			if spec.DefaultEnabled != tk.DefaultCheck {
+				t.Fatalf("task %q DefaultEnabled=%v, interface default_check=%v", tk.Name, spec.DefaultEnabled, tk.DefaultCheck)
+			}
+		}
+	}
+	for _, spec := range BuiltinTasks {
+		if !seen[spec.TaskName] {
+			t.Fatalf("stale BuiltinTasks entry %q not declared in assets/interface.json", spec.TaskName)
+		}
 	}
 }
 

@@ -180,7 +180,7 @@ func CompilePlan(prof DailyProfile, filterNames []string, allowStamina bool) ([]
 		if last != "ReturnMainWorld" && last != "CloseGame" {
 			steps = append(steps, PlannedStep{
 				TaskName:    "ReturnMainWorld",
-				Entry:       "Scene_EnsureMainWorld",
+				Entry:       "Interface_Scene_MainWorld",
 				ZeroStamina: true,
 			})
 		}

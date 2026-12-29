@@ -3,13 +3,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          1120,
-          665,
-          155,
-          45
-        ],
-        "expected": "Function Wheel|Menu"
+        "expected": "(?i)Function\\s*Wheel|Menu"
       }
     }
   },
@@ -17,13 +11,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          980,
-          420,
-          130,
-          50
-        ],
-        "expected": "Unstuck|Escape"
+        "expected": "(?i)Unstuck|Escape"
       }
     }
   },
@@ -31,13 +19,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          1190,
-          630,
-          80,
-          55
-        ],
-        "expected": "Exit|Quit"
+        "expected": "(?i)Exit|Quit"
       }
     }
   },
@@ -45,13 +27,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          460,
-          540,
-          360,
-          140
-        ],
-        "expected": "Claim|Tap to Claim"
+        "expected": "(?i)Claim|Tap\\s*to\\s*Claim"
       }
     }
   },
@@ -71,7 +47,7 @@
                   360,
                   120
                 ],
-                "expected": "Days Remaining|New Moon Charter|Monthly Card"
+                "expected": "(?i)Days\\s*Remaining|New\\s*Moon\\s*Charter|Monthly\\s*Card"
               }
             }
           },
@@ -86,7 +62,7 @@
                   440,
                   170
                 ],
-                "expected": "Tap blank space to close|Tap blank space to continue|Tap to continue"
+                "expected": "(?i)Tap\\s*blank\\s*space\\s*to\\s*close|Tap\\s*blank\\s*space\\s*to\\s*continue|Tap\\s*to\\s*continue"
               }
             }
           }
@@ -98,13 +74,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          420,
-          300,
-          440,
-          380
-        ],
-        "expected": "Tap blank space|Tap anywhere"
+        "expected": "(?i)Tap\\s*blank\\s*space|Tap\\s*anywhere"
       }
     }
   },
@@ -124,7 +94,7 @@
                   200,
                   70
                 ],
-                "expected": "Connecting"
+                "expected": "(?i)Connecting"
               }
             }
           },
@@ -139,7 +109,7 @@
                   260,
                   140
                 ],
-                "expected": "Return to Silver Palace|Silver Palace"
+                "expected": "(?i)Return\\s*to\\s*Silver\\s*Palace|Silver\\s*Palace"
               }
             }
           },
@@ -169,7 +139,7 @@
                   580,
                   120
                 ],
-                "expected": "Checking resource|Verifying|Compiling Shaders|Loading|Logging in"
+                "expected": "(?i)Checking\\s*resource|Verifying|Compiling\\s*Shaders|Loading|Logging\\s*in"
               }
             }
           }

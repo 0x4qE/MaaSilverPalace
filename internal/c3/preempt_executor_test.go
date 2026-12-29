@@ -3,6 +3,7 @@ package c3
 import (
 	"image"
 	"image/color"
+	"os"
 	"path/filepath"
 	"testing"
 	"time"
@@ -211,6 +212,57 @@ func TestLoadComboSchemeAndSharedProfiles(t *testing.T) {
 	}
 	if len(scheme.ResolveSteps("unknown_char", "healer", CombatModeClassicRotation)) == 0 {
 		t.Fatal("expected role fallback steps for healer")
+	}
+}
+
+func TestLoadCharacterProfiles_ProcessCacheHitAndInvalidation(t *testing.T) {
+	tmp := t.TempDir()
+	charDir := filepath.Join(tmp, "characters")
+	if err := os.MkdirAll(charDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	profPath := filepath.Join(charDir, "profiles.json")
+	v1 := `{"characters":[{"id":"alice","names":{"zh_cn":"爱丽丝","en_us":"Alice","aliases":["Ali"]}}]}`
+	if err := os.WriteFile(profPath, []byte(v1), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	before := profilesParseCount.Load()
+	got1, err := LoadCharacterProfiles(tmp)
+	if err != nil || len(got1) != 1 || got1[0].ID != "alice" {
+		t.Fatalf("first LoadCharacterProfiles = (%+v, %v)", got1, err)
+	}
+	if profilesParseCount.Load() != before+1 {
+		t.Fatalf("expected 1 parse on cold load, got delta=%d", profilesParseCount.Load()-before)
+	}
+
+	// Mutating returned slice and nested alias slice must not corrupt cached entry.
+	got1[0].ID = "corrupted"
+	got1[0].Names.Aliases[0] = "corrupted_alias"
+
+	// Second call with uncleaned path MUST hit process cache (0 extra JSON parses) and return clean data.
+	got2, err := LoadCharacterProfiles(tmp + string(filepath.Separator) + ".")
+	if err != nil || len(got2) != 1 || got2[0].ID != "alice" || got2[0].Names.Aliases[0] != "Ali" {
+		t.Fatalf("cached LoadCharacterProfiles = (%+v, %v)", got2, err)
+	}
+	if profilesParseCount.Load() != before+1 {
+		t.Fatalf("expected cache hit with 0 extra parses, got delta=%d", profilesParseCount.Load()-before)
+	}
+
+	// Overwriting file with updated content + bumped mtime must invalidate cache and reload.
+	v2 := `{"characters":[{"id":"alice","names":{"zh_cn":"爱丽丝","en_us":"Alice","aliases":["Ali"]}},{"id":"bob","names":{"zh_cn":"鲍勃","en_us":"Bob","aliases":[]}}]}`
+	if err := os.WriteFile(profPath, []byte(v2), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	future := time.Now().Add(2 * time.Second)
+	_ = os.Chtimes(profPath, future, future)
+
+	got3, err := LoadCharacterProfiles(tmp)
+	if err != nil || len(got3) != 2 || got3[1].ID != "bob" {
+		t.Fatalf("reloaded LoadCharacterProfiles = (%+v, %v)", got3, err)
+	}
+	if profilesParseCount.Load() != before+2 {
+		t.Fatalf("expected cache invalidation parse (delta=2), got delta=%d", profilesParseCount.Load()-before)
 	}
 }
 

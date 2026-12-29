@@ -240,6 +240,19 @@ func LoadProject(interfacePath string) (*OrderedDoc, error) {
 	return doc, nil
 }
 
+// TaskSupportsController reports whether the named task declares support for controllerName.
+func (doc *OrderedDoc) TaskSupportsController(name, controllerName string) bool {
+	if doc == nil {
+		return false
+	}
+	for _, t := range doc.Task {
+		if t["name"] == name {
+			return allowsFilter(t["controller"], controllerName)
+		}
+	}
+	return false
+}
+
 // ResolveTask resolves a PI task entry, controller compatibility, and merged pipeline_override
 // applying global_option -> task pipeline_override -> task options (select/switch/checkbox/input/hotkey)
 // with PI v2.3.1 controller/resource filtering and recursive cases[].option cascading.

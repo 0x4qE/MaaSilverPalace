@@ -166,7 +166,7 @@ func TestCombatKernel_SimplifiedAssistNonBlockingPriority(t *testing.T) {
 	// Verify outer-rim YELLOW arc -> gap_close toward enemy (NEVER dodge/parry), while outer-rim RED arc -> dodge.
 	rimYellow := image.NewRGBA(image.Rect(0, 0, 1280, 720))
 	rimRed := image.NewRGBA(image.Rect(0, 0, 1280, 720))
-	cx, cy := lay.Minimap.ArenaCenter[0], lay.Minimap.ArenaCenter[1]
+	cx, cy := lay.Minimap.Center[0], lay.Minimap.Center[1]
 	for r := int(lay.Minimap.Radar.RimInnerRadiusPx) + 1; r <= int(lay.Minimap.Radar.RimOuterRadiusPx)-1; r++ {
 		for dx := -10; dx <= 10; dx++ {
 			rimYellow.SetRGBA(cx+dx, cy+r, color.RGBA{R: 250, G: 210, B: 30, A: 255})
@@ -417,7 +417,7 @@ func TestCombatFixes_LockOnRetry_InstantHighConfParry_NonBlockingHold_AndZeroMid
 			combatImg.SetRGBA(x, y, color.RGBA{R: 235, G: 235, B: 235, A: 255})
 		}
 	}
-	cx, cy := lay.Minimap.ArenaCenter[0], lay.Minimap.ArenaCenter[1]
+	cx, cy := lay.Minimap.Center[0], lay.Minimap.Center[1]
 	for dy := -3; dy <= 3; dy++ {
 		for dx := -3; dx <= 3; dx++ {
 			combatImg.SetRGBA(cx+dx, cy+30+dy, color.RGBA{R: 245, G: 115, B: 18, A: 255})

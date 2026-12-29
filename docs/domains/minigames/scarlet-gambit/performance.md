@@ -31,8 +31,8 @@
 
 ## 3. 红藤秘弈专属瓶颈与优化方向
 
-1. **`SGShopReader` 多槽位串行读取（CPU `p50 = 3.83s`）**：4 个商店槽位各自执行名称、多行描述与价格 OCR，再加顶部余额、刷新费、知情者数、火漆数，单屏触发近 10 次推理。切换 DirectML 后已降至 `1.89s`，进一步将 2×2 槽位合批可压至 `<1s`。
-2. **`SGBoardReader` 碎片化 HUD ROI（DirectML `p50 = 2.55s`）**：牌桌读取拆分为 ~12 个极小单行区域（`You:`、`Opponent:`、`Round`、`Play(N)`、`Discard(N)`、手牌/牌库计数等），DirectML 每次约 `~215ms` 的固定调度开销被放大。将右上角 `Round/You/Opponent` 与底部按钮条分别合批为 1 个大 ROI 后，调用次数可从 ~12 次降至 2–3 次，预计在 DirectML 下压至 `<0.7s`。
+1. **`ReadShopOffers` 多槽位串行读取（CPU `p50 = 3.83s`）**：4 个商店槽位各自执行名称、多行描述与价格 OCR，再加顶部余额、刷新费、知情者数、火漆数，单屏触发近 10 次推理。切换 DirectML 后已降至 `1.89s`，进一步将 2×2 槽位合批可压至 `<1s`。
+2. **`ReadBoardSnapshot` 碎片化 HUD ROI（DirectML `p50 = 2.55s`）**：牌桌读取拆分为 ~12 个极小单行区域（`You:`、`Opponent:`、`Round`、`Play(N)`、`Discard(N)`、手牌/牌库计数等），DirectML 每次约 `~215ms` 的固定调度开销被放大。将右上角 `Round/You/Opponent` 与底部按钮条分别合批为 1 个大 ROI 后，调用次数可从 ~12 次降至 2–3 次，预计在 DirectML 下压至 `<0.7s`。
 3. **局内动画等待**：出牌计分（`4–10s`）、拉格升级全屏动画（`2.5–3.0s`）与关卡载入（`5–8s`）占整局墙钟时间 70% 以上，优先通过界面锚点轮询与帧指纹变化检测缩短空等。
 4. **遥测诊断命令**：运行时写入 `<PI_USER_DATA_DIR>/debug/diag.jsonl`，可通过 `go run ./cmd/maasp dev diag --json` 查看。
 

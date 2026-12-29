@@ -18,13 +18,16 @@ import (
 )
 
 // RuntimeTracker 在单次希尔伯特旅馆任务周期内统一维护目标房间配额、已通关房间计数与室内寻路状态，
-// 避免通过 CombatNode.max_hit 截断战斗或跨房间泄漏钩索/步数状态。
+// 避免通过 CombatNode.max_hit 截断战斗、漏计非战斗房（商店/事件/支援），或同一房间战后选卡重复计数。
 type RuntimeTracker struct {
-	mu           sync.Mutex
-	maxRooms     int
-	roomsCleared int
-	lastRoomNum  int
-	nav          NavState
+	mu               sync.Mutex
+	maxRooms         int
+	roomsCleared     int
+	lastRoomNum      int
+	curRoomCleared   bool
+	sawActiveRoomObj bool
+	activeRoomType   string
+	nav              NavState
 }
 
 func NewRuntimeTracker() *RuntimeTracker {
@@ -40,6 +43,9 @@ func (rt *RuntimeTracker) Reset(maxRooms int) {
 	rt.maxRooms = maxRooms
 	rt.roomsCleared = 0
 	rt.lastRoomNum = 0
+	rt.curRoomCleared = false
+	rt.sawActiveRoomObj = false
+	rt.activeRoomType = ""
 	rt.nav.Reset()
 }
 
@@ -51,12 +57,77 @@ func (rt *RuntimeTracker) RecordRoomCleared(roomType string) (cleared, maxRooms 
 	defer rt.mu.Unlock()
 	_ = roomType
 	rt.roomsCleared++
+	rt.curRoomCleared = true
+	rt.sawActiveRoomObj = false
+	rt.activeRoomType = ""
 	rt.nav.Reset()
 	return rt.roomsCleared, rt.maxRooms
 }
 
+// RecordCurrentRoomClearedOnce 在当前房间内幂等地计入 1 间已通关配额，
+// 避免战斗胜利后再触发战后选卡/二次进店时重复累加，同时保证非战斗房（商店/选卡/事件）准确计入。
+func (rt *RuntimeTracker) RecordCurrentRoomClearedOnce(roomType string) (cleared, maxRooms int, counted bool) {
+	if rt == nil {
+		return 0, 0, false
+	}
+	rt.mu.Lock()
+	defer rt.mu.Unlock()
+	_ = roomType
+	rt.nav.Reset()
+	if rt.curRoomCleared {
+		return rt.roomsCleared, rt.maxRooms, false
+	}
+	rt.roomsCleared++
+	rt.curRoomCleared = true
+	rt.sawActiveRoomObj = false
+	rt.activeRoomType = ""
+	return rt.roomsCleared, rt.maxRooms, true
+}
+
+// MarkRoomActivity 记录当前房间观察到未完成的房间内目标（战斗/事件/商店/退房），
+// 供无战斗且无弹窗的事件房在转为「选择一扇门」时精确结算当前房间配额。
+func (rt *RuntimeTracker) MarkRoomActivity(roomType string) {
+	if rt == nil {
+		return
+	}
+	rt.mu.Lock()
+	defer rt.mu.Unlock()
+	if !rt.curRoomCleared {
+		rt.sawActiveRoomObj = true
+		rt.activeRoomType = roomType
+	}
+}
+
+// CommitPendingRoomOnTransition 在当前房间已出现过活动目标且转入「选择一扇门」过渡态时提交 1 间计数。
+func (rt *RuntimeTracker) CommitPendingRoomOnTransition() (committed bool, cleared, maxRooms int) {
+	if rt == nil {
+		return false, 0, 0
+	}
+	rt.mu.Lock()
+	defer rt.mu.Unlock()
+	if rt.sawActiveRoomObj && !rt.curRoomCleared {
+		rt.roomsCleared++
+		rt.curRoomCleared = true
+		rt.sawActiveRoomObj = false
+		rt.activeRoomType = ""
+		return true, rt.roomsCleared, rt.maxRooms
+	}
+	return false, rt.roomsCleared, rt.maxRooms
+}
+
+// HasPendingQuotaCompletion 判断若提交当前尚未计数的活跃房间是否即可达到 max_rooms 上限。
+func (rt *RuntimeTracker) HasPendingQuotaCompletion() bool {
+	if rt == nil {
+		return false
+	}
+	rt.mu.Lock()
+	defer rt.mu.Unlock()
+	return rt.maxRooms > 0 && rt.sawActiveRoomObj && !rt.curRoomCleared && rt.roomsCleared+1 >= rt.maxRooms
+}
+
 func (rt *RuntimeTracker) RecordCombatVictory() (cleared, maxRooms int) {
-	return rt.RecordRoomCleared("combat")
+	cleared, maxRooms, _ = rt.RecordCurrentRoomClearedOnce("combat")
+	return cleared, maxRooms
 }
 
 func (rt *RuntimeTracker) QuotaReached() (reached bool, cleared, maxRooms int) {
@@ -75,7 +146,13 @@ func (rt *RuntimeTracker) SyncRoomNumber(cur int) bool {
 	rt.mu.Lock()
 	defer rt.mu.Unlock()
 	if cur != rt.lastRoomNum {
+		if rt.lastRoomNum > 0 && cur > rt.lastRoomNum && rt.sawActiveRoomObj && !rt.curRoomCleared {
+			rt.roomsCleared++
+		}
 		rt.lastRoomNum = cur
+		rt.curRoomCleared = false
+		rt.sawActiveRoomObj = false
+		rt.activeRoomType = ""
 		rt.nav.Reset()
 		return true
 	}
@@ -153,7 +230,8 @@ var _ maa.CustomRecognitionRunner = (*CheckQuotaRecognition)(nil)
 
 func (r *CheckQuotaRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognitionArg) (*maa.CustomRecognitionResult, bool) {
 	reached, cleared, maxRooms := r.tracker.QuotaReached()
-	if !reached {
+	pendingComplete := !reached && r.tracker.HasPendingQuotaCompletion()
+	if !reached && !pendingComplete {
 		return nil, false
 	}
 	sess, err := platform.NewSession(ctx, r.cfg, r.paths, r.diag)
@@ -177,7 +255,18 @@ func (r *CheckQuotaRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognition
 	if matchKWAt(eng, img, lay.ROIs["combat_objective"], contract.AnchorLeft, lay.OCRKeywords["combat_active"]) {
 		return nil, false
 	}
-	inSafeRoom := matchKWAt(eng, img, lay.ROIs["room_objective"], contract.AnchorLeft, lay.OCRKeywords["room_transition"]) ||
+	inTransition := matchKWAt(eng, img, lay.ROIs["room_objective"], contract.AnchorLeft, lay.OCRKeywords["room_transition"])
+	if pendingComplete {
+		if !inTransition {
+			return nil, false
+		}
+		r.tracker.CommitPendingRoomOnTransition()
+		reached, cleared, maxRooms = r.tracker.QuotaReached()
+		if !reached {
+			return nil, false
+		}
+	}
+	inSafeRoom := inTransition ||
 		matchKWAt(eng, img, lay.ROIs["room_objective"], contract.AnchorLeft, lay.OCRKeywords["room_idle"]) ||
 		matchKWAt(eng, img, lay.ROIs["room_objective"], contract.AnchorLeft, lay.OCRKeywords["room_event"]) ||
 		matchKWAt(eng, img, lay.ROIs["room_objective"], contract.AnchorLeft, lay.OCRKeywords["room_shop"])
@@ -308,7 +397,7 @@ func IsCardConfirmActive(img *image.RGBA, lay Layout) bool {
 	return count > 0 && sumLuma/count >= 145
 }
 
-func handleSmartCardPick(sess *platform.Session, bus *platform.InputBus, eng *vision.Engine, img *image.RGBA, lay Layout, p RunParams, carry CharacterSynergy, isCatalyst bool) {
+func handleSmartCardPick(sess *platform.Session, bus *platform.InputBus, eng *vision.Engine, img *image.RGBA, lay Layout, p RunParams, carry CharacterSynergy, isCatalyst bool) bool {
 	evals := EvaluateCards(eng, img, lay, carry, isCatalyst)
 	best := BestCard(evals, p.PreferredCardIndex)
 	if isCatalyst && p.UseCatalystRefresh {
@@ -319,7 +408,7 @@ func handleSmartCardPick(sess *platform.Session, bus *platform.InputBus, eng *vi
 			refXY := lay.ClickPoints["card_refresh"]
 			_ = bus.ClickRef(sess, refXY[0], refXY[1], contract.AnchorRight, false)
 			_ = sess.SleepInterruptible(900 * time.Millisecond)
-			return
+			return false
 		}
 	}
 	if len(lay.CardPositions) > 0 {
@@ -341,7 +430,9 @@ func handleSmartCardPick(sess *platform.Session, bus *platform.InputBus, eng *vi
 		confirmXY := lay.ClickPoints["card_confirm"]
 		_ = bus.ClickRef(sess, confirmXY[0], confirmXY[1], contract.AnchorRight, false)
 		_ = sess.SleepInterruptible(800 * time.Millisecond)
+		return true
 	}
+	return false
 }
 
 func handleShopModal(sess *platform.Session, bus *platform.InputBus, eng *vision.Engine, lay Layout, carry CharacterSynergy) {
@@ -417,10 +508,13 @@ func (a *RoomNavAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 	return a.tracker.WithNav(func(nav *NavState) bool {
 		switch {
 		case matchKWAt(eng, img, lay.ROIs["room_objective"], contract.AnchorLeft, lay.OCRKeywords["room_checkout"]):
+			a.tracker.MarkRoomActivity("checkout")
 			return StepRoomObjectApproach(sess, eng, act, servo, img, lay, eng.TermList("hilbert.room_checkout"), nav)
 		case matchKWAt(eng, img, lay.ROIs["room_objective"], contract.AnchorLeft, lay.OCRKeywords["room_event"]):
+			a.tracker.MarkRoomActivity("event")
 			return StepRoomObjectApproach(sess, eng, act, servo, img, lay, eng.TermList("hilbert.room_event"), nav)
 		case matchKWAt(eng, img, lay.ROIs["room_objective"], contract.AnchorLeft, lay.OCRKeywords["room_transition"]):
+			a.tracker.CommitPendingRoomOnTransition()
 			if nav.BlindTurns >= 14 {
 				_ = a.bus.TapKey(sess, platform.VKEscape, 0)
 				nav.Reset()
@@ -437,6 +531,7 @@ func (a *RoomNavAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 			}
 			return StepRoomDoorTransition(sess, eng, act, servo, img, lay, p.RouteStrategy, nav)
 		default:
+			a.tracker.MarkRoomActivity("combat")
 			return StepRoomObjectApproach(sess, eng, act, servo, img, lay, eng.TermList("hilbert.room_combat"), nav)
 		}
 	})
@@ -484,15 +579,20 @@ func (a *SelectCardAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool 
 	case matchKW(eng, img, lay.ROIs["modal_title"], lay.OCRKeywords["shop_screen"]):
 		a.tracker.ResetNav()
 		handleShopModal(sess, a.bus, eng, lay, carry)
+		a.tracker.RecordCurrentRoomClearedOnce("shop")
 		return true
 	case matchKW(eng, img, lay.ROIs["modal_title"], lay.OCRKeywords["catalyst_pick"]):
 		a.tracker.ResetNav()
-		handleSmartCardPick(sess, a.bus, eng, img, lay, p, carry, true)
+		if handleSmartCardPick(sess, a.bus, eng, img, lay, p, carry, true) {
+			a.tracker.RecordCurrentRoomClearedOnce("catalyst")
+		}
 		return true
 	case matchKW(eng, img, lay.ROIs["modal_title"], lay.OCRKeywords["courtesy_pick"]) ||
 		matchKW(eng, img, lay.ROIs["modal_title"], lay.OCRKeywords["souvenir_pick"]):
 		a.tracker.ResetNav()
-		handleSmartCardPick(sess, a.bus, eng, img, lay, p, carry, false)
+		if handleSmartCardPick(sess, a.bus, eng, img, lay, p, carry, false) {
+			a.tracker.RecordCurrentRoomClearedOnce("support")
+		}
 		return true
 	}
 	return false

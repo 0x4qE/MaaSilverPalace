@@ -139,6 +139,88 @@ func TestSettingsGuardEmbeddedLayoutLoads(t *testing.T) {
 	}
 }
 
+func TestSettingsGuard_OpenSettingsPollsShortCircuitWithoutBlindWait(t *testing.T) {
+	sg, err := NewSettingsGuard()
+	if err != nil {
+		t.Fatalf("NewSettingsGuard() failed: %v", err)
+	}
+
+	// Case 1: Already on a settings tab -> returns immediately with 0 taps, 0 clicks, 0 sleeps.
+	framesByState := map[string]*image.RGBA{
+		"world":    makeSolidRGBA(color.RGBA{R: 150, G: 150, B: 155, A: 255}),
+		"esc":      makeSolidRGBA(color.RGBA{R: 180, G: 180, B: 185, A: 255}),
+		"settings": makeSolidRGBA(color.RGBA{R: 210, G: 210, B: 215, A: 255}),
+	}
+	state := "settings"
+	var taps, clicks int
+	var slept time.Duration
+	now := time.Unix(1000, 0)
+	sg.captureFn = func() (*image.RGBA, error) { return framesByState[state], nil }
+	sg.tapKeyFn = func(_ int) error { taps++; return nil }
+	sg.clickRefFn = func(_, _ int, _ contract.AnchorMode, _ bool) error { clicks++; return nil }
+	sg.sleepFn = func(d time.Duration) error { slept += d; now = now.Add(d); return nil }
+	sg.nowFn = func() time.Time { return now }
+
+	engTab := vision.NewEngineWithOCR(nil, contract.LocaleZHCN, func(_ *image.RGBA, r contract.Rect, _ bool) ([]vision.OCRLine, error) {
+		if r.X == 50 && r.Y == 15 {
+			return []vision.OCRLine{{Text: "战斗", Score: 0.99, Box: r}}, nil
+		}
+		return nil, nil
+	})
+	if err := sg.openSettings(engTab, nil); err != nil {
+		t.Fatalf("openSettings(already open) failed: %v", err)
+	}
+	if taps != 0 || clicks != 0 || slept != 0 {
+		t.Fatalf("expected zero actions when already on settings tab, got taps=%d clicks=%d slept=%v", taps, clicks, slept)
+	}
+
+	// Case 2: World -> ESC appears on poll #1 (200ms) -> settle (<=200ms) -> click gear -> Settings appears on poll #1 (200ms).
+	// Total wait <= 650ms (compressed from legacy 1100+750+1400=3250ms blind wait).
+	state = "world"
+	taps, clicks, slept = 0, 0, 0
+	sg.tapKeyFn = func(vk int) error {
+		taps++
+		if vk == sg.layout.VK.Esc {
+			state = "esc"
+		}
+		return nil
+	}
+	sg.clickRefFn = func(_, _ int, _ contract.AnchorMode, _ bool) error {
+		clicks++
+		state = "settings"
+		return nil
+	}
+	engFlow := vision.NewEngineWithOCR(nil, contract.LocaleZHCN, func(_ *image.RGBA, r contract.Rect, _ bool) ([]vision.OCRLine, error) {
+		switch state {
+		case "esc":
+			if r.Y == 280 {
+				return []vision.OCRLine{{Text: "城中大事", Score: 0.99, Box: r}}, nil
+			}
+		case "settings":
+			if r.X == 50 && r.Y == 15 {
+				return []vision.OCRLine{{Text: "图像", Score: 0.99, Box: r}}, nil
+			}
+		}
+		return nil, nil
+	})
+	if err := sg.openSettings(engFlow, nil); err != nil {
+		t.Fatalf("openSettings(world->esc->settings) failed: %v", err)
+	}
+	if taps != 1 || clicks != 1 || slept > 650*time.Millisecond {
+		t.Fatalf("expected fast polled openSettings (taps=1 clicks=1 slept<=650ms), got taps=%d clicks=%d slept=%v", taps, clicks, slept)
+	}
+
+	// Case 3: ESC menu never appears -> returns ErrNavigationTimeout after timeout budget.
+	state = "world"
+	sg.tapKeyFn = func(_ int) error { return nil }
+	engMiss := vision.NewEngineWithOCR(nil, contract.LocaleZHCN, func(_ *image.RGBA, _ contract.Rect, _ bool) ([]vision.OCRLine, error) {
+		return nil, nil
+	})
+	if err := sg.openSettings(engMiss, nil); err == nil {
+		t.Fatal("expected ErrNavigationTimeout when ESC menu never appears")
+	}
+}
+
 func makeSolidRGBA(c color.RGBA) *image.RGBA {
 	img := image.NewRGBA(image.Rect(0, 0, 1280, 720))
 	for y := range 720 {

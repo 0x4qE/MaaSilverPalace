@@ -9,6 +9,7 @@
     "timeout": 60000,
     "rate_limit": 0,
     "next": [
+      "[JumpBack]Scene_RedlineGuard",
       "ClaimMilestones_ClaimReputationReward",
       "ClaimMilestones_ReturnFromReputation",
       "[JumpBack]ClaimMilestones_OpenReputationPage",
@@ -160,6 +161,7 @@
     "timeout": 20000,
     "rate_limit": 0,
     "next": [
+      "[JumpBack]Scene_RedlineGuard",
       "ClaimMilestones_ClaimReputationReward",
       "ClaimMilestones_ReturnFromReputation"
     ]

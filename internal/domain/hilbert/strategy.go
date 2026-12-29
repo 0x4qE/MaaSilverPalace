@@ -1,11 +1,8 @@
 package hilbert
 
 import (
-	"encoding/json"
 	"image"
 	"maps"
-	"os"
-	"path/filepath"
 	"regexp"
 	"slices"
 	"strconv"
@@ -37,28 +34,11 @@ type CharacterSynergy struct {
 
 func LoadCharacterSynergies(dataDir string) map[string]CharacterSynergy {
 	out := map[string]CharacterSynergy{}
-	raw, err := os.ReadFile(filepath.Join(dataDir, "characters", "profiles.json"))
+	chars, err := c3.LoadCharacterProfiles(dataDir)
 	if err != nil {
 		return out
 	}
-	var doc struct {
-		Characters []struct {
-			ID     string `json:"id"`
-			Combat struct {
-				Element            string  `json:"element"`
-				Role               string  `json:"role"`
-				CarryPriority      int     `json:"carry_priority"`
-				UltMechanic        string  `json:"ult_mechanic"`
-				UltStanceDurationS float64 `json:"ult_stance_duration_s"`
-				UltFinisherDelayS  float64 `json:"ult_finisher_delay_s"`
-				UltCooldownS       float64 `json:"ult_cooldown_s"`
-			} `json:"combat"`
-		} `json:"characters"`
-	}
-	if json.Unmarshal(raw, &doc) != nil {
-		return out
-	}
-	for _, ch := range doc.Characters {
+	for _, ch := range chars {
 		out[ch.ID] = CharacterSynergy{
 			ID:                 ch.ID,
 			Element:            strings.ToLower(strings.TrimSpace(ch.Combat.Element)),

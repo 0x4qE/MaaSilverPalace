@@ -12,6 +12,7 @@
     "rate_limit": 0,
     "next": [
       "GiftAccomplices_AccomplicesReady",
+      "[JumpBack]Scene_RedlineGuard",
       "[JumpBack]GiftAccomplices_ClickEscTile",
       "[JumpBack]Scene_Page2Back",
       "[JumpBack]Scene_FromMainWorld",
@@ -663,7 +664,8 @@
     "rate_limit": 0,
     "next": [
       "Scene_AnyEnterWorld",
-      "[JumpBack]GiftAccomplices_AriadneReturnWorld",
+      "[JumpBack]Scene_RedlineGuard",
+      "[JumpBack]Scene_EnsureWorld",
       "[JumpBack]GiftAccomplices_CloseGiftDrawer",
       "[JumpBack]Wait_LoadingExit",
       "[JumpBack]Popup_Dismiss",
@@ -703,24 +705,5 @@
     },
     "post_delay": 600,
     "rate_limit": 0
-  },
-  "GiftAccomplices_AriadneReturnWorld": {
-    "desc": "首选动态路由返回 sp://world/idle；未达则经 max_hit=1 回退声明式兜底链",
-    "max_hit": 1,
-    "recognition": {
-      "type": "DirectHit"
-    },
-    "action": {
-      "type": "Custom",
-      "param": {
-        "custom_action": "Scene_NavigateToTarget",
-        "custom_action_param": {
-          "target": "sp://world/idle",
-          "fallback_on_failure": true
-        }
-      }
-    },
-    "next": [],
-    "on_error": []
   }
 }

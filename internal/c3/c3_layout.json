@@ -37,8 +37,6 @@
   },
   "minimap": {
     "center": [127, 95],
-    "overworld_center": [127, 95],
-    "arena_center": [127, 95],
     "bezel_radius_px": 55.7,
     "arena_v_max": 45.0,
     "crop_radius": 28,

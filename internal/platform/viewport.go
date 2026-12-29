@@ -76,12 +76,6 @@ func (v Viewport) MapRect(rc contract.Rect, actualW, actualH int, anchor contrac
 	return contract.Rect{X: tl.X, Y: tl.Y, W: w, H: h}
 }
 
-// AssertClickSafe is retained for caller compatibility; blanket top-right pixel bans are removed.
-// Safety is enforced semantically via DetectSafetyRedlineText / AssertTextSafe.
-func (v Viewport) AssertClickSafe(_, _, _, _ int, _ bool) error {
-	return nil
-}
-
 func clampInt(v, lo, hi int) int {
 	if v < lo {
 		return lo

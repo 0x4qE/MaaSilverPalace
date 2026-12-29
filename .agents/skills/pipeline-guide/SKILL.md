@@ -29,7 +29,7 @@ description: MaaSilverPalace Pipeline JSON 项目增量规范。建立在上位�
   - `navigation/world.json`：`Scene_EnsureMainWorld`、`Scene_AnyEnterWorld`、`Scene_NavigateToTarget`
   - `navigation/scene/scene.json`：`Scene_MainWorld`、`Scene_MenuPage1`、`Scene_MenuPage2`、`Scene_TodoMenu`
 - **全局中断、红线与失败汇点（`SceneManager/SceneCommon.json`）**：
-  - `Action_ReturnFalse`（`StopTask` 统一失败汇点，同时在 Go 侧注册同名 `FalseAction` 诊断落点）
+  - `Action_ReturnFalse`（`StopTask` 统一失败汇点）
   - `Scene_RedlineGuard`（语义化付费/抽卡红线拦截）
   - `__ScenePrivateClaimMonthlyCard`（首登月卡，已设 `max_hit: 1, pre_delay: 1200`）
 

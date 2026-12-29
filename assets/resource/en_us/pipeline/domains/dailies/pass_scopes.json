@@ -3,13 +3,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          780,
-          600,
-          280,
-          110
-        ],
-        "expected": "Claim All"
+        "expected": "(?i)Claim\\s*All"
       }
     }
   },
@@ -17,13 +11,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          30,
-          320,
-          240,
-          140
-        ],
-        "expected": "Weekly Chronicles|Weekly"
+        "expected": "(?i)Weekly\\s*Chronicles|Weekly"
       }
     }
   },
@@ -31,13 +19,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          780,
-          600,
-          280,
-          110
-        ],
-        "expected": "Claim All"
+        "expected": "(?i)Claim\\s*All"
       }
     }
   },
@@ -45,13 +27,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          30,
-          390,
-          240,
-          140
-        ],
-        "expected": "Season Chronicles|Season"
+        "expected": "(?i)Season\\s*Chronicles|Season"
       }
     }
   },
@@ -59,13 +35,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          780,
-          600,
-          280,
-          110
-        ],
-        "expected": "Claim All"
+        "expected": "(?i)Claim\\s*All"
       }
     }
   },
@@ -73,13 +43,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          50,
-          35,
-          120,
-          45
-        ],
-        "expected": "Records|Rewards"
+        "expected": "(?i)Records|Rewards"
       }
     }
   },
@@ -87,13 +51,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          780,
-          600,
-          280,
-          110
-        ],
-        "expected": "Claim All"
+        "expected": "(?i)Claim\\s*All"
       }
     }
   }

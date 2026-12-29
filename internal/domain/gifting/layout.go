@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/ArsvineZhu/MaaSilverPalace/internal/c3"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/contract"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/vision"
 )
@@ -67,19 +68,8 @@ type Layout struct {
 	GiftBar       GiftBarSpec       `json:"gift_bar"`
 }
 
-type CharacterNames struct {
-	ZhCN    string   `json:"zh_cn"`
-	EnUS    string   `json:"en_us"`
-	Aliases []string `json:"aliases"`
-}
-
-type CharacterEntry struct {
-	ID    string         `json:"id"`
-	Names CharacterNames `json:"names"`
-}
-
 type CharacterRoster struct {
-	Characters []CharacterEntry `json:"characters"`
+	Characters []c3.CharacterProfile
 }
 
 func (r CharacterRoster) ResolveName(raw string) (string, bool) {
@@ -97,11 +87,11 @@ func (r CharacterRoster) ResolveName(raw string) (string, bool) {
 	bestLen := 0
 	for _, ch := range r.Characters {
 		terms := make([]string, 0, len(ch.Names.Aliases)+2)
-		if ch.Names.ZhCN != "" {
-			terms = append(terms, ch.Names.ZhCN)
+		if ch.Names.ZHCN != "" {
+			terms = append(terms, ch.Names.ZHCN)
 		}
-		if ch.Names.EnUS != "" {
-			terms = append(terms, ch.Names.EnUS)
+		if ch.Names.ENUS != "" {
+			terms = append(terms, ch.Names.ENUS)
 		}
 		terms = append(terms, ch.Names.Aliases...)
 		if kw, ok := vision.ContainsAnyNormalized(norm, terms); ok && len(kw) > bestLen {
@@ -145,14 +135,9 @@ func LoadLayout(dataDir string) (Layout, error) {
 }
 
 func LoadCharacterRoster(dataDir string) (CharacterRoster, error) {
-	p := filepath.Join(dataDir, "characters", "profiles.json")
-	raw, err := os.ReadFile(p)
+	chars, err := c3.LoadCharacterProfiles(dataDir)
 	if err != nil {
-		return CharacterRoster{}, contract.WrapFault(contract.ErrResourceInvalid, "read characters profiles.json", err)
+		return CharacterRoster{}, err
 	}
-	var roster CharacterRoster
-	if err := json.Unmarshal(raw, &roster); err != nil {
-		return CharacterRoster{}, contract.WrapFault(contract.ErrResourceInvalid, "parse characters profiles.json", err)
-	}
-	return roster, nil
+	return CharacterRoster{Characters: chars}, nil
 }

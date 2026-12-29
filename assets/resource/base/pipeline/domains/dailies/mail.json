@@ -21,6 +21,7 @@
     },
     "next": [
       "ClaimMail_PageReady",
+      "[JumpBack]Scene_RedlineGuard",
       "[JumpBack]ClaimMail_AriadneEnter",
       "ClaimMail_EnterFromMenu",
       "[JumpBack]Scene_Page2Back",
@@ -78,6 +79,7 @@
     },
     "timeout": 5000,
     "next": [
+      "[JumpBack]Scene_RedlineGuard",
       "ClaimMail_ClaimAllEntry",
       "ClaimMail_Exit"
     ]
@@ -126,7 +128,8 @@
     "recognition": {"type": "DirectHit"},
     "action": {"type": "DoNothing"},
     "next": [
-      "[JumpBack]ClaimMail_AriadneExit",
+      "[JumpBack]Scene_RedlineGuard",
+      "[JumpBack]Scene_EnsureWorld",
       "[JumpBack]Popup_Dismiss",
       "[JumpBack]Scene_ReturnHome",
       "[JumpBack]Scene_ExitToWorld",
@@ -153,20 +156,6 @@
       "param": {
         "custom_action": "Scene_NavigateToTarget",
         "custom_action_param": {"target": "sp://menu/mail", "fallback_on_failure": true}
-      }
-    },
-    "next": [],
-    "on_error": []
-  },
-  "ClaimMail_AriadneExit": {
-    "desc": "首选动态路由：调用 AriadneRouter 返回 sp://world/idle；未达经 max_hit=1 回退主页图标/ESC 兜底",
-    "max_hit": 1,
-    "recognition": {"type": "DirectHit"},
-    "action": {
-      "type": "Custom",
-      "param": {
-        "custom_action": "Scene_NavigateToTarget",
-        "custom_action_param": {"target": "sp://world/idle", "fallback_on_failure": true}
       }
     },
     "next": [],

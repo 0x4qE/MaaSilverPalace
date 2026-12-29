@@ -129,6 +129,14 @@
       "zh_cn": ["重新挑战", "再来一局"],
       "en_us": ["Retry", "Try Again"]
     },
+    "coffeehouse.peak_start": {
+      "zh_cn": ["开始制作"],
+      "en_us": ["Start Making", "Start Brewing", "Start"]
+    },
+    "coffeehouse.peak_locked": {
+      "zh_cn": ["需要通关经典模式"],
+      "en_us": ["Classic Mode", "Clear Classic"]
+    },
     "prologue.story_heading": {
       "zh_cn": ["剧情梗概", "剧情概要"],
       "en_us": ["Synopsis"]

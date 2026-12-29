@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/ariadne"
+	"github.com/ArsvineZhu/MaaSilverPalace/internal/catalog"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/contract"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/domain/coffeehouse"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/domain/combat"
@@ -143,9 +144,7 @@ func runDailyNoun(args []string, stdout, stderr io.Writer) int {
 		if err := fs.Parse(rest); err != nil {
 			return contract.ExitUsage
 		}
-		payload := map[string]any{
-			"daily_tasks": dailies.BuiltinTasks,
-		}
+		payload := buildDailyInspectPayload()
 		return emitResult(stdout, *asJSON, "daily.inspect", payload, nil)
 
 	case "init-profile":
@@ -763,6 +762,71 @@ Exit Codes:
   2  Configuration / usage error
   4  Safety redline or UIPI elevation block
 `, contract.Build)
+}
+
+func buildDailyInspectPayload() map[string]any {
+	paths := platform.DiscoverPaths("", "")
+	doc, err := catalog.LoadProject(resolveInterfacePath(paths))
+	if err != nil || len(doc.Task) == 0 {
+		return map[string]any{
+			"daily_tasks": dailies.BuiltinTasks,
+		}
+	}
+	tasks := make([]map[string]any, 0, len(doc.Task))
+	for _, t := range doc.Task {
+		name, _ := t["name"].(string)
+		entry, _ := t["entry"].(string)
+		defaultCheck, _ := t["default_check"].(bool)
+		item := map[string]any{
+			"task_name":       name,
+			"entry":           entry,
+			"default_enabled": defaultCheck,
+		}
+		if spec, ok := dailies.LookupTask(name); ok {
+			item["key"] = spec.Key
+			item["summary"] = spec.Summary
+			item["zero_stamina"] = spec.ZeroStamina
+			if len(spec.Aliases) > 0 {
+				item["aliases"] = spec.Aliases
+			}
+		}
+		if ctrls := toStringSlice(t["controller"]); len(ctrls) > 0 {
+			item["controllers"] = ctrls
+		}
+		if res := toStringSlice(t["resource"]); len(res) > 0 {
+			item["resources"] = res
+		}
+		if groups := toStringSlice(t["group"]); len(groups) > 0 {
+			item["groups"] = groups
+		}
+		if opts := toStringSlice(t["option"]); len(opts) > 0 {
+			item["options"] = opts
+		}
+		tasks = append(tasks, item)
+	}
+	return map[string]any{
+		"interface_version": doc.InterfaceVersion,
+		"project_version":   doc.Version,
+		"tasks_count":       len(tasks),
+		"daily_tasks":       tasks,
+	}
+}
+
+func toStringSlice(raw any) []string {
+	switch v := raw.(type) {
+	case []string:
+		return v
+	case []any:
+		out := make([]string, 0, len(v))
+		for _, elem := range v {
+			if s, ok := elem.(string); ok {
+				out = append(out, s)
+			}
+		}
+		return out
+	default:
+		return nil
+	}
 }
 
 var combatStageOptionByCategory = map[string]string{

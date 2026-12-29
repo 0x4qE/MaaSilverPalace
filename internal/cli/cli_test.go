@@ -10,6 +10,7 @@ import (
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/catalog"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/contract"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/domain/combat"
+	"github.com/ArsvineZhu/MaaSilverPalace/internal/host"
 )
 
 func TestCLIJSONEnvelopeExitCodesAndRedlines(t *testing.T) {
@@ -370,5 +371,110 @@ func TestFeatureCLITaskProjectionAndRemovedCompileInterface(t *testing.T) {
 	tpAttach := tpOv["TradePortBuy_Run"].(map[string]any)["attach"].(map[string]any)
 	if tpAttach["min_silver_reserve"] != 150000 {
 		t.Fatalf("expected custom min_silver_reserve=150000, got %+v", tpAttach)
+	}
+}
+
+func TestProjectTaskSelectsBackgroundFor2DAndForegroundFor3D(t *testing.T) {
+	repoRoot := filepath.Clean(filepath.Join("..", ".."))
+
+	// 1. Without PI_CONTROLLER, 2D tasks must default to Win32-Background (Foreground=false),
+	// while 3D/foreground-only tasks must select Win32-Front (Foreground=true).
+	t.Setenv("PI_CONTROLLER", "")
+	rt, err := host.NewRuntime(repoRoot, t.TempDir())
+	if err != nil {
+		t.Fatalf("host.NewRuntime failed: %v", err)
+	}
+	defer rt.Close()
+
+	for _, task2D := range []string{
+		"ClaimMail", "ClaimEstate", "ClaimEvents", "ClaimPass", "ClaimTodo",
+		"ClaimMilestones", "PublishNewspaper", "GiftAccomplices", "TradePortBuy",
+	} {
+		req, err := projectTask(rt, task2D, nil, nil)
+		if err != nil {
+			t.Fatalf("projectTask(%s) failed: %v", task2D, err)
+		}
+		if req.Foreground {
+			t.Fatalf("2D task %s should default to background (Foreground=false) when PI_CONTROLLER is unset", task2D)
+		}
+	}
+	for _, task3D := range []string{
+		"CombatStamina", "RunBounties", "RunHilbert", "Coffeehouse", "ScarletGambit", "PrologueAssist",
+	} {
+		req, err := projectTask(rt, task3D, nil, nil)
+		if err != nil {
+			t.Fatalf("projectTask(%s) failed: %v", task3D, err)
+		}
+		if !req.Foreground {
+			t.Fatalf("3D task %s should select foreground (Foreground=true) when PI_CONTROLLER is unset", task3D)
+		}
+	}
+
+	// 2. Explicit PI_CONTROLLER overrides default selection with highest priority.
+	t.Setenv("PI_CONTROLLER", `{"name":"Win32-Front","type":"Win32"}`)
+	rtFront, err := host.NewRuntime(repoRoot, t.TempDir())
+	if err != nil {
+		t.Fatalf("host.NewRuntime(front) failed: %v", err)
+	}
+	defer rtFront.Close()
+	if req, err := projectTask(rtFront, "ClaimMail", nil, nil); err != nil || !req.Foreground {
+		t.Fatalf("explicit PI_CONTROLLER=Win32-Front should force Foreground=true: req=%+v err=%v", req, err)
+	}
+
+	t.Setenv("PI_CONTROLLER", `{"name":"Win32-Background","type":"Win32"}`)
+	rtBg, err := host.NewRuntime(repoRoot, t.TempDir())
+	if err != nil {
+		t.Fatalf("host.NewRuntime(bg) failed: %v", err)
+	}
+	defer rtBg.Close()
+	if req, err := projectTask(rtBg, "ClaimMail", nil, nil); err != nil || req.Foreground {
+		t.Fatalf("explicit PI_CONTROLLER=Win32-Background should keep Foreground=false: req=%+v err=%v", req, err)
+	}
+}
+
+func TestDailyInspectReflectsInterfaceJSONMetadata(t *testing.T) {
+	t.Setenv("PI_USER_DATA_DIR", t.TempDir())
+	var outBuf, errBuf bytes.Buffer
+	code := Execute([]string{"daily", "inspect", "--json"}, &outBuf, &errBuf)
+	if code != contract.ExitOK {
+		t.Fatalf("daily inspect failed: code=%d stderr=%s", code, errBuf.String())
+	}
+	var env struct {
+		OK   bool `json:"ok"`
+		Data struct {
+			InterfaceVersion int `json:"interface_version"`
+			DailyTasks       []struct {
+				TaskName       string   `json:"task_name"`
+				Entry          string   `json:"entry"`
+				DefaultEnabled bool     `json:"default_enabled"`
+				Controllers    []string `json:"controllers"`
+			} `json:"daily_tasks"`
+		} `json:"data"`
+	}
+	if err := json.Unmarshal(outBuf.Bytes(), &env); err != nil {
+		t.Fatalf("unmarshal daily inspect output failed: %v", err)
+	}
+	if !env.OK || env.Data.InterfaceVersion != 2 || len(env.Data.DailyTasks) == 0 {
+		t.Fatalf("unexpected daily inspect payload: %+v", env)
+	}
+	byName := map[string]struct {
+		Entry          string
+		DefaultEnabled bool
+		Controllers    []string
+	}{}
+	for _, tk := range env.Data.DailyTasks {
+		byName[tk.TaskName] = struct {
+			Entry          string
+			DefaultEnabled bool
+			Controllers    []string
+		}{tk.Entry, tk.DefaultEnabled, tk.Controllers}
+	}
+	if tk, ok := byName["ClaimMail"]; !ok || !tk.DefaultEnabled || len(tk.Controllers) == 0 {
+		t.Fatalf("ClaimMail metadata missing or wrong: %+v", tk)
+	}
+	for _, unverified := range []string{"PublishNewspaper", "ClaimMilestones"} {
+		if tk, ok := byName[unverified]; !ok || tk.DefaultEnabled {
+			t.Fatalf("%s must report default_enabled=false from assets/tasks/%s.json, got %+v", unverified, unverified, tk)
+		}
 	}
 }

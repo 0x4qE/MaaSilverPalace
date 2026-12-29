@@ -15,7 +15,7 @@
                   240,
                   140
                 ],
-                "expected": "End Business|Exit Coffeehouse"
+                "expected": "(?i)End\\s*Business|Exit\\s*Coffeehouse"
               }
             }
           },
@@ -30,7 +30,7 @@
                   190,
                   60
                 ],
-                "expected": "Exit|Confirm"
+                "expected": "(?i)Exit|Confirm"
               }
             }
           }
@@ -82,13 +82,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          45,
-          15,
-          140,
-          50
-        ],
-        "expected": "Coffeehouse|Coffee Workshop"
+        "expected": "(?i)Coffeehouse|Coffee\\s*Workshop"
       }
     }
   }

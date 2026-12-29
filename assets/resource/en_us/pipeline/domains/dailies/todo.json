@@ -1,29 +1,9 @@
 {
-  "ClaimTodo_OpenEscFromWorld": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [
-          1120,
-          665,
-          155,
-          45
-        ],
-        "expected": "Function Wheel|Menu"
-      }
-    }
-  },
   "ClaimTodo_SwitchToRoamTab": {
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          140,
-          130,
-          800,
-          60
-        ],
-        "expected": "City Roam|Roam"
+        "expected": "(?i)City\\s*Roam|Roam"
       }
     }
   },
@@ -31,13 +11,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          55,
-          35,
-          130,
-          35
-        ],
-        "expected": "City Roam|Roam"
+        "expected": "(?i)City\\s*Roam|Roam"
       }
     }
   },
@@ -45,13 +19,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          960,
-          195,
-          135,
-          390
-        ],
-        "expected": "^Claim$"
+        "expected": "(?i)^Claim$"
       }
     }
   }

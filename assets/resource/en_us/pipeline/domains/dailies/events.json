@@ -3,12 +3,6 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          200,
-          260,
-          160,
-          90
-        ],
         "expected": "(?i)City\\s*Events|Events"
       }
     }
@@ -17,12 +11,6 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          40,
-          15,
-          160,
-          55
-        ],
         "expected": "(?i)City\\s*Events|Events"
       }
     }
@@ -31,12 +19,6 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          1020,
-          120,
-          220,
-          80
-        ],
         "expected": "(?i)14.?Day\\s*Deduction"
       }
     }
@@ -45,12 +27,6 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          30,
-          80,
-          210,
-          580
-        ],
         "expected": "(?i)14.?Day\\s*Deduction|14.?Day"
       }
     }
@@ -59,12 +35,6 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          620,
-          200,
-          620,
-          440
-        ],
         "expected": "(?i)^(Claimable|Claim|Check\\s*In|Tap\\s*to\\s*Claim)$"
       }
     }
@@ -73,12 +43,6 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          30,
-          80,
-          210,
-          580
-        ],
         "expected": "(?i)Opening\\s*Check.?In|Opening\\s*Sign.?In"
       }
     }
@@ -87,12 +51,6 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [
-          340,
-          340,
-          900,
-          330
-        ],
         "expected": "(?i)^(Claimable|Claim|Check\\s*In|Tap\\s*to\\s*Claim)$"
       }
     }

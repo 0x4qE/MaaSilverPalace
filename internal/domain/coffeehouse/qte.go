@@ -11,6 +11,7 @@ import (
 
 	maa "github.com/MaaXYZ/maa-framework-go/v4"
 
+	"github.com/ArsvineZhu/MaaSilverPalace/internal/ariadne"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/config"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/contract"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/platform"
@@ -714,6 +715,96 @@ func (a *MatchAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 	return false
 }
 
+type settlementIntent string
+
+const (
+	settlementTriggerRefill settlementIntent = "trigger_refill"
+	settlementClaim         settlementIntent = "claim"
+	settlementSkip          settlementIntent = "skip"
+	settlementWaitPending   settlementIntent = "wait_pending"
+)
+
+type settlementDecision struct {
+	Intent               settlementIntent
+	RedCost              bool
+	ThreeButton          bool
+	MarkPendingOnSuccess bool
+	MarkRefillExhausted  bool
+}
+
+// planSettlementAction 统一收敛咖啡工坊结算页的补体、领奖、跳过与等待决策，
+// 确保 spend_remaining 模式绝不触发自动补体，并保持 2 钮/3 钮与 OCR 兜底语义一致。
+func planSettlementAction(params SessionParams, redCost, threeButton, pending, refillExhausted bool) settlementDecision {
+	if pending {
+		return settlementDecision{
+			Intent:      settlementWaitPending,
+			RedCost:     redCost,
+			ThreeButton: threeButton,
+		}
+	}
+	canTryRefill := !params.SpendRemaining && params.ClaimRewards && redCost && isScheduleItemPolicy(params.FreeTimeRefill) && !refillExhausted
+	if canTryRefill {
+		return settlementDecision{
+			Intent:      settlementTriggerRefill,
+			RedCost:     redCost,
+			ThreeButton: threeButton,
+		}
+	}
+	if params.ClaimRewards && !redCost {
+		return settlementDecision{
+			Intent:               settlementClaim,
+			RedCost:              redCost,
+			ThreeButton:          threeButton,
+			MarkPendingOnSuccess: true,
+		}
+	}
+	return settlementDecision{
+		Intent:               settlementSkip,
+		RedCost:              redCost,
+		ThreeButton:          threeButton,
+		MarkPendingOnSuccess: !params.ClaimRewards,
+		MarkRefillExhausted:  redCost && params.ClaimRewards,
+	}
+}
+
+func (a *MatchAction) applySettlementAction(
+	sess *platform.Session,
+	dec settlementDecision,
+	claimClick func() (bool, error),
+	skipClick func() (bool, error),
+	pending *bool,
+	refillExhausted *bool,
+	claimWait, skipWait time.Duration,
+) (handled bool, spanTag string) {
+	switch dec.Intent {
+	case settlementTriggerRefill:
+		if clicked, _ := claimClick(); clicked {
+			_ = sess.SleepInterruptible(900 * time.Millisecond)
+			return true, "settlement_trigger_refill"
+		}
+		return false, "settlement_trigger_refill"
+	case settlementClaim:
+		if clicked, err := claimClick(); clicked {
+			*pending = err == nil && dec.MarkPendingOnSuccess
+			_ = sess.SleepInterruptible(claimWait)
+			return true, "settlement"
+		}
+		return false, ""
+	case settlementSkip:
+		if clicked, err := skipClick(); clicked {
+			*pending = err == nil && dec.MarkPendingOnSuccess
+			if dec.MarkRefillExhausted {
+				*refillExhausted = true
+			}
+			_ = sess.SleepInterruptible(skipWait)
+			return true, "settlement"
+		}
+		return false, ""
+	default:
+		return false, "await_settlement"
+	}
+}
+
 func (a *MatchAction) handleSettlementReward(
 	sess *platform.Session,
 	img *image.RGBA,
@@ -733,45 +824,45 @@ func (a *MatchAction) handleSettlementReward(
 	*ord = matchOrderState{beanSlot: 0, cupSlot: -1}
 	*prevStep = StateUnknown
 	*unknownStreak = 0
-	if *pending {
+	redCost := hasRedSettlementCost(img, lay)
+	threeBtn := IsThreeButtonSettlement(img, lay)
+	dec := planSettlementAction(params, redCost, threeBtn, *pending, *refillExhausted)
+	if dec.Intent == settlementWaitPending {
 		frameSpan.End("await_settlement")
 		_ = sess.SleepInterruptible(150 * time.Millisecond)
 		return
 	}
-	redCost := hasRedSettlementCost(img, lay)
-	threeBtn := IsThreeButtonSettlement(img, lay)
 	claimKey, skipKey := "settlement_single_claim", "settlement_single_skip"
 	if threeBtn {
 		claimKey, skipKey = "settlement_claim", "settlement_skip_exit"
 	}
-	canTryRefill := params.ClaimRewards && redCost && isScheduleItemPolicy(params.FreeTimeRefill) && !*refillExhausted
 	a.diag.Emit("coffeehouse", "settlement", map[string]any{
 		"claim_rewards":    params.ClaimRewards,
 		"red_cost":         redCost,
 		"three_button":     threeBtn,
-		"can_try_refill":   canTryRefill,
+		"can_try_refill":   dec.Intent == settlementTriggerRefill,
 		"refill_exhausted": *refillExhausted,
 	})
-	if canTryRefill {
-		if pt, ok := buttonPoint(lay.Match.Buttons, claimKey); ok {
-			_ = a.bus.ClickRef(sess, pt.X, pt.Y, contract.AnchorCenter, false)
-			_ = sess.SleepInterruptible(900 * time.Millisecond)
+	clickLayoutBtn := func(key string) func() (bool, error) {
+		return func() (bool, error) {
+			pt, ok := buttonPoint(lay.Match.Buttons, key)
+			if !ok {
+				return false, nil
+			}
+			return true, a.bus.ClickRef(sess, pt.X, pt.Y, contract.AnchorCenter, false)
 		}
-		frameSpan.End("settlement_trigger_refill")
-		return
 	}
-	button := skipKey
-	if params.ClaimRewards && !redCost {
-		button = claimKey
+	_, spanTag := a.applySettlementAction(
+		sess, dec,
+		clickLayoutBtn(claimKey),
+		clickLayoutBtn(skipKey),
+		pending, refillExhausted,
+		1600*time.Millisecond, 1600*time.Millisecond,
+	)
+	if spanTag == "" {
+		spanTag = "settlement"
 	}
-	if pt, ok := buttonPoint(lay.Match.Buttons, button); ok {
-		*pending = a.bus.ClickRef(sess, pt.X, pt.Y, contract.AnchorCenter, false) == nil && (!params.ClaimRewards || !redCost)
-	}
-	if redCost && params.ClaimRewards {
-		*refillExhausted = true
-	}
-	frameSpan.End("settlement")
-	_ = sess.SleepInterruptible(1600 * time.Millisecond)
+	frameSpan.End(spanTag)
 }
 
 func (a *MatchAction) waitHeatCooldown(sess *platform.Session, lay UILayout) {
@@ -788,6 +879,89 @@ func (a *MatchAction) waitHeatCooldown(sess *platform.Session, lay UILayout) {
 	}
 }
 
+type heatHoldOutcome int
+
+const (
+	heatHoldTimeout heatHoldOutcome = iota
+	heatHoldReached
+	heatHoldEnded
+	heatHoldFallback
+)
+
+// trackHeatHoldLoop 共享火候 QTE 追踪骨架（自底向上蓄力前沿 + 实时速度平滑 + 亚帧提前量松手），
+// 仅注入按键/鼠标释放与回退判据，确保松手动作始终在诊断日志与冷却等待之前立即执行。
+func (a *MatchAction) trackHeatHoldLoop(
+	sess *platform.Session,
+	lay UILayout,
+	mode string,
+	deadlineStart time.Time,
+	timeout time.Duration,
+	goalY *float64,
+	hasGoal *bool,
+	release func(),
+	shouldFallback func(cur *image.RGBA, holdStart time.Time) bool,
+) heatHoldOutcome {
+	holdStart := time.Now()
+	inactiveStreak := 0
+	vel := 220.0
+	var prevTopY float64
+	var prevTime time.Time
+	var hasPrev bool
+
+	for time.Since(deadlineStart) < timeout && !sess.Stopping() {
+		_ = sess.SleepInterruptible(2 * time.Millisecond)
+		capStart := time.Now()
+		cur, err := sess.Capture()
+		capEnd := time.Now()
+		if err != nil {
+			break
+		}
+		capDur := capEnd.Sub(capStart)
+		if !*hasGoal {
+			*goalY, *hasGoal = DetectHeatMarkY(cur, lay)
+		}
+		done, subWait, topY, fillRatio := trackHeatRise(cur, lay, capDur, capEnd, *goalY, *hasGoal, &prevTopY, &prevTime, &hasPrev, &vel)
+		if IsHeatQTEActive(cur, lay) {
+			inactiveStreak = 0
+		} else {
+			inactiveStreak++
+		}
+		if done || inactiveStreak >= 2 {
+			if done && subWait > 0 {
+				_ = sess.SleepInterruptible(subWait)
+			}
+			release()
+			reason := "target_reached"
+			out := heatHoldReached
+			if !done {
+				reason = "qte_ended"
+				out = heatHoldEnded
+			} else if !*hasGoal {
+				reason = "ratio_fallback"
+			}
+			a.diag.Emit("coffeehouse", "qte_heat_release", map[string]any{
+				"mode":        mode,
+				"reason":      reason,
+				"fill_ratio":  fillRatio,
+				"fill_top_y":  topY,
+				"goal_y":      *goalY,
+				"has_goal":    *hasGoal,
+				"vel_px_s":    math.Round(vel),
+				"sub_wait_ms": subWait.Milliseconds(),
+				"capture_ms":  capDur.Milliseconds(),
+				"hold_ms":     time.Since(holdStart).Milliseconds(),
+			})
+			return out
+		}
+		if shouldFallback != nil && shouldFallback(cur, holdStart) {
+			release()
+			return heatHoldFallback
+		}
+	}
+	release()
+	return heatHoldTimeout
+}
+
 func (a *MatchAction) runHeatQTE(sess *platform.Session, initImg *image.RGBA, lay UILayout) {
 	// 若进入时蓄力条已处于高填充结果定格动画（刚松手展示 完美/达标），被动等待动画退去，绝不误触发二次长按。
 	if MeasureHeatFillRatio(initImg, lay) >= 0.35 {
@@ -802,7 +976,6 @@ func (a *MatchAction) runHeatQTE(sess *platform.Session, initImg *image.RGBA, la
 	}
 
 	// 优先尝试 Space 蓄力；松手时立即发送 KeyUp 再做日志与冷却等待，杜绝 defer 拖延松手导致冲过头。
-	mode := "space"
 	_ = sess.KeyDown(lay.Match.QTE.Heat.KeyVK)
 	spaceDown := true
 	releaseSpace := func() {
@@ -814,74 +987,27 @@ func (a *MatchAction) runHeatQTE(sess *platform.Session, initImg *image.RGBA, la
 	defer releaseSpace()
 
 	start := time.Now()
-	inactiveStreak := 0
-	vel := 220.0
-	var prevTopY float64
-	var prevTime time.Time
-	var hasPrev bool
-
-	for time.Since(start) < timeout && !sess.Stopping() {
-		_ = sess.SleepInterruptible(2 * time.Millisecond)
-		capStart := time.Now()
-		cur, err := sess.Capture()
-		capEnd := time.Now()
-		if err != nil {
-			break
-		}
-		capDur := capEnd.Sub(capStart)
-		if !hasGoal {
-			goalY, hasGoal = DetectHeatMarkY(cur, lay)
-		}
-		done, subWait, topY, fillRatio := trackHeatRise(cur, lay, capDur, capEnd, goalY, hasGoal, &prevTopY, &prevTime, &hasPrev, &vel)
-		if IsHeatQTEActive(cur, lay) {
-			inactiveStreak = 0
-		} else {
-			inactiveStreak++
-		}
-		if done || inactiveStreak >= 2 {
-			if done && subWait > 0 {
-				_ = sess.SleepInterruptible(subWait)
-			}
-			releaseSpace()
-			reason := "target_reached"
-			if !done {
-				reason = "qte_ended"
-			} else if !hasGoal {
-				reason = "ratio_fallback"
-			}
-			a.diag.Emit("coffeehouse", "qte_heat_release", map[string]any{
-				"mode":        mode,
-				"reason":      reason,
-				"fill_ratio":  fillRatio,
-				"fill_top_y":  topY,
-				"goal_y":      goalY,
-				"has_goal":    hasGoal,
-				"vel_px_s":    math.Round(vel),
-				"sub_wait_ms": subWait.Milliseconds(),
-				"capture_ms":  capDur.Milliseconds(),
-				"hold_ms":     time.Since(start).Milliseconds(),
-			})
-			if done {
-				a.waitHeatCooldown(sess, lay)
-			}
-			return
-		}
-		if spaceDown && time.Since(start) >= 280*time.Millisecond && MeasureHeatFillRatio(cur, lay) <= 0.02 {
-			releaseSpace()
-			if a.runHeatQTEMouseFallback(sess, lay, holdPt, start, timeout, goalY, hasGoal) {
-				a.waitHeatCooldown(sess, lay)
-			}
-			return
-		}
-	}
-	releaseSpace()
-	a.diag.Emit("coffeehouse", "qte_heat_release", map[string]any{
-		"mode":     mode,
-		"reason":   "timeout",
-		"goal_y":   goalY,
-		"has_goal": hasGoal,
-		"hold_ms":  time.Since(start).Milliseconds(),
+	out := a.trackHeatHoldLoop(sess, lay, "space", start, timeout, &goalY, &hasGoal, releaseSpace, func(cur *image.RGBA, holdStart time.Time) bool {
+		return spaceDown && time.Since(holdStart) >= 280*time.Millisecond && MeasureHeatFillRatio(cur, lay) <= 0.02
 	})
+	switch out {
+	case heatHoldReached:
+		a.waitHeatCooldown(sess, lay)
+	case heatHoldEnded:
+		return
+	case heatHoldFallback:
+		if a.runHeatQTEMouseFallback(sess, lay, holdPt, start, timeout, goalY, hasGoal) {
+			a.waitHeatCooldown(sess, lay)
+		}
+	default:
+		a.diag.Emit("coffeehouse", "qte_heat_release", map[string]any{
+			"mode":     "space",
+			"reason":   "timeout",
+			"goal_y":   goalY,
+			"has_goal": hasGoal,
+			"hold_ms":  time.Since(start).Milliseconds(),
+		})
+	}
 }
 
 func (a *MatchAction) runHeatQTEMouseFallback(
@@ -893,14 +1019,7 @@ func (a *MatchAction) runHeatQTEMouseFallback(
 	goalY float64,
 	hasGoal bool,
 ) bool {
-	mouseStart := time.Now()
-	mouseInactive := 0
-	vel := 220.0
-	var prevTopY float64
-	var prevTime time.Time
-	var hasPrev bool
 	reached := false
-
 	_ = a.bus.WithForegroundLease(sess, func() error {
 		if bErr := a.bus.BeginHoldMouseRef(sess, holdPt.X, holdPt.Y, contract.AnchorCenter, platform.MouseLeft); bErr != nil {
 			return bErr
@@ -914,52 +1033,7 @@ func (a *MatchAction) runHeatQTEMouseFallback(
 		}
 		defer releaseMouse()
 
-		for time.Since(start) < timeout && !sess.Stopping() {
-			_ = sess.SleepInterruptible(2 * time.Millisecond)
-			capStart := time.Now()
-			mImg, mErr := sess.Capture()
-			capEnd := time.Now()
-			if mErr != nil {
-				return mErr
-			}
-			capDur := capEnd.Sub(capStart)
-			if !hasGoal {
-				goalY, hasGoal = DetectHeatMarkY(mImg, lay)
-			}
-			mDone, subWait, mTopY, mRatio := trackHeatRise(mImg, lay, capDur, capEnd, goalY, hasGoal, &prevTopY, &prevTime, &hasPrev, &vel)
-			if IsHeatQTEActive(mImg, lay) {
-				mouseInactive = 0
-			} else {
-				mouseInactive++
-			}
-			if mDone || mouseInactive >= 2 {
-				if mDone && subWait > 0 {
-					_ = sess.SleepInterruptible(subWait)
-				}
-				releaseMouse()
-				reached = mDone
-				reason := "target_reached"
-				if !mDone {
-					reason = "qte_ended"
-				} else if !hasGoal {
-					reason = "ratio_fallback"
-				}
-				a.diag.Emit("coffeehouse", "qte_heat_release", map[string]any{
-					"mode":        "mouse_hold",
-					"reason":      reason,
-					"fill_ratio":  mRatio,
-					"fill_top_y":  mTopY,
-					"goal_y":      goalY,
-					"has_goal":    hasGoal,
-					"vel_px_s":    math.Round(vel),
-					"sub_wait_ms": subWait.Milliseconds(),
-					"capture_ms":  capDur.Milliseconds(),
-					"hold_ms":     time.Since(mouseStart).Milliseconds(),
-				})
-				return nil
-			}
-		}
-		releaseMouse()
+		reached = a.trackHeatHoldLoop(sess, lay, "mouse_hold", start, timeout, &goalY, &hasGoal, releaseMouse, nil) == heatHoldReached
 		return nil
 	})
 	return reached
@@ -1124,26 +1198,32 @@ func (a *MatchAction) handleMatchStep(
 }
 
 var (
-	reFreeTimeCounter = regexp.MustCompile(`(\d{1,3})\s*/\s*(\d{2,3})`)
-	rePillDigits      = regexp.MustCompile(`\d+`)
+	rePillDigits = regexp.MustCompile(`\d+`)
+
+	peakStartFallbackTerms = map[string][]string{
+		"zh_cn": {"开始制作"},
+		"en_us": {"Start Making", "Start Brewing"},
+	}
+	peakLockedFallbackTerms = map[string][]string{
+		"zh_cn": {"需要通关经典模式"},
+		"en_us": {"Clear Classic", "Complete Classic", "Classic Mode"},
+	}
 )
+
+func coffeeTermsOrFallback(key string, fallback map[string][]string) map[string][]string {
+	if terms := platform.LocaleTermsMap(key); len(terms) > 0 {
+		return terms
+	}
+	return fallback
+}
 
 func isScheduleItemPolicy(policy string) bool {
 	return strings.EqualFold(strings.TrimSpace(policy), "schedule_item")
 }
 
-// ParseFreeTimeCounter 解析大厅右上角「当前/300」空闲行程计数器。
+// ParseFreeTimeCounter 解析大厅右上角「当前/300」空闲行程计数器（委托 ariadne 共享实现）。
 func ParseFreeTimeCounter(raw string) (cur, capVal int, ok bool) {
-	m := reFreeTimeCounter.FindStringSubmatch(strings.TrimSpace(raw))
-	if len(m) < 3 {
-		return 0, 0, false
-	}
-	c, err1 := strconv.Atoi(m[1])
-	mx, err2 := strconv.Atoi(m[2])
-	if err1 != nil || err2 != nil || mx < 100 || mx > 500 || c < 0 || c > mx+500 {
-		return 0, 0, false
-	}
-	return c, mx, true
+	return ariadne.ParseFreeTimeCounter(raw)
 }
 
 // ParseStageCostPill 解析咖啡工坊关卡标题旁（日常）或横线下（峰值）药丸中的单局空闲行程消耗。
@@ -1234,12 +1314,12 @@ func (a *MatchAction) handleLobbyState(
 		if !IsPeakStartUnlocked(img, lay) {
 			eng := vision.NewEngine(sess, a.paths.ActiveLocale())
 			roi := contract.Rect{X: 950, Y: 600, W: 315, H: 91}
-			if button, _, found := eng.MatchKeywords(img, roi, contract.AnchorRight, map[string][]string{"zh_cn": {"开始制作"}, "en_us": {"Start Making"}}); found {
+			if button, _, found := eng.MatchKeywords(img, roi, contract.AnchorRight, coffeeTermsOrFallback("coffeehouse.peak_start", peakStartFallbackTerms)); found {
 				target := button.Box.Center()
 				exact = &target
 			}
 			if exact == nil {
-				if _, _, locked := eng.MatchKeywords(img, roi, contract.AnchorRight, map[string][]string{"zh_cn": {"需要通关经典模式"}}); locked && !params.SpendRemaining {
+				if _, _, locked := eng.MatchKeywords(img, roi, contract.AnchorRight, coffeeTermsOrFallback("coffeehouse.peak_locked", peakLockedFallbackTerms)); locked && !params.SpendRemaining {
 					a.diag.Emit("coffeehouse", "peak_mode_locked", map[string]any{"completed": completed})
 					return true, true
 				}
@@ -1341,22 +1421,10 @@ func (a *MatchAction) handleLobbyState(
 	return false, false
 }
 
-// ResolveRefillAction 校验空闲行程补充策略与说明行 OCR 文本：
-// 仅当策略为 schedule_item 且命中「行程计划表」且不含任何晶体/付费/已满警示词时返回 "confirm"，其余一律返回 "cancel"。
-func ResolveRefillAction(policy, descOCR string) string {
-	if strings.TrimSpace(strings.ToLower(policy)) != "schedule_item" {
-		return "cancel"
-	}
-	if _, redline := platform.DetectSafetyRedlineText(descOCR, false); redline {
-		return "cancel"
-	}
-	if _, blocked := vision.ContainsAnyNormalized(descOCR, platform.AllLocaleTerms("refill.blocked_currency")); blocked {
-		return "cancel"
-	}
-	if _, full := vision.ContainsAnyNormalized(descOCR, platform.AllLocaleTerms("refill.already_full")); full {
-		return "cancel"
-	}
-	if _, hasItem := vision.ContainsAnyNormalized(descOCR, platform.AllLocaleTerms("refill.schedule_item")); hasItem {
+// ResolveRefillAction 校验空闲行程补充策略与说明行 OCR 文本（委托 ariadne 共享红线守卫）：
+// 仅当策略为 schedule_item 且命中「行程计划表」且不含任何晶体/付费/已满/不足警示词时返回 "confirm"，其余一律返回 "cancel"。
+func ResolveRefillAction(policy, modalText string) string {
+	if allow, _ := ariadne.EvaluateFreeTimeRefillModal(policy, "", "", "", modalText); allow {
 		return "confirm"
 	}
 	return "cancel"
@@ -1479,37 +1547,35 @@ func (a *MatchAction) handleUnknownState(sess *platform.Session, img *image.RGBA
 				*unknownStreak = 0
 				return false
 			}
-			// 结算页 OCR 兜底：同时覆盖领奖前 2 钮/3 钮结算页，以及领奖后暗底双钮「退出 / 重新挑战」页。
+			// 结算页 OCR 兜底：复用 planSettlementAction/applySettlementAction 覆盖领奖前 2 钮/3 钮结算页，
+			// 以及领奖后暗底双钮「退出 / 重新挑战」页。
 			if _, isDone := eng.HasTerm(hdr, "coffeehouse.business_complete"); isDone {
 				barROI := contract.Rect{X: 90, Y: 615, W: 1100, H: 95}
 				redCost := hasRedSettlementCost(img, lay)
 				skipLine, _, hasSkip := eng.MatchKeywords(img, barROI, contract.AnchorCenter, platform.LocaleTermsMap("coffeehouse.settlement_skip"))
 				claimLine, _, hasClaim := eng.MatchKeywords(img, barROI, contract.AnchorCenter, platform.LocaleTermsMap("coffeehouse.settlement_claim"))
-				canTryRefill := params.ClaimRewards && redCost && isScheduleItemPolicy(params.FreeTimeRefill) && !*refillExhausted
-				if canTryRefill && hasClaim {
-					c := claimLine.Box.Center()
-					a.diag.Emit("coffeehouse", "unknown_recovery", map[string]any{"action": "ocr_settlement_trigger_refill", "x": c.X, "y": c.Y})
-					_ = sess.ClickActual(c.X, c.Y, false)
-					_ = sess.SleepInterruptible(900 * time.Millisecond)
-					*unknownStreak = 0
-					return false
-				}
-				if !*pending && (redCost || !params.ClaimRewards) && hasSkip {
-					c := skipLine.Box.Center()
-					a.diag.Emit("coffeehouse", "unknown_recovery", map[string]any{"action": "ocr_settlement_skip", "red_cost": redCost, "x": c.X, "y": c.Y})
-					*pending = sess.ClickActual(c.X, c.Y, false) == nil && !params.ClaimRewards
-					if redCost && params.ClaimRewards {
-						*refillExhausted = true
+				dec := planSettlementAction(params, redCost, IsThreeButtonSettlement(img, lay), *pending, *refillExhausted)
+				clickOCRLine := func(line vision.OCRLine, ok bool, action string) func() (bool, error) {
+					return func() (bool, error) {
+						if !ok {
+							return false, nil
+						}
+						c := line.Box.Center()
+						a.diag.Emit("coffeehouse", "unknown_recovery", map[string]any{"action": action, "red_cost": redCost, "x": c.X, "y": c.Y})
+						return true, sess.ClickActual(c.X, c.Y, false)
 					}
-					_ = sess.SleepInterruptible(2500 * time.Millisecond)
-					*unknownStreak = 0
-					return false
 				}
-				if !*pending && params.ClaimRewards && !redCost && hasClaim {
-					c := claimLine.Box.Center()
-					a.diag.Emit("coffeehouse", "unknown_recovery", map[string]any{"action": "ocr_settlement_claim", "x": c.X, "y": c.Y})
-					*pending = sess.ClickActual(c.X, c.Y, false) == nil
-					_ = sess.SleepInterruptible(1400 * time.Millisecond)
+				claimAction := "ocr_settlement_claim"
+				if dec.Intent == settlementTriggerRefill {
+					claimAction = "ocr_settlement_trigger_refill"
+				}
+				if handled, _ := a.applySettlementAction(
+					sess, dec,
+					clickOCRLine(claimLine, hasClaim, claimAction),
+					clickOCRLine(skipLine, hasSkip, "ocr_settlement_skip"),
+					pending, refillExhausted,
+					1400*time.Millisecond, 2500*time.Millisecond,
+				); handled {
 					*unknownStreak = 0
 					return false
 				}
