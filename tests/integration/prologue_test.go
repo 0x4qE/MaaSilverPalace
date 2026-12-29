@@ -65,6 +65,9 @@ func (c *prologueController) ClickKey(key int32) bool {
 
 func newPrologueHarness(t *testing.T, controller string) (string, *prologueController, *maa.Tasker) {
 	t.Helper()
+	if testing.Short() {
+		t.Skip("跳过耗时 C++ MaaFramework 引擎/ONNX 集成测试（完整运行请去掉 -short 或使用 verify_repo.py --final）")
+	}
 	root := resolveRepoRoot(t)
 	ensureMaaBinaryEnv(t, root)
 	t.Setenv("PI_CONTROLLER", controller)

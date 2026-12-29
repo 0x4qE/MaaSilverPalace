@@ -76,6 +76,9 @@ func (a *keymapProbeAction) Run(ctx *maa.Context, _ *maa.CustomActionArg) bool {
 }
 
 func TestKeymapPipelineOverrideReachesActuators(t *testing.T) {
+	if testing.Short() {
+		t.Skip("跳过耗时 C++ MaaFramework 引擎/ONNX 集成测试（完整运行请去掉 -short 或使用 verify_repo.py --final）")
+	}
 	root := resolveRepoRoot(t)
 	ensureMaaBinaryEnv(t, root)
 	rt, err := host.NewRuntime(root, sharedLogUserDir)
