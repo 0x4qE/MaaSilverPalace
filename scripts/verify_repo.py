@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import sys
 from concurrent.futures import Future, ThreadPoolExecutor, as_completed
@@ -85,6 +86,9 @@ def _resolve_selected(parser: argparse.ArgumentParser, args: argparse.Namespace)
 
 def main(argv: list[str] | None = None) -> int:
     """解析参数、调度分层校验并输出文本或 JSON 报告。"""
+    for stream in (sys.stdout, sys.stderr):
+        if isinstance(stream, io.TextIOWrapper):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     parser = _build_parser()
     args = parser.parse_args(argv)
     selected = _resolve_selected(parser, args)
