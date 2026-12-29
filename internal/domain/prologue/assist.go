@@ -4,8 +4,6 @@ import (
 	"image"
 	"time"
 
-	maa "github.com/MaaXYZ/maa-framework-go/v4"
-
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/c3"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/contract"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/platform"
@@ -13,21 +11,24 @@ import (
 )
 
 type assist struct {
-	sess   *platform.Session
-	eng    *vision.Engine
-	opts   options
-	layout c3.Layout
-	tuning layout
-	act    *c3.Actuators
-	hud    *c3.CombatHUDSensor
-	qte    *c3.QTESensor
-	radar  *c3.RadarSensor
-	alerts *c3.BattleAlertSensor
+	sess          *platform.Session
+	eng           *vision.Engine
+	opts          options
+	layout        c3.Layout
+	tuning        layout
+	act           *c3.Actuators
+	hud           *c3.CombatHUDSensor
+	qte           *c3.QTESensor
+	radar         *c3.RadarSensor
+	combatKernel  *c3.CombatKernel
+	combatScheme  *c3.ComboScheme
+	avatarMatcher *vision.AvatarMatcher
+	templates     *templateBank
+	liveWin32     bool
 
 	storyCandidate contract.Rect
 	storyWaiting   time.Time
-	nextAttack     time.Time
-	nextDodge      time.Time
+	worldOKUntil   time.Time
 	promptRepeated promptKind
 	promptBox      contract.Rect
 	nextPrompt     time.Time
@@ -62,23 +63,8 @@ func (r *assist) match(img *image.RGBA, filename string, spec templateSpec, gree
 
 func (r *assist) matchAt(img *image.RGBA, spec templateSpec, anchor contract.AnchorMode, greenMask bool, filenames ...string) (contract.Rect, error) {
 	roi := r.sess.Viewport().MapRect(contract.RectFromArray(spec.ROI), img.Bounds().Dx(), img.Bounds().Dy(), anchor)
-	paths := make([]string, 0, len(filenames))
-	thresholds := make([]float64, 0, len(filenames))
-	for _, name := range filenames {
-		paths = append(paths, "prologue/"+name+".png")
-		thresholds = append(thresholds, spec.Threshold)
-	}
-	d, err := r.sess.RunRecognitionDirect(maa.RecognitionTypeTemplateMatch, &maa.TemplateMatchParam{
-		ROI:       maa.NewTargetRect(maa.Rect(roi.ToArray())),
-		Template:  paths,
-		Threshold: thresholds,
-		GreenMask: greenMask,
-		OrderBy:   maa.TemplateMatchOrderByScore,
-	}, img)
-	if err != nil || d == nil || !d.Hit {
-		return contract.Rect{}, err
-	}
-	return contract.RectFromArray(d.Box), nil
+	box, _ := r.templates.matchBest(img, roi, spec.Threshold, greenMask, filenames...)
+	return box, nil
 }
 
 func (r *assist) story(img *image.RGBA, now time.Time) (bool, time.Duration, error) {
@@ -188,16 +174,7 @@ func (r *assist) tutorial(img *image.RGBA) (bool, time.Duration, error) {
 	}
 	if !last.Empty() {
 		dotsROI := r.sess.Viewport().MapRect(contract.RectFromArray(r.tuning.TutorialDots), img.Bounds().Dx(), img.Bounds().Dy(), contract.AnchorCenter)
-		dots, err := r.sess.RunRecognitionDirect(maa.RecognitionTypeColorMatch, &maa.ColorMatchParam{
-			ROI:   maa.NewTargetRect(maa.Rect(dotsROI.ToArray())),
-			Lower: [][]int{{r.tuning.TutorialDotsMin, r.tuning.TutorialDotsMin, r.tuning.TutorialDotsMin}},
-			Upper: [][]int{{r.tuning.TutorialDotsMax, r.tuning.TutorialDotsMax, r.tuning.TutorialDotsMax}},
-			Count: r.tuning.TutorialDotsPixels,
-		}, img)
-		if err != nil {
-			return true, 0, err
-		}
-		if dots != nil && dots.Hit {
+		if countGrayPixelsInRange(img, dotsROI, r.tuning.TutorialDotsMin, r.tuning.TutorialDotsMax) >= r.tuning.TutorialDotsPixels {
 			return true, milliseconds(r.tuning.TutorialEndDelayMS), r.click(last)
 		}
 	}
@@ -206,6 +183,29 @@ func (r *assist) tutorial(img *image.RGBA) (bool, time.Duration, error) {
 		return false, milliseconds(r.tuning.IdlePollMS), err
 	}
 	return true, milliseconds(r.tuning.TutorialPageDelayMS), r.click(next)
+}
+
+func (r *assist) hasStoryOrTutorialPrompt(img *image.RGBA) bool {
+	if r.opts.Story {
+		if box, err := r.matchAt(img, r.tuning.StoryConfirm, contract.AnchorCenter, false, "skip_confirm", "skip_confirm_en"); err == nil && !box.Empty() {
+			return true
+		}
+		if box, err := r.matchAt(img, r.tuning.StoryIcon, contract.AnchorRight, true, "skip_button"); err == nil && !box.Empty() {
+			return true
+		}
+	}
+	if r.opts.Tutorial {
+		if box, err := r.match(img, "page_next", r.tuning.TutorialNext, false); err == nil && !box.Empty() {
+			return true
+		}
+		if box, err := r.match(img, "tutorial_confirm", r.tuning.TutorialConfirm, false); err == nil && !box.Empty() {
+			return true
+		}
+		if box, err := r.match(img, "tutorial_confirm_frame", r.tuning.TutorialConfirm, true); err == nil && !box.Empty() {
+			return true
+		}
+	}
+	return false
 }
 
 func (r *assist) click(box contract.Rect) error {

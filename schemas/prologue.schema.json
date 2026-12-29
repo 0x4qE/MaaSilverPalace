@@ -32,8 +32,6 @@
     "early_skill_icon",
     "full_skill_icon",
     "execute_threshold",
-    "attack_repeat_ms",
-    "dodge_repeat_ms",
     "idle_poll_ms",
     "interaction_frame_offset",
     "interaction_frame_threshold",
@@ -165,12 +163,6 @@
     },
     "execute_threshold": {
       "$ref": "#/$defs/threshold"
-    },
-    "attack_repeat_ms": {
-      "$ref": "#/$defs/positiveInt"
-    },
-    "dodge_repeat_ms": {
-      "$ref": "#/$defs/positiveInt"
     },
     "idle_poll_ms": {
       "$ref": "#/$defs/positiveInt"

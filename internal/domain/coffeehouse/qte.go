@@ -454,23 +454,27 @@ func NewMatchAction(cfg config.Snapshot, paths platform.Paths, diag *platform.Di
 var _ maa.CustomActionRunner = (*MatchAction)(nil)
 
 type matchOrderState struct {
-	hasBaseline    bool
-	avatarFP       [128]uint8
-	slot0FP        [128]uint8
-	lastMask       [4]bool
-	steadyFrames   int
-	steadyWaitAt   time.Time
 	beanSlot       int
 	cupSlot        int
 	step1Templates []CachedTileTemplate
-	totalOccupied  int
+	step2Templates []CachedTileTemplate
+	queuedNext     QueuedOrderHint
 	orderSpan      *platform.PerfSpan
 }
 
+func (ord *matchOrderState) resetForNextOrder() {
+	*ord = matchOrderState{
+		beanSlot:       0,
+		cupSlot:        -1,
+		step1Templates: ord.step1Templates,
+		step2Templates: ord.step2Templates,
+		queuedNext:     ord.queuedNext,
+	}
+}
+
 // RefineMatchDecision 在原始选格决策上执行多单安全守卫：
-//   - 当存在当前步骤占用的订单槽位但命中数为 0（或 Step 1 未选定任何咖啡豆）时，严禁点击「下一步」出餐；
-//   - 当同一格连续误点/卡死（sameTileStreak >= 3 或 stepTileClicks >= 6）时，触发重置按钮 (↺) 而不强行出餐。
-func RefineMatchDecision(st State, lay UILayout, analysis TileAnalysisResult, dec TileDecision, orderCtx *OrderContext, stepTileClicks, sameTileStreak int) (TileDecision, int, int) {
+// 当存在当前步骤占用的订单槽位但命中数为 0（或 Step 1 未选定任何咖啡豆）时，等待新单到位而不强行出餐。
+func RefineMatchDecision(st State, lay UILayout, analysis TileAnalysisResult, dec TileDecision, orderCtx *OrderContext) (TileDecision, int, int) {
 	selectedCnt, matchedCnt := 0, 0
 	th := lay.Match.Thresholds
 	primaryCount := lay.Match.TileGrid.BeansPrimaryCount
@@ -505,9 +509,6 @@ func RefineMatchDecision(st State, lay UILayout, analysis TileAnalysisResult, de
 			}
 			stepOccupied++
 		}
-	}
-	if dec.Kind == DecisionClickTile && (stepTileClicks >= 6 || sameTileStreak >= 3) {
-		return TileDecision{Kind: DecisionResetOrder, TileIndex: -1}, selectedCnt, matchedCnt
 	}
 	if dec.Kind == DecisionServeNext {
 		if stepOccupied > 0 && matchedCnt == 0 {
@@ -572,8 +573,6 @@ func (a *MatchAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 	unknownStreak := 0
 	lobbyRetries := 0
 	stepTileClicks := 0
-	lastClickedTile := -1
-	sameTileStreak := 0
 	nextWaitStreak := 0
 	emptyWaitStreak := 0
 	ord := &matchOrderState{beanSlot: 0, cupSlot: -1}
@@ -645,7 +644,7 @@ func (a *MatchAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 			enteredMatch = true
 			unknownStreak = 0
 			lobbyRetries = 0
-			a.handleMatchStep(sess, img, lay, st, &prevStep, &stepTileClicks, &lastClickedTile, &sameTileStreak, &nextWaitStreak, &emptyWaitStreak, ord)
+			a.handleMatchStep(sess, img, lay, st, &prevStep, &stepTileClicks, &nextWaitStreak, &emptyWaitStreak, ord)
 			frameSpan.End(string(st))
 
 		case StateMatchQTEHeat:
@@ -700,7 +699,7 @@ func (a *MatchAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 			unknownStreak = 0
 			_ = a.bus.ClickRef(sess, 524, 428, contract.AnchorCenter, false)
 			a.diag.Emit("coffeehouse", "exit_confirm_cancelled", map[string]any{"x": 524, "y": 428})
-			_ = sess.SleepInterruptible(350 * time.Millisecond)
+			_ = sess.SleepInterruptible(260 * time.Millisecond)
 			frameSpan.End("exit_confirm_cancelled")
 
 		default:
@@ -972,108 +971,118 @@ func (a *MatchAction) runHeatQTEMouseFallback(
 	return reached
 }
 
+func (a *MatchAction) tryPreclickQueuedOrder(
+	sess *platform.Session,
+	img *image.RGBA,
+	lay UILayout,
+	stepTileClicks *int,
+	ord *matchOrderState,
+) bool {
+	if !ord.queuedNext.Valid || *stepTileClicks != 0 {
+		return false
+	}
+	grid := lay.Match.TileGrid
+	cols := max(grid.Cols, 3)
+	tileCenter := func(idx int) contract.Point {
+		r, c := idx/cols, idx%cols
+		return contract.Point{
+			X: int(math.Round(grid.OriginXY[0] + float64(c)*grid.StepXY[0])),
+			Y: int(math.Round(grid.OriginXY[1] + float64(r)*grid.StepXY[1])),
+		}
+	}
+	hint := ord.queuedNext
+	ord.queuedNext = QueuedOrderHint{BeanIdx: -1, CupIdx: -1}
+	if hint.BeanIdx < 0 || hint.BeanIdx >= grid.BeansPrimaryCount {
+		return false
+	}
+	pt := tileCenter(hint.BeanIdx)
+	if !isTileSelected(img, pt.X, pt.Y, lay) {
+		_ = a.bus.ClickRef(sess, pt.X, pt.Y, contract.AnchorCenter, false)
+		*stepTileClicks++
+	}
+	if hint.CupIdx >= grid.BeansPrimaryCount && hint.CupIdx < grid.StepTileCounts.Beans {
+		cupPt := tileCenter(hint.CupIdx)
+		if !isTileSelected(img, cupPt.X, cupPt.Y, lay) {
+			_ = sess.SleepInterruptible(65 * time.Millisecond)
+			_ = a.bus.ClickRef(sess, cupPt.X, cupPt.Y, contract.AnchorCenter, false)
+			*stepTileClicks++
+		}
+	}
+	a.diag.Emit("coffeehouse", "queued_order_preclick", map[string]any{
+		"bean_idx":   hint.BeanIdx,
+		"cup_idx":    hint.CupIdx,
+		"bean_score": hint.BeanScore,
+		"cup_score":  hint.CupScore,
+		"strip_y":    hint.StripY,
+	})
+	_ = sess.SleepInterruptible(90 * time.Millisecond)
+	return true
+}
+
 func (a *MatchAction) handleMatchStep(
 	sess *platform.Session,
 	img *image.RGBA,
 	lay UILayout,
 	st State,
 	prevStep *State,
-	stepTileClicks, lastClickedTile, sameTileStreak, nextWaitStreak, emptyWaitStreak *int,
+	stepTileClicks, nextWaitStreak, emptyWaitStreak *int,
 	ord *matchOrderState,
 ) {
 	if st != *prevStep {
-		*stepTileClicks, *lastClickedTile, *sameTileStreak, *nextWaitStreak, *emptyWaitStreak = 0, -1, 0, 0, 0
+		*stepTileClicks, *nextWaitStreak, *emptyWaitStreak = 0, 0, 0
 	}
 	*prevStep = st
 
-	// 仅在 Step 1（或直接从 Step 2 切入且尚无订单基线）执行切单 2 帧稳态门控，
-	// 防止 Step 2 中背景雾气/手臂运动导致订单指纹漂移并丢失已记录的 cupSlot。
-	if st == StateMatchStepBeans || !ord.hasBaseline {
-		avFP, s0FP, occMask := OrderStripSignature(img, lay)
-		if !ord.hasBaseline || !OrderFingerprintsClose(ord.avatarFP, avFP, ord.slot0FP, s0FP) {
-			if ord.orderSpan != nil {
-				ord.orderSpan.End("switched")
-			}
-			ord.hasBaseline = true
-			ord.avatarFP = avFP
-			ord.slot0FP = s0FP
-			ord.lastMask = occMask
-			ord.steadyFrames = 1
-			ord.steadyWaitAt = time.Now()
-			ord.beanSlot = 0
-			ord.cupSlot = -1
-			ord.totalOccupied = 0
-			ord.orderSpan = platform.StartPerfSpan(a.diag, "coffee.order_total")
-			_ = sess.SleepInterruptible(80 * time.Millisecond)
-			return
-		}
-		if occMask != ord.lastMask || !occMask[0] {
-			ord.lastMask = occMask
-			ord.steadyFrames = 0
-			if time.Since(ord.steadyWaitAt) < 600*time.Millisecond {
-				_ = sess.SleepInterruptible(80 * time.Millisecond)
-				return
-			}
-		} else if ord.steadyFrames < 2 {
-			ord.steadyFrames++
-			if ord.steadyFrames < 2 && time.Since(ord.steadyWaitAt) < 600*time.Millisecond {
-				_ = sess.SleepInterruptible(80 * time.Millisecond)
-				return
-			}
-		}
+	if st == StateMatchStepBeans && ord.orderSpan == nil {
+		ord.orderSpan = platform.StartPerfSpan(a.diag, "coffee.order_total")
+	}
+	// 上一杯出餐前若已预判队列第 2 单，进入 Step 1 面板后立即抢先点选豆子与杯型，不等 2->1 滑动动画结束。
+	if st == StateMatchStepBeans && a.tryPreclickQueuedOrder(sess, img, lay, stepTileClicks, ord) {
+		return
 	}
 
 	isMix := st == StateMatchStepMix
+	cleanCache := ord.step1Templates
+	if isMix {
+		cleanCache = ord.step2Templates
+	}
 	orderCtx := &OrderContext{
 		BeanSlot:       ord.beanSlot,
 		CupSlot:        ord.cupSlot,
 		Step1Templates: ord.step1Templates,
+		CleanTemplates: cleanCache,
 	}
+
 	analysis := AnalyzeTilesWithOrder(img, lay, isMix, orderCtx)
-	ord.totalOccupied = max(ord.totalOccupied, analysis.OccupiedCount)
 	if !isMix {
-		if len(analysis.Step1Templates) > 0 {
-			ord.step1Templates = analysis.Step1Templates
+		if len(analysis.CleanTemplates) > 0 {
+			ord.step1Templates = analysis.CleanTemplates
 		}
 		if analysis.CupSlot >= 1 {
 			ord.cupSlot = analysis.CupSlot
 		}
+	} else if len(analysis.CleanTemplates) > 0 {
+		ord.step2Templates = analysis.CleanTemplates
 	}
 
 	rawDec := PlanTileClicks(analysis.Tiles, lay, isMix)
-	if rawDec.Kind == DecisionClickTile {
-		if rawDec.TileIndex == *lastClickedTile {
-			*sameTileStreak++
-		} else {
-			*lastClickedTile, *sameTileStreak = rawDec.TileIndex, 1
-		}
-	}
-	dec, selectedCnt, matchedCnt := RefineMatchDecision(st, lay, analysis, rawDec, orderCtx, *stepTileClicks, *sameTileStreak)
+	dec, selectedCnt, matchedCnt := RefineMatchDecision(st, lay, analysis, rawDec, orderCtx)
 	nextActive := IsNextButtonActive(img, lay)
 	a.diag.Emit("coffeehouse", "step_decision", map[string]any{
-		"step":             st,
-		"decision":         dec.Kind,
-		"tile_index":       dec.TileIndex,
-		"score":            dec.Score,
-		"selected_tiles":   selectedCnt,
-		"matched_tiles":    matchedCnt,
-		"occupied_slots":   analysis.OccupiedCount,
-		"cup_slot":         ord.cupSlot,
-		"step_clicks":      *stepTileClicks,
-		"same_tile_streak": *sameTileStreak,
-		"next_active":      nextActive,
+		"step":           st,
+		"decision":       dec.Kind,
+		"tile_index":     dec.TileIndex,
+		"score":          dec.Score,
+		"selected_tiles": selectedCnt,
+		"matched_tiles":  matchedCnt,
+		"occupied_slots": analysis.OccupiedCount,
+		"cup_slot":       ord.cupSlot,
+		"step_clicks":    *stepTileClicks,
+		"next_active":    nextActive,
 	})
 
 	if dec.Kind == DecisionWait {
 		*emptyWaitStreak++
-		if *emptyWaitStreak >= 4 && selectedCnt > 0 {
-			undoPt := FindResetUndoPoint(img, lay, ord.totalOccupied)
-			_ = a.bus.ClickRef(sess, undoPt.X, undoPt.Y, contract.AnchorCenter, false)
-			a.diag.Emit("coffeehouse", "reset_undo_clicked", map[string]any{"x": undoPt.X, "y": undoPt.Y, "reason": "zero_match_recovery"})
-			*stepTileClicks, *lastClickedTile, *sameTileStreak, *nextWaitStreak, *emptyWaitStreak = 0, -1, 0, 0, 0
-			_ = sess.SleepInterruptible(250 * time.Millisecond)
-			return
-		}
 		if st == StateMatchStepMix && *emptyWaitStreak >= 4 && selectedCnt == 0 && matchedCnt == 0 && nextActive {
 			dec = TileDecision{
 				Kind:      DecisionServeNext,
@@ -1083,46 +1092,41 @@ func (a *MatchAction) handleMatchStep(
 			a.diag.Emit("coffeehouse", "serve_implicit_zero_mix", map[string]any{"occupied_slots": analysis.OccupiedCount})
 			*emptyWaitStreak = 0
 		} else {
-			_ = sess.SleepInterruptible(120 * time.Millisecond)
+			_ = sess.SleepInterruptible(45 * time.Millisecond)
 			return
 		}
 	}
 	*emptyWaitStreak = 0
 
-	if dec.Kind == DecisionResetOrder {
-		undoPt := FindResetUndoPoint(img, lay, ord.totalOccupied)
-		_ = a.bus.ClickRef(sess, undoPt.X, undoPt.Y, contract.AnchorCenter, false)
-		a.diag.Emit("coffeehouse", "reset_undo_clicked", map[string]any{"x": undoPt.X, "y": undoPt.Y, "reason": "stuck_tile_streak"})
-		*stepTileClicks, *lastClickedTile, *sameTileStreak, *nextWaitStreak = 0, -1, 0, 0
-		_ = sess.SleepInterruptible(250 * time.Millisecond)
-		return
-	}
-
 	if dec.Kind == DecisionServeNext && !nextActive {
 		*nextWaitStreak++
 		if st != StateMatchStepMix || *nextWaitStreak < 3 {
-			_ = sess.SleepInterruptible(140 * time.Millisecond)
+			_ = sess.SleepInterruptible(60 * time.Millisecond)
 			return
 		}
 	}
+	if dec.Kind == DecisionServeNext && st == StateMatchStepMix {
+		// 出餐前趁第 2 单静止在下方，提前预判下一杯的豆子与杯型。
+		ord.queuedNext = ScanQueuedOrder2(img, lay, ord.step1Templates)
+	}
 	_ = a.bus.ClickRef(sess, dec.ClickXY.X, dec.ClickXY.Y, contract.AnchorCenter, false)
 	if dec.Kind == DecisionServeNext {
-		*stepTileClicks, *lastClickedTile, *sameTileStreak, *nextWaitStreak = 0, -1, 0, 0
+		*stepTileClicks, *nextWaitStreak = 0, 0
 		if st == StateMatchStepBeans {
-			_ = sess.SleepInterruptible(350 * time.Millisecond)
+			_ = sess.SleepInterruptible(200 * time.Millisecond)
 		} else {
 			if ord.orderSpan != nil {
 				ord.orderSpan.End("served")
 				ord.orderSpan = nil
 			}
-			ord.hasBaseline = false
-			_ = sess.SleepInterruptible(350 * time.Millisecond)
+			ord.resetForNextOrder()
+			_ = sess.SleepInterruptible(140 * time.Millisecond)
 		}
 		return
 	}
 	*stepTileClicks++
 	*nextWaitStreak = 0
-	_ = sess.SleepInterruptible(140 * time.Millisecond)
+	_ = sess.SleepInterruptible(100 * time.Millisecond)
 }
 
 var (

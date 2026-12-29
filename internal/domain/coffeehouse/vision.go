@@ -614,7 +614,11 @@ func AnalyzeTilesWithOrder(img *image.RGBA, lay UILayout, isMixStep bool, orderC
 
 	skipSlot := buildSkipSlotMask(spec.slotCount, isMixStep, orderCtx)
 	slotOccupied, occupiedCount, slotHSV, slotSat := scanOrderSlots(img, lay, spec.slotCount, spec.startSlot, skipSlot)
-	tpls := ExtractTileTemplates(img, lay, spec.tileCount, spec.cols, spec.rw, spec.rh, spec.trim, spec.kw, spec.kh)
+	var cachedClean []CachedTileTemplate
+	if orderCtx != nil {
+		cachedClean = orderCtx.CleanTemplates
+	}
+	tpls, cleanOut := ExtractTileTemplatesWithCache(img, lay, spec.tileCount, spec.cols, spec.rw, spec.rh, spec.trim, spec.kw, spec.kh, cachedClean)
 
 	var step1Templates []CachedTileTemplate
 	if orderCtx != nil {
@@ -631,42 +635,61 @@ func AnalyzeTilesWithOrder(img *image.RGBA, lay UILayout, isMixStep bool, orderC
 
 	bestTileScore, bestTileSlot := assignSlotWinners(slotScores, slotOccupied, spec.tileCount, spec.startSlot, spec.primaryCnt, isMixStep)
 	res := TileAnalysisResult{
-		Tiles:         buildTileObservations(img, lay, tpls, bestTileScore, bestTileSlot),
-		OccupiedMask:  slotOccupied,
-		OccupiedCount: occupiedCount,
-		CupSlot:       detectCupSlot(bestTileScore, bestTileSlot, spec),
+		Tiles:          buildTileObservations(img, lay, tpls, bestTileScore, bestTileSlot),
+		OccupiedMask:   slotOccupied,
+		OccupiedCount:  occupiedCount,
+		CupSlot:        detectCupSlot(bestTileScore, bestTileSlot, spec),
+		CleanTemplates: cleanOut,
 	}
 	if !isMixStep {
-		res.Step1Templates = tpls
+		res.Step1Templates = cleanOut
 	}
 	return res
 }
 
 // ExtractTileTemplates 裁剪、归一化当前面板全部格子模板并检测锁定状态。
 func ExtractTileTemplates(img *image.RGBA, lay UILayout, tileCount, cols, rw, rh, trim, kw, kh int) []CachedTileTemplate {
+	tpls, _ := ExtractTileTemplatesWithCache(img, lay, tileCount, cols, rw, rh, trim, kw, kh, nil)
+	return tpls
+}
+
+// ExtractTileTemplatesWithCache 仅对未选中格子刷新模板；已选中格子优先复用先前缓存的干净未选中模板，
+// 防止点击后出现的右上角亮色勾选框（✓）污染 RGB NCC 与 HSV 直方图导致分数骤降触发误取消或横跳。
+func ExtractTileTemplatesWithCache(img *image.RGBA, lay UILayout, tileCount, cols, rw, rh, trim, kw, kh int, cached []CachedTileTemplate) ([]CachedTileTemplate, []CachedTileTemplate) {
 	grid := lay.Match.TileGrid
 	out := make([]CachedTileTemplate, tileCount)
+	clean := make([]CachedTileTemplate, tileCount)
 	for idx := range tileCount {
+		if idx < len(cached) && cached[idx].Valid {
+			clean[idx] = cached[idx]
+		}
 		r := idx / cols
 		c := idx % cols
 		cx := int(math.Round(grid.OriginXY[0] + float64(c)*grid.StepXY[0]))
 		cy := int(math.Round(grid.OriginXY[1] + float64(r)*grid.StepXY[1]))
+		locked := isTileLocked(img, cx, cy, lay)
+		selected := !locked && isTileSelected(img, cx, cy, lay)
+		if selected && clean[idx].Valid && !clean[idx].IsLocked && len(clean[idx].RGB) == kw*kh*3 {
+			reused := clean[idx]
+			reused.Center = contract.Point{X: cx, Y: cy}
+			out[idx] = reused
+			continue
+		}
 		tileROI := contract.Rect{
 			X: cx - grid.HalfSizeXY[0],
 			Y: cy - grid.HalfSizeXY[1],
 			W: grid.HalfSizeXY[0] * 2,
 			H: grid.HalfSizeXY[1] * 2,
 		}
-		locked := isTileLocked(img, cx, cy, lay)
 		resized := vision.ResizeRGBA(vision.CropRGBA(img, tileROI), rw, rh)
 		cropped := vision.CropRGBA(resized, contract.Rect{X: trim, Y: trim, W: kw, H: kh})
 		vec, ok := normalizeRGBVec(cropped, kw, kh)
-		innerHalfX := max(grid.HalfSizeXY[0]-8, 12)
-		innerHalfY := max(grid.HalfSizeXY[1]-9, 12)
+		innerHalfX := max(grid.HalfSizeXY[0]-10, 12)
+		innerHalfY := max(grid.HalfSizeXY[1]-11, 12)
 		hsv, sat := tileHSVHist(img, contract.Rect{
 			X: cx - innerHalfX, Y: cy - innerHalfY, W: innerHalfX * 2, H: innerHalfY * 2,
 		})
-		out[idx] = CachedTileTemplate{
+		tpl := CachedTileTemplate{
 			Index:    idx,
 			Center:   contract.Point{X: cx, Y: cy},
 			RGB:      vec,
@@ -675,8 +698,97 @@ func ExtractTileTemplates(img *image.RGBA, lay UILayout, tileCount, cols, rw, rh
 			MeanSat:  sat,
 			IsLocked: locked,
 		}
+		out[idx] = tpl
+		if !selected && !locked && ok {
+			clean[idx] = tpl
+		}
 	}
-	return out
+	return out, clean
+}
+
+// ScanQueuedOrder2 在第 1 单（OrderStripROI）正下方扫描队列第 2 单的订单条，
+// 复用已缓存的干净 Step 1（咖啡豆/杯型）模板提前预判下一杯需求，消除 2->1 滑动动画等待。
+func ScanQueuedOrder2(img *image.RGBA, lay UILayout, step1Clean []CachedTileTemplate) QueuedOrderHint {
+	if img == nil || len(step1Clean) < lay.Match.TileGrid.BeansPrimaryCount {
+		return QueuedOrderHint{BeanIdx: -1, CupIdx: -1}
+	}
+	spec := buildTileAnalysisSpec(lay, false)
+	validBeans := 0
+	for i := 0; i < min(spec.primaryCnt, len(step1Clean)); i++ {
+		if step1Clean[i].Valid && !step1Clean[i].IsLocked && len(step1Clean[i].RGB) == spec.kw*spec.kh*3 {
+			validBeans++
+		}
+	}
+	if validBeans == 0 {
+		return QueuedOrderHint{BeanIdx: -1, CupIdx: -1}
+	}
+
+	strip1 := contract.RectFromArray(lay.Match.OrderStripROI)
+	b := img.Bounds()
+	// 订单卡片高度约 80~96px，队列第 2 单位于第 1 单底缘下方（y ∈ [strip1.Bottom()+8, strip1.Bottom()+130]）。
+	yStart := strip1.Bottom() + 8
+	yLimit := min(strip1.Bottom()+130, b.Dy()-strip1.H)
+	if yLimit < yStart {
+		return QueuedOrderHint{BeanIdx: -1, CupIdx: -1}
+	}
+
+	hsvBox := lay.Match.OrderSlotHSVBoxXYWH
+	beanThreshold := max(lay.Match.Thresholds.BeansPrimary+0.07, 0.76)
+	cupThreshold := max(lay.Match.Thresholds.BeansSecondary+0.04, 0.72)
+
+	bestHint := QueuedOrderHint{BeanIdx: -1, CupIdx: -1}
+	for y := yStart; y <= yLimit; y += 8 {
+		// 先用低开销像素检测确认该行存在暗底订单卡且 0 号槽位非空，避免对纯背景跑模板匹配。
+		cardRightDark := darkFraction(img, contract.Rect{X: strip1.X + 180, Y: y + 18, W: 90, H: 44}, 52, 4)
+		if cardRightDark < 0.55 {
+			continue
+		}
+		slot0Box := contract.Rect{X: strip1.X + hsvBox[0], Y: y + hsvBox[1], W: hsvBox[2], H: hsvBox[3]}
+		if !isOrderSlotOccupied(img, slot0Box) {
+			continue
+		}
+		stripRect := contract.Rect{X: strip1.X, Y: y, W: strip1.W, H: strip1.H}
+		swStrip := max(int(math.Round(float64(stripRect.W)*spec.scale)), spec.kw)
+		shStrip := max(int(math.Round(float64(stripRect.H)*spec.scale)), spec.kh)
+		stripSmall := vision.ResizeRGBA(vision.CropRGBA(img, stripRect), swStrip, shStrip)
+
+		slot0HSV, slot0Sat := tileHSVHist(img, slot0Box)
+		scores0 := scoreOrderSlot(stripSmall, 0, spec, step1Clean, nil, slot0HSV, slot0Sat)
+		bIdx, bScore := -1, 0.0
+		for i := 0; i < min(spec.primaryCnt, len(scores0)); i++ {
+			if scores0[i] > bScore {
+				bIdx, bScore = i, scores0[i]
+			}
+		}
+		if bIdx < 0 || bScore < beanThreshold || bScore <= bestHint.BeanScore {
+			continue
+		}
+		// 顺便检查队列第 2 单的杯型（槽位 1..3，取最高分达标杯型）。
+		cIdx, cScore := -1, 0.0
+		for s := 1; s < spec.slotCount; s++ {
+			sx := stripRect.X + int(math.Round(float64(s)*lay.Match.OrderSlotStrideX))
+			sBox := contract.Rect{X: sx + hsvBox[0], Y: y + hsvBox[1], W: hsvBox[2], H: hsvBox[3]}
+			if !isOrderSlotOccupied(img, sBox) {
+				continue
+			}
+			sHSV, sSat := tileHSVHist(img, sBox)
+			sScores := scoreOrderSlot(stripSmall, s, spec, step1Clean, nil, sHSV, sSat)
+			for i := spec.primaryCnt; i < len(sScores); i++ {
+				if sScores[i] >= cupThreshold && sScores[i] > cScore {
+					cIdx, cScore = i, sScores[i]
+				}
+			}
+		}
+		bestHint = QueuedOrderHint{
+			Valid:     true,
+			BeanIdx:   bIdx,
+			CupIdx:    cIdx,
+			StripY:    y,
+			BeanScore: bScore,
+			CupScore:  cScore,
+		}
+	}
+	return bestHint
 }
 
 // isTileLocked 检测暗化背景上居中的白色锁头图标
@@ -712,112 +824,6 @@ func isTileLocked(img *image.RGBA, cx, cy int, _ UILayout) bool {
 		}
 	}
 	return bodyWhite >= 24 && ringBright <= 360
-}
-
-// OrderStripSignature 计算顾客头像指纹、0 号槽位指纹及占槽掩码，用于切单稳态门控。
-func OrderStripSignature(img *image.RGBA, lay UILayout) (avatarFP, slot0FP [128]uint8, mask [4]bool) {
-	if img == nil {
-		return avatarFP, slot0FP, mask
-	}
-	strip := lay.Match.OrderStripROI
-	avatarROI := contract.Rect{
-		X: max(strip[0]-55, 0),
-		Y: max(strip[1]+10, 0),
-		W: 52,
-		H: 56,
-	}
-	avatarFP = vision.FingerprintROI(img, avatarROI)
-	hsvBox := lay.Match.OrderSlotHSVBoxXYWH
-	slot0ROI := contract.Rect{X: strip[0] + hsvBox[0], Y: strip[1] + hsvBox[1], W: hsvBox[2], H: hsvBox[3]}
-	slot0FP = vision.FingerprintROI(img, slot0ROI)
-	for s := range 4 {
-		sx := strip[0] + int(math.Round(float64(s)*lay.Match.OrderSlotStrideX))
-		box := contract.Rect{X: sx + hsvBox[0], Y: strip[1] + hsvBox[1], W: hsvBox[2], H: hsvBox[3]}
-		mask[s] = isOrderSlotOccupied(img, box)
-	}
-	return avatarFP, slot0FP, mask
-}
-
-func OrderFingerprintsClose(a1, a2, s1, s2 [128]uint8) bool {
-	var diffA, diffS int
-	for i := range 128 {
-		dA := int(a1[i]) - int(a2[i])
-		if dA < 0 {
-			dA = -dA
-		}
-		dS := int(s1[i]) - int(s2[i])
-		if dS < 0 {
-			dS = -dS
-		}
-		diffA += dA
-		diffS += dS
-	}
-	return float64(diffA)/128.0 <= 2.2 && float64(diffS)/128.0 <= 2.2
-}
-
-// FindResetUndoPoint 根据总占槽数与局部按钮像素特征动态扫描 (↺) 重置按钮
-// （reset_undo_xs: [231, 319, 407], y=645；其中 231 已由 14e 实测、319 已由 14i 实测，407 待 4 槽实机校验）。
-func FindResetUndoPoint(img *image.RGBA, lay UILayout, totalOccupiedSlots int) contract.Point {
-	xs, y := resetUndoCandidates(lay)
-	if len(xs) == 0 {
-		return contract.Point{X: 231, Y: 645}
-	}
-	prefIdx := 0
-	if totalOccupiedSlots == 3 {
-		prefIdx = 1
-	} else if totalOccupiedSlots >= 4 {
-		prefIdx = 2
-	}
-	prefIdx = min(prefIdx, len(xs)-1)
-
-	if img != nil {
-		b := img.Bounds()
-		isResetIcon := func(cx int) bool {
-			var bright, dark int
-			for yy := max(y-14, 0); yy <= min(y+14, b.Dy()-1); yy++ {
-				off := yy * img.Stride
-				for xx := max(cx-14, 0); xx <= min(cx+14, b.Dx()-1); xx++ {
-					p := off + xx*4
-					l := (299*int(img.Pix[p]) + 587*int(img.Pix[p+1]) + 114*int(img.Pix[p+2])) / 1000
-					if l >= 180 {
-						bright++
-					} else if l <= 75 {
-						dark++
-					}
-				}
-			}
-			return bright >= 20 && bright <= 190 && dark >= 280
-		}
-		if isResetIcon(xs[prefIdx]) {
-			return contract.Point{X: xs[prefIdx], Y: y}
-		}
-		for _, cx := range xs {
-			if isResetIcon(cx) {
-				return contract.Point{X: cx, Y: y}
-			}
-		}
-	}
-	return contract.Point{X: xs[prefIdx], Y: y}
-}
-
-func resetUndoCandidates(lay UILayout) ([]int, int) {
-	xs := []int{231, 319, 407}
-	y := 645
-	if rawY, ok := lay.Match.Buttons["reset_undo_y"].(float64); ok && rawY > 0 {
-		y = int(math.Round(rawY))
-	}
-	if rawXs, ok := lay.Match.Buttons["reset_undo_xs"].([]any); ok && len(rawXs) > 0 {
-		parsed := make([]int, 0, len(rawXs))
-		for _, v := range rawXs {
-			if fv, okF := v.(float64); okF {
-				parsed = append(parsed, int(math.Round(fv)))
-			}
-		}
-		if len(parsed) > 0 {
-			xs = parsed
-		}
-	}
-	return xs, y
 }
 
 func assignSlotWinners(slotScores [][]float64, slotOccupied []bool, tileCount, startSlot, primaryCount int, isMixStep bool) ([]float64, []int) {

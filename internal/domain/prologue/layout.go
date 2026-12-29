@@ -44,8 +44,6 @@ type layout struct {
 	EarlySkillIcon            templateSpec `json:"early_skill_icon"`
 	FullSkillIcon             templateSpec `json:"full_skill_icon"`
 	ExecuteThreshold          float64      `json:"execute_threshold"`
-	AttackRepeatMS            int          `json:"attack_repeat_ms"`
-	DodgeRepeatMS             int          `json:"dodge_repeat_ms"`
 	IdlePollMS                int          `json:"idle_poll_ms"`
 }
 

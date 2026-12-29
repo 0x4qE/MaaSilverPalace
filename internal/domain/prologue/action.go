@@ -1,6 +1,8 @@
 package prologue
 
 import (
+	"path/filepath"
+	"strings"
 	"time"
 
 	maa "github.com/MaaXYZ/maa-framework-go/v4"
@@ -13,11 +15,26 @@ import (
 )
 
 type options struct {
-	Story    bool `json:"story"`
-	Tutorial bool `json:"tutorial"`
-	Grapple  bool `json:"grapple"`
-	Interact bool `json:"interact"`
-	Combat   bool `json:"combat"`
+	Story            bool   `json:"story"`
+	Tutorial         bool   `json:"tutorial"`
+	Grapple          bool   `json:"grapple"`
+	Interact         bool   `json:"interact"`
+	Combat           bool   `json:"combat"`
+	CombatMode       string `json:"combat_mode"`
+	SimplifiedCombat *bool  `json:"simplified_combat"`
+	CombatSchemeMode string `json:"combat_scheme_mode"`
+	CombatSchemeFile string `json:"combat_scheme_file"`
+	MainDPSSlot      int    `json:"main_dps_slot"`
+}
+
+func (o options) resolvedCombatMode() c3.CombatMode {
+	if o.CombatMode != "" {
+		return c3.CombatMode(o.CombatMode)
+	}
+	if o.SimplifiedCombat != nil && !*o.SimplifiedCombat {
+		return c3.CombatModeClassicRotation
+	}
+	return c3.CombatModeSimplifiedAssist
 }
 
 var _ maa.CustomActionRunner = (*Action)(nil)
@@ -49,7 +66,7 @@ func (a *Action) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 	if kind != contract.ControllerWin32 && kind != contract.ControllerCustom {
 		opts.Grapple, opts.Interact, opts.Combat = false, false, false
 	}
-	if opts == (options{}) {
+	if !opts.Story && !opts.Tutorial && !opts.Grapple && !opts.Interact && !opts.Combat {
 		return true
 	}
 
@@ -64,16 +81,36 @@ func (a *Action) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 	lay.QTEIcons.ExecuteThreshold = tuning.ExecuteThreshold
 	act := c3.NewActuators(a.bus, a.cfg.C3, lay)
 	act.SetForceKBM(true)
+	templates := loadTemplateBank(a.paths.ResourceRoot(), string(a.paths.ActiveLocale()))
+
 	run := assist{
-		sess: sess, eng: eng, opts: opts, layout: lay, tuning: tuning, act: act,
-		hud: c3.NewCombatHUDSensor(lay),
+		sess:      sess,
+		eng:       eng,
+		opts:      opts,
+		layout:    lay,
+		tuning:    tuning,
+		act:       act,
+		hud:       c3.NewCombatHUDSensor(lay),
+		templates: templates,
+		liveWin32: kind == contract.ControllerWin32,
 	}
 	if opts.Combat {
 		run.qte = c3.NewQTESensor(eng, lay)
 		run.radar = c3.NewRadarSensor(lay)
-		run.alerts = c3.NewBattleAlertSensor(nil)
+		compass := c3.NewCompassSensor(lay)
+		servo := c3.NewCameraServo(act, compass, a.cfg.C3.Camera, a.paths.UserDataDir)
+		run.combatKernel = c3.NewCombatKernel(act, run.qte, run.radar, servo, a.cfg.C3.Combat)
+		run.avatarMatcher, _ = vision.LoadAvatarMatcher(filepath.Join(a.paths.ResourceRoot(), "base", "image", "avatars"))
+		run.combatScheme = loadPrologueCombatScheme(a.paths.DataPath(), opts)
 	}
-	a.diag.Emit("prologue", "start", map[string]any{"options": opts, "locale": a.paths.ActiveLocale()})
+	a.diag.Emit("prologue", "start", map[string]any{
+		"options":         opts,
+		"combat_mode":     opts.resolvedCombatMode(),
+		"locale":          a.paths.ActiveLocale(),
+		"local_templates": len(templates.items),
+		"unified_combat":  run.combatKernel != nil,
+		"idle_poll_ms":    tuning.IdlePollMS,
+	})
 	err = run.loop()
 	if err != nil && !sess.Stopping() {
 		a.diag.Emit("prologue", "run_failed", map[string]any{"error": err.Error()})
@@ -81,6 +118,19 @@ func (a *Action) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 	}
 	a.diag.Emit("prologue", "stopped", nil)
 	return true
+}
+
+func loadPrologueCombatScheme(dataRoot string, opts options) *c3.ComboScheme {
+	if opts.CombatSchemeMode == "custom_file" && strings.TrimSpace(opts.CombatSchemeFile) != "" {
+		if loaded, err := c3.LoadComboScheme(strings.TrimSpace(opts.CombatSchemeFile)); err == nil {
+			return loaded
+		}
+	}
+	loaded, err := c3.LoadComboScheme(filepath.Join(dataRoot, "combat", "schemes", "ashley_cordelia_cynthia_tinsley.json"))
+	if err != nil {
+		return nil
+	}
+	return loaded
 }
 
 func (r *assist) loop() error {

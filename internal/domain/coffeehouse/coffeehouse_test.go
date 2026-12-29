@@ -221,9 +221,6 @@ func TestHighDiffMultiOrder_Scale50_LockedSuppression_CupDisambiguation_AndReset
 				t.Fatalf("unlocked beans/cup tile %d falsely flagged as locked", idx)
 			}
 		}
-		if pt := FindResetUndoPoint(beansImg, lay, 2); pt.X != 231 || pt.Y != 645 {
-			t.Fatalf("FindResetUndoPoint(2 slots) = %+v, want (231,645)", pt)
-		}
 	}
 
 	// 2. Step 1 cupSlot + Step 2 Bean/Cup template disambiguation prevents slot 1 cup from matching Mix tiles.
@@ -280,7 +277,7 @@ func TestHighDiffMultiOrder_Scale50_LockedSuppression_CupDisambiguation_AndReset
 		t.Fatalf("expected milk tile 0 to match slot 2 cleanly, got %+v", analysis.Tiles[0])
 	}
 
-	// 3. RefineMatchDecision: forbid ServeNext when occupiedSlots > 0 && matchedCnt == 0, and trigger ResetOrder on streak >= 3.
+	// 3. RefineMatchDecision: forbid ServeNext when occupiedSlots > 0 && matchedCnt == 0.
 	emptyAnalysis := TileAnalysisResult{
 		Tiles:         []TileObservation{{Index: 0, BestSlot: -1, Score: 0.1}},
 		OccupiedMask:  []bool{true, true, false, false},
@@ -288,18 +285,13 @@ func TestHighDiffMultiOrder_Scale50_LockedSuppression_CupDisambiguation_AndReset
 	}
 	nxt := lay.Match.NextButton.ClickXY
 	serveDec := TileDecision{Kind: DecisionServeNext, TileIndex: -1, ClickXY: contract.Point{X: nxt[0], Y: nxt[1]}}
-	guarded, _, _ := RefineMatchDecision(StateMatchStepMix, lay, emptyAnalysis, serveDec, &OrderContext{BeanSlot: 0, CupSlot: -1}, 0, 0)
+	guarded, _, _ := RefineMatchDecision(StateMatchStepMix, lay, emptyAnalysis, serveDec, &OrderContext{BeanSlot: 0, CupSlot: -1})
 	if guarded.Kind != DecisionWait {
 		t.Fatalf("RefineMatchDecision must forbid ServeNext when occupiedSlots>0 && matchedCnt==0, got %+v", guarded)
 	}
-	clickDec := TileDecision{Kind: DecisionClickTile, TileIndex: 0, ClickXY: contract.Point{X: 1003, Y: 179}, Score: 0.85}
-	resetDec, _, _ := RefineMatchDecision(StateMatchStepMix, lay, analysis, clickDec, &OrderContext{BeanSlot: 0, CupSlot: 1}, 3, 3)
-	if resetDec.Kind != DecisionResetOrder {
-		t.Fatalf("expected DecisionResetOrder on sameTileStreak>=3, got %+v", resetDec)
-	}
 }
 
-func TestCoffeehouse_InterferenceRecovery_WrongMixUnselect_AndDynamicResetUndo(t *testing.T) {
+func TestCoffeehouse_InterferenceRecovery_WrongMixUnselect(t *testing.T) {
 	dataDir := filepath.Clean(filepath.Join("..", "..", "..", "data"))
 	lay, err := LoadLayout(dataDir)
 	if err != nil {
@@ -329,44 +321,6 @@ func TestCoffeehouse_InterferenceRecovery_WrongMixUnselect_AndDynamicResetUndo(t
 	dCupUnselect := PlanTileClicks(beansTiles, lay, false)
 	if dCupUnselect.Kind != DecisionClickTile || dCupUnselect.TileIndex != 4 {
 		t.Fatalf("expected PlanTileClicks to unselect spurious cup tile 4, got %+v", dCupUnselect)
-	}
-
-	// 3. Dynamic reset_undo scan for 3-slot (319) and 4-slot (407) with bright glare interference at wrong X.
-	for _, tc := range []struct {
-		slots int
-		wantX int
-		glare int
-	}{
-		{3, 319, 231},
-		{4, 407, 319},
-	} {
-		frame := image.NewRGBA(image.Rect(0, 0, 1280, 720))
-		for y := 625; y <= 665; y++ {
-			for x := 200; x <= 440; x++ {
-				frame.SetRGBA(x, y, color.RGBA{R: 120, G: 120, B: 120, A: 255})
-			}
-		}
-		// Paint bright coffee machine glare at tc.glare (must be rejected because dark < 280).
-		for y := 631; y <= 659; y++ {
-			for x := tc.glare - 14; x <= tc.glare+14; x++ {
-				frame.SetRGBA(x, y, color.RGBA{R: 235, G: 230, B: 220, A: 255})
-			}
-		}
-		// Paint real dark circular button + compact white icon at tc.wantX.
-		for y := 631; y <= 659; y++ {
-			for x := tc.wantX - 14; x <= tc.wantX+14; x++ {
-				frame.SetRGBA(x, y, color.RGBA{R: 25, G: 25, B: 28, A: 255})
-			}
-		}
-		for y := 640; y <= 650; y++ {
-			for x := tc.wantX - 3; x <= tc.wantX+3; x++ {
-				frame.SetRGBA(x, y, color.RGBA{R: 245, G: 245, B: 245, A: 255})
-			}
-		}
-		pt := FindResetUndoPoint(frame, lay, tc.slots)
-		if pt.X != tc.wantX || pt.Y != 645 {
-			t.Fatalf("FindResetUndoPoint(slots=%d) = %+v, want (%d, 645)", tc.slots, pt, tc.wantX)
-		}
 	}
 }
 
@@ -528,7 +482,7 @@ func TestHeatQTE_InitialBlackBarDetection_AndGoalMarkRelease(t *testing.T) {
 		OccupiedMask:  []bool{true, false, false, false},
 		OccupiedCount: 1,
 	}
-	if got, _, _ := RefineMatchDecision(StateMatchStepMix, lay, espressoOnly, serveDec, &OrderContext{BeanSlot: 0, CupSlot: -1}, 0, 0); got.Kind != DecisionServeNext {
+	if got, _, _ := RefineMatchDecision(StateMatchStepMix, lay, espressoOnly, serveDec, &OrderContext{BeanSlot: 0, CupSlot: -1}); got.Kind != DecisionServeNext {
 		t.Fatalf("pure espresso (0 Step 2 slots) must allow ServeNext, got %+v", got)
 	}
 	beanCupOnly := TileAnalysisResult{
@@ -536,7 +490,7 @@ func TestHeatQTE_InitialBlackBarDetection_AndGoalMarkRelease(t *testing.T) {
 		OccupiedMask:  []bool{true, true, false, false},
 		OccupiedCount: 2,
 	}
-	if got, _, _ := RefineMatchDecision(StateMatchStepMix, lay, beanCupOnly, serveDec, &OrderContext{BeanSlot: 0, CupSlot: 1}, 0, 0); got.Kind != DecisionServeNext {
+	if got, _, _ := RefineMatchDecision(StateMatchStepMix, lay, beanCupOnly, serveDec, &OrderContext{BeanSlot: 0, CupSlot: 1}); got.Kind != DecisionServeNext {
 		t.Fatalf("[Bean, Cup] (0 Step 2 slots) must allow ServeNext, got %+v", got)
 	}
 }
@@ -902,5 +856,59 @@ func TestCoffeehouseFreeTimePrecheckAndPeakUnlock(t *testing.T) {
 	}
 	if y, ok := DetectHeatMarkY(bottomNoise, lay); ok {
 		t.Fatalf("DetectHeatMarkY must ignore bottom rim noise y>470, got y=%.1f", y)
+	}
+}
+
+func TestCoffeehouse_CleanTemplateCachePreventsReclickAndScanQueuedOrder2(t *testing.T) {
+	dataDir := filepath.Clean(filepath.Join("..", "..", "..", "data"))
+	lay, err := LoadLayout(dataDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// 1. Live capture verification: unselected milk tile -> cache clean template -> selected milk tile
+	// must retain high match score and proceed directly to ServeNext instead of unselecting tile 0.
+	unselected := loadTestPNG(t, "docs/captures/coffeehouse/live_match_03_step1_mix.png")
+	selected := loadTestPNG(t, "docs/captures/coffeehouse/live_match_04_step1_selected.png")
+	if unselected != nil && selected != nil {
+		r1 := AnalyzeTilesWithOrder(unselected, lay, true, nil)
+		if len(r1.CleanTemplates) < 7 || !r1.CleanTemplates[0].Valid {
+			t.Fatalf("expected valid clean template for tile 0 from unselected frame")
+		}
+		r2 := AnalyzeTilesWithOrder(selected, lay, true, &OrderContext{
+			BeanSlot:       0,
+			CupSlot:        -1,
+			CleanTemplates: r1.CleanTemplates,
+		})
+		if !r2.Tiles[0].Selected || r2.Tiles[0].Score < lay.Match.Thresholds.MixItem {
+			t.Fatalf("cached clean template must keep selected tile 0 matched: got %+v", r2.Tiles[0])
+		}
+		dec := PlanTileClicks(r2.Tiles, lay, true)
+		if dec.Kind != DecisionServeNext {
+			t.Fatalf("selected tile 0 must serve next without unclick/reclick, got %+v", dec)
+		}
+	}
+
+	// 2. Queued Order #2 pre-scan: place Order #1's dark card + bean slot at y=248 (below Order #1)
+	// and verify ScanQueuedOrder2 pre-identifies BeanIdx=0 using cached Step 1 templates.
+	if beansImg := loadTestPNG(t, "docs/captures/coffeehouse/live_match_01_step0_beans.png"); beansImg != nil {
+		rStep1 := AnalyzeTilesWithOrder(beansImg, lay, false, nil)
+		stacked := image.NewRGBA(beansImg.Bounds())
+		for y := range beansImg.Bounds().Dy() {
+			copy(stacked.Pix[y*stacked.Stride:(y+1)*stacked.Stride], beansImg.Pix[y*beansImg.Stride:(y+1)*beansImg.Stride])
+		}
+		strip1 := contract.RectFromArray(lay.Match.OrderStripROI)
+		dy := 104
+		for y := 0; y < strip1.H; y++ {
+			srcY := strip1.Y + y
+			dstY := strip1.Y + dy + y
+			for x := strip1.X; x < strip1.Right(); x++ {
+				stacked.SetRGBA(x, dstY, beansImg.RGBAAt(x, srcY))
+			}
+		}
+		hint := ScanQueuedOrder2(stacked, lay, rStep1.CleanTemplates)
+		if !hint.Valid || hint.BeanIdx != 0 {
+			t.Fatalf("ScanQueuedOrder2 expected Valid=true BeanIdx=0, got %+v", hint)
+		}
 	}
 }

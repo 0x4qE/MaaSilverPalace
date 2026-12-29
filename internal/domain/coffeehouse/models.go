@@ -39,10 +39,9 @@ const (
 type DecisionKind string
 
 const (
-	DecisionWait       DecisionKind = "wait"
-	DecisionClickTile  DecisionKind = "click_tile"
-	DecisionServeNext  DecisionKind = "serve_next"
-	DecisionResetOrder DecisionKind = "reset_order"
+	DecisionWait      DecisionKind = "wait"
+	DecisionClickTile DecisionKind = "click_tile"
+	DecisionServeNext DecisionKind = "serve_next"
 )
 
 type TileDecision struct {
@@ -67,6 +66,7 @@ type OrderContext struct {
 	CupSlot        int
 	SkipSlots      []int
 	Step1Templates []CachedTileTemplate
+	CleanTemplates []CachedTileTemplate
 }
 
 type TileAnalysisResult struct {
@@ -75,6 +75,18 @@ type TileAnalysisResult struct {
 	OccupiedCount  int
 	CupSlot        int
 	Step1Templates []CachedTileTemplate
+	CleanTemplates []CachedTileTemplate
+}
+
+// QueuedOrderHint 保存提前扫描到的队列第 2 单（位于第 1 单正下方）的 Step 1 预判结果，
+// 以便第 1 单出餐后无需空等 2->1 滑动动画结束即可抢先点选下一杯的咖啡豆与杯型。
+type QueuedOrderHint struct {
+	Valid     bool
+	BeanIdx   int
+	CupIdx    int
+	StripY    int
+	BeanScore float64
+	CupScore  float64
 }
 
 type SessionParams struct {

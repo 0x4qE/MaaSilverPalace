@@ -108,9 +108,7 @@
     "threshold": 0.79
   },
   "execute_threshold": 0.8,
-  "attack_repeat_ms": 300,
-  "dodge_repeat_ms": 1200,
-  "idle_poll_ms": 120,
+  "idle_poll_ms": 60,
   "interaction_frame_offset": [
     12,
     -28,

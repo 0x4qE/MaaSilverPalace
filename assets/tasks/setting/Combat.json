@@ -14,6 +14,12 @@
                 "combat_mode": "simplified_assist",
                 "simplified_combat": true
               }
+            },
+            "PrologueAssist_Start": {
+              "attach": {
+                "combat_mode": "simplified_assist",
+                "simplified_combat": true
+              }
             }
           }
         },
@@ -25,6 +31,12 @@
           ],
           "pipeline_override": {
             "CombatStamina_CombatNode": {
+              "attach": {
+                "combat_mode": "classic_rotation",
+                "simplified_combat": false
+              }
+            },
+            "PrologueAssist_Start": {
               "attach": {
                 "combat_mode": "classic_rotation",
                 "simplified_combat": false
@@ -48,6 +60,11 @@
               "attach": {
                 "combat_scheme_mode": "auto"
               }
+            },
+            "PrologueAssist_Start": {
+              "attach": {
+                "combat_scheme_mode": "auto"
+              }
             }
           }
         },
@@ -59,6 +76,11 @@
           ],
           "pipeline_override": {
             "CombatStamina_CombatNode": {
+              "attach": {
+                "combat_scheme_mode": "custom_file"
+              }
+            },
+            "PrologueAssist_Start": {
               "attach": {
                 "combat_scheme_mode": "custom_file"
               }
@@ -84,6 +106,11 @@
       ],
       "pipeline_override": {
         "CombatStamina_CombatNode": {
+          "attach": {
+            "combat_scheme_file": "{scheme_file}"
+          }
+        },
+        "PrologueAssist_Start": {
           "attach": {
             "combat_scheme_file": "{scheme_file}"
           }
@@ -113,6 +140,11 @@
               "attach": {
                 "main_dps_slot": 0
               }
+            },
+            "PrologueAssist_Start": {
+              "attach": {
+                "main_dps_slot": 0
+              }
             }
           }
         },
@@ -131,6 +163,11 @@
               }
             },
             "RunHilbert_Run": {
+              "attach": {
+                "main_dps_slot": 1
+              }
+            },
+            "PrologueAssist_Start": {
               "attach": {
                 "main_dps_slot": 1
               }
@@ -155,6 +192,11 @@
               "attach": {
                 "main_dps_slot": 2
               }
+            },
+            "PrologueAssist_Start": {
+              "attach": {
+                "main_dps_slot": 2
+              }
             }
           }
         },
@@ -176,6 +218,11 @@
               "attach": {
                 "main_dps_slot": 3
               }
+            },
+            "PrologueAssist_Start": {
+              "attach": {
+                "main_dps_slot": 3
+              }
             }
           }
         },
@@ -194,6 +241,11 @@
               }
             },
             "RunHilbert_Run": {
+              "attach": {
+                "main_dps_slot": 4
+              }
+            },
+            "PrologueAssist_Start": {
               "attach": {
                 "main_dps_slot": 4
               }

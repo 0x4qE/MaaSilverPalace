@@ -72,6 +72,7 @@ type CombatKernelConfig struct {
 	FlashClassifier    FlashClassifier
 	Diag               *platform.DiagStream
 	CheckTerminal      func(img *image.RGBA, tick int) (CombatOutcome, bool)
+	FastTerminalCheck  bool
 }
 
 // CombatKernel 运行非阻塞高频事件驱动战斗状态树，协同简化模式（或经典轮切），
@@ -306,8 +307,14 @@ func (ck *CombatKernel) checkTerminalDue(img *image.RGBA, tick int, kcfg CombatK
 	if kcfg.CheckTerminal == nil {
 		return "", false
 	}
-	allowBypass := ck.captureFn != nil && !ck.skipCaptureTerminalBypass
+	allowBypass := kcfg.FastTerminalCheck || (ck.captureFn != nil && !ck.skipCaptureTerminalBypass)
 	if allowBypass {
+		if kcfg.FastTerminalCheck {
+			if out, done := kcfg.CheckTerminal(img, tick); done {
+				return out, true
+			}
+			return "", false
+		}
 		ocrSpan := platform.StartPerfSpan(diag, "combat.ocr_terminal")
 		ocrSpan.AddOCR(1)
 		if out, done := kcfg.CheckTerminal(img, tick); done {
