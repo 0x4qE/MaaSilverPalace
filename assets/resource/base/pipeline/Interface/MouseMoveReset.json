@@ -1,0 +1,25 @@
+{
+  "MouseMoveReset": {
+    "desc": "重置鼠标（参照 MaaEnd：上一步点击后立刻移动鼠标会导致点击失效，点击后先等待 200ms 再把光标移离目标区域）",
+    "recognition": {
+      "type": "DirectHit"
+    },
+    "pre_delay": 200,
+    "action": {
+      "type": "TouchMove",
+      "param": {
+        "target": [
+          0,
+          0,
+          1,
+          1
+        ]
+      }
+    },
+    "anchor": {
+      "MouseMoveResetAnchor": ""
+    },
+    "post_delay": 200,
+    "rate_limit": 0
+  }
+}

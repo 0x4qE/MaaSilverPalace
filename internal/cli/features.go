@@ -6,7 +6,6 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"slices"
 	"strconv"
 	"strings"
 
@@ -193,57 +192,47 @@ func runMilestonesNoun(args []string, stdout, stderr io.Writer) int {
 	}, nil)
 }
 
-// BuildTradePortChoicesAndPatch 将贸易港采买白名单与银币保底映射为任务选项与补丁。
-func BuildTradePortChoicesAndPatch(items []string, minReserve int) (map[string]any, map[string]any) {
+// BuildTradePortChoicesAndPatch 将贸易港优先级、黑名单、类别与双预算约束映射为 PI V2 任务选项。
+func BuildTradePortChoicesAndPatch(buyFirst, blacklist string, items []string, minReserve, maxSpend int) (map[string]any, map[string]any) {
 	choices := map[string]any{}
-	patch := map[string]any{}
-	attach := map[string]any{}
-
-	presetCases := []string{"recommended", "all_mats", "all_with_gifts", "gifts_only"}
-	if len(items) == 1 && slices.Contains(presetCases, items[0]) {
-		choices["TradePort_Items"] = items[0]
-	} else {
-		hasExp := slices.Contains(items, "exp_books")
-		hasGifts := slices.Contains(items, "gifts")
-		hasMats := slices.Contains(items, "reactor_crystals") || slices.Contains(items, "keys") || hasExp
-		switch {
-		case hasGifts && !hasMats:
-			choices["TradePort_Items"] = "gifts_only"
-		case hasGifts && hasMats:
-			choices["TradePort_Items"] = "all_with_gifts"
-		case hasExp:
-			choices["TradePort_Items"] = "all_mats"
-		default:
-			choices["TradePort_Items"] = "recommended"
-		}
-		if len(items) > 0 {
-			attach["items"] = items
-			patch["TradePortBuy_FindMatExp"] = map[string]any{"enabled": hasExp}
-			patch["TradePortBuy_TabMaterials"] = map[string]any{"enabled": hasMats}
-			patch["TradePortBuy_TabGifts"] = map[string]any{"enabled": hasGifts}
+	if strings.TrimSpace(buyFirst) != "" {
+		choices["TradePort_BuyFirst"] = map[string]any{"buy_first": strings.TrimSpace(buyFirst)}
+	}
+	if strings.TrimSpace(blacklist) != "" {
+		choices["TradePort_Blacklist"] = map[string]any{"blacklist": strings.TrimSpace(blacklist)}
+	}
+	var cats []string
+	for _, it := range items {
+		switch strings.TrimSpace(it) {
+		case "recommended":
+			cats = append(cats, "crystals", "keys")
+		case "all_mats":
+			cats = append(cats, "crystals", "keys", "elixirs", "exp_books", "ascension_mats")
+		case "all_with_gifts":
+			cats = append(cats, "crystals", "keys", "elixirs", "exp_books", "ascension_mats", "gifts")
+		case "gifts_only", "gifts":
+			cats = append(cats, "gifts")
+		case "reactor_crystals", "crystals":
+			cats = append(cats, "crystals")
+		case "keys", "elixirs", "exp_books", "ascension_mats", "scarlet_gambit", "furniture":
+			cats = append(cats, strings.TrimSpace(it))
 		}
 	}
-
-	reserve := max(minReserve, 0)
-	if reserve == 0 || reserve == 100000 || reserve == 250000 {
-		choices["TradePort_MinSilverReserve"] = strconv.Itoa(reserve)
-	} else {
-		choices["TradePort_MinSilverReserve"] = "100000"
-		attach["min_silver_reserve"] = reserve
+	if len(cats) > 0 {
+		choices["TradePort_BuyCategories"] = cats
 	}
-	if len(attach) > 0 {
-		patch["TradePortBuy_Run"] = map[string]any{"attach": attach}
-	}
-	if len(patch) == 0 {
-		return choices, nil
-	}
-	return choices, patch
+	choices["TradePort_MinSilverReserve"] = map[string]any{"min_silver_reserve": strconv.Itoa(max(minReserve, 0))}
+	choices["TradePort_MaxSpend"] = map[string]any{"max_spend": strconv.Itoa(max(maxSpend, 0))}
+	return choices, nil
 }
 
 func runTradePortNoun(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("tradeport", flag.ContinueOnError)
-	itemsCSV := fs.String("items", "reactor_crystals,keys", "comma-separated whitelist categories")
+	buyFirst := fs.String("buy-first", "", "comma-separated priority keywords (MAA Credit Store style)")
+	blacklist := fs.String("blacklist", "", "comma-separated blacklist keywords")
+	itemsCSV := fs.String("items", "crystals,keys", "comma-separated allowed categories (crystals,keys,elixirs,exp_books,ascension_mats,gifts,scarlet_gambit,furniture)")
 	minReserve := fs.Int("min-reserve", 100000, "minimum Silver Coin reserve")
+	maxSpend := fs.Int("max-spend", 0, "maximum Silver Coins to spend (0 = unlimited)")
 	allowSilver := fs.Bool("allow-silver", false, "authorize Silver Coin expenditure")
 	dryRun := fs.Bool("dry-run", false, "dry run")
 	asJSON := fs.Bool("json", false, "output JSON envelope")
@@ -269,7 +258,7 @@ func runTradePortNoun(args []string, stdout, stderr io.Writer) int {
 		}
 	}
 	if !*dryRun {
-		choices, patch := BuildTradePortChoicesAndPatch(items, *minReserve)
+		choices, patch := BuildTradePortChoicesAndPatch(*buyFirst, *blacklist, items, *minReserve, *maxSpend)
 		req, e := ProjectTask(rt, "TradePortBuy", choices, patch)
 		if e != nil {
 			return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "tradeport", nil, e)
@@ -279,10 +268,13 @@ func runTradePortNoun(args []string, stdout, stderr io.Writer) int {
 	}
 	return emitResult(pickOut(*asJSON, stdout, stderr), *asJSON, "tradeport", map[string]any{
 		"succeeded":          true,
-		"mode":               "pure_pipeline",
+		"mode":               "custom_action",
 		"entry":              "TradePortBuy_Start",
+		"buy_first":          *buyFirst,
+		"blacklist":          *blacklist,
 		"items":              items,
 		"min_silver_reserve": *minReserve,
+		"max_spend":          *maxSpend,
 		"stop_reason":        "dry_run",
 	}, nil)
 }

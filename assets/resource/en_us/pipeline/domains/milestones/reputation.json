@@ -65,10 +65,10 @@
               "type": "OCR",
               "param": {
                 "roi": [
-                  900,
-                  430,
-                  250,
-                  35
+                  730,
+                  380,
+                  340,
+                  80
                 ],
                 "expected": "(?i)Reputation\\s*Perks"
               }
@@ -80,10 +80,10 @@
               "type": "OCR",
               "param": {
                 "roi": [
-                  920,
-                  635,
-                  215,
-                  45
+                  745,
+                  560,
+                  390,
+                  120
                 ],
                 "expected": "(?i)^Claim$"
               }
@@ -110,7 +110,7 @@
                   145,
                   70
                 ],
-                "expected": "(?i)Obtained"
+                "expected": "(?i)Rewards\\s*Obtained|Obtained"
               }
             }
           },
@@ -125,7 +125,7 @@
                   220,
                   45
                 ],
-                "expected": "(?i)Confirm|Press\\s*anywhere\\s*to\\s*close"
+                "expected": "(?i)Confirm|Press\\s*anywhere\\s*to\\s*close|Tap\\s*anywhere|Tap\\s*blank\\s*space"
               }
             }
           }
@@ -160,10 +160,10 @@
               "type": "OCR",
               "param": {
                 "roi": [
-                  900,
-                  430,
-                  250,
-                  35
+                  730,
+                  380,
+                  340,
+                  80
                 ],
                 "expected": "(?i)Reputation\\s*Perks"
               }

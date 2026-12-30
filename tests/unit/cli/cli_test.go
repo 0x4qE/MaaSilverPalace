@@ -360,15 +360,15 @@ func TestFeatureCLITaskProjectionAndRemovedCompileInterface(t *testing.T) {
 		t.Fatalf("unexpected ClaimMilestones scope overrides: %+v", mOv)
 	}
 
-	tpChoices, tpPatch := cli.BuildTradePortChoicesAndPatch([]string{"reactor_crystals", "keys", "gifts"}, 150000)
+	tpChoices, tpPatch := cli.BuildTradePortChoicesAndPatch("孪生银河", "小红帽之谜", []string{"reactor_crystals", "keys", "gifts"}, 150000, 300000)
 	tpEntry, _, tpOv, err := doc.ResolveTask("TradePortBuy", "Win32-Background", "CN", tpChoices)
 	if err != nil || tpEntry != "TradePortBuy_Start" {
 		t.Fatalf("ResolveTask(TradePortBuy) failed: entry=%q err=%v", tpEntry, err)
 	}
 	catalog.MergeOverrides(tpOv, tpPatch)
 	tpAttach := tpOv["TradePortBuy_Run"].(map[string]any)["attach"].(map[string]any)
-	if tpAttach["min_silver_reserve"] != 150000 {
-		t.Fatalf("expected custom min_silver_reserve=150000, got %+v", tpAttach)
+	if tpAttach["min_silver_reserve"] != 150000 || tpAttach["max_spend"] != 300000 || tpAttach["allow_gifts"] != true {
+		t.Fatalf("expected custom TradePort attach values, got %+v", tpAttach)
 	}
 }
 
@@ -385,7 +385,7 @@ func TestProjectTaskSelectsBackgroundFor2DAndForegroundFor3D(t *testing.T) {
 	defer rt.Close()
 
 	for _, task2D := range []string{
-		"ClaimMail", "ClaimEstate", "ClaimEvents", "ClaimPass", "ClaimTodo",
+		"ClaimMail", "ClaimEstate", "ClaimEvents", "ClaimTodo",
 		"ClaimMilestones", "PublishNewspaper", "GiftAccomplices", "TradePortBuy",
 	} {
 		req, err := cli.ProjectTask(rt, task2D, nil, nil)

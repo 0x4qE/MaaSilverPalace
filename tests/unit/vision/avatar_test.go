@@ -42,6 +42,32 @@ func TestAvatarMatcher_LoadsLiveTemplatesAndDiscriminates(t *testing.T) {
 	}
 }
 
+// TestAvatarMatcher_IgnoresRedNotificationBadgeOnAvatarRim 校验头像右上角红点通知不破坏角色识别。
+func TestAvatarMatcher_IgnoresRedNotificationBadgeOnAvatarRim(t *testing.T) {
+	dir := filepath.Clean(filepath.Join("..", "..", "..", "assets", "resource", "base", "image", "avatars"))
+	m, err := vision.LoadAvatarMatcher(dir)
+	if err != nil {
+		t.Fatalf("LoadAvatarMatcher(%s) failed: %v", dir, err)
+	}
+	img, err := vision.LoadImageRGBA(filepath.Join(dir, "feys", "default.png"))
+	if err != nil {
+		t.Fatalf("load feys template: %v", err)
+	}
+	// 复现实机头像右上角通知红点（尺寸/位置按 64px 模板归一化到外圈）。
+	for y := 4; y < 19; y++ {
+		for x := 47; x < 62; x++ {
+			dx, dy := float64(x-54), float64(y-11)
+			if dx*dx+dy*dy <= 7.0*7.0 {
+				img.SetRGBA(x, y, color.RGBA{R: 237, G: 67, B: 33, A: 255})
+			}
+		}
+	}
+	got := m.MatchCircle(img, 32, 32, 32)
+	if !got.Hit || got.CharID != "feys" || got.Score < 0.85 {
+		t.Fatalf("red-badge avatar match failed: %+v", got)
+	}
+}
+
 // TestAvatarMatcher_ProcessCacheReusesInstanceAndHandlesConcurrentAccess 校验进程级缓存复用与并发安全。
 func TestAvatarMatcher_ProcessCacheReusesInstanceAndHandlesConcurrentAccess(t *testing.T) {
 	tmp := t.TempDir()

@@ -59,7 +59,7 @@
     {
       "label": "Check Pipelines with MSE (maa-tools check)",
       "type": "shell",
-      "command": "npm run check",
+      "command": "pnpm check",
       "group": "test",
       "presentation": {
         "reveal": "always",

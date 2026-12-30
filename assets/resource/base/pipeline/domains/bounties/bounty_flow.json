@@ -13,7 +13,7 @@
     "rate_limit": 0,
     "next": [
       "RunBounties_RecordsReady",
-      "[JumpBack]RunBounties_ClickEscTile",
+      "RunBounties_ClickEscTile",
       "[JumpBack]Interface_InScene_Interrupts",
       "[JumpBack]Interface_Scene_EscMenuPage2"
     ],
@@ -78,6 +78,7 @@
   },
   "RunBounties_ClickEscTile": {
     "desc": "在 ESC 第 2 页点击「悬赏缉录」瓷砖（实证自 02_esc_p2.png）",
+    "max_hit": 4,
     "recognition": {
       "type": "OCR",
       "param": {
@@ -90,12 +91,32 @@
         "expected": "悬赏缉录"
       }
     },
-    "pre_delay": 0,
+    "pre_delay": 150,
     "action": {
       "type": "Click"
     },
-    "post_delay": 350,
-    "rate_limit": 0
+    "post_wait_freezes": {
+      "time": 350,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.96,
+      "rate_limit": 200,
+      "timeout": 1500
+    },
+    "post_delay": 300,
+    "timeout": 5000,
+    "rate_limit": 0,
+    "next": [
+      "RunBounties_RecordsReady",
+      "[JumpBack]Interface_InScene_Interrupts"
+    ],
+    "on_error": [
+      "RunBounties_Start"
+    ]
   },
   "RunBounties_Run": {
     "desc": "悬赏配置与纯 Pipeline 2D 状态分发节点（承接 interface.json Bounty_Scope 覆写）",
@@ -153,7 +174,7 @@
     "rate_limit": 0,
     "next": [
       "RunBounties_ExitEmptyBoard",
-      "[JumpBack]Scene_RedlineGuard",
+      "[JumpBack]Interface_InScene_Interrupts",
       "[JumpBack]Wait_LoadingExit",
       "RunBounties_MajorBountyComplete",
       "RunBounties_ReviveAfterBountyDefeat",
@@ -272,7 +293,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 400,
     "rate_limit": 0,
@@ -393,7 +414,8 @@
     ]
   },
   "RunBounties_FastTravel": {
-    "desc": "世界地图标点详情页继承 OCR「快速移动」区域点击前往公契栏或悬赏目标点",
+    "desc": "世界地图标点详情页等待按钮稳定后继承 OCR「快速移动」区域点击前往公契栏或悬赏目标点（限次 4 次防吞点击）",
+    "max_hit": 4,
     "recognition": {
       "type": "OCR",
       "param": {
@@ -406,18 +428,42 @@
         "expected": "快速移动"
       }
     },
-    "pre_delay": 0,
+    "pre_wait_freezes": {
+      "time": 350,
+      "target": [
+        950,
+        610,
+        270,
+        90
+      ],
+      "threshold": 0.98,
+      "rate_limit": 150,
+      "timeout": 2500
+    },
+    "pre_delay": 150,
     "action": {
       "type": "Click"
     },
-    "post_delay": 800,
+    "post_wait_freezes": {
+      "time": 350,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.97,
+      "rate_limit": 200,
+      "timeout": 1500
+    },
+    "post_delay": 400,
     "rate_limit": 0,
     "next": [
       "RunBounties_WaitForTravelLanding"
     ]
   },
   "RunBounties_WaitForTravelLanding": {
-    "desc": "快速移动后等待加载完成并出现大世界 HUD 或公契栏界面，防止过场期间误判无事可做而提前退出",
+    "desc": "快速移动后等待加载完成并出现大世界 HUD 或公契栏界面；若仍在地图则自动重试快速移动",
     "recognition": {
       "type": "DirectHit"
     },
@@ -430,12 +476,13 @@
     "rate_limit": 0,
     "next": [
       "RunBounties_ExitEmptyBoard",
-      "[JumpBack]Scene_RedlineGuard",
+      "[JumpBack]Interface_InScene_Interrupts",
       "[JumpBack]Wait_LoadingExit",
       "RunBounties_AcceptBountyCard",
       "RunBounties_ViewBountyCard",
       "RunBounties_WalkToCommissionBoardFromMarker",
-      "RunBounties_NavigateAndFightBounty"
+      "RunBounties_NavigateAndFightBounty",
+      "RunBounties_FastTravel"
     ],
     "on_error": [
       "Action_ReturnFalse"
@@ -524,7 +571,7 @@
     "rate_limit": 0,
     "next": [
       "RunBounties_ExitEmptyBoard",
-      "[JumpBack]Scene_RedlineGuard",
+      "[JumpBack]Interface_InScene_Interrupts",
       "[JumpBack]Wait_LoadingExit",
       "RunBounties_AcceptBountyCard",
       "RunBounties_ViewBountyCard",
@@ -542,7 +589,8 @@
     ]
   },
   "RunBounties_FastTravelToCommissionBoard": {
-    "desc": "从悬赏缉录「前往万事公契栏」打开地图后继承 OCR「快速移动」区域点击传送，落地后直接走直走靠近公契栏链路（绝不误入大世界战斗寻路）",
+    "desc": "从悬赏缉录「前往万事公契栏」打开地图后等待按钮稳定并继承 OCR「快速移动」区域点击传送（限次 4 次防吞点击），落地后直接走直走靠近公契栏链路",
+    "max_hit": 4,
     "recognition": {
       "type": "OCR",
       "param": {
@@ -555,11 +603,35 @@
         "expected": "快速移动"
       }
     },
-    "pre_delay": 0,
+    "pre_wait_freezes": {
+      "time": 350,
+      "target": [
+        950,
+        610,
+        270,
+        90
+      ],
+      "threshold": 0.98,
+      "rate_limit": 150,
+      "timeout": 2500
+    },
+    "pre_delay": 150,
     "action": {
       "type": "Click"
     },
-    "post_delay": 1000,
+    "post_wait_freezes": {
+      "time": 350,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.97,
+      "rate_limit": 200,
+      "timeout": 1500
+    },
+    "post_delay": 400,
     "rate_limit": 0,
     "next": [
       "RunBounties_WalkToCommissionBoardAfterTravel"
@@ -569,7 +641,7 @@
     }
   },
   "RunBounties_WalkToCommissionBoardAfterTravel": {
-    "desc": "传送至万事公契栏落地后，等待加载完成并在大世界直接缓步直走按 F 打开公契栏",
+    "desc": "传送至万事公契栏落地后，等待加载完成并在大世界直接缓步直走按 F 打开公契栏；若仍在地图则自动重试快速移动",
     "recognition": {
       "type": "DirectHit"
     },
@@ -582,7 +654,7 @@
     "rate_limit": 0,
     "next": [
       "RunBounties_ExitEmptyBoard",
-      "[JumpBack]Scene_RedlineGuard",
+      "[JumpBack]Interface_InScene_Interrupts",
       "[JumpBack]Wait_LoadingExit",
       "RunBounties_AcceptBountyCard",
       "RunBounties_ViewBountyCard",
@@ -590,7 +662,8 @@
       "RunBounties_SelectPoster1",
       "RunBounties_SelectPoster2",
       "RunBounties_SelectPoster3",
-      "RunBounties_WalkToCommissionBoardAfterLanding"
+      "RunBounties_WalkToCommissionBoardAfterLanding",
+      "RunBounties_FastTravelToCommissionBoard"
     ],
     "on_error": [
       "Action_ReturnFalse"
@@ -824,8 +897,12 @@
                   380
                 ],
                 "method": 6,
-                "lower": [140],
-                "upper": [255],
+                "lower": [
+                  140
+                ],
+                "upper": [
+                  255
+                ],
                 "count": 1500
               }
             }
@@ -896,8 +973,12 @@
                   380
                 ],
                 "method": 6,
-                "lower": [140],
-                "upper": [255],
+                "lower": [
+                  140
+                ],
+                "upper": [
+                  255
+                ],
                 "count": 1500
               }
             }
@@ -968,8 +1049,12 @@
                   380
                 ],
                 "method": 6,
-                "lower": [140],
-                "upper": [255],
+                "lower": [
+                  140
+                ],
+                "upper": [
+                  255
+                ],
                 "count": 1500
               }
             }

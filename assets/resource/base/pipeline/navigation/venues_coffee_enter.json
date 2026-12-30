@@ -160,7 +160,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 3500
+      "timeout": 1500
     },
     "post_delay": 400,
     "timeout": 15000,
@@ -238,7 +238,8 @@
     }
   },
   "Coffeehouse_MenuClickCityTrends": {
-    "desc": "在 ESC 第 1 页继承 OCR「城中动向」区域点击进入",
+    "desc": "在 ESC 第 1 页继承 OCR「城中动向」区域点击进入，并等待页面过渡静止（限次 3 次重试防误吞，超时回退 Scene_GotoCoffeehouse）",
+    "max_hit": 3,
     "recognition": {
       "type": "OCR",
       "param": {
@@ -255,24 +256,31 @@
       "type": "Click"
     },
     "post_wait_freezes": {
-      "time": 300,
+      "time": 350,
       "target": [
         0,
         0,
         0,
         0
       ],
-      "threshold": 0.95,
+      "threshold": 0.97,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 400,
+    "timeout": 15000,
     "next": [
-      "Coffeehouse_TrendsClickAffairs"
+      "Coffeehouse_TrendsClickAffairs",
+      "[JumpBack]Wait_LoadingExit",
+      "Coffeehouse_MenuClickCityTrends"
+    ],
+    "on_error": [
+      "Scene_GotoCoffeehouse"
     ]
   },
   "Coffeehouse_TrendsClickAffairs": {
-    "desc": "在城中动向页继承 OCR「万能事务」区域点击进入",
+    "desc": "在城中动向页等待目标按钮区域稳定后继承 OCR「万能事务」点击进入，并等待切换动画静止（限次 3 次重试，超时回退 Scene_GotoCoffeehouse）",
+    "max_hit": 3,
     "recognition": {
       "type": "OCR",
       "param": {
@@ -285,28 +293,47 @@
         "expected": "万能事务"
       }
     },
+    "pre_wait_freezes": {
+      "time": 250,
+      "target": [
+        540,
+        210,
+        210,
+        110
+      ],
+      "threshold": 0.98,
+      "rate_limit": 150,
+      "timeout": 2000
+    },
     "action": {
       "type": "Click"
     },
     "post_wait_freezes": {
-      "time": 300,
+      "time": 400,
       "target": [
         0,
         0,
         0,
         0
       ],
-      "threshold": 0.95,
+      "threshold": 0.97,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 400,
+    "timeout": 15000,
     "next": [
-      "Coffeehouse_AffairsClickCoffeehouse"
+      "Coffeehouse_AffairsClickCoffeehouse",
+      "[JumpBack]Wait_LoadingExit",
+      "Coffeehouse_TrendsClickAffairs"
+    ],
+    "on_error": [
+      "Scene_GotoCoffeehouse"
     ]
   },
   "Coffeehouse_AffairsClickCoffeehouse": {
-    "desc": "在万能事务页识别「咖啡工坊」标题，使用 target_offset=[0,-110,0,0] 点击其上方竖版横幅卡面（与红藤秘弈横幅布局一致）",
+    "desc": "在万能事务页识别「咖啡工坊」标题，先局部等待竖版卡面动画稳定与输入解锁后再使用 target_offset=[0,-110,0,0] 点击横幅卡面（限次 4 次重试防动画吞点击，超时回退 Scene_GotoCoffeehouse）",
+    "max_hit": 4,
     "recognition": {
       "type": "OCR",
       "param": {
@@ -319,6 +346,19 @@
         "expected": "咖啡工坊"
       }
     },
+    "pre_wait_freezes": {
+      "time": 400,
+      "target": [
+        50,
+        180,
+        150,
+        380
+      ],
+      "threshold": 0.98,
+      "rate_limit": 150,
+      "timeout": 2500
+    },
+    "pre_delay": 200,
     "action": {
       "type": "Click",
       "param": {
@@ -330,9 +370,27 @@
         ]
       }
     },
-    "post_delay": 900,
+    "post_wait_freezes": {
+      "time": 400,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.97,
+      "rate_limit": 200,
+      "timeout": 1500
+    },
+    "post_delay": 500,
+    "timeout": 15000,
     "next": [
-      "Coffeehouse_MapPinFastTravel"
+      "Coffeehouse_MapPinFastTravel",
+      "[JumpBack]Wait_LoadingExit",
+      "Coffeehouse_AffairsClickCoffeehouse"
+    ],
+    "on_error": [
+      "Scene_GotoCoffeehouse"
     ]
   },
   "Coffeehouse_MapPinFastTravel": {
@@ -375,6 +433,19 @@
         "box_index": 1
       }
     },
+    "pre_wait_freezes": {
+      "time": 350,
+      "target": [
+        950,
+        610,
+        270,
+        90
+      ],
+      "threshold": 0.98,
+      "rate_limit": 150,
+      "timeout": 2500
+    },
+    "pre_delay": 150,
     "action": {
       "type": "Click"
     },
@@ -388,7 +459,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 4000
+      "timeout": 1500
     },
     "post_delay": 500,
     "timeout": 20000,

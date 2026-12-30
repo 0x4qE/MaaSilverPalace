@@ -1,6 +1,6 @@
 {
   "TradePortBuy_Start": {
-    "desc": "银河商港/内幕交换银币白名单兑换入口（零付费红线，保留银币下限）：纯 Pipeline 切页扫卡，经 TradePortBuy_CheckBudget 守卫预算后兑换并复位",
+    "desc": "银河商港/内幕交换银币自动兑换入口（零付费红线，参考 MAA 信用商店优先级与双预算约束）：导航至内幕交换后由 TradePortBuy_Exchange 高内聚完成网格扫卡、数量调节与确认",
     "recognition": {
       "type": "DirectHit"
     },
@@ -13,7 +13,7 @@
     "rate_limit": 0,
     "next": [
       "TradePortBuy_PageReady",
-      "[JumpBack]TradePortBuy_ClickEscTile",
+      "TradePortBuy_ClickEscTile",
       "[JumpBack]Interface_InScene_Interrupts",
       "[JumpBack]Interface_Scene_EscMenuPage1"
     ],
@@ -25,7 +25,8 @@
     }
   },
   "TradePortBuy_ClickEscTile": {
-    "desc": "在 ESC 第 1 页点击「银河商港」瓷砖（实证自 01_esc_p1.png）",
+    "desc": "在 ESC 第 1 页点击「银河商港」瓷砖并等待内幕交换页面静止（实证自 01_esc_p1.png）",
+    "max_hit": 4,
     "recognition": {
       "type": "OCR",
       "param": {
@@ -38,12 +39,32 @@
         "expected": "银河商港"
       }
     },
-    "pre_delay": 0,
+    "pre_delay": 150,
     "action": {
       "type": "Click"
     },
-    "post_delay": 500,
-    "rate_limit": 0
+    "post_wait_freezes": {
+      "time": 350,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.96,
+      "rate_limit": 200,
+      "timeout": 1500
+    },
+    "post_delay": 300,
+    "timeout": 5000,
+    "rate_limit": 0,
+    "next": [
+      "TradePortBuy_PageReady",
+      "[JumpBack]Interface_InScene_Interrupts"
+    ],
+    "on_error": [
+      "TradePortBuy_Start"
+    ]
   },
   "TradePortBuy_PageReady": {
     "desc": "确认已处于「银河商港 / 内幕交换」页面（实证自 world/07b_insider_trade.png）",
@@ -53,8 +74,8 @@
         "roi": [
           40,
           15,
-          220,
-          58
+          240,
+          62
         ],
         "expected": "银河商港|内幕交换"
       }
@@ -73,424 +94,37 @@
     }
   },
   "TradePortBuy_Run": {
-    "desc": "银河商港配置与分发节点（承接 interface.json TradePort_Items 与 TradePort_MinSilverReserve 覆写）",
+    "desc": "银河商港兑换执行节点（承接 interface.json BuyFirst/Blacklist/Categories/MinSilverReserve/MaxSpend 覆写）",
     "recognition": {
       "type": "DirectHit"
     },
     "pre_delay": 0,
     "action": {
-      "type": "DoNothing"
+      "type": "Custom",
+      "param": {
+        "custom_action": "TradePortBuy_Exchange"
+      }
     },
     "post_delay": 0,
     "rate_limit": 0,
     "next": [
-      "TradePortBuy_BlockPaidAction",
-      "TradePortBuy_TabMaterials",
-      "TradePortBuy_TabGifts",
       "TradePortBuy_ReturnWorld"
     ],
     "attach": {
-      "items": [
-        "reactor_crystals",
-        "keys"
-      ],
+      "buy_first": "孪生银河, 启迪的金钥匙, 洞彻的银钥匙, 初识的铜钥匙",
+      "blacklist": "小红帽之谜, 白雪公主之谜, 小飞侠之谜, 灰姑娘之谜, 睡美人之谜, 小美人鱼之谜",
+      "allow_crystals": false,
+      "allow_keys": false,
+      "allow_elixirs": false,
+      "allow_exp_books": false,
+      "allow_ascension_mats": false,
+      "allow_gifts": false,
+      "allow_scarlet_gambit": false,
+      "allow_furniture": false,
       "min_silver_reserve": 100000,
+      "max_spend": 0,
       "dry_run": false
     }
-  },
-  "TradePortBuy_BlockPaidAction": {
-    "desc": "硬安全红线：检测到哲人石/哲石炼取/礼包中心/当期特选/思绪兑换/破幕/￥时立即 ESC 中止兑换（实证自 04_shop_main.png、04d_shop_topup.png、05_gacha_pomo.png）",
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [
-          20,
-          15,
-          1240,
-          690
-        ],
-        "expected": "哲人石|哲石炼取|礼包中心|当期特选|思绪兑换|破幕|¥|￥"
-      }
-    },
-    "pre_delay": 0,
-    "action": {
-      "type": "ClickKey",
-      "param": {
-        "key": 27
-      }
-    },
-    "post_delay": 300,
-    "rate_limit": 0,
-    "next": [
-      "TradePortBuy_ReturnWorld"
-    ],
-    "focus": {
-      "Node.Action.Succeeded": "安全红线拦截：检测到付费币或礼包关键字，已中止兑换"
-    }
-  },
-  "TradePortBuy_TabMaterials": {
-    "desc": "OCR 识别并点击「素材」页签扫描白名单材料（实证自 world/07b_insider_trade.png；由 TradePort_Items 控制 enabled）",
-    "enabled": true,
-    "max_hit": 1,
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [
-          40,
-          70,
-          150,
-          52
-        ],
-        "expected": "素材"
-      }
-    },
-    "pre_delay": 0,
-    "action": {
-      "type": "Click"
-    },
-    "post_delay": 500,
-    "rate_limit": 0,
-    "next": [
-      "TradePortBuy_MaterialScanLoop"
-    ]
-  },
-  "TradePortBuy_MaterialScanLoop": {
-    "desc": "在素材页签依次检查反应釜晶体、钥匙与可选经验书（已对照 07_tradeport_main.png 与 07b_tradeport_buy_modal.png 实机启用）",
-    "recognition": {
-      "type": "DirectHit"
-    },
-    "pre_delay": 0,
-    "action": {
-      "type": "DoNothing"
-    },
-    "post_delay": 0,
-    "rate_limit": 0,
-    "next": [
-      "TradePortBuy_BlockPaidAction",
-      "TradePortBuy_FindReactorCrystal",
-      "TradePortBuy_FindKey",
-      "TradePortBuy_FindMatExp",
-      "TradePortBuy_TabGifts",
-      "TradePortBuy_ReturnWorld"
-    ]
-  },
-  "TradePortBuy_FindReactorCrystal": {
-    "desc": "点击「反应釜晶体」商品卡（实证自 world/07b_insider_trade.png）",
-    "max_hit": 1,
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [
-          35,
-          130,
-          1210,
-          560
-        ],
-        "expected": "反应釜晶体"
-      }
-    },
-    "pre_delay": 0,
-    "action": {
-      "type": "Click"
-    },
-    "post_delay": 500,
-    "rate_limit": 0,
-    "next": [
-      "TradePortBuy_VerifyMaterialDialog"
-    ]
-  },
-  "TradePortBuy_FindKey": {
-    "desc": "点击「金钥匙 / 银钥匙 / 铜钥匙」商品卡（实证自 07_tradeport_main.png「洞彻的银钥匙 / 初识的铜钥匙」与 world/07b_insider_trade.png「启迪的金钥匙」）",
-    "max_hit": 2,
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [
-          35,
-          130,
-          1210,
-          560
-        ],
-        "expected": "启迪的金钥匙|洞彻的银钥匙|初识的铜钥匙|金钥匙|银钥匙|铜钥匙"
-      }
-    },
-    "pre_delay": 0,
-    "action": {
-      "type": "Click"
-    },
-    "post_delay": 500,
-    "rate_limit": 0,
-    "next": [
-      "TradePortBuy_VerifyMaterialDialog"
-    ]
-  },
-  "TradePortBuy_FindMatExp": {
-    "desc": "点击「《万物研究》拓展篇/进阶篇」或「书签」卡（实证自 07_tradeport_main.png，由 TradePort_Items 控制 enabled）",
-    "enabled": false,
-    "max_hit": 4,
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [
-          35,
-          130,
-          1210,
-          560
-        ],
-        "expected": "《万物研究》拓展篇|《万物研究》进阶篇|演绎的镀金书签|叙诡的蓝钢书签"
-      }
-    },
-    "pre_delay": 0,
-    "action": {
-      "type": "Click"
-    },
-    "post_delay": 500,
-    "rate_limit": 0,
-    "next": [
-      "TradePortBuy_VerifyMaterialDialog"
-    ]
-  },
-  "TradePortBuy_VerifyMaterialDialog": {
-    "desc": "实证道具详情弹窗（07b_tradeport_buy_modal.png）：调用 TradePortBuy_CheckBudget 核验库存与银币保留底线",
-    "recognition": {
-      "type": "DirectHit"
-    },
-    "pre_delay": 0,
-    "action": {
-      "type": "DoNothing"
-    },
-    "post_delay": 0,
-    "rate_limit": 0,
-    "next": [
-      "TradePortBuy_BlockPaidAction",
-      "TradePortBuy_ConfirmMaterialPurchase",
-      "TradePortBuy_CancelMaterialDialog",
-      "TradePortBuy_MaterialScanLoop"
-    ]
-  },
-  "TradePortBuy_ConfirmMaterialPurchase": {
-    "desc": "TradePortBuy_CheckBudget 放行后点击「确认」(754,503) 购买（实证自 07b_tradeport_buy_modal.png）",
-    "recognition": {
-      "type": "Custom",
-      "param": {
-        "custom_recognition": "TradePortBuy_CheckBudget"
-      }
-    },
-    "pre_delay": 0,
-    "action": {
-      "type": "Click"
-    },
-    "post_delay": 700,
-    "rate_limit": 0,
-    "next": [
-      "[JumpBack]Popup_Dismiss",
-      "TradePortBuy_MaterialScanLoop"
-    ]
-  },
-  "TradePortBuy_CancelMaterialDialog": {
-    "desc": "预算不足或已售罄时识别「道具详情 + 取消」并通过 box_index=1 点击「取消」关闭弹窗（实证自 07b_tradeport_buy_modal.png）",
-    "recognition": {
-      "type": "And",
-      "param": {
-        "all_of": [
-          {
-            "sub_name": "item_detail_title",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  300,
-                  175,
-                  130,
-                  40
-                ],
-                "expected": "道具详情"
-              }
-            }
-          },
-          {
-            "sub_name": "item_detail_cancel_btn",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  419,
-                  483,
-                  210,
-                  40
-                ],
-                "expected": "取消"
-              }
-            }
-          }
-        ],
-        "box_index": 1
-      }
-    },
-    "pre_delay": 0,
-    "action": {
-      "type": "Click"
-    },
-    "post_delay": 450,
-    "rate_limit": 0,
-    "next": [
-      "TradePortBuy_MaterialScanLoop"
-    ]
-  },
-  "TradePortBuy_TabGifts": {
-    "desc": "OCR 识别并点击「礼物」页签（实证自 07c_tradeport_gifts_tab.png；由 TradePort_Items 控制 enabled）",
-    "enabled": false,
-    "max_hit": 1,
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [
-          195,
-          70,
-          150,
-          52
-        ],
-        "expected": "礼物"
-      }
-    },
-    "pre_delay": 0,
-    "action": {
-      "type": "Click"
-    },
-    "post_delay": 500,
-    "rate_limit": 0,
-    "next": [
-      "TradePortBuy_GiftScanLoop"
-    ]
-  },
-  "TradePortBuy_GiftScanLoop": {
-    "desc": "礼物页签扫描循环（已对照 07c_tradeport_gifts_tab.png 18 种实测礼物与 07b 弹窗实机启用）",
-    "recognition": {
-      "type": "DirectHit"
-    },
-    "pre_delay": 0,
-    "action": {
-      "type": "DoNothing"
-    },
-    "post_delay": 0,
-    "rate_limit": 0,
-    "next": [
-      "TradePortBuy_BlockPaidAction",
-      "TradePortBuy_FindGiftCard",
-      "TradePortBuy_ReturnWorld"
-    ]
-  },
-  "TradePortBuy_FindGiftCard": {
-    "desc": "匹配 07c_tradeport_gifts_tab.png 实证 18 种礼物商品名称",
-    "max_hit": 4,
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [
-          35,
-          130,
-          1210,
-          560
-        ],
-        "expected": "永生花束|柔蜜金酒|小型训练器械组|袖珍液银卡尺|观赏型液银生物|关键情报|限量口红|精致的异国衣装|珍稀热带水果|大耳兔奶糖|花边杂志|科学前沿|观叶植物|自律机械猫咪玩偶|复古唱片|珐琅怀表|好运护符|魔术扑克"
-      }
-    },
-    "pre_delay": 0,
-    "action": {
-      "type": "Click"
-    },
-    "post_delay": 500,
-    "rate_limit": 0,
-    "next": [
-      "TradePortBuy_VerifyGiftDialog"
-    ]
-  },
-  "TradePortBuy_VerifyGiftDialog": {
-    "desc": "实证道具详情弹窗（07b_tradeport_buy_modal.png）：调用 TradePortBuy_CheckBudget 核验库存与银币保留底线",
-    "recognition": {
-      "type": "DirectHit"
-    },
-    "pre_delay": 0,
-    "action": {
-      "type": "DoNothing"
-    },
-    "post_delay": 0,
-    "rate_limit": 0,
-    "next": [
-      "TradePortBuy_BlockPaidAction",
-      "TradePortBuy_ConfirmGiftPurchase",
-      "TradePortBuy_CancelGiftDialog",
-      "TradePortBuy_GiftScanLoop"
-    ]
-  },
-  "TradePortBuy_ConfirmGiftPurchase": {
-    "desc": "TradePortBuy_CheckBudget 放行后点击「确认」(754,503) 购买礼物（实证自 07b_tradeport_buy_modal.png）",
-    "recognition": {
-      "type": "Custom",
-      "param": {
-        "custom_recognition": "TradePortBuy_CheckBudget"
-      }
-    },
-    "pre_delay": 0,
-    "action": {
-      "type": "Click"
-    },
-    "post_delay": 700,
-    "rate_limit": 0,
-    "next": [
-      "[JumpBack]Popup_Dismiss",
-      "TradePortBuy_GiftScanLoop"
-    ]
-  },
-  "TradePortBuy_CancelGiftDialog": {
-    "desc": "预算不足或已售罄时识别「道具详情 + 取消」并通过 box_index=1 点击「取消」关闭礼物详情弹窗（实证自 07b_tradeport_buy_modal.png）",
-    "recognition": {
-      "type": "And",
-      "param": {
-        "all_of": [
-          {
-            "sub_name": "gift_detail_title",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  300,
-                  175,
-                  130,
-                  40
-                ],
-                "expected": "道具详情"
-              }
-            }
-          },
-          {
-            "sub_name": "gift_detail_cancel_btn",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  419,
-                  483,
-                  210,
-                  40
-                ],
-                "expected": "取消"
-              }
-            }
-          }
-        ],
-        "box_index": 1
-      }
-    },
-    "pre_delay": 0,
-    "action": {
-      "type": "Click"
-    },
-    "post_delay": 450,
-    "rate_limit": 0,
-    "next": [
-      "TradePortBuy_GiftScanLoop"
-    ]
   },
   "TradePortBuy_ReturnWorld": {
     "desc": "银河商港兑换结束：统一交棒公共场景接口 Interface_Scene_MainWorld 复位返回大世界",

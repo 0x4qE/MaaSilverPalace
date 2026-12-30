@@ -46,10 +46,14 @@ uv run setup-workspace
 
 ## 3. VS Code MSE 与 `@nekosu/maa-tools`
 
-仓库预置 `.vscode/` 与 `maatools.config.mts`（`interfacePath: 'assets/interface.json'`、`vscode.agents` 指向 `install/agent/maasp`）：
+仓库预置 `.vscode/` 与 `maatools.config.mts`（`interfacePath: 'assets/interface.json'`、`maaVersion: '6.0.0'`）：
 
 - 推荐插件：`nekosu.maa-support`（MSE）与 `golang.go`。
-- 在 MSE 中激活 `assets/interface.json`（而非 `install/interface.json`），并确认 MaaFramework 版本为 `6.0.x`；可通过命令面板运行 **`Maa: Switch MaaFramework version`** 切换。
+- `vscode.agents` 的键必须与 `assets/interface.json` 的 `agent.child_exec` 完全一致（当前为 `agent/maasp`，经 `assets/agent` 目录链接指向 `install/agent`），值为 `.vscode/launch.json` 中对应的调试会话名 **`MaaSP Go Agent (MSE Debug)`**；MSE 调试会替换 `{AGENT_ID}` 与 `{AGENT_ENV}`。
+- 在 MSE 中激活 `assets/interface.json`（而非 `install/interface.json`）。运行过 `setup-workspace` 后工作区会同时发现这两个资源根，请在 MSE 资源根列表中保持选择 `assets/interface.json`；并确认 MaaFramework 版本为 `6.0.x`（与 `maaVersion: '6.0.0'` 一致），可通过命令面板运行 **`Maa: Switch MaaFramework version`** 切换。
+- `tools/schema/` 中 `pipeline.schema.json`、`interface.schema.json`、`interface_import.schema.json`、`interface_config.schema.json` 固定同步自 MaaFramework `v6.0.0` 的 `tools/`（不要在未升级运行时版本时直接覆盖为 `main` 分支 schema）；`custom.action.schema.json` 与 `custom.recognition.schema.json` 由本仓库维护，新增或重命名 Custom 组件时与 `internal/host/runtime.go` 同步更新。
+- MSE 的任务配置写入被忽略的 `assets/config/`（`mse-*.json` 与镜像 `maa_pi_config.json`）。删除/重命名任务或选项后，若 MSE 控制面板提示找不到任务，删除对应旧任务项或在关闭 MSE 后清空 `assets/config/` 让插件重新生成。
+- `@nekosu/maa-tools test` 需要 `maatools.config.mts` 中的 `test.cases`（当前仓库未配置识别截图测试集，`maa-tools test --list` 会报 `test-config-missing`）；实际 MSE 联调使用上述调试 Agent 与实机控制器，流程回归由 Go 集成测试承担。
 
 常用 pnpm 命令（定义于 `package.json`）：
 

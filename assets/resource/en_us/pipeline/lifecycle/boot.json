@@ -152,6 +152,21 @@
             }
           },
           {
+            "sub_name": "center_pct",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  540,
+                  610,
+                  200,
+                  50
+                ],
+                "expected": "\\d+(?:\\.\\d+)?%"
+              }
+            }
+          },
+          {
             "sub_name": "shader_or_login",
             "recognition": {
               "type": "OCR",

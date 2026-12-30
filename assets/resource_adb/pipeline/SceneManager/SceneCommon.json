@@ -41,7 +41,49 @@
       }
     }
   },
-  "__ScenePrivatePressEscFallback": {
+  "__ScenePrivateEscRecoverToWorld": {
+    "desc": "Touch/mobile override (ADB & PlayCover): tap top-right close/back button instead of Win32 VK_ESCAPE.",
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [
+          1215,
+          32,
+          22,
+          22
+        ]
+      }
+    }
+  },
+  "__ScenePrivateEscRecoverToMenuPage1": {
+    "desc": "Touch/mobile override (ADB & PlayCover): tap top-right close/back button instead of Win32 VK_ESCAPE.",
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [
+          1215,
+          32,
+          22,
+          22
+        ]
+      }
+    }
+  },
+  "__ScenePrivateEscRecoverToMenuPage2": {
+    "desc": "Touch/mobile override (ADB & PlayCover): tap top-right close/back button instead of Win32 VK_ESCAPE.",
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [
+          1215,
+          32,
+          22,
+          22
+        ]
+      }
+    }
+  },
+  "__ScenePrivateEscRecoverToTodo": {
     "desc": "Touch/mobile override (ADB & PlayCover): tap top-right close/back button instead of Win32 VK_ESCAPE.",
     "action": {
       "type": "Click",

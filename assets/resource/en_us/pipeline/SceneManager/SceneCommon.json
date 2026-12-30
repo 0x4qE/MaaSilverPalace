@@ -98,7 +98,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Tap\\s*blank\\s*space|Tap\\s*anywhere|Press\\s*anywhere|Rewards\\s*Obtained|Obtained"
+        "expected": "(?i)Tap\\s*blank\\s*space|Tap\\s*anywhere|Press\\s*anywhere|Rewards\\s*Obtained|Obtained|Tap\\s*to\\s*close|Press\\s*anywhere\\s*to\\s*close"
       }
     }
   },
@@ -162,7 +162,7 @@
       "param": {
         "any_of": [
           {
-            "sub_name": "payment_nav_or_header",
+            "sub_name": "shop_header",
             "recognition": {
               "type": "OCR",
               "param": {
@@ -170,14 +170,29 @@
                   20,
                   15,
                   220,
-                  340
+                  75
                 ],
-                "expected": "(?i)Curated\\s*Bundles|Mind\\s*Shard\\s*Exchange|Philosophy\\s*Shop|Guiding\\s*Moonlight|Beacon\\s*of\\s*Truth|Luna.?s\\s*Grace|Purchase\\s*Levels|Philosopher.?s\\s*Stone|¥|￥|\\$"
+                "expected": "(?i)Store|Curated\\s*Bundles|Gift\\s*Center|Mind\\s*Shard\\s*Exchange|Philosophy\\s*Shop"
               }
             }
           },
           {
-            "sub_name": "payment_cards_or_modal",
+            "sub_name": "shop_left_nav",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  20,
+                  75,
+                  185,
+                  265
+                ],
+                "expected": "(?i)Curated\\s*Bundles|Gift\\s*Center|Mind\\s*Shard\\s*Exchange|Philosophy\\s*Shop"
+              }
+            }
+          },
+          {
+            "sub_name": "payment_checkout_body",
             "recognition": {
               "type": "OCR",
               "param": {
@@ -187,7 +202,22 @@
                   1060,
                   570
                 ],
-                "expected": "(?i)Curated\\s*Bundles|Mind\\s*Shard\\s*Exchange|Philosophy\\s*Shop|Guiding\\s*Moonlight|Beacon\\s*of\\s*Truth|Luna.?s\\s*Grace|Purchase\\s*Levels|Philosopher.?s\\s*Stone|spend\\s*responsibly|play\\s*in\\s*moderation|Double\\s*\\(Once\\s*Only\\)|¥|￥|\\$"
+                "expected": "(?i)¥|￥|\\$|spend\\s*responsibly|play\\s*in\\s*moderation|Double\\s*\\(Once\\s*Only\\)|Top\\s*Up|Recharge|Curated\\s*Bundles|Gift\\s*Center|Mind\\s*Shard\\s*Exchange|Philosophy\\s*Shop"
+              }
+            }
+          },
+          {
+            "sub_name": "paid_stone_exchange_modal",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  300,
+                  160,
+                  680,
+                  390
+                ],
+                "expected": "(?i)(?:spend|use|exchange|insufficient|purchase).{0,16}Philosopher.?s\\s*Stone|Philosopher.?s\\s*Stone.{0,16}(?:exchange|purchase|top\\s*up)"
               }
             }
           },

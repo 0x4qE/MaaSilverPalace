@@ -6,26 +6,31 @@
     "height": 720
   },
   "rois": {
-    "page_title": [40, 15, 220, 58],
+    "page_title": [40, 15, 240, 62],
+    "grid_roi": [35, 130, 1210, 560],
     "silver_balance": [1040, 22, 105, 38],
     "silver_balance_modal": [1155, 22, 105, 38],
     "paid_guard_full": [40, 15, 1200, 680],
+    "paid_guard_header": [20, 15, 420, 90],
+    "paid_guard_currency": [980, 15, 290, 65],
     "modal_title": [300, 175, 130, 40],
     "modal_item_name": [545, 212, 310, 40],
+    "modal_qty": [545, 375, 160, 35],
     "modal_price": [860, 375, 110, 35],
     "modal_stock": [570, 445, 140, 35],
+    "modal_lock_hint": [430, 435, 420, 105],
     "overlay_dismiss": [520, 520, 240, 90]
   },
   "tabs": {
-    "materials": [112, 98],
-    "gifts": [268, 98],
-    "scarlet_gambit": [424, 98],
-    "furniture": [580, 98]
+    "materials": [110, 98],
+    "gifts": [262, 98],
+    "scarlet_gambit": [415, 98],
+    "furniture": [567, 98]
   },
-  "grid_cols_x": [97, 230, 362, 495, 628, 760, 892, 1025, 1158],
-  "grid_rows_y": [232, 434, 628],
-  "card_half_wh": [62, 96],
-  "card_click_dy": -18,
+  "grid_cols_x": [98, 230, 363, 496, 629, 762, 895, 1027, 1160],
+  "grid_rows_y": [230, 434, 636],
+  "card_half_wh": [60, 96],
+  "card_click_dy": -12,
   "click_points": {
     "qty_minus": [580, 428],
     "qty_plus": [860, 428],
@@ -40,28 +45,138 @@
     "reactor_crystals": {
       "tab": "materials",
       "keywords": {
-        "zh_cn": ["反应釜晶体", "晶体"],
-        "en_us": ["Reactor Crystal", "Twin Argent Strands"]
+        "zh_cn": ["孪生银河", "反应釜晶体", "晶体"],
+        "en_us": ["Twin Argent Strands", "Reactor Crystal"]
       }
     },
     "keys": {
       "tab": "materials",
       "keywords": {
-        "zh_cn": ["金钥匙", "银钥匙", "铜钥匙", "启迪的金钥匙", "洞彻的银钥匙", "初识的铜钥匙", "钥匙"],
-        "en_us": ["Gold Key of Enlightenment", "Silver Key of Perception", "Bronze Key of Acquaintance", "Key"]
+        "zh_cn": [
+          "启迪的金钥匙",
+          "洞彻的银钥匙",
+          "初识的铜钥匙",
+          "金钥匙",
+          "银钥匙",
+          "铜钥匙",
+          "钥匙"
+        ],
+        "en_us": [
+          "Gold Key of Enlightenment",
+          "Silver Key of Perception",
+          "Bronze Key of Acquaintance",
+          "Key of Enlightenment",
+          "Key of Perception",
+          "Key of Acquaintance"
+        ]
+      }
+    },
+    "elixirs": {
+      "tab": "materials",
+      "keywords": {
+        "zh_cn": [
+          "精馏纯质原液",
+          "精馏高温原液",
+          "精馏冷凝原液",
+          "精馏电导原液",
+          "精馏暗质原液",
+          "精馏衰变原液",
+          "精馏腐化原液",
+          "精馏",
+          "原液"
+        ],
+        "en_us": [
+          "Rectified Essence Concentrate",
+          "Rectified High-Temp Concentrate",
+          "Rectified Condensate Concentrate",
+          "Rectified Conductive Concentrate",
+          "Rectified Darkmatter Concentrate",
+          "Rectified Decay Concentrate",
+          "Rectified Ferrugo Concentrate",
+          "Rectified",
+          "Concentrate"
+        ]
       }
     },
     "exp_books": {
       "tab": "materials",
       "keywords": {
-        "zh_cn": ["《万物研究》拓展篇", "《万物研究》进阶篇", "演绎的镀金书签", "叙诡的蓝钢书签", "万物研究", "书签"],
+        "zh_cn": [
+          "《万物研究》拓展篇",
+          "《万物研究》进阶篇",
+          "演绎的镀金书签",
+          "叙诡的蓝钢书签",
+          "万物研究",
+          "书签",
+          "故事的脉络",
+          "盎司"
+        ],
         "en_us": [
           "The Science of All Things: Volume III",
           "The Science of All Things: Volume II",
           "Gold Bookmark of Simulation",
           "Steel Bookmark of Deceit",
           "Science of All Things",
-          "Bookmark"
+          "Bookmark",
+          "Threads of the Narrative",
+          "Ounce"
+        ]
+      }
+    },
+    "ascension_mats": {
+      "tab": "materials",
+      "keywords": {
+        "zh_cn": [
+          "珍稀的铁血爪牙",
+          "完整的铁血爪牙",
+          "劣质的铁血爪牙",
+          "铁血爪牙",
+          "高级女仆的铭牌",
+          "正式女仆的铭牌",
+          "见习女仆的铭牌",
+          "女仆的铭牌",
+          "特制的接信器",
+          "完好的接信器",
+          "损坏的接信器",
+          "接信器",
+          "新铸锁链",
+          "量产锁链",
+          "老旧锁链",
+          "锁链",
+          "完好的电力核心",
+          "短路的电力核心",
+          "损毁的电力核心",
+          "电力核心",
+          "金枝槲寄生",
+          "可回收白砂",
+          "短效电激核心",
+          "小罐螺"
+        ],
+        "en_us": [
+          "Rare Metal-Blooded Claw",
+          "Intact Metal-Blooded Claw",
+          "Crude Metal-Blooded Claw",
+          "Metal-Blooded Claw",
+          "Advanced Maid Name Tag",
+          "Official Maid Name Tag",
+          "Intern Maid Name Tag",
+          "Maid Name Tag",
+          "Special Signal Receiver",
+          "Intact Signal Receiver",
+          "Broken Signal Receiver",
+          "Signal Receiver",
+          "Newly-Forged Chains",
+          "Mass-Produced Chains",
+          "Old Chains",
+          "Chains",
+          "Complete Power Core",
+          "Short-Circuited Power Core",
+          "Damaged Power Core",
+          "Power Core",
+          "Golden Bough Mistletoe",
+          "Recyclable Whitesand",
+          "Ephemeral Electrified Core",
+          "Can Conch"
         ]
       }
     },
@@ -109,8 +224,105 @@
           "Magician's Cards"
         ]
       }
+    },
+    "scarlet_gambit": {
+      "tab": "scarlet_gambit",
+      "keywords": {
+        "zh_cn": [
+          "红藤名柬：交易",
+          "红藤名柬：吞噬之冠",
+          "红藤名柬：初衷之冠",
+          "红藤名柬：两面派",
+          "红藤名柬：好事之徒",
+          "红藤名柬"
+        ],
+        "en_us": [
+          "Scarlet Invitation: The Deal",
+          "Scarlet Invitation: Devouring Crown",
+          "Scarlet Invitation: Streak Crown",
+          "Scarlet Invitation: Double Dealer",
+          "Scarlet Invitation: Refreshing Approach",
+          "Scarlet Invitation"
+        ]
+      }
+    },
+    "furniture": {
+      "tab": "furniture",
+      "keywords": {
+        "zh_cn": ["金橡木回忆书柜", "回忆书柜"],
+        "en_us": ["Golden Oak Memory Bookcase", "Memory Bookcase"]
+      }
     }
   },
+  "item_aliases": [
+    ["小红帽之谜", "The Little Red Riding Hood Mystery"],
+    ["白雪公主之谜", "The Snow White Mystery"],
+    ["小飞侠之谜", "The Peter Pan Mystery"],
+    ["灰姑娘之谜", "The Cinderella Mystery"],
+    ["睡美人之谜", "The Sleeping Beauty Mystery"],
+    ["小美人鱼之谜", "The Little Mermaid Mystery"],
+    ["启迪的金钥匙", "Gold Key of Enlightenment"],
+    ["洞彻的银钥匙", "Silver Key of Perception"],
+    ["初识的铜钥匙", "Bronze Key of Acquaintance"],
+    ["孪生银河", "Twin Argent Strands"],
+    ["反应釜晶体", "Reactor Crystal"],
+    ["《万物研究》拓展篇", "The Science of All Things: Volume III"],
+    ["《万物研究》进阶篇", "The Science of All Things: Volume II"],
+    ["演绎的镀金书签", "Gold Bookmark of Simulation"],
+    ["叙诡的蓝钢书签", "Steel Bookmark of Deceit"],
+    ["故事的脉络", "Threads of the Narrative"],
+    ["盎司", "Ounce"],
+    ["精馏纯质原液", "Rectified Essence Concentrate"],
+    ["精馏高温原液", "Rectified High-Temp Concentrate"],
+    ["精馏冷凝原液", "Rectified Condensate Concentrate"],
+    ["精馏电导原液", "Rectified Conductive Concentrate"],
+    ["精馏暗质原液", "Rectified Darkmatter Concentrate"],
+    ["精馏衰变原液", "Rectified Decay Concentrate"],
+    ["精馏腐化原液", "Rectified Ferrugo Concentrate"],
+    ["珍稀的铁血爪牙", "Rare Metal-Blooded Claw"],
+    ["完整的铁血爪牙", "Intact Metal-Blooded Claw"],
+    ["劣质的铁血爪牙", "Crude Metal-Blooded Claw"],
+    ["高级女仆的铭牌", "Advanced Maid Name Tag"],
+    ["正式女仆的铭牌", "Official Maid Name Tag"],
+    ["见习女仆的铭牌", "Intern Maid Name Tag"],
+    ["特制的接信器", "Special Signal Receiver"],
+    ["完好的接信器", "Intact Signal Receiver"],
+    ["损坏的接信器", "Broken Signal Receiver"],
+    ["新铸锁链", "Newly-Forged Chains"],
+    ["量产锁链", "Mass-Produced Chains"],
+    ["老旧锁链", "Old Chains"],
+    ["完好的电力核心", "Complete Power Core"],
+    ["短路的电力核心", "Short-Circuited Power Core"],
+    ["损毁的电力核心", "Damaged Power Core"],
+    ["金枝槲寄生", "Golden Bough Mistletoe"],
+    ["可回收白砂", "Recyclable Whitesand"],
+    ["短效电激核心", "Ephemeral Electrified Core"],
+    ["小罐螺", "Can Conch"],
+    ["永生花束", "Preserved Bouquet"],
+    ["柔蜜金酒", "Honey Gin"],
+    ["小型训练器械组", "Small Weights Set"],
+    ["袖珍液银卡尺", "Pocket Silverium Calliper"],
+    ["观赏型液银生物", "Silverium Terrarium"],
+    ["关键情报", "Key Intel"],
+    ["限量口红", "Limited-Edition Lipstick"],
+    ["精致的异国衣装", "Exotic Finery"],
+    ["珍稀热带水果", "Rare Tropical Fruit"],
+    ["大耳兔奶糖", "Bunny Milk Sweets"],
+    ["花边杂志", "Gossip Magazine"],
+    ["科学前沿", "Scientific Frontiers: The Compendium"],
+    ["观叶植物", "Hardy Foliage"],
+    ["自律机械猫咪玩偶", "Automaton Cat Doll"],
+    ["复古唱片", "Vintage Records"],
+    ["珐琅怀表", "Enamel Pocket Watch"],
+    ["好运护符", "Fortuitous Amulet"],
+    ["魔术扑克", "Magician's Cards"],
+    ["红藤名柬：交易", "Scarlet Invitation: The Deal"],
+    ["红藤名柬：吞噬之冠", "Scarlet Invitation: Devouring Crown"],
+    ["红藤名柬：初衷之冠", "Scarlet Invitation: Streak Crown"],
+    ["红藤名柬：两面派", "Scarlet Invitation: Double Dealer"],
+    ["红藤名柬：好事之徒", "Scarlet Invitation: Refreshing Approach"],
+    ["金橡木回忆书柜", "Golden Oak Memory Bookcase"]
+  ],
   "default_min_silver_reserve": 100000,
   "max_buys_per_run": 12,
   "timings_ms": {
@@ -132,11 +344,42 @@
       "zh_cn": ["已售罄", "售罄"],
       "en_us": ["Sold Out"]
     },
+    "locked_item": {
+      "zh_cn": [
+        "解锁",
+        "知名度",
+        "等级不足",
+        "未解锁",
+        "需达到",
+        "危情等级",
+        "声望等级",
+        "不可兑换"
+      ],
+      "en_us": [
+        "Unlock",
+        "Unlocked",
+        "Locked",
+        "Requires",
+        "Level Required",
+        "Insufficient Level",
+        "Fame",
+        "Reputation"
+      ]
+    },
     "paid_redline": {
       "common": ["¥", "￥", "$"],
-      "zh_cn": ["哲人石", "哲石炼取", "礼包中心", "当期特选", "思绪兑换", "破幕"],
+      "zh_cn": [
+        "商城",
+        "哲人石",
+        "哲石炼取",
+        "礼包中心",
+        "当期特选",
+        "思绪兑换",
+        "破幕"
+      ],
       "en_us": [
         "Philosopher's Stone",
+        "Gift Center",
         "Curated Bundles",
         "Mind Shard Exchange",
         "Philosophy Shop",

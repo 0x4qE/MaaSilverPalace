@@ -607,5 +607,82 @@
       "timeout": 1500
     },
     "next": ["ScarletGambit_StateLoop"]
+  },
+  "ScarletGambit_StateVictoryActions": {
+    "desc": "红藤秘弈胜利结算操作页（首通奖励或领奖/跳过后出现：顶部「竞秘成功」+ 底栏「退出 / 重新挑战」）：动作委派 SGNavigationAction(victory_actions)，连续推图统一退出切关，单关重复按局数决定重开或退出",
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "sg_victory_actions_header",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  530,
+                  110,
+                  220,
+                  70
+                ],
+                "expected": "竞秘成功"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_victory_actions_exit_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  295,
+                  605,
+                  360,
+                  82
+                ],
+                "expected": "退出"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_victory_actions_retry_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  655,
+                  605,
+                  600,
+                  82
+                ],
+                "expected": "重新挑战"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "SGNavigationAction",
+        "custom_action_param": {
+          "command": "victory_actions"
+        }
+      }
+    },
+    "post_wait_freezes": {
+      "time": 250,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "rate_limit": 100,
+      "timeout": 1500
+    },
+    "next": ["ScarletGambit_StateLoop"]
   }
 }

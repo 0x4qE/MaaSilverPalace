@@ -97,19 +97,8 @@
             "Todo_Actions": [
               "claim_tasks",
               "claim_milestones"
-            ]
-          }
-        },
-        {
-          "name": "ClaimPass",
-          "enabled": true,
-          "option": {
-            "Pass_Scopes": [
-              "daily_chronicles",
-              "weekly_chronicles",
-              "season_chronicles",
-              "level_rewards"
-            ]
+            ],
+            "ClaimPass_Toggle": "Yes"
           }
         },
         {

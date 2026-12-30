@@ -182,6 +182,12 @@
         ],
         "defeat_actions": [
           {
+            "roi_ref": "state_settle_header",
+            "keywords": ["out of plays"],
+            "match_mode": "any",
+            "min_score": 0.45
+          },
+          {
             "roi_ref": "state_bottom_bar",
             "keywords": ["try again", "exit"],
             "match_mode": "all",
@@ -444,6 +450,12 @@
           }
         ],
         "defeat_actions": [
+          {
+            "roi_ref": "state_settle_header",
+            "keywords": ["竞秘失败"],
+            "match_mode": "any",
+            "min_score": 0.45
+          },
           {
             "roi_ref": "state_bottom_bar",
             "keywords": ["退出", "重新挑战"],

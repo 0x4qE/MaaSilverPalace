@@ -354,7 +354,7 @@ func (ck *CombatKernel) checkTerminalDue(sess *platform.Session, img *image.RGBA
 	if allowBypass {
 		if kcfg.FastTerminalCheck {
 			if out, done := kcfg.CheckTerminal(img, tick); done {
-				return ck.finishTerminalHit(sess, img, kcfg, diag, out)
+				return ck.finishTerminalHit(img, kcfg, diag, out)
 			}
 			return "", false
 		}
@@ -362,7 +362,7 @@ func (ck *CombatKernel) checkTerminalDue(sess *platform.Session, img *image.RGBA
 		ocrSpan.AddOCR(1)
 		if out, done := kcfg.CheckTerminal(img, tick); done {
 			ocrSpan.End(string(out))
-			return ck.finishTerminalHit(sess, img, kcfg, diag, out)
+			return ck.finishTerminalHit(img, kcfg, diag, out)
 		}
 		ocrSpan.End("continue")
 		return "", false
@@ -406,7 +406,7 @@ func (ck *CombatKernel) checkTerminalDue(sess *platform.Session, img *image.RGBA
 		},
 	)
 	if terminalHit {
-		return ck.finishTerminalHit(sess, img, kcfg, diag, terminalOut)
+		return ck.finishTerminalHit(img, kcfg, diag, terminalOut)
 	}
 	if dec.PauseLockTimer {
 		ck.stopAttackHold(sess, st)
@@ -452,14 +452,14 @@ func (ck *CombatKernel) resumeIfPaused(sess *platform.Session, img *image.RGBA, 
 	return true
 }
 
-func (ck *CombatKernel) finishTerminalHit(sess *platform.Session, img *image.RGBA, kcfg CombatKernelConfig, diag *platform.DiagStream, out CombatOutcome) (CombatOutcome, bool) {
-	if out == CombatPaused && ck.resumePausedCombat(sess, img, kcfg, diag) {
+func (ck *CombatKernel) finishTerminalHit(img *image.RGBA, kcfg CombatKernelConfig, diag *platform.DiagStream, out CombatOutcome) (CombatOutcome, bool) {
+	if out == CombatPaused && ck.resumePausedCombat(img, kcfg, diag) {
 		return "", false
 	}
 	return out, true
 }
 
-func (ck *CombatKernel) resumePausedCombat(sess *platform.Session, img *image.RGBA, kcfg CombatKernelConfig, diag *platform.DiagStream) bool {
+func (ck *CombatKernel) resumePausedCombat(img *image.RGBA, kcfg CombatKernelConfig, diag *platform.DiagStream) bool {
 	if kcfg.DetectPause == nil {
 		return false
 	}

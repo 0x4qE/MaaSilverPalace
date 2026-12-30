@@ -15,7 +15,7 @@
     "next": [
       "ClaimMilestones_ClaimReputationReward",
       "ClaimMilestones_ReturnFromReputation",
-      "[JumpBack]ClaimMilestones_OpenReputationPage",
+      "ClaimMilestones_OpenReputationPage",
       "[JumpBack]Interface_InScene_Interrupts",
       "[JumpBack]Interface_Scene_EscMenuPage1"
     ],
@@ -24,7 +24,8 @@
     ]
   },
   "ClaimMilestones_OpenReputationPage": {
-    "desc": "识别主菜单「声望」标签与「城中大事」，通过 box_index=0 加 target_offset=[0,-50,0,0] 点击标签正上方中央声望等级徽章",
+    "desc": "识别主菜单「声望」标签与「城中大事」，通过 box_index=0 加 target_offset=[0,-50,0,0] 点击标签正上方中央声望等级徽章并等待履迹页稳定",
+    "max_hit": 4,
     "recognition": {
       "type": "And",
       "param": {
@@ -63,7 +64,7 @@
         "box_index": 0
       }
     },
-    "pre_delay": 0,
+    "pre_delay": 150,
     "action": {
       "type": "Click",
       "param": {
@@ -75,11 +76,32 @@
         ]
       }
     },
-    "post_delay": 0,
-    "rate_limit": 0
+    "post_wait_freezes": {
+      "time": 400,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.96,
+      "rate_limit": 200,
+      "timeout": 1500
+    },
+    "post_delay": 300,
+    "timeout": 6000,
+    "rate_limit": 0,
+    "next": [
+      "ClaimMilestones_ClaimReputationReward",
+      "ClaimMilestones_ReturnFromReputation",
+      "[JumpBack]Interface_InScene_Interrupts"
+    ],
+    "on_error": [
+      "ClaimMilestones_ReputationEntry"
+    ]
   },
   "ClaimMilestones_ClaimReputationReward": {
-    "desc": "确认履历页面和领取按钮后，通过 box_index=2 继承 OCR「领取」按钮区域点击领取当前等级奖励",
+    "desc": "确认履迹页面和领取按钮后，通过 box_index=2 继承 OCR「领取」按钮区域点击领取当前等级奖励（ROI 已按实机截图校准）",
     "recognition": {
       "type": "And",
       "param": {
@@ -105,10 +127,10 @@
               "type": "OCR",
               "param": {
                 "roi": [
-                  900,
-                  430,
-                  250,
-                  35
+                  730,
+                  380,
+                  340,
+                  80
                 ],
                 "expected": "(?i)声望权益|Reputation\\s*Perks"
               }
@@ -120,10 +142,10 @@
               "type": "OCR",
               "param": {
                 "roi": [
-                  920,
-                  635,
-                  215,
-                  45
+                  745,
+                  560,
+                  390,
+                  120
                 ],
                 "expected": "(?i)^领取$|^Claim$"
               }
@@ -133,22 +155,36 @@
         "box_index": 2
       }
     },
-    "pre_delay": 0,
+    "pre_delay": 150,
     "action": {
       "type": "Click"
     },
-    "post_delay": 0,
+    "post_wait_freezes": {
+      "time": 350,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.96,
+      "rate_limit": 200,
+      "timeout": 1500
+    },
+    "post_delay": 300,
     "timeout": 20000,
     "rate_limit": 0,
     "next": [
-      "ClaimMilestones_ConfirmReputationReward"
+      "[JumpBack]Interface_InScene_Interrupts",
+      "ClaimMilestones_ConfirmReputationReward",
+      "ClaimMilestones_ReturnFromReputation"
     ],
     "on_error": [
       "Action_ReturnFalse"
     ]
   },
   "ClaimMilestones_ConfirmReputationReward": {
-    "desc": "识别声望奖励展示页的关闭提示，通过 box_index=1 继承 OCR 确认/关闭提示区域点击关闭后重新检查领取按钮",
+    "desc": "识别声望奖励「已获得」展示页与「点击空白区域关闭」提示，点击空白区 (180,360) 关闭后重新检查领取按钮或返回",
     "recognition": {
       "type": "And",
       "param": {
@@ -164,7 +200,7 @@
                   145,
                   70
                 ],
-                "expected": "(?i)获得|Obtained"
+                "expected": "(?i)已获得|获得|Obtained"
               }
             }
           },
@@ -179,7 +215,7 @@
                   220,
                   45
                 ],
-                "expected": "(?i)确认|Press\\s*anywhere\\s*to\\s*close"
+                "expected": "(?i)点击空白区域关闭|点击空白|点击任意处|确认|Press\\s*anywhere\\s*to\\s*close"
               }
             }
           }
@@ -187,15 +223,36 @@
         "box_index": 1
       }
     },
-    "pre_delay": 0,
+    "pre_delay": 150,
     "action": {
-      "type": "Click"
+      "type": "Click",
+      "param": {
+        "target": [
+          120,
+          320,
+          120,
+          80
+        ],
+        "target_method": "Center"
+      }
     },
-    "post_delay": 0,
+    "post_wait_freezes": {
+      "time": 350,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.96,
+      "rate_limit": 200,
+      "timeout": 1500
+    },
+    "post_delay": 300,
     "timeout": 20000,
     "rate_limit": 0,
     "next": [
-      "[JumpBack]Scene_RedlineGuard",
+      "[JumpBack]Interface_InScene_Interrupts",
       "ClaimMilestones_ClaimReputationReward",
       "ClaimMilestones_ReturnFromReputation"
     ],
@@ -204,7 +261,7 @@
     ]
   },
   "ClaimMilestones_ReturnFromReputation": {
-    "desc": "无文字纯图标按钮：履历页面没有可领取按钮时点击右上主页图标 (1180,41) 返回大世界",
+    "desc": "无文字纯图标按钮：履迹页面没有可领取按钮时点击右上主页图标 (1180,41) 返回大世界（ROI 已按实机截图校准）",
     "recognition": {
       "type": "And",
       "param": {
@@ -230,10 +287,10 @@
               "type": "OCR",
               "param": {
                 "roi": [
-                  900,
-                  430,
-                  250,
-                  35
+                  730,
+                  380,
+                  340,
+                  80
                 ],
                 "expected": "(?i)声望权益|Reputation\\s*Perks"
               }
@@ -242,7 +299,7 @@
         ]
       }
     },
-    "pre_delay": 0,
+    "pre_delay": 150,
     "action": {
       "type": "Click",
       "param": {
@@ -254,8 +311,20 @@
         ]
       }
     },
-    "post_delay": 0,
-    "timeout": 30000,
+    "post_wait_freezes": {
+      "time": 350,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.96,
+      "rate_limit": 200,
+      "timeout": 1500
+    },
+    "post_delay": 300,
+    "timeout": 6000,
     "rate_limit": 0,
     "next": [
       "ClaimMilestones_ReputationReturned",
@@ -263,7 +332,7 @@
       "[JumpBack]Popup_Dismiss"
     ],
     "on_error": [
-      "Action_ReturnFalse"
+      "ClaimMilestones_ReturnWorld"
     ]
   },
   "ClaimMilestones_ReputationReturned": {

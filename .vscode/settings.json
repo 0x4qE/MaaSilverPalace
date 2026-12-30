@@ -22,18 +22,6 @@
         "/assets/resource/**/pipeline/**/*.json"
       ],
       "url": "./tools/schema/pipeline.schema.json"
-    },
-    {
-      "fileMatch": [
-        "/tools/schema/custom.action.schema.json"
-      ],
-      "url": "http://json-schema.org/draft-07/schema#"
-    },
-    {
-      "fileMatch": [
-        "/tools/schema/custom.recognition.schema.json"
-      ],
-      "url": "http://json-schema.org/draft-07/schema#"
     }
   ],
   "cmake.sourceDirectory": "${workspaceFolder}/native/sp_native"

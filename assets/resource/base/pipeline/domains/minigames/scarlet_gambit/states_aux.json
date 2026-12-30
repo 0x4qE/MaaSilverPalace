@@ -39,11 +39,26 @@
     "next": ["ScarletGambit_StateLoop"]
   },
   "ScarletGambit_StateDefeatActions": {
-    "desc": "失败操作页（原生 And OCR 严格匹配退出与重新挑战双按钮）：动作保留 SGNavigationAction(defeat_actions) 以执行连续失败重试计次与推图切人决策",
+    "desc": "失败操作页（原生 And OCR 严格校验顶部「竞秘失败」防止误命中胜利结算操作页，并匹配退出与重新挑战双按钮）：动作保留 SGNavigationAction(defeat_actions) 以执行连续失败重试计次与推图切人决策",
     "recognition": {
       "type": "And",
       "param": {
         "all_of": [
+          {
+            "sub_name": "sg_defeat_actions_header",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  530,
+                  110,
+                  220,
+                  70
+                ],
+                "expected": "竞秘失败"
+              }
+            }
+          },
           {
             "sub_name": "sg_defeat_exit_btn",
             "recognition": {

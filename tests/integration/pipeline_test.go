@@ -239,11 +239,7 @@ var nodeStates = map[string][]string{
 	"Scene_InMenu":                        {"esc_p1"},
 	"ClaimPass_ChroniclesReady":           {"pass_page"},
 	"ClaimPass_RewardsReady":              {"pass_page"},
-	"ClaimPass_WeeklyTab":                 {},
-	"ClaimPass_SeasonTab":                 {},
 	"ClaimPass_ClickClaimAllSafe":         {},
-	"ClaimPass_ClickClaimAllSafeWeekly":   {},
-	"ClaimPass_ClickClaimAllSafeSeason":   {},
 	"ClaimPass_ClickClaimAllSafeRewards":  {},
 	"ClaimEvents_Check14DayActive":        {"events"},
 	"ClaimEvents_Tab14Day":                {},
@@ -303,6 +299,7 @@ var nodeStates = map[string][]string{
 	"ClaimEstate_StagePlanClaim":          {},
 	"ClaimTodo_SwitchToRoamTab":           {"trials_ready"},
 	"ClaimTodo_RoamReady":                 {"todo_roam"},
+	"ClaimTodo_WorldReady":                {"world_idle"},
 	"ClaimTodo_ClaimTaskRow":              {},
 	"ClaimPass_EnterFromMenu":             {"esc_p1"},
 	"ClaimPass_PageReady":                 {"pass_page"},
@@ -322,7 +319,7 @@ var nodeStates = map[string][]string{
 }
 
 var customBoxes = map[string][4]int{
-	"__ScenePrivateOpenTodo":              {360, 295, 30, 20},
+	"__ScenePrivateOpenTodo":              {360, 310, 30, 18},
 	"ScarletGambit_MenuClickCityTrends":   {265, 385, 35, 20},
 	"ScarletGambit_TrendsClickAffairs":    {625, 255, 30, 20},
 	"ScarletGambit_AffairsClickSG":        {495, 505, 50, 20},
@@ -350,7 +347,13 @@ var customBoxes = map[string][4]int{
 func buildFastOverrides(allNodes []string, entry, stopReady string) map[string]map[string]any {
 	ov := make(map[string]map[string]any, len(allNodes))
 	for _, n := range allNodes {
-		ov[n] = map[string]any{"pre_delay": 0, "post_delay": 0, "rate_limit": 10}
+		ov[n] = map[string]any{
+			"pre_delay":         0,
+			"post_delay":        0,
+			"pre_wait_freezes":  0,
+			"post_wait_freezes": 0,
+			"rate_limit":        10,
+		}
 	}
 	for name, states := range nodeStates {
 		box, ok := customBoxes[name]
@@ -365,9 +368,11 @@ func buildFastOverrides(allNodes []string, entry, stopReady string) map[string]m
 					"custom_recognition_param": sceneMatchParam{States: states, Box: box},
 				},
 			},
-			"pre_delay":  0,
-			"post_delay": 0,
-			"rate_limit": 10,
+			"pre_delay":         0,
+			"post_delay":        0,
+			"pre_wait_freezes":  0,
+			"post_wait_freezes": 0,
+			"rate_limit":        10,
 		}
 	}
 	if stopReady != "" {

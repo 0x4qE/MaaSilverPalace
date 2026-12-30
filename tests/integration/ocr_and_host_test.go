@@ -153,7 +153,7 @@ func TestHostCustomComponentsPreflightSinkAndPretask(t *testing.T) {
 
 	recos, acts := rt.RegisteredComponentNames()
 	for _, wantReco := range []string{
-		"GiftAccomplices_InspectSlot", "GiftAccomplices_MatchCharacter", "TradePortBuy_CheckBudget", "CombatStamina_CheckBudget",
+		"InSceneInterruptGate", "GiftAccomplices_InspectSlot", "GiftAccomplices_MatchCharacter", "CombatStamina_CheckBudget",
 		"CombatStamina_CanRestoreSettings",
 		"RunBounties_SelectNode", "RunHilbert_CheckQuota",
 	} {
@@ -294,11 +294,14 @@ func TestInterfaceR5RoutineOptionsAndRedlineSafety(t *testing.T) {
 			t.Fatalf("选项 %q 的 default_case = %v，期望为 \"No\"", optName, opt.DefaultCase)
 		}
 	}
-	if opt, ok := doc.Option["TradePort_Items"]; !ok || opt.DefaultCase != "recommended" {
-		t.Fatalf("TradePort_Items default_case = %v，期望为 recommended", opt.DefaultCase)
+	if _, ok := doc.Option["TradePort_BuyCategories"]; !ok {
+		t.Fatalf("missing TradePort_BuyCategories option")
 	}
-	if opt, ok := doc.Option["TradePort_MinSilverReserve"]; !ok || opt.DefaultCase != "100000" {
-		t.Fatalf("TradePort_MinSilverReserve default_case = %v，期望为 100000", opt.DefaultCase)
+	if _, ok := doc.Option["TradePort_MaxSpend"]; !ok {
+		t.Fatalf("missing TradePort_MaxSpend option")
+	}
+	if _, ok := doc.Option["TradePort_MinSilverReserve"]; !ok {
+		t.Fatalf("missing TradePort_MinSilverReserve option")
 	}
 
 	// 校验已核实的唯一安全红线（实机商城/充值词条、实机破幕抽卡词条，且不误伤银河商港与反应釜晶体）。

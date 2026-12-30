@@ -24,7 +24,8 @@
         "RunHilbert_Init",
         "RunHilbert_NavigateRoom",
         "RunHilbert_SelectCard",
-        "PrologueAssist_Run"
+        "PrologueAssist_Run",
+        "TradePortBuy_Exchange"
       ]
     },
     "custom_action_param": {}

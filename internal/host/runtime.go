@@ -9,6 +9,7 @@ import (
 
 	maa "github.com/MaaXYZ/maa-framework-go/v4"
 
+	"github.com/ArsvineZhu/MaaSilverPalace/internal/ariadne"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/config"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/contract"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/domain/bounties"
@@ -74,9 +75,9 @@ func NewRuntime(explicitInstallDir, explicitUserDir string) (*Runtime, error) {
 
 func (rt *Runtime) buildComponentRegistry() {
 	rt.recognitions = map[string]maa.CustomRecognitionRunner{
+		"InSceneInterruptGate":             ariadne.NewInterruptGateRecognition(rt.Cfg, rt.Paths, rt.Diag),
 		"GiftAccomplices_InspectSlot":      gifting.NewInspectSlotRecognition(rt.Cfg, rt.Paths, rt.Diag),
 		"GiftAccomplices_MatchCharacter":   gifting.NewMatchCharRecognition(rt.Cfg, rt.Paths, rt.Diag),
-		"TradePortBuy_CheckBudget":         tradeport.NewCheckBudgetRecognition(rt.Cfg, rt.Paths, rt.Diag),
 		"CombatStamina_CheckBudget":        combat.NewCheckBudgetRecognition(rt.Cfg, rt.Paths, rt.Diag, rt.staminaTracker),
 		"CombatStamina_CanRestoreSettings": combat.NewCanRestoreSettingsRecognition(rt.Cfg, rt.Paths, rt.Diag),
 		"RunBounties_SelectNode":           bounties.NewSelectNodeRecognition(rt.Cfg, rt.Paths, rt.Diag, rt.bountyTracker),
@@ -107,6 +108,7 @@ func (rt *Runtime) buildComponentRegistry() {
 		"SGShopAction":                 scarletgambit.NewShopAction(rt.Cfg, rt.Paths, rt.Diag, rt.Bus, rt.sgTracker),
 		"SGNavigationAction":           scarletgambit.NewNavigationAction(rt.Cfg, rt.Paths, rt.Diag, rt.Bus, rt.sgTracker),
 		"PrologueAssist_Run":           prologue.NewAction(rt.Cfg, rt.Paths, rt.Diag, rt.Bus),
+		"TradePortBuy_Exchange":        tradeport.NewExchangeAction(rt.Cfg, rt.Paths, rt.Diag, rt.Bus),
 	}
 }
 

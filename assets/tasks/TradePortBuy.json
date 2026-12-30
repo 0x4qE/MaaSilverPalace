@@ -22,154 +22,195 @@
         "MacOS-Front"
       ],
       "option": [
-        "TradePort_Items",
-        "TradePort_MinSilverReserve"
+        "TradePort_BuyFirst",
+        "TradePort_Blacklist",
+        "TradePort_BuyCategories",
+        "TradePort_MinSilverReserve",
+        "TradePort_MaxSpend"
       ]
     }
   ],
   "option": {
-    "TradePort_Items": {
-      "type": "select",
-      "label": "$option.TradePort_Items.label",
-      "description": "$option.TradePort_Items.description",
+    "TradePort_BuyFirst": {
+      "type": "input",
+      "label": "$option.TradePort_BuyFirst.label",
+      "description": "$option.TradePort_BuyFirst.description",
+      "inputs": [
+        {
+          "name": "buy_first",
+          "label": "$input.TradePort_BuyFirst.buy_first.label",
+          "default": "孪生银河, 启迪的金钥匙, 洞彻的银钥匙, 初识的铜钥匙",
+          "pipeline_type": "string"
+        }
+      ],
+      "pipeline_override": {
+        "TradePortBuy_Run": {
+          "attach": {
+            "buy_first": "{buy_first}"
+          }
+        }
+      }
+    },
+    "TradePort_Blacklist": {
+      "type": "input",
+      "label": "$option.TradePort_Blacklist.label",
+      "description": "$option.TradePort_Blacklist.description",
+      "inputs": [
+        {
+          "name": "blacklist",
+          "label": "$input.TradePort_Blacklist.blacklist.label",
+          "default": "小红帽之谜, 白雪公主之谜, 小飞侠之谜, 灰姑娘之谜, 睡美人之谜, 小美人鱼之谜",
+          "pipeline_type": "string"
+        }
+      ],
+      "pipeline_override": {
+        "TradePortBuy_Run": {
+          "attach": {
+            "blacklist": "{blacklist}"
+          }
+        }
+      }
+    },
+    "TradePort_BuyCategories": {
+      "type": "checkbox",
+      "label": "$option.TradePort_BuyCategories.label",
+      "description": "$option.TradePort_BuyCategories.description",
       "cases": [
         {
-          "name": "recommended",
-          "label": "$case.TradePort_Items.recommended.label",
+          "name": "crystals",
+          "label": "$case.TradePort_BuyCategories.crystals.label",
           "pipeline_override": {
-            "TradePortBuy_FindMatExp": {
-              "enabled": false
-            },
             "TradePortBuy_Run": {
               "attach": {
-                "items": [
-                  "reactor_crystals",
-                  "keys"
-                ]
+                "allow_crystals": true
               }
-            },
-            "TradePortBuy_TabGifts": {
-              "enabled": false
-            },
-            "TradePortBuy_TabMaterials": {
-              "enabled": true
             }
           }
         },
         {
-          "name": "all_mats",
-          "label": "$case.TradePort_Items.all_mats.label",
+          "name": "keys",
+          "label": "$case.TradePort_BuyCategories.keys.label",
           "pipeline_override": {
-            "TradePortBuy_FindMatExp": {
-              "enabled": true
-            },
             "TradePortBuy_Run": {
               "attach": {
-                "items": [
-                  "reactor_crystals",
-                  "keys",
-                  "exp_books"
-                ]
+                "allow_keys": true
               }
-            },
-            "TradePortBuy_TabGifts": {
-              "enabled": false
-            },
-            "TradePortBuy_TabMaterials": {
-              "enabled": true
             }
           }
         },
         {
-          "name": "all_with_gifts",
-          "label": "$case.TradePort_Items.all_with_gifts.label",
+          "name": "elixirs",
+          "label": "$case.TradePort_BuyCategories.elixirs.label",
           "pipeline_override": {
-            "TradePortBuy_FindMatExp": {
-              "enabled": true
-            },
             "TradePortBuy_Run": {
               "attach": {
-                "items": [
-                  "reactor_crystals",
-                  "keys",
-                  "exp_books",
-                  "gifts"
-                ]
+                "allow_elixirs": true
               }
-            },
-            "TradePortBuy_TabGifts": {
-              "enabled": true
-            },
-            "TradePortBuy_TabMaterials": {
-              "enabled": true
             }
           }
         },
         {
-          "name": "gifts_only",
-          "label": "$case.TradePort_Items.gifts_only.label",
+          "name": "exp_books",
+          "label": "$case.TradePort_BuyCategories.exp_books.label",
           "pipeline_override": {
-            "TradePortBuy_FindMatExp": {
-              "enabled": false
-            },
             "TradePortBuy_Run": {
               "attach": {
-                "items": [
-                  "gifts"
-                ]
+                "allow_exp_books": true
               }
-            },
-            "TradePortBuy_TabGifts": {
-              "enabled": true
-            },
-            "TradePortBuy_TabMaterials": {
-              "enabled": false
+            }
+          }
+        },
+        {
+          "name": "ascension_mats",
+          "label": "$case.TradePort_BuyCategories.ascension_mats.label",
+          "pipeline_override": {
+            "TradePortBuy_Run": {
+              "attach": {
+                "allow_ascension_mats": true
+              }
+            }
+          }
+        },
+        {
+          "name": "gifts",
+          "label": "$case.TradePort_BuyCategories.gifts.label",
+          "pipeline_override": {
+            "TradePortBuy_Run": {
+              "attach": {
+                "allow_gifts": true
+              }
+            }
+          }
+        },
+        {
+          "name": "scarlet_gambit",
+          "label": "$case.TradePort_BuyCategories.scarlet_gambit.label",
+          "pipeline_override": {
+            "TradePortBuy_Run": {
+              "attach": {
+                "allow_scarlet_gambit": true
+              }
+            }
+          }
+        },
+        {
+          "name": "furniture",
+          "label": "$case.TradePort_BuyCategories.furniture.label",
+          "pipeline_override": {
+            "TradePortBuy_Run": {
+              "attach": {
+                "allow_furniture": true
+              }
             }
           }
         }
       ],
-      "default_case": "recommended"
+      "default_case": [
+        "crystals",
+        "keys"
+      ]
     },
     "TradePort_MinSilverReserve": {
-      "type": "select",
+      "type": "input",
       "label": "$option.TradePort_MinSilverReserve.label",
       "description": "$option.TradePort_MinSilverReserve.description",
-      "cases": [
+      "inputs": [
         {
-          "name": "0",
-          "label": "$case.TradePort_MinSilverReserve.0.label",
-          "pipeline_override": {
-            "TradePortBuy_Run": {
-              "attach": {
-                "min_silver_reserve": 0
-              }
-            }
-          }
-        },
-        {
-          "name": "100000",
-          "label": "$case.TradePort_MinSilverReserve.100000.label",
-          "pipeline_override": {
-            "TradePortBuy_Run": {
-              "attach": {
-                "min_silver_reserve": 100000
-              }
-            }
-          }
-        },
-        {
-          "name": "250000",
-          "label": "$case.TradePort_MinSilverReserve.250000.label",
-          "pipeline_override": {
-            "TradePortBuy_Run": {
-              "attach": {
-                "min_silver_reserve": 250000
-              }
-            }
-          }
+          "name": "min_silver_reserve",
+          "label": "$input.TradePort_MinSilverReserve.min_silver_reserve.label",
+          "default": "100000",
+          "pipeline_type": "int",
+          "verify": "^\\d+$"
         }
       ],
-      "default_case": "100000"
+      "pipeline_override": {
+        "TradePortBuy_Run": {
+          "attach": {
+            "min_silver_reserve": "{min_silver_reserve}"
+          }
+        }
+      }
+    },
+    "TradePort_MaxSpend": {
+      "type": "input",
+      "label": "$option.TradePort_MaxSpend.label",
+      "description": "$option.TradePort_MaxSpend.description",
+      "inputs": [
+        {
+          "name": "max_spend",
+          "label": "$input.TradePort_MaxSpend.max_spend.label",
+          "default": "0",
+          "pipeline_type": "int",
+          "verify": "^\\d+$"
+        }
+      ],
+      "pipeline_override": {
+        "TradePortBuy_Run": {
+          "attach": {
+            "max_spend": "{max_spend}"
+          }
+        }
+      }
     }
   }
 }

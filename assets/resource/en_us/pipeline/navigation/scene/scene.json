@@ -1,9 +1,4 @@
 {
-  "Scene_MainWorld": {
-    "focus": {
-      "Node.PipelineNode.Succeeded": "Returned to world HUD"
-    }
-  },
   "__ScenePrivateMenuPage2Ready": {
     "recognition": {
       "type": "OCR",
@@ -65,6 +60,14 @@
       "type": "OCR",
       "param": {
         "expected": "(?i)Mail|City\\s*Events|City\\s*Affairs|Recreational\\s*Pursuits|Agenda|City\\s*Roaming|Detective.?s\\s*Gauntlets|Truthfinder.?s\\s*Warrant|City\\s*Property|Property|City\\s*Exploration|Vestigia|Publish|Character\\s*Identity|Phase\\s*Plan|Commissions|Achievements|Settings|Argent\\s*Port|Curio\\s*Exchange|Bounty\\s*Registry|Profile|Give\\s*Gift|\\bStore\\b|Revelation"
+      }
+    }
+  },
+  "__ScenePrivateCloseStarX": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Civic\\s*Commissions\\s*Board"
       }
     }
   }

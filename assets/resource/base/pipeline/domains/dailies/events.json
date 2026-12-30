@@ -38,6 +38,7 @@
   },
   "ClaimEvents_EnterFromMenu": {
     "desc": "在 ESC 第 1 页继承 OCR「城中大事」区域点击进入活动页",
+    "max_hit": 4,
     "recognition": {
       "type": "OCR",
       "param": {
@@ -50,8 +51,12 @@
         "expected": "城中大事"
       }
     },
+    "pre_delay": 150,
     "action": {
       "type": "Click"
+    },
+    "anchor": {
+      "MouseMoveResetAnchor": "MouseMoveReset"
     },
     "post_wait_freezes": {
       "time": 300,
@@ -63,11 +68,16 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 400,
+    "timeout": 5000,
     "next": [
-      "ClaimEvents_PageReady"
+      "[JumpBack][Anchor]MouseMoveResetAnchor",
+      "ClaimEvents_LoadWait1"
+    ],
+    "on_error": [
+      "ClaimEvents_Loop"
     ]
   },
   "ClaimEvents_PageReady": {
@@ -89,7 +99,7 @@
     },
     "timeout": 5000,
     "next": [
-      "[JumpBack]Scene_RedlineGuard",
+      "[JumpBack]Interface_InScene_Interrupts",
       "[JumpBack]ClaimEvents_14DayEntry",
       "ClaimEvents_OpeningEntry",
       "ClaimEvents_Exit"
@@ -153,8 +163,12 @@
     "action": {
       "type": "Click"
     },
+    "anchor": {
+      "MouseMoveResetAnchor": "MouseMoveReset"
+    },
     "post_delay": 800,
     "next": [
+      "[JumpBack][Anchor]MouseMoveResetAnchor",
       "[JumpBack]ClaimEvents_Claim14Day",
       "NoOp"
     ],
@@ -180,6 +194,9 @@
     "action": {
       "type": "Click"
     },
+    "anchor": {
+      "MouseMoveResetAnchor": "MouseMoveReset"
+    },
     "post_wait_freezes": {
       "time": 300,
       "target": [
@@ -190,10 +207,11 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 300,
     "next": [
+      "[JumpBack][Anchor]MouseMoveResetAnchor",
       "[JumpBack]Popup_Dismiss",
       "NoOp"
     ],
@@ -232,8 +250,12 @@
     "action": {
       "type": "Click"
     },
+    "anchor": {
+      "MouseMoveResetAnchor": "MouseMoveReset"
+    },
     "post_delay": 800,
     "next": [
+      "[JumpBack][Anchor]MouseMoveResetAnchor",
       "[JumpBack]ClaimEvents_ClaimOpening",
       "ClaimEvents_Exit"
     ],
@@ -259,6 +281,9 @@
     "action": {
       "type": "Click"
     },
+    "anchor": {
+      "MouseMoveResetAnchor": "MouseMoveReset"
+    },
     "post_wait_freezes": {
       "time": 300,
       "target": [
@@ -269,10 +294,11 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 300,
     "next": [
+      "[JumpBack][Anchor]MouseMoveResetAnchor",
       "[JumpBack]Popup_Dismiss",
       "NoOp"
     ],
@@ -297,5 +323,125 @@
     "focus": {
       "Node.Action.Starting": "活动签到检查完成，正在返回大世界"
     }
+  },
+  "ClaimEvents_LoadWait1": {
+    "desc": "城中大事加载分段轮询，段内持续识别目标页并检查中断（第 1/6 段，5s 超时后立即进入下一段继续轮询）",
+    "recognition": {
+      "type": "DirectHit"
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "DoNothing"
+    },
+    "post_delay": 0,
+    "timeout": 5000,
+    "rate_limit": 500,
+    "next": [
+      "[JumpBack]Interface_InScene_Interrupts",
+      "ClaimEvents_PageReady"
+    ],
+    "on_error": [
+      "ClaimEvents_LoadWait2"
+    ]
+  },
+  "ClaimEvents_LoadWait2": {
+    "desc": "城中大事加载分段轮询，段内持续识别目标页并检查中断（第 2/6 段，5s 超时后立即进入下一段继续轮询）",
+    "recognition": {
+      "type": "DirectHit"
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "DoNothing"
+    },
+    "post_delay": 0,
+    "timeout": 5000,
+    "rate_limit": 500,
+    "next": [
+      "[JumpBack]Interface_InScene_Interrupts",
+      "ClaimEvents_PageReady"
+    ],
+    "on_error": [
+      "ClaimEvents_LoadWait3"
+    ]
+  },
+  "ClaimEvents_LoadWait3": {
+    "desc": "城中大事加载分段轮询，段内持续识别目标页并检查中断（第 3/6 段，5s 超时后立即进入下一段继续轮询）",
+    "recognition": {
+      "type": "DirectHit"
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "DoNothing"
+    },
+    "post_delay": 0,
+    "timeout": 5000,
+    "rate_limit": 500,
+    "next": [
+      "[JumpBack]Interface_InScene_Interrupts",
+      "ClaimEvents_PageReady"
+    ],
+    "on_error": [
+      "ClaimEvents_LoadWait4"
+    ]
+  },
+  "ClaimEvents_LoadWait4": {
+    "desc": "城中大事加载分段轮询，段内持续识别目标页并检查中断（第 4/6 段，5s 超时后立即进入下一段继续轮询）",
+    "recognition": {
+      "type": "DirectHit"
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "DoNothing"
+    },
+    "post_delay": 0,
+    "timeout": 5000,
+    "rate_limit": 500,
+    "next": [
+      "[JumpBack]Interface_InScene_Interrupts",
+      "ClaimEvents_PageReady"
+    ],
+    "on_error": [
+      "ClaimEvents_LoadWait5"
+    ]
+  },
+  "ClaimEvents_LoadWait5": {
+    "desc": "城中大事加载分段轮询，段内持续识别目标页并检查中断（第 5/6 段，5s 超时后立即进入下一段继续轮询）",
+    "recognition": {
+      "type": "DirectHit"
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "DoNothing"
+    },
+    "post_delay": 0,
+    "timeout": 5000,
+    "rate_limit": 500,
+    "next": [
+      "[JumpBack]Interface_InScene_Interrupts",
+      "ClaimEvents_PageReady"
+    ],
+    "on_error": [
+      "ClaimEvents_LoadWait6"
+    ]
+  },
+  "ClaimEvents_LoadWait6": {
+    "desc": "城中大事加载分段轮询，段内持续识别目标页并检查中断（第 6/6 段，5s 超时后立即进入下一段继续轮询）",
+    "recognition": {
+      "type": "DirectHit"
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "DoNothing"
+    },
+    "post_delay": 0,
+    "timeout": 5000,
+    "rate_limit": 500,
+    "next": [
+      "[JumpBack]Interface_InScene_Interrupts",
+      "ClaimEvents_PageReady"
+    ],
+    "on_error": [
+      "ClaimEvents_Loop"
+    ]
   }
 }

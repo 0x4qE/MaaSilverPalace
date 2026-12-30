@@ -26,6 +26,7 @@ local.toml
 /captures/
 /docs/captures/
 /logs/
+/state/
 
 # Editor
 /.agents/*

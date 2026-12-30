@@ -35,6 +35,23 @@
         "expected": "(?i)^Available$|\\bAvailable\\b"
       }
     },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [
+          138,
+          95,
+          68,
+          18
+        ],
+        "target_offset": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
     "focus": {
       "Node.Action.Succeeded": "Clicked to claim regular Property income"
     }
@@ -43,7 +60,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Assist\\s*Complete|Claim\\s*Rewards"
+        "expected": "(?i)Assist(?:ance)?\\s*Complete|Claim\\s*Rewards"
       }
     },
     "focus": {
@@ -65,7 +82,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Available|Claim\\s*revenue\\s*in"
+        "expected": "(?i)Available|Claim\\s*revenue\\s*in|Land\\s*Ownership"
       }
     }
   },
@@ -92,7 +109,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Available|Claim\\s*revenue\\s*in"
+        "expected": "(?i)Available|Claim\\s*revenue\\s*in|Land\\s*Ownership"
       }
     }
   },
@@ -100,7 +117,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Claim\\s*All|Claim\\s*Rewards|Claim"
+        "expected": "(?i)Collect\\s*All|Claim\\s*All|Claim\\s*Rewards|Claim"
       }
     }
   },

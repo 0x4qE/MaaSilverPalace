@@ -380,10 +380,10 @@
               "type": "OCR",
               "param": {
                 "roi": [
-                  50,
-                  610,
-                  180,
-                  55
+                  45,
+                  600,
+                  200,
+                  65
                 ],
                 "expected": "(?i)Total\\s*Unlocked|Total\\s*Achieved|Total"
               }
@@ -462,6 +462,26 @@
   "ClaimMilestones_ReturnWorld": {
     "focus": {
       "Node.Action.Starting": "Milestones check finished; returning to world"
+    }
+  },
+  "ClaimMilestones_ClaimExplorationChest1": {
+    "focus": {
+      "Node.Action.Succeeded": "Claimed exploration district chest #1 (red dot detected)"
+    }
+  },
+  "ClaimMilestones_ClaimExplorationChest2": {
+    "focus": {
+      "Node.Action.Succeeded": "Claimed exploration district chest #2 (red dot detected)"
+    }
+  },
+  "ClaimMilestones_ClaimExplorationChest3": {
+    "focus": {
+      "Node.Action.Succeeded": "Claimed exploration district chest #3 (red dot detected)"
+    }
+  },
+  "ClaimMilestones_ClaimExplorationChest4": {
+    "focus": {
+      "Node.Action.Succeeded": "Claimed exploration district chest #4 (red dot detected)"
     }
   }
 }

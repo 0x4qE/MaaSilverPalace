@@ -20,6 +20,7 @@ import (
 //   - lobby：校验空闲行程数值下限（<20）、跨局次数统计、6 角色循环切换识别并动态覆写停机跳转；
 //   - level_select：空闲行程预检、8 难度行 HSV 绿勾圆章扫描、Auto MAX 逐级回退探测与切人回退；
 //   - reward_claim：幂等局数统计、推图游标推进、领奖后内联补体弹窗校验与重开/退出决策；
+//   - victory_actions：胜利结算操作页（退出 / 重新挑战）决策，连续推图必退出切关、单关按局数决定重开或退出；
 //   - defeat_actions：连续失败自动重试计次、单局计次与推图切人决策。
 //
 // 所有纯 2D 弹窗、加载、回合横幅与红藤尽头选择均已收回至原生 Pipeline 节点。
@@ -92,6 +93,9 @@ func (a *NavigationAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool 
 
 	case "reward_claim":
 		a.handleRewardClaim(sess, eng, cat, scfg, clickBtn)
+
+	case "victory_actions":
+		a.handleVictoryActions(sess, eng, cat, scfg, clickBtn)
 
 	case "defeat_actions":
 		a.handleDefeatActions(sess, cat, scfg, clickBtn)

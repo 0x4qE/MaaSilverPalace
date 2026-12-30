@@ -127,7 +127,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Hilbert.?s\\s*Hotel|Weekly\\s*Points|Weekly\\s*Earnings"
+        "expected": "(?i)Hilbert.?s\\s*Hotel"
       }
     }
   },

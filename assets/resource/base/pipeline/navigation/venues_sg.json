@@ -260,7 +260,8 @@
     ]
   },
   "ScarletGambit_MenuClickCityTrends": {
-    "desc": "在 ESC 第 1 页继承 OCR「城中动向」区域点击进入",
+    "desc": "在 ESC 第 1 页继承 OCR「城中动向」区域点击进入，并等待页面过渡静止（限次 3 次重试防误吞，超时回退 Scene_GotoScarletGambit）",
+    "max_hit": 3,
     "recognition": {
       "type": "OCR",
       "param": {
@@ -277,14 +278,32 @@
     "action": {
       "type": "Click"
     },
-    "post_delay": 600,
-    "rate_limit": 0,
+    "post_wait_freezes": {
+      "time": 350,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.97,
+      "rate_limit": 200,
+      "timeout": 1500
+    },
+    "post_delay": 400,
+    "timeout": 15000,
     "next": [
-      "ScarletGambit_TrendsClickAffairs"
+      "ScarletGambit_TrendsClickAffairs",
+      "[JumpBack]Wait_LoadingExit",
+      "ScarletGambit_MenuClickCityTrends"
+    ],
+    "on_error": [
+      "Scene_GotoScarletGambit"
     ]
   },
   "ScarletGambit_TrendsClickAffairs": {
-    "desc": "在城中动向页继承 OCR「万能事务」区域点击进入",
+    "desc": "在城中动向页等待目标按钮区域稳定后继承 OCR「万能事务」点击进入，并等待切换动画静止（限次 3 次重试，超时回退 Scene_GotoScarletGambit）",
+    "max_hit": 3,
     "recognition": {
       "type": "OCR",
       "param": {
@@ -297,18 +316,48 @@
         "expected": "万能事务"
       }
     },
+    "pre_wait_freezes": {
+      "time": 250,
+      "target": [
+        540,
+        210,
+        210,
+        110
+      ],
+      "threshold": 0.98,
+      "rate_limit": 150,
+      "timeout": 2000
+    },
     "pre_delay": 0,
     "action": {
       "type": "Click"
     },
-    "post_delay": 600,
-    "rate_limit": 0,
+    "post_wait_freezes": {
+      "time": 400,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.97,
+      "rate_limit": 200,
+      "timeout": 1500
+    },
+    "post_delay": 400,
+    "timeout": 15000,
     "next": [
-      "ScarletGambit_AffairsClickSG"
+      "ScarletGambit_AffairsClickSG",
+      "[JumpBack]Wait_LoadingExit",
+      "ScarletGambit_TrendsClickAffairs"
+    ],
+    "on_error": [
+      "Scene_GotoScarletGambit"
     ]
   },
   "ScarletGambit_AffairsClickSG": {
-    "desc": "识别万能事务中「红藤秘弈」标题并点击其上方 -110px 横幅区域",
+    "desc": "识别万能事务中「红藤秘弈」标题，先局部等待竖版卡面动画稳定与输入解锁后再点击上方 -110px 横幅（限次 4 次重试防动画吞点击，超时回退 Scene_GotoScarletGambit）",
+    "max_hit": 4,
     "recognition": {
       "type": "OCR",
       "param": {
@@ -321,7 +370,19 @@
         "expected": "红藤秘弈"
       }
     },
-    "pre_delay": 0,
+    "pre_wait_freezes": {
+      "time": 400,
+      "target": [
+        450,
+        180,
+        150,
+        380
+      ],
+      "threshold": 0.98,
+      "rate_limit": 150,
+      "timeout": 2500
+    },
+    "pre_delay": 200,
     "action": {
       "type": "Click",
       "param": {
@@ -333,14 +394,31 @@
         ]
       }
     },
-    "post_delay": 600,
-    "rate_limit": 0,
+    "post_wait_freezes": {
+      "time": 400,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.97,
+      "rate_limit": 200,
+      "timeout": 1500
+    },
+    "post_delay": 500,
+    "timeout": 15000,
     "next": [
-      "ScarletGambit_MapPinFastTravel"
+      "ScarletGambit_MapPinFastTravel",
+      "[JumpBack]Wait_LoadingExit",
+      "ScarletGambit_AffairsClickSG"
+    ],
+    "on_error": [
+      "Scene_GotoScarletGambit"
     ]
   },
   "ScarletGambit_MapPinFastTravel": {
-    "desc": "在世界地图标点页继承 OCR「快速移动」区域点击传送",
+    "desc": "在世界地图标点页等待按钮稳定后继承 OCR「快速移动」区域点击传送",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -353,11 +431,35 @@
         "expected": "快速移动"
       }
     },
-    "pre_delay": 0,
+    "pre_wait_freezes": {
+      "time": 350,
+      "target": [
+        950,
+        610,
+        270,
+        90
+      ],
+      "threshold": 0.98,
+      "rate_limit": 150,
+      "timeout": 2500
+    },
+    "pre_delay": 150,
     "action": {
       "type": "Click"
     },
-    "post_delay": 500,
+    "post_wait_freezes": {
+      "time": 400,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.95,
+      "rate_limit": 200,
+      "timeout": 1500
+    },
+    "post_delay": 400,
     "timeout": 20000,
     "rate_limit": 0,
     "next": [

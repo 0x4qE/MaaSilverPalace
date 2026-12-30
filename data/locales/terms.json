@@ -356,6 +356,18 @@
       "zh_cn": ["领取奖励"],
       "en_us": ["Claim Rewards"]
     },
+    "scarletgambit.skip_rewards": {
+      "zh_cn": ["跳过并退出", "跳过"],
+      "en_us": ["Skip and Exit", "Skip"]
+    },
+    "scarletgambit.exit_run": {
+      "zh_cn": ["退出"],
+      "en_us": ["Exit"]
+    },
+    "scarletgambit.try_again": {
+      "zh_cn": ["重新挑战"],
+      "en_us": ["Try Again"]
+    },
     "scarletgambit.overlay_resume": {
       "zh_cn": ["未完成", "继续", "确认"],
       "en_us": ["Resume", "Confirm"]
@@ -415,6 +427,30 @@
     "scarletgambit.edition.fear": {
       "zh_cn": ["恐惧"],
       "en_us": ["Fear"]
+    },
+    "common.obtained_close": {
+      "zh_cn": ["点击任意处关闭", "点击空白区域关闭", "点击任意处", "获得奖励"],
+      "en_us": ["Press anywhere to close", "Tap anywhere to close", "Obtained"]
+    },
+    "estate.available": {
+      "zh_cn": ["当前可领取"],
+      "en_us": ["Available", "Claim revenue in"]
+    },
+    "estate.assist_complete": {
+      "zh_cn": ["协助完成，可领取奖励"],
+      "en_us": ["Assistance complete", "Assist Complete", "You may claim rewards"]
+    },
+    "pass.collect_all": {
+      "zh_cn": ["一键收取", "一键领取", "全部领取"],
+      "en_us": ["Collect All", "Claim All"]
+    },
+    "pass.records_tab": {
+      "zh_cn": ["纪事"],
+      "en_us": ["Records"]
+    },
+    "todo.milestone_claim": {
+      "zh_cn": ["领取"],
+      "en_us": ["Claim"]
     }
   },
   "messages": {

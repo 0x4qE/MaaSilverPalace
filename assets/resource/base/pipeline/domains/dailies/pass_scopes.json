@@ -1,86 +1,8 @@
 {
-  "ClaimPass_DailyEntry": {
-    "desc": "当日纪事经验一键收取开关节点（由 interface.json Pass_Scopes / Daily Profile 控制 enabled）",
-    "enabled": true,
-    "max_hit": 1,
-    "recognition": {
-      "type": "DirectHit"
-    },
-    "action": {
-      "type": "DoNothing"
-    },
-    "next": [
-      "[JumpBack]ClaimPass_ClickClaimAllSafe",
-      "NoOp"
-    ]
-  },
   "ClaimPass_ClickClaimAllSafe": {
-    "desc": "仅在底部黑色一键收取按钮宽 ROI [780,600,280,110] 内点击（右边界 1060 严格位于付费按钮 x=1081 左侧），绝不触碰右侧解锁付费或顶部等级购买按钮",
-    "max_hit": 2,
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [
-          780,
-          600,
-          280,
-          110
-        ],
-        "expected": "一键收取|键收取"
-      }
-    },
-    "action": {
-      "type": "Click"
-    },
-    "post_delay": 1400,
-    "next": [
-      "[JumpBack]Popup_Dismiss",
-      "NoOp"
-    ],
-    "focus": {
-      "Node.Action.Succeeded": "已一键收取当日纪事经验"
-    }
-  },
-  "ClaimPass_WeeklyEntry": {
-    "desc": "本周纪事经验一键收取开关节点（由 interface.json Pass_Scopes / Daily Profile 控制 enabled）",
-    "enabled": true,
+    "desc": "仅在底部黑色「一键收取」按钮 ROI [780,600,280,110] 内点击（右边界 1060 严格位于右侧付费按钮 x=1081 左侧），一次收齐纪事页全部可领奖励（当日/本周/本期共用该按钮），绝不触碰付费/等级购买按钮",
     "max_hit": 1,
     "recognition": {
-      "type": "DirectHit"
-    },
-    "action": {
-      "type": "DoNothing"
-    },
-    "next": [
-      "ClaimPass_WeeklyTab",
-      "NoOp"
-    ]
-  },
-  "ClaimPass_WeeklyTab": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [
-          30,
-          320,
-          240,
-          140
-        ],
-        "expected": "本周纪事"
-      }
-    },
-    "action": {
-      "type": "Click"
-    },
-    "post_delay": 1000,
-    "next": [
-      "[JumpBack]ClaimPass_ClickClaimAllSafeWeekly",
-      "NoOp"
-    ]
-  },
-  "ClaimPass_ClickClaimAllSafeWeekly": {
-    "max_hit": 2,
-    "recognition": {
       "type": "OCR",
       "param": {
         "roi": [
@@ -89,97 +11,27 @@
           280,
           110
         ],
-        "expected": "一键收取|键收取"
+        "expected": "一键收取|一键领取|全部领取|键收取|Collect\\s*All|Claim\\s*All"
       }
     },
     "action": {
       "type": "Click"
     },
+    "anchor": {
+      "MouseMoveResetAnchor": "MouseMoveReset"
+    },
     "post_delay": 1400,
     "next": [
+      "[JumpBack][Anchor]MouseMoveResetAnchor",
       "[JumpBack]Popup_Dismiss",
       "NoOp"
     ],
     "focus": {
-      "Node.Action.Succeeded": "已一键收取本周纪事经验"
+      "Node.Action.Succeeded": "已一键收取纪事页全部可领奖励"
     }
-  },
-  "ClaimPass_SeasonEntry": {
-    "desc": "本期纪事经验一键收取开关节点（由 interface.json Pass_Scopes / Daily Profile 控制 enabled）",
-    "enabled": true,
-    "max_hit": 1,
-    "recognition": {
-      "type": "DirectHit"
-    },
-    "action": {
-      "type": "DoNothing"
-    },
-    "next": [
-      "ClaimPass_SeasonTab",
-      "NoOp"
-    ]
-  },
-  "ClaimPass_SeasonTab": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [
-          30,
-          390,
-          240,
-          140
-        ],
-        "expected": "本期纪事"
-      }
-    },
-    "action": {
-      "type": "Click"
-    },
-    "post_delay": 1000,
-    "next": [
-      "[JumpBack]ClaimPass_ClickClaimAllSafeSeason",
-      "NoOp"
-    ]
-  },
-  "ClaimPass_ClickClaimAllSafeSeason": {
-    "max_hit": 2,
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [
-          780,
-          600,
-          280,
-          110
-        ],
-        "expected": "一键收取|键收取"
-      }
-    },
-    "action": {
-      "type": "Click"
-    },
-    "post_delay": 1400,
-    "next": [
-      "[JumpBack]Popup_Dismiss",
-      "NoOp"
-    ],
-    "focus": {
-      "Node.Action.Succeeded": "已一键收取本期纪事经验"
-    }
-  },
-  "ClaimPass_RewardsEntry": {
-    "desc": "行录免费档位奖励一键收取开关节点（由 interface.json Pass_Scopes / Daily Profile 控制 enabled）",
-    "enabled": true,
-    "recognition": {
-      "type": "DirectHit"
-    },
-    "action": {
-      "type": "DoNothing"
-    },
-    "next": ["ClaimPass_GoRewardsTab"]
   },
   "ClaimPass_GoRewardsTab": {
-    "desc": "无文字纯图标页签：切回侦探行令顶部第 1 个行录图标页签 (531,42)",
+    "desc": "无文字纯图标页签：点击顶部第 1 个行录图标页签 (531,42) 切回行录页",
     "recognition": {
       "type": "DirectHit"
     },
@@ -195,8 +47,13 @@
       }
     },
     "post_delay": 900,
-    "next": ["ClaimPass_RewardsReady"],
-    "on_error": ["ClaimPass_Exit"]
+    "timeout": 4000,
+    "next": [
+      "ClaimPass_RewardsReady"
+    ],
+    "on_error": [
+      "ClaimPass_Exit"
+    ]
   },
   "ClaimPass_RewardsReady": {
     "recognition": {
@@ -216,14 +73,14 @@
     },
     "timeout": 4000,
     "next": [
-      "[JumpBack]Scene_RedlineGuard",
+      "[JumpBack]Interface_InScene_Interrupts",
       "[JumpBack]ClaimPass_ClickClaimAllSafeRewards",
       "ClaimPass_Exit"
     ]
   },
   "ClaimPass_ClickClaimAllSafeRewards": {
-    "desc": "仅在黑色一键收取按钮宽 ROI [780,600,280,110] 内点击领取免费档位奖励（严格位于付费按钮左侧）",
-    "max_hit": 2,
+    "desc": "仅在底部黑色「一键收取」按钮 ROI [780,600,280,110] 内点击，一次收齐行录页全部可领奖励（含已购档位，领取不区分付费/免费；不点击右侧等级购买按钮），不盲点重试",
+    "max_hit": 1,
     "recognition": {
       "type": "OCR",
       "param": {
@@ -233,11 +90,14 @@
           280,
           110
         ],
-        "expected": "一键收取|键收取"
+        "expected": "一键收取|一键领取|全部领取|键收取|Collect\\s*All|Claim\\s*All"
       }
     },
     "action": {
       "type": "Click"
+    },
+    "anchor": {
+      "MouseMoveResetAnchor": "MouseMoveReset"
     },
     "post_wait_freezes": {
       "time": 300,
@@ -249,15 +109,16 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 300,
     "next": [
+      "[JumpBack][Anchor]MouseMoveResetAnchor",
       "[JumpBack]Popup_Dismiss",
       "NoOp"
     ],
     "focus": {
-      "Node.Action.Succeeded": "已一键领取行录免费档位奖励"
+      "Node.Action.Succeeded": "已一键收取行录页全部可领奖励"
     }
   }
 }

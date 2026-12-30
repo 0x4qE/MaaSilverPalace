@@ -5,13 +5,13 @@
   "properties": {
     "custom_recognition": {
       "enum": [
+        "InSceneInterruptGate",
         "RunBounties_SelectNode",
         "GiftAccomplices_InspectSlot",
         "GiftAccomplices_MatchCharacter",
         "RunHilbert_CheckQuota",
         "CombatStamina_CheckBudget",
-        "CombatStamina_CanRestoreSettings",
-        "TradePortBuy_CheckBudget"
+        "CombatStamina_CanRestoreSettings"
       ]
     },
     "custom_recognition_param": {},

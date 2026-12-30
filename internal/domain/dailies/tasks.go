@@ -14,7 +14,7 @@ type TaskSpec struct {
 	Aliases        []string `json:"aliases"`
 }
 
-// BuiltinTasks mirrors the 18 user-facing tasks declared in assets/interface.json
+// BuiltinTasks mirrors the 17 user-facing tasks declared in assets/interface.json
 // without importing L4 internal/catalog (AG-01).
 var BuiltinTasks = []TaskSpec{
 	{Key: "start", TaskName: "StartGame", Entry: "StartGame_Start", Summary: "Enter main world from title screen", DefaultEnabled: true, ZeroStamina: true, Aliases: []string{"startgame", "start"}},
@@ -29,8 +29,7 @@ var BuiltinTasks = []TaskSpec{
 	{Key: "stamina", TaskName: "CombatStamina", Entry: "CombatStamina_Start", Summary: "Opt-in stamina trials (requires explicit opt-in)", DefaultEnabled: false, ZeroStamina: false, Aliases: []string{"stamina", "combat", "combatstamina"}},
 	{Key: "bounties", TaskName: "RunBounties", Entry: "RunBounties_Start", Summary: "Zero-stamina daily Bounties loop", DefaultEnabled: false, ZeroStamina: true, Aliases: []string{"bounties", "bounty", "runbounties"}},
 	{Key: "hilbert", TaskName: "RunHilbert", Entry: "RunHilbert_Start", Summary: "Zero-stamina Hilbert Hotel roguelike rooms", DefaultEnabled: false, ZeroStamina: true, Aliases: []string{"hilbert", "runhilbert"}},
-	{Key: "todo", TaskName: "ClaimTodo", Entry: "ClaimTodo_Start", Summary: "Claim Roam active tasks and 20-100 milestones", DefaultEnabled: true, ZeroStamina: true, Aliases: []string{"todo", "claimtodo"}},
-	{Key: "pass", TaskName: "ClaimPass", Entry: "ClaimPass_Start", Summary: "Claim free Detective Pass chronicles and rewards", DefaultEnabled: true, ZeroStamina: true, Aliases: []string{"pass", "claimpass"}},
+	{Key: "todo", TaskName: "ClaimTodo", Entry: "ClaimTodo_Start", Summary: "Claim City Roaming tasks/milestones and Truthfinder's Warrant rewards", DefaultEnabled: true, ZeroStamina: true, Aliases: []string{"todo", "claimtodo", "pass", "claimpass"}},
 	{Key: "close", TaskName: "CloseGame", Entry: "CloseGame_Start", Summary: "Gracefully close game client", DefaultEnabled: false, ZeroStamina: true, Aliases: []string{"closegame", "close"}},
 	{Key: "events", TaskName: "ClaimEvents", Entry: "ClaimEvents_Start", Summary: "Opt-in limited-time event check-ins", DefaultEnabled: false, ZeroStamina: true, Aliases: []string{"events", "claimevents"}},
 	{Key: "return_world", TaskName: "ReturnMainWorld", Entry: "Interface_Scene_MainWorld", Summary: "Return to /world/idle", DefaultEnabled: false, ZeroStamina: true, Aliases: []string{"returnmainworld", "return_world", "home", "scene_ensuremainworld"}},
