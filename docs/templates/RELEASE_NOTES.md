@@ -2,12 +2,12 @@
 
 ### 下载
 
-| 适用平台                | 下载链接                                  |                体积 | 说明                                             |
-| ----------------------- | ----------------------------------------- | ------------------: | ------------------------------------------------ |
-| **Windows 轻量版**      | [下载 Windows 轻量版]({{WIN_ONLINE_URL}}) | {{WIN_ONLINE_SIZE}} | 推荐常规用户；体积最小，首次运行自动补齐运行组件 |
-| **Windows 完整版**      | [下载 Windows 完整版]({{WIN_FULL_URL}})   |   {{WIN_FULL_SIZE}} | 离线即用，解压后无需联网下载组件                 |
-| **Linux x86_64**        | [下载 Linux 完整版]({{LINUX_FULL_URL}})   | {{LINUX_FULL_SIZE}} | 解压后运行 `./MaaSilverPalace`                   |
-| **macOS Apple Silicon** | [下载 macOS 完整版]({{MACOS_FULL_URL}})   | {{MACOS_FULL_SIZE}} | 解压后运行 `./MaaSilverPalace`                   |
+| 适用平台           | 下载链接                                  |                体积 | 说明                                             |
+| ------------------ | ----------------------------------------- | ------------------: | ------------------------------------------------ |
+| **Windows 轻量版** | [下载 Windows 轻量版]({{WIN_ONLINE_URL}}) | {{WIN_ONLINE_SIZE}} | 推荐常规用户；体积最小，首次运行自动补齐运行组件 |
+| **Windows 完整版** | [下载 Windows 完整版]({{WIN_FULL_URL}})   |   {{WIN_FULL_SIZE}} | 离线即用，解压后无需联网下载组件                 |
+| **Linux x86_64**   | [下载 Linux 完整版]({{LINUX_FULL_URL}})   | {{LINUX_FULL_SIZE}} | 解压后运行 `./MaaSilverPalace`                   |
+{{MACOS_ROW}}
 
 校验文件：[SHA256SUMS.txt]({{SUMS_URL}}) · [Mirror酱高速下载](https://mirrorchyan.com/zh/projects?rid=MaaSilverPalace)
 

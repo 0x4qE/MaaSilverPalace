@@ -319,8 +319,6 @@ def render_release_notes(
     macos_full = dist_dir / f"MaaSilverPalace-macos-arm64-{version}.zip"
     sums_file = dist_dir / "SHA256SUMS.txt"
     required_files = [win_online, win_full, linux_full, sums_file]
-    if not beta:
-        required_files.append(macos_full)
     for required in required_files:
         if not required.is_file():
             raise FileNotFoundError(f"Missing release artifact: {required}")
@@ -366,6 +364,11 @@ def render_release_notes(
         template = (root / "docs" / "templates" / "RELEASE_NOTES.md").read_text(encoding="utf-8")
         replacements["{{CHANGELOG_BODY}}"] = body
         replacements["{{COMPARE_LINE}}"] = compare_line
+        replacements["{{MACOS_ROW}}"] = (
+            f"| **macOS Apple Silicon** | [下载 macOS 完整版]({base_dl}/{macos_full.name}) | {_format_mb(macos_full)} | 解压后运行 `./MaaSilverPalace` |"
+            if macos_full.is_file()
+            else "| **macOS Apple Silicon** | 构建完成后提供 | — | 构建完成后补充 macOS 完整包与校验值 |"
+        )
 
     rendered = template
     for key, val in replacements.items():
