@@ -351,6 +351,8 @@ def run_validation(
             for ref in refs or []:
                 target = ref if isinstance(ref, str) else (ref.get("name") if isinstance(ref, dict) else None)
                 if isinstance(target, str):
+                    if "[Anchor]" in target:
+                        continue
                     clean = _strip_route_prefix(target)
                     if clean not in base_nodes:
                         errors.append(f"Dangling pipeline reference {nname}.{field} -> '{target}'")

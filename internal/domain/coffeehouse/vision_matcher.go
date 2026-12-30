@@ -164,23 +164,24 @@ func PlanTileClicks(tiles []TileObservation, lay UILayout, isMixStep bool) TileD
 
 	if !isMixStep && len(tiles) >= primaryCount {
 		bestPrimary := bestInRange(tiles, 0, primaryCount)
-		if bestPrimary >= 0 {
+		hasConfidentBean := bestPrimary >= 0 && tiles[bestPrimary].Score >= th.BeansPrimary
+		if hasConfidentBean {
 			for i := range primaryCount {
 				if i != bestPrimary && tiles[i].Selected {
 					return TileDecision{Kind: DecisionClickTile, TileIndex: i, ClickXY: tiles[i].Center, Score: tiles[i].Score}
 				}
 			}
-			if tiles[bestPrimary].Score >= th.BeansPrimary && !tiles[bestPrimary].Selected {
+			if !tiles[bestPrimary].Selected {
 				return TileDecision{Kind: DecisionClickTile, TileIndex: bestPrimary, ClickXY: tiles[bestPrimary].Center, Score: tiles[bestPrimary].Score}
 			}
 		}
-		// 第 2 排杯型（3..5）互斥单选：仅选中最高分杯型，若无达标杯型但有误选杯型则取消。
+		// 第 2 排杯型（3..5）互斥单选：仅在当前单已命中有效咖啡豆时执行取消误选，防止 2->1 动画过渡期间误撤回预选豆子/杯型。
 		bestCup := bestInRange(tiles, primaryCount, len(tiles))
 		if bestCup >= 0 && tiles[bestCup].Score >= th.BeansSecondary {
 			if !tiles[bestCup].Selected {
 				return TileDecision{Kind: DecisionClickTile, TileIndex: bestCup, ClickXY: tiles[bestCup].Center, Score: tiles[bestCup].Score}
 			}
-		} else {
+		} else if hasConfidentBean {
 			for i := primaryCount; i < len(tiles); i++ {
 				if tiles[i].Selected {
 					return TileDecision{Kind: DecisionClickTile, TileIndex: i, ClickXY: tiles[i].Center, Score: tiles[i].Score}

@@ -454,6 +454,48 @@ func TestProgressionCursorsSkipClearedAndDefeatRetries(t *testing.T) {
 	if !scarletgambit.IsLevelSelectTopLeft(engLS, frame, cat) {
 		t.Fatal("expected IsLevelSelectTopLeft to detect 关卡选择 header")
 	}
+
+	// 5. 胜利结算操作页（退出 / 重新挑战）决策与连续推图双回调幂等性校验。
+	for _, mode := range []string{scarletgambit.ProgressionClimbDifficulties, scarletgambit.ProgressionClimbAllCharacters} {
+		cfg := scarletgambit.SessionConfig{
+			ProgressionMode:    mode,
+			Runs:               5,
+			MaxRetriesOnDefeat: 3,
+			ClaimRewards:       true,
+		}
+		if scarletgambit.ShouldReplayOnVictoryActions(cfg, 0, false) {
+			t.Fatalf("mode %s must NEVER replay on victory actions even with retries configured", mode)
+		}
+	}
+	singleCfg := scarletgambit.SessionConfig{
+		ProgressionMode: scarletgambit.ProgressionSingle,
+		Runs:            3,
+		ClaimRewards:    true,
+	}
+	if !scarletgambit.ShouldReplayOnVictoryActions(singleCfg, 1, false) {
+		t.Fatal("single mode should replay when completed < runs and refill is not blocked")
+	}
+	if scarletgambit.ShouldReplayOnVictoryActions(singleCfg, 3, false) {
+		t.Fatal("single mode should exit when completed >= runs")
+	}
+	if scarletgambit.ShouldReplayOnVictoryActions(singleCfg, 1, true) {
+		t.Fatal("single mode should exit when claim_rewards is enabled and refill is blocked")
+	}
+	rtDup := scarletgambit.NewRuntimeTracker()
+	rtDup.Configure(scarletgambit.SessionConfig{
+		Difficulty:         3,
+		Character:          "02_alf",
+		ProgressionMode:    scarletgambit.ProgressionClimbAllCharacters,
+		SkipCleared:        true,
+		MaxRetriesOnDefeat: 3,
+	})
+	if !rtDup.OnProgressionVictory() || rtDup.CurrentTargetCharacter() != "03_lorin" || rtDup.CurrentTargetDifficulty() != 1 {
+		t.Fatalf("expected 02_alf diff 3 victory to advance to 03_lorin diff 1, got char=%q diff=%d", rtDup.CurrentTargetCharacter(), rtDup.CurrentTargetDifficulty())
+	}
+	// 模拟 StateRewardClaim -> StateVictoryActions 两次触发：必须幂等，不得跳过 03_lorin。
+	if !rtDup.OnProgressionVictory() || rtDup.CurrentTargetCharacter() != "03_lorin" || rtDup.CurrentTargetDifficulty() != 1 {
+		t.Fatalf("second OnProgressionVictory from victory_actions must be idempotent, got char=%q diff=%d", rtDup.CurrentTargetCharacter(), rtDup.CurrentTargetDifficulty())
+	}
 }
 
 func TestAutoMaxDifficultySelectionAndMultiLocalePrice(t *testing.T) {

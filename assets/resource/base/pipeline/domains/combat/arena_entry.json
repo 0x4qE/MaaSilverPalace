@@ -99,7 +99,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 400,
     "rate_limit": 0,
@@ -162,7 +162,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 400,
     "rate_limit": 0,
@@ -225,7 +225,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 400,
     "rate_limit": 0,
@@ -288,7 +288,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 400,
     "rate_limit": 0,
@@ -351,7 +351,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 400,
     "rate_limit": 0,
@@ -414,7 +414,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 400,
     "rate_limit": 0,
@@ -477,7 +477,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 400,
     "rate_limit": 0,
@@ -540,7 +540,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 400,
     "rate_limit": 0,
@@ -603,7 +603,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 400,
     "rate_limit": 0,
@@ -666,7 +666,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 400,
     "rate_limit": 0,
@@ -729,7 +729,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 400,
     "rate_limit": 0,
@@ -792,7 +792,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 400,
     "rate_limit": 0,
@@ -855,7 +855,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 400,
     "rate_limit": 0,
@@ -918,7 +918,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 400,
     "rate_limit": 0,
@@ -981,7 +981,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 400,
     "rate_limit": 0,
@@ -1044,7 +1044,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 400,
     "rate_limit": 0,
@@ -1107,7 +1107,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 400,
     "rate_limit": 0,
@@ -1170,7 +1170,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 400,
     "rate_limit": 0,
@@ -1233,7 +1233,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 400,
     "rate_limit": 0,
@@ -1296,7 +1296,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 400,
     "rate_limit": 0,
@@ -1359,7 +1359,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 400,
     "rate_limit": 0,
@@ -1422,7 +1422,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 400,
     "rate_limit": 0,
@@ -1485,7 +1485,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 400,
     "rate_limit": 0,
@@ -1548,7 +1548,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 400,
     "rate_limit": 0,
@@ -1663,7 +1663,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 400,
     "rate_limit": 0,
@@ -1685,7 +1685,7 @@
     "rate_limit": 0,
     "next": [
       "CombatStamina_BuildTargetWorldMap",
-      "[JumpBack]Scene_RedlineGuard",
+      "[JumpBack]Interface_InScene_Interrupts",
       "CombatStamina_RefillGuard",
       "CombatStamina_RefillUseItem",
       "CombatStamina_RefillExchangeConfirm",
@@ -2254,7 +2254,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 400,
     "rate_limit": 0,
@@ -2294,7 +2294,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 3500
+      "timeout": 1500
     },
     "post_delay": 400,
     "next": [
@@ -2331,7 +2331,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 3500
+      "timeout": 1500
     },
     "post_delay": 400,
     "next": [
@@ -2355,7 +2355,7 @@
     "rate_limit": 0,
     "next": [
       "[JumpBack]Wait_LoadingExit",
-      "[JumpBack]Scene_RedlineGuard",
+      "[JumpBack]Interface_InScene_Interrupts",
       "CombatStamina_RefillGuard",
       "CombatStamina_RefillUseItem",
       "CombatStamina_NoStaminaPromptCancel",
@@ -2409,7 +2409,7 @@
     "timeout": 300000,
     "rate_limit": 0,
     "next": [
-      "[JumpBack]Scene_RedlineGuard",
+      "[JumpBack]Interface_InScene_Interrupts",
       "CombatStamina_RefillGuard",
       "CombatStamina_RefillUseItem",
       "CombatStamina_RefillExchangeConfirm",
@@ -2443,7 +2443,7 @@
     "timeout": 180000,
     "rate_limit": 0,
     "next": [
-      "[JumpBack]Scene_RedlineGuard",
+      "[JumpBack]Interface_InScene_Interrupts",
       "CombatStamina_RefillGuard",
       "CombatStamina_RefillUseItem",
       "CombatStamina_RefillExchangeConfirm",
@@ -2553,7 +2553,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 3500
+      "timeout": 1500
     },
     "post_delay": 400,
     "rate_limit": 0,
@@ -2598,7 +2598,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 3500
+      "timeout": 1500
     },
     "post_delay": 400,
     "rate_limit": 0,
@@ -2910,7 +2910,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 400,
     "rate_limit": 0,
@@ -3210,11 +3210,19 @@
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click"
+      "type": "Click",
+      "param": {
+        "target": true,
+        "target_method": "Center"
+      }
+    },
+    "anchor": {
+      "MouseMoveResetAnchor": "MouseMoveReset"
     },
     "post_delay": 1000,
     "rate_limit": 0,
     "next": [
+      "[JumpBack][Anchor]MouseMoveResetAnchor",
       "CombatStamina_RefillGuard",
       "CombatStamina_RefillUseItem",
       "CombatStamina_NoStaminaPromptCancel",
@@ -3227,6 +3235,7 @@
   },
   "CombatStamina_Exit": {
     "desc": "继承 OCR「退出历练」区域点击返回大世界（已在实机截图 12_wolf_victory.png 核实）",
+    "max_hit": 3,
     "recognition": {
       "type": "OCR",
       "param": {
@@ -3241,11 +3250,19 @@
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click"
+      "type": "Click",
+      "param": {
+        "target": true,
+        "target_method": "Center"
+      }
+    },
+    "anchor": {
+      "MouseMoveResetAnchor": "MouseMoveReset"
     },
     "post_delay": 1000,
     "rate_limit": 0,
     "next": [
+      "[JumpBack][Anchor]MouseMoveResetAnchor",
       "CombatStamina_ReturnWorld"
     ],
     "focus": {

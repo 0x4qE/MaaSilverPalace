@@ -100,7 +100,7 @@ func loadAvatarMatcherUncached(avatarsDir string) (*AvatarMatcher, error) {
 				continue
 			}
 			b := rgba.Bounds()
-			gray, hsv := extractMaskedCircleFeatures(rgba, float64(b.Dx())*0.5, float64(b.Dy())*0.5, float64(min(b.Dx(), b.Dy()))*0.5, maskIdx)
+			gray, hsv := extractMaskedCircleFeatures(rgba, float64(b.Dx())*0.5, float64(b.Dy())*0.5, float64(min(b.Dx(), b.Dy()))*0.5, maskIdx, false)
 			variant := strings.TrimSuffix(f.Name(), filepath.Ext(f.Name()))
 			m.templates = append(m.templates, avatarTemplate{charID: charID, variant: variant, gray: gray, hsv: hsv})
 		}
@@ -129,7 +129,7 @@ func (m *AvatarMatcher) MatchCircle(img *image.RGBA, cx, cy, radius int) AvatarM
 	r := float64(radius)
 	for _, dy := range shifts {
 		for _, dx := range shifts {
-			gray, hsv := extractMaskedCircleFeatures(img, float64(cx+dx), float64(cy+dy), r, m.maskIdx)
+			gray, hsv := extractMaskedCircleFeatures(img, float64(cx+dx), float64(cy+dy), r, m.maskIdx, true)
 			for i := range m.templates {
 				tpl := &m.templates[i]
 				ncc := dotFloat32(gray, tpl.gray)
@@ -160,8 +160,9 @@ func buildCircleMaskIdx(size int, radFrac float64) [][2]int {
 	return out
 }
 
-func extractMaskedCircleFeatures(img *image.RGBA, cx, cy, radius float64, maskIdx [][2]int) ([]float32, [144]float32) {
+func extractMaskedCircleFeatures(img *image.RGBA, cx, cy, radius float64, maskIdx [][2]int, skipBadge bool) ([]float32, [144]float32) {
 	gray := make([]float32, len(maskIdx))
+	valid := make([]bool, len(maskIdx))
 	var hist [144]float32
 	b := img.Bounds()
 	w, h := b.Dx(), b.Dy()
@@ -173,13 +174,69 @@ func extractMaskedCircleFeatures(img *image.RGBA, cx, cy, radius float64, maskId
 		sx := x0 + (float64(pt[0])+0.5)*span/float64(avatarSize) - 0.5
 		sy := y0 + (float64(pt[1])+0.5)*span/float64(avatarSize) - 0.5
 		r, g, bl := sampleBilinearRGB(img, w, h, sx, sy)
+		// 角色头像右上角的红色通知圆点覆盖在头像外圈，属于 UI 叠加层而非头像内容；
+		// 实时匹配时从外圈剔除高饱和红橙角标像素，避免红点改变灰度分布/直方图导致识别失败。
+		if skipBadge && isAvatarBadgePixel(pt[0], pt[1], r, g, bl) {
+			continue
+		}
+		valid[i] = true
 		gray[i] = float32(0.299*float64(r) + 0.587*float64(g) + 0.114*float64(bl))
 		hv, sv, _ := RGBToHSV(r, g, bl)
 		hist[min(int(hv)*18/181, 17)*8+min(int(sv)*8/256, 7)]++
 	}
-	normalizeVec(gray)
+	normalizeVecMasked(gray, valid)
 	normalizeVec(hist[:])
 	return gray, hist
+}
+
+// isAvatarBadgePixel reports whether a sampled pixel lies in the outer ring's notification-badge
+// band and has the bright saturated red/orange colour used by the unread red-dot marker.
+func isAvatarBadgePixel(px, py int, r, g, b uint8) bool {
+	dx := float64(px) + 0.5 - float64(avatarSize)*0.5
+	dy := float64(py) + 0.5 - float64(avatarSize)*0.5
+	dist := math.Hypot(dx, dy)
+	half := float64(avatarSize) * 0.5
+	if dist < half*0.52 || dx <= 0 || dy >= 0 {
+		return false
+	}
+	h, s, v := RGBToHSV(r, g, b)
+	if s < 170 || v < 170 {
+		return false
+	}
+	// RGBToHSV returns hue in 0..180 (degrees / 2): red/orange badge sits near 0/180.
+	return h <= 12 || h >= 170
+}
+
+func normalizeVecMasked(v []float32, valid []bool) {
+	var sum float32
+	var count int
+	for i, x := range v {
+		if !valid[i] {
+			continue
+		}
+		sum += x
+		count++
+	}
+	if count == 0 {
+		return
+	}
+	mean := sum / float32(count)
+	var sq float64
+	for i := range v {
+		if !valid[i] {
+			v[i] = 0
+			continue
+		}
+		v[i] -= mean
+		sq += float64(v[i]) * float64(v[i])
+	}
+	if norm := float32(math.Sqrt(sq)); norm > 1e-6 {
+		for i := range v {
+			if valid[i] {
+				v[i] /= norm
+			}
+		}
+	}
 }
 
 func normalizeVec(v []float32) {

@@ -479,7 +479,7 @@ func TestI18nMaaResourceENUSMerge(t *testing.T) {
 		"Scene_AnyEnterWorld":                      {"Function\\\\s*Wheel", "[1120,665,155,45]"},
 		"PublishNewspaper_BoardReady":              {"(?i)Publish", "[40,15,140,50]"},
 		"CombatStamina_CatDailyPrep":               {"Daily\\\\s*Routine", "[180,260,150,55]"},
-		"Scene_RedlineGuard":                       {"Curated\\\\s*Bundles", "Revelation", "[20,15,220,340]"},
+		"Scene_RedlineGuard":                       {"Curated\\\\s*Bundles", "Revelation", "[20,15,220,75]", "[20,75,185,265]"},
 		"CombatStamina_RefillGuard":                {"Replenish\\\\s*Vitality", "Cancel"},
 		"ClaimMilestones_ExplorationOverviewReady": {"City\\\\s*Exploration", "Morgue\\\\s*Street"},
 		"RunBounties_RecordsReady":                 {"Bounty\\\\s*Registry", "Civic\\\\s*Commissions\\\\s*Board"},

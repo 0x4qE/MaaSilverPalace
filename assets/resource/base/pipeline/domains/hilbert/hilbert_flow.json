@@ -180,6 +180,7 @@
       "RunHilbert_ZoneLobby",
       "RunHilbert_EnterHotelFromWorld",
       "RunHilbert_FastTravel",
+      "RunHilbert_SelectHotelCard",
       "RunHilbert_OpenTodoTab",
       "[JumpBack]Interface_Scene_Todo"
     ],
@@ -244,7 +245,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 400,
     "rate_limit": 0,
@@ -256,7 +257,7 @@
     }
   },
   "RunHilbert_OpenTodoTab": {
-    "desc": "在待办事项顶栏直接 OCR 识别并点击「希尔伯特旅馆」页签",
+    "desc": "在待办事项顶栏直接 OCR 识别并点击「希尔伯特旅馆」页签并等待卡片区域静止",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -269,35 +270,84 @@
         "expected": "希尔伯特旅馆"
       }
     },
-    "pre_delay": 0,
+    "pre_delay": 150,
     "action": {
       "type": "Click"
     },
-    "post_delay": 600,
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        180,
+        200,
+        380,
+        340
+      ],
+      "threshold": 0.98,
+      "rate_limit": 150,
+      "timeout": 1500
+    },
+    "post_delay": 300,
+    "timeout": 5000,
     "rate_limit": 0,
     "next": [
       "RunHilbert_SelectHotelCard"
+    ],
+    "on_error": [
+      "RunHilbert_NavigateIntoHotel"
     ]
   },
   "RunHilbert_SelectHotelCard": {
-    "desc": "在希尔伯特旅馆待办页 OCR 识别卡片内「希尔伯特旅馆/每周积分」区域并点击进入传送（实证自 09a_todo_hilbert_hotel.png）",
+    "desc": "在希尔伯特旅馆待办页仅匹配卡片主标题「希尔伯特旅馆」并向上偏移 -70px 点击门扉卡面（避免误点左上「每周积分」角标）",
+    "max_hit": 4,
     "recognition": {
       "type": "OCR",
       "param": {
         "roi": [
-          180,
-          200,
+          220,
           380,
-          340
+          320,
+          120
         ],
-        "expected": "希尔伯特旅馆|每周积分"
+        "expected": "希尔伯特旅馆"
       }
     },
-    "pre_delay": 0,
-    "action": {
-      "type": "Click"
+    "pre_wait_freezes": {
+      "time": 300,
+      "target": [
+        180,
+        200,
+        380,
+        340
+      ],
+      "threshold": 0.98,
+      "rate_limit": 150,
+      "timeout": 2000
     },
-    "post_delay": 800,
+    "pre_delay": 150,
+    "action": {
+      "type": "Click",
+      "param": {
+        "target_offset": [
+          0,
+          -70,
+          0,
+          0
+        ]
+      }
+    },
+    "post_wait_freezes": {
+      "time": 350,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.96,
+      "rate_limit": 200,
+      "timeout": 1500
+    },
+    "post_delay": 300,
     "rate_limit": 0,
     "next": [
       "RunHilbert_WaitForHotelEntry"
@@ -326,7 +376,8 @@
     ]
   },
   "RunHilbert_FastTravel": {
-    "desc": "地图标点页继承 OCR「快速移动」区域点击前往希尔伯特旅馆入口",
+    "desc": "地图标点页等待按钮稳定后继承 OCR「快速移动」区域点击前往希尔伯特旅馆入口（限次 4 次防吞点击）",
+    "max_hit": 4,
     "recognition": {
       "type": "OCR",
       "param": {
@@ -339,18 +390,42 @@
         "expected": "快速移动"
       }
     },
-    "pre_delay": 0,
+    "pre_wait_freezes": {
+      "time": 350,
+      "target": [
+        950,
+        610,
+        270,
+        90
+      ],
+      "threshold": 0.98,
+      "rate_limit": 150,
+      "timeout": 2500
+    },
+    "pre_delay": 150,
     "action": {
       "type": "Click"
     },
-    "post_delay": 900,
+    "post_wait_freezes": {
+      "time": 350,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.97,
+      "rate_limit": 200,
+      "timeout": 1500
+    },
+    "post_delay": 300,
     "rate_limit": 0,
     "next": [
       "RunHilbert_WaitForTravelLanding"
     ]
   },
   "RunHilbert_WaitForTravelLanding": {
-    "desc": "快速移动后等待加载完成并出现旅馆马车 [F] 或大厅界面",
+    "desc": "快速移动后等待加载完成并出现旅馆马车 [F] 或大厅界面；若仍在地图则自动重试快速移动",
     "recognition": {
       "type": "DirectHit"
     },
@@ -364,7 +439,8 @@
     "next": [
       "[JumpBack]Wait_LoadingExit",
       "RunHilbert_ZoneLobby",
-      "RunHilbert_EnterHotelFromWorld"
+      "RunHilbert_EnterHotelFromWorld",
+      "RunHilbert_FastTravel"
     ],
     "on_error": [
       "RunHilbert_NavigateIntoHotel"
@@ -411,11 +487,23 @@
         "expected": "辉煌岁月"
       }
     },
-    "pre_delay": 0,
+    "pre_delay": 150,
     "action": {
       "type": "Click"
     },
-    "post_delay": 700,
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.96,
+      "rate_limit": 200,
+      "timeout": 1500
+    },
+    "post_delay": 300,
     "rate_limit": 0,
     "next": [
       "RunHilbert_NavigateIntoHotel"
@@ -436,11 +524,23 @@
         "expected": "窃语与秘辛"
       }
     },
-    "pre_delay": 0,
+    "pre_delay": 150,
     "action": {
       "type": "Click"
     },
-    "post_delay": 700,
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.96,
+      "rate_limit": 200,
+      "timeout": 1500
+    },
+    "post_delay": 300,
     "rate_limit": 0,
     "next": [
       "RunHilbert_NavigateIntoHotel"
@@ -461,11 +561,23 @@
         "expected": "摩登时代"
       }
     },
-    "pre_delay": 0,
+    "pre_delay": 150,
     "action": {
       "type": "Click"
     },
-    "post_delay": 700,
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.96,
+      "rate_limit": 200,
+      "timeout": 1500
+    },
+    "post_delay": 300,
     "rate_limit": 0,
     "next": [
       "RunHilbert_NavigateIntoHotel"
@@ -499,7 +611,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 400,
     "rate_limit": 0,
@@ -554,11 +666,23 @@
         "expected": "难度\\s*(?:I|Ⅰ|1)$"
       }
     },
-    "pre_delay": 0,
+    "pre_delay": 150,
     "action": {
       "type": "Click"
     },
-    "post_delay": 350,
+    "post_wait_freezes": {
+      "time": 250,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.96,
+      "rate_limit": 150,
+      "timeout": 1500
+    },
+    "post_delay": 200,
     "rate_limit": 0,
     "next": [
       "RunHilbert_ConfirmCheckIn"
@@ -579,11 +703,23 @@
         "expected": "难度\\s*(?:II|Ⅱ|2)$"
       }
     },
-    "pre_delay": 0,
+    "pre_delay": 150,
     "action": {
       "type": "Click"
     },
-    "post_delay": 350,
+    "post_wait_freezes": {
+      "time": 250,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.96,
+      "rate_limit": 150,
+      "timeout": 1500
+    },
+    "post_delay": 200,
     "rate_limit": 0,
     "next": [
       "RunHilbert_ConfirmCheckIn"
@@ -604,11 +740,23 @@
         "expected": "难度\\s*(?:III|Ⅲ|3)$"
       }
     },
-    "pre_delay": 0,
+    "pre_delay": 150,
     "action": {
       "type": "Click"
     },
-    "post_delay": 350,
+    "post_wait_freezes": {
+      "time": 250,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.96,
+      "rate_limit": 150,
+      "timeout": 1500
+    },
+    "post_delay": 200,
     "rate_limit": 0,
     "next": [
       "RunHilbert_ConfirmCheckIn"
@@ -629,11 +777,23 @@
         "expected": "难度\\s*(?:IV|Ⅳ|4)$"
       }
     },
-    "pre_delay": 0,
+    "pre_delay": 150,
     "action": {
       "type": "Click"
     },
-    "post_delay": 350,
+    "post_wait_freezes": {
+      "time": 250,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.96,
+      "rate_limit": 150,
+      "timeout": 1500
+    },
+    "post_delay": 200,
     "rate_limit": 0,
     "next": [
       "RunHilbert_ConfirmCheckIn"
@@ -667,7 +827,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 400,
     "rate_limit": 0,
@@ -1161,7 +1321,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 400,
     "rate_limit": 0,

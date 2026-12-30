@@ -10,8 +10,20 @@ import (
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/vision"
 )
 
-func (a *NavigationAction) tryClaimRewardWithRefill(sess *platform.Session, eng *vision.Engine, cat *Catalog, scfg SessionConfig, clickBtn func(string, bool)) bool {
-	clickBtn("reward_claim", false)
+func (a *NavigationAction) clickBottomBarBtn(sess *platform.Session, eng *vision.Engine, img *image.RGBA, cat *Catalog, termKey, fallbackBtn string, clickBtn func(string, bool)) {
+	if img != nil {
+		barROI := contract.RectFromArray(cat.UI.ROIs["state_bottom_bar"])
+		if line, _, ok := eng.MatchKeywords(img, barROI, contract.AnchorCenter, platform.LocaleTermsMap(termKey)); ok {
+			c := line.Box.Center()
+			_ = sess.ClickActual(c.X, c.Y, false)
+			return
+		}
+	}
+	clickBtn(fallbackBtn, false)
+}
+
+func (a *NavigationAction) tryClaimRewardWithRefill(sess *platform.Session, eng *vision.Engine, img *image.RGBA, cat *Catalog, scfg SessionConfig, clickBtn func(string, bool)) bool {
+	a.clickBottomBarBtn(sess, eng, img, cat, "scarletgambit.claim_rewards", "reward_claim", clickBtn)
 	_ = sess.SleepInterruptible(750 * time.Millisecond)
 	postImg, pErr := sess.Capture()
 	if pErr != nil || !IsRefillModalVisible(eng, postImg, cat) {
@@ -20,7 +32,7 @@ func (a *NavigationAction) tryClaimRewardWithRefill(sess *platform.Session, eng 
 	if !a.handleRefillModal(sess, eng, cat, scfg, clickBtn) {
 		return false
 	}
-	clickBtn("reward_claim", false)
+	a.clickBottomBarBtn(sess, eng, img, cat, "scarletgambit.claim_rewards", "reward_claim", clickBtn)
 	_ = sess.SleepInterruptible(750 * time.Millisecond)
 	if againImg, aErr := sess.Capture(); aErr == nil && IsRefillModalVisible(eng, againImg, cat) {
 		a.tracker.MarkRefillBlocked()
@@ -32,10 +44,14 @@ func (a *NavigationAction) tryClaimRewardWithRefill(sess *platform.Session, eng 
 }
 
 func (a *NavigationAction) handleRewardClaim(sess *platform.Session, eng *vision.Engine, cat *Catalog, scfg SessionConfig, clickBtn func(string, bool)) {
+	var img *image.RGBA
 	hasClaim := false
-	if img, cErr := sess.Capture(); cErr == nil {
+	hasTryAgain := false
+	if frame, cErr := sess.Capture(); cErr == nil {
+		img = frame
 		barTxt, _ := eng.OCRText(img, contract.RectFromArray(cat.UI.ROIs["state_bottom_bar"]), contract.AnchorCenter, false)
 		_, hasClaim = eng.HasTerm(barTxt, "scarletgambit.claim_rewards")
+		_, hasTryAgain = eng.HasTerm(barTxt, "scarletgambit.try_again")
 	}
 	wantClaim := scfg.ClaimRewards && hasClaim && !a.tracker.IsRefillBlocked()
 	a.tracker.ResetDefeatRetries()
@@ -43,7 +59,7 @@ func (a *NavigationAction) handleRewardClaim(sess *platform.Session, eng *vision
 
 	// 连续推图模式胜利后推进难度/角色游标，并统一退出本局回到关卡选择页/大厅切换下一关。
 	if scfg.ProgressionMode != ProgressionSingle {
-		if wantClaim && a.tryClaimRewardWithRefill(sess, eng, cat, scfg, clickBtn) {
+		if wantClaim && a.tryClaimRewardWithRefill(sess, eng, img, cat, scfg, clickBtn) {
 			hasMore := a.tracker.OnProgressionVictory()
 			a.diag.Emit("scarletgambit", "progression_victory", map[string]any{
 				"claimed":         true,
@@ -69,9 +85,9 @@ func (a *NavigationAction) handleRewardClaim(sess *platform.Session, eng *vision
 			"has_more":        hasMore,
 		})
 		if hasClaim {
-			clickBtn("reward_skip_and_exit", false)
+			a.clickBottomBarBtn(sess, eng, img, cat, "scarletgambit.skip_rewards", "reward_skip_and_exit", clickBtn)
 		} else {
-			clickBtn("defeat_exit", false)
+			a.clickBottomBarBtn(sess, eng, img, cat, "scarletgambit.exit_run", "defeat_exit", clickBtn)
 		}
 		_ = sess.SleepInterruptible(600 * time.Millisecond)
 		return
@@ -79,33 +95,86 @@ func (a *NavigationAction) handleRewardClaim(sess *platform.Session, eng *vision
 
 	switch {
 	case wantClaim:
-		if !a.tryClaimRewardWithRefill(sess, eng, cat, scfg, clickBtn) {
+		if !a.tryClaimRewardWithRefill(sess, eng, img, cat, scfg, clickBtn) {
 			a.tracker.MarkRefillBlocked()
-			clickBtn("reward_skip_and_exit", false)
+			a.clickBottomBarBtn(sess, eng, img, cat, "scarletgambit.skip_rewards", "reward_skip_and_exit", clickBtn)
 			_ = sess.SleepInterruptible(600 * time.Millisecond)
 		}
 	case scfg.ClaimRewards && a.tracker.IsRefillBlocked():
 		if hasClaim {
-			clickBtn("reward_skip_and_exit", false)
+			a.clickBottomBarBtn(sess, eng, img, cat, "scarletgambit.skip_rewards", "reward_skip_and_exit", clickBtn)
 		} else {
-			clickBtn("defeat_exit", false)
+			a.clickBottomBarBtn(sess, eng, img, cat, "scarletgambit.exit_run", "defeat_exit", clickBtn)
 		}
 		_ = sess.SleepInterruptible(600 * time.Millisecond)
-	case !hasClaim && nowDone < scfg.Runs:
+	case nowDone < scfg.Runs && hasTryAgain:
 		a.tracker.ResetRun(cat)
-		clickBtn("defeat_try_again", false)
+		fallback := "reward_try_again"
+		if !hasClaim {
+			fallback = "defeat_try_again"
+		}
+		a.clickBottomBarBtn(sess, eng, img, cat, "scarletgambit.try_again", fallback, clickBtn)
 		_ = sess.SleepInterruptible(600 * time.Millisecond)
 	case !hasClaim:
-		clickBtn("defeat_exit", false)
-		_ = sess.SleepInterruptible(600 * time.Millisecond)
-	case nowDone < scfg.Runs:
-		a.tracker.ResetRun(cat)
-		clickBtn("reward_try_again", false)
+		a.clickBottomBarBtn(sess, eng, img, cat, "scarletgambit.exit_run", "defeat_exit", clickBtn)
 		_ = sess.SleepInterruptible(600 * time.Millisecond)
 	default:
-		clickBtn("reward_skip_and_exit", false)
+		// 2 按钮首通领奖页且尚有剩余局数时保留 runCounted=true，点击「跳过」进入胜利操作页后再触发重开。
+		a.clickBottomBarBtn(sess, eng, img, cat, "scarletgambit.skip_rewards", "reward_skip_and_exit", clickBtn)
 		_ = sess.SleepInterruptible(600 * time.Millisecond)
 	}
+}
+
+// ShouldReplayOnVictoryActions 决定胜利结算操作页（退出 / 重新挑战）是否原地重开：
+// 连续推图模式恒返回 false（必须退出切关）；单关重复模式仅在未达局数且未因补体受阻时重开。
+func ShouldReplayOnVictoryActions(scfg SessionConfig, completed int, refillBlocked bool) bool {
+	if scfg.ProgressionMode != ProgressionSingle {
+		return false
+	}
+	if scfg.ClaimRewards && refillBlocked {
+		return false
+	}
+	return completed < scfg.Runs
+}
+
+func (a *NavigationAction) handleVictoryActions(sess *platform.Session, eng *vision.Engine, cat *Catalog, scfg SessionConfig, clickBtn func(string, bool)) {
+	a.tracker.ResetDefeatRetries()
+	nowDone := a.tracker.IncrementRunOnce()
+	img, _ := sess.Capture()
+	if scfg.ProgressionMode != ProgressionSingle {
+		hasMore := false
+		if !scfg.ClaimRewards || !a.tracker.IsRefillBlocked() {
+			hasMore = a.tracker.OnProgressionVictory()
+		}
+		a.diag.Emit("scarletgambit", "victory_actions_exit", map[string]any{
+			"mode":            scfg.ProgressionMode,
+			"next_difficulty": a.tracker.CurrentTargetDifficulty(),
+			"next_character":  a.tracker.CurrentTargetCharacter(),
+			"has_more":        hasMore,
+			"refill_blocked":  a.tracker.IsRefillBlocked(),
+		})
+		a.clickBottomBarBtn(sess, eng, img, cat, "scarletgambit.exit_run", "defeat_exit", clickBtn)
+		_ = sess.SleepInterruptible(600 * time.Millisecond)
+		return
+	}
+	if ShouldReplayOnVictoryActions(scfg, nowDone, a.tracker.IsRefillBlocked()) {
+		a.tracker.ResetRun(cat)
+		a.diag.Emit("scarletgambit", "victory_actions_replay", map[string]any{
+			"completed": nowDone,
+			"runs":      scfg.Runs,
+		})
+		a.clickBottomBarBtn(sess, eng, img, cat, "scarletgambit.try_again", "defeat_try_again", clickBtn)
+		_ = sess.SleepInterruptible(600 * time.Millisecond)
+		return
+	}
+	a.diag.Emit("scarletgambit", "victory_actions_exit", map[string]any{
+		"mode":           scfg.ProgressionMode,
+		"completed":      nowDone,
+		"runs":           scfg.Runs,
+		"refill_blocked": a.tracker.IsRefillBlocked(),
+	})
+	a.clickBottomBarBtn(sess, eng, img, cat, "scarletgambit.exit_run", "defeat_exit", clickBtn)
+	_ = sess.SleepInterruptible(600 * time.Millisecond)
 }
 
 // IsLevelSelectTopLeft 快速判定左上角是否已处于「关卡选择」界面，防止大厅选人动作误操作关卡选择页。

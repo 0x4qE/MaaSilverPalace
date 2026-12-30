@@ -15,9 +15,16 @@
     ]
   },
   "Interface_Scene_EscMenuPage1": {
-    "desc": "公共场景接口：确保处于 ESC 主菜单第 1 页",
+    "desc": "公共场景接口：仅在可识别的大世界或 ESC 主菜单第 1/2 页时接管并确保处于 ESC 第 1 页（真实锚点识别，避免加载/转场帧被 DirectHit 误触发）",
     "recognition": {
-      "type": "DirectHit"
+      "type": "Or",
+      "param": {
+        "any_of": [
+          "Scene_AnyEnterWorld",
+          "Scene_Page1Ready",
+          "__ScenePrivatePreviousMenuPage"
+        ]
+      }
     },
     "action": {
       "type": "DoNothing"
@@ -30,9 +37,16 @@
     ]
   },
   "Interface_Scene_EscMenuPage2": {
-    "desc": "公共场景接口：确保处于 ESC 主菜单第 2 页",
+    "desc": "公共场景接口：仅在可识别的大世界或 ESC 主菜单第 1/2 页时接管并确保处于 ESC 第 2 页（真实锚点识别，避免加载/转场帧被 DirectHit 误触发）",
     "recognition": {
-      "type": "DirectHit"
+      "type": "Or",
+      "param": {
+        "any_of": [
+          "Scene_AnyEnterWorld",
+          "Scene_Page1Ready",
+          "__ScenePrivateMenuPage2Ready"
+        ]
+      }
     },
     "action": {
       "type": "DoNothing"
@@ -45,9 +59,17 @@
     ]
   },
   "Interface_Scene_Todo": {
-    "desc": "公共场景接口：确保进入「待办事项」界面",
+    "desc": "公共场景接口：仅在可识别的大世界、ESC 主菜单或待办事项界面时接管并确保进入「待办事项」（真实锚点识别，避免加载/转场帧被 DirectHit 误触发）",
     "recognition": {
-      "type": "DirectHit"
+      "type": "Or",
+      "param": {
+        "any_of": [
+          "Scene_AnyEnterWorld",
+          "Scene_Page1Ready",
+          "__ScenePrivateMenuPage2Ready",
+          "__ScenePrivateTodoReady"
+        ]
+      }
     },
     "action": {
       "type": "DoNothing"

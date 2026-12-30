@@ -37,7 +37,7 @@
     "next": [
       "ClaimMilestones_DistrictPageReady",
       "ClaimMilestones_ExplorationOverviewReady",
-      "[JumpBack]ClaimMilestones_ExpClickTile",
+      "ClaimMilestones_ExpClickTile",
       "[JumpBack]Interface_InScene_Interrupts",
       "[JumpBack]Interface_Scene_EscMenuPage2"
     ],
@@ -47,6 +47,7 @@
   },
   "ClaimMilestones_ExpClickTile": {
     "desc": "在 ESC 第 2 页点击「城区探索」瓷砖（实证自 02_esc_p2.png）",
+    "max_hit": 4,
     "recognition": {
       "type": "OCR",
       "param": {
@@ -59,12 +60,33 @@
         "expected": "城区探索"
       }
     },
-    "pre_delay": 0,
+    "pre_delay": 150,
     "action": {
       "type": "Click"
     },
-    "post_delay": 500,
-    "rate_limit": 0
+    "post_wait_freezes": {
+      "time": 350,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.96,
+      "rate_limit": 200,
+      "timeout": 1500
+    },
+    "post_delay": 300,
+    "timeout": 5000,
+    "rate_limit": 0,
+    "next": [
+      "ClaimMilestones_DistrictPageReady",
+      "ClaimMilestones_ExplorationOverviewReady",
+      "[JumpBack]Interface_InScene_Interrupts"
+    ],
+    "on_error": [
+      "ClaimMilestones_ExplorationEntry"
+    ]
   },
   "ClaimMilestones_ExplorationOverviewReady": {
     "desc": "确认处于「城区探索」二级街区总览页（实证自 09_exploration.png「莫戈街/四冠街/白日大道」）",
@@ -131,14 +153,42 @@
         "expected": "临河区|福荣区|丰草区|桥前区"
       }
     },
-    "pre_delay": 0,
+    "pre_delay": 150,
     "action": {
-      "type": "Click"
+      "type": "Click",
+      "param": {
+        "target_offset": [
+          0,
+          -55,
+          0,
+          0
+        ]
+      }
     },
-    "post_delay": 500,
+    "anchor": {
+      "MouseMoveResetAnchor": "MouseMoveReset"
+    },
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.96,
+      "rate_limit": 200,
+      "timeout": 1500
+    },
+    "post_delay": 300,
+    "timeout": 5000,
     "rate_limit": 0,
     "next": [
-      "ClaimMilestones_DistrictPageReady"
+      "[JumpBack][Anchor]MouseMoveResetAnchor",
+      "ClaimMilestones_DistrictLoadWait1"
+    ],
+    "on_error": [
+      "ClaimMilestones_ExitExploration"
     ]
   },
   "ClaimMilestones_DistrictPageReady": {
@@ -194,7 +244,7 @@
     }
   },
   "ClaimMilestones_ExplorationClaimLoop": {
-    "desc": "城区探索子城区宝箱巡检主循环（宝箱实测坐标 [136/236/336/436, 615]，待补充可领态高亮样本后启用点击）",
+    "desc": "城区探索子城区宝箱巡检主循环：仅检测并领取带右上红点的宝箱（与日常红点同一 HSV 色域），无红点切下一子城区；红点宝箱不盲点",
     "recognition": {
       "type": "DirectHit"
     },
@@ -205,131 +255,235 @@
     "post_delay": 0,
     "rate_limit": 0,
     "next": [
-      "[JumpBack]Scene_RedlineGuard",
-      "ClaimMilestones_ClaimExplorationChest1",
-      "ClaimMilestones_ClaimExplorationChest2",
-      "ClaimMilestones_ClaimExplorationChest3",
-      "ClaimMilestones_ClaimExplorationChest4",
+      "[JumpBack]Interface_InScene_Interrupts",
+      "[JumpBack]ClaimMilestones_ClaimExplorationChest1",
+      "[JumpBack]ClaimMilestones_ClaimExplorationChest2",
+      "[JumpBack]ClaimMilestones_ClaimExplorationChest3",
+      "[JumpBack]ClaimMilestones_ClaimExplorationChest4",
       "[JumpBack]Popup_Dismiss",
       "ClaimMilestones_NextDistrict",
       "ClaimMilestones_ExitExploration"
     ]
   },
   "ClaimMilestones_ClaimExplorationChest1": {
-    "desc": "[待实机取证可领态宝箱高亮颜色] 第 1 个宝箱圆心实测 (136,615)（09b_exploration_inner.png）",
-    "enabled": false,
-    "max_hit": 6,
+    "desc": "第 1 个宝箱圆心 (136,615)：仅检测宝箱右上角红点（与日常红点同色域 HSV lower[0,150,170] upper[15,255,255]，connected count=8），命中后点击圆心 (136,615) 领取并关闭领奖遮罩；无红点不点击",
+    "enabled": true,
+    "max_hit": 4,
     "recognition": {
       "type": "ColorMatch",
       "param": {
         "roi": [
-          121,
-          600,
-          30,
-          30
+          132,
+          581,
+          44,
+          34
         ],
-        "method": 6,
-        "lower": [155],
-        "upper": [255],
-        "count": 450
+        "method": 40,
+        "lower": [
+          0,
+          150,
+          170
+        ],
+        "upper": [
+          15,
+          255,
+          255
+        ],
+        "connected": true,
+        "count": 8
       }
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click"
+      "type": "Click",
+      "param": {
+        "target": [
+          126,
+          605,
+          20,
+          20
+        ],
+        "target_method": "Center"
+      }
     },
-    "post_delay": 500,
+    "anchor": {
+      "MouseMoveResetAnchor": "MouseMoveReset"
+    },
+    "post_delay": 700,
     "rate_limit": 0,
     "next": [
-      "ClaimMilestones_ExplorationClaimLoop"
-    ]
+      "[JumpBack][Anchor]MouseMoveResetAnchor",
+      "[JumpBack]Popup_Dismiss",
+      "NoOp"
+    ],
+    "focus": {
+      "Node.Action.Succeeded": "已领取城区探索第 1 个宝箱（红点命中）"
+    }
   },
   "ClaimMilestones_ClaimExplorationChest2": {
-    "desc": "[待实机取证可领态宝箱高亮颜色] 第 2 个宝箱圆心实测 (236,615)（09b_exploration_inner.png）",
-    "enabled": false,
-    "max_hit": 6,
+    "desc": "第 2 个宝箱圆心 (236,615)：仅检测宝箱右上角红点（与日常红点同色域 HSV lower[0,150,170] upper[15,255,255]，connected count=8），命中后点击圆心 (236,615) 领取并关闭领奖遮罩；无红点不点击",
+    "enabled": true,
+    "max_hit": 4,
     "recognition": {
       "type": "ColorMatch",
       "param": {
         "roi": [
-          221,
-          600,
-          30,
-          30
+          232,
+          581,
+          44,
+          34
         ],
-        "method": 6,
-        "lower": [155],
-        "upper": [255],
-        "count": 450
+        "method": 40,
+        "lower": [
+          0,
+          150,
+          170
+        ],
+        "upper": [
+          15,
+          255,
+          255
+        ],
+        "connected": true,
+        "count": 8
       }
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click"
+      "type": "Click",
+      "param": {
+        "target": [
+          226,
+          605,
+          20,
+          20
+        ],
+        "target_method": "Center"
+      }
     },
-    "post_delay": 500,
+    "anchor": {
+      "MouseMoveResetAnchor": "MouseMoveReset"
+    },
+    "post_delay": 700,
     "rate_limit": 0,
     "next": [
-      "ClaimMilestones_ExplorationClaimLoop"
-    ]
+      "[JumpBack][Anchor]MouseMoveResetAnchor",
+      "[JumpBack]Popup_Dismiss",
+      "NoOp"
+    ],
+    "focus": {
+      "Node.Action.Succeeded": "已领取城区探索第 2 个宝箱（红点命中）"
+    }
   },
   "ClaimMilestones_ClaimExplorationChest3": {
-    "desc": "[待实机取证可领态宝箱高亮颜色] 第 3 个宝箱圆心实测 (336,615)（09b_exploration_inner.png）",
-    "enabled": false,
-    "max_hit": 6,
+    "desc": "第 3 个宝箱圆心 (336,615)：仅检测宝箱右上角红点（与日常红点同色域 HSV lower[0,150,170] upper[15,255,255]，connected count=8），命中后点击圆心 (336,615) 领取并关闭领奖遮罩；无红点不点击",
+    "enabled": true,
+    "max_hit": 4,
     "recognition": {
       "type": "ColorMatch",
       "param": {
         "roi": [
-          321,
-          600,
-          30,
-          30
+          332,
+          581,
+          44,
+          34
         ],
-        "method": 6,
-        "lower": [155],
-        "upper": [255],
-        "count": 450
+        "method": 40,
+        "lower": [
+          0,
+          150,
+          170
+        ],
+        "upper": [
+          15,
+          255,
+          255
+        ],
+        "connected": true,
+        "count": 8
       }
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click"
+      "type": "Click",
+      "param": {
+        "target": [
+          326,
+          605,
+          20,
+          20
+        ],
+        "target_method": "Center"
+      }
     },
-    "post_delay": 500,
+    "anchor": {
+      "MouseMoveResetAnchor": "MouseMoveReset"
+    },
+    "post_delay": 700,
     "rate_limit": 0,
     "next": [
-      "ClaimMilestones_ExplorationClaimLoop"
-    ]
+      "[JumpBack][Anchor]MouseMoveResetAnchor",
+      "[JumpBack]Popup_Dismiss",
+      "NoOp"
+    ],
+    "focus": {
+      "Node.Action.Succeeded": "已领取城区探索第 3 个宝箱（红点命中）"
+    }
   },
   "ClaimMilestones_ClaimExplorationChest4": {
-    "desc": "[待实机取证可领态宝箱高亮颜色] 第 4 个宝箱圆心实测 (436,615)（09b_exploration_inner.png）",
-    "enabled": false,
-    "max_hit": 6,
+    "desc": "第 4 个宝箱圆心 (436,615)：仅检测宝箱右上角红点（与日常红点同色域 HSV lower[0,150,170] upper[15,255,255]，connected count=8），命中后点击圆心 (436,615) 领取并关闭领奖遮罩；无红点不点击",
+    "enabled": true,
+    "max_hit": 4,
     "recognition": {
       "type": "ColorMatch",
       "param": {
         "roi": [
-          421,
-          600,
-          30,
-          30
+          432,
+          581,
+          44,
+          34
         ],
-        "method": 6,
-        "lower": [155],
-        "upper": [255],
-        "count": 450
+        "method": 40,
+        "lower": [
+          0,
+          150,
+          170
+        ],
+        "upper": [
+          15,
+          255,
+          255
+        ],
+        "connected": true,
+        "count": 8
       }
     },
     "pre_delay": 0,
     "action": {
-      "type": "Click"
+      "type": "Click",
+      "param": {
+        "target": [
+          426,
+          605,
+          20,
+          20
+        ],
+        "target_method": "Center"
+      }
     },
-    "post_delay": 500,
+    "anchor": {
+      "MouseMoveResetAnchor": "MouseMoveReset"
+    },
+    "post_delay": 700,
     "rate_limit": 0,
     "next": [
-      "ClaimMilestones_ExplorationClaimLoop"
-    ]
+      "[JumpBack][Anchor]MouseMoveResetAnchor",
+      "[JumpBack]Popup_Dismiss",
+      "NoOp"
+    ],
+    "focus": {
+      "Node.Action.Succeeded": "已领取城区探索第 4 个宝箱（红点命中）"
+    }
   },
   "ClaimMilestones_NextDistrict": {
     "desc": "无文字纯图标箭头按钮（前置已由 ClaimMilestones_DistrictPageReady 校验且 max_hit=3）：点击左下切换子城区右箭头图标 (268,555)（实证自 09b_exploration_inner.png）",
@@ -365,14 +519,48 @@
       "type": "DoNothing"
     },
     "post_delay": 0,
-    "timeout": 15000,
+    "timeout": 3500,
     "rate_limit": 0,
     "next": [
       "ClaimMilestones_OpenStagePlanAfterExit",
       "[JumpBack]ClaimMilestones_CloseDistrictDetails",
       "[JumpBack]ClaimMilestones_ReturnHomeFromExploration",
-      "[JumpBack]ClaimMilestones_CloseExplorationOverview",
-      "[JumpBack]Scene_PressEsc"
+      "[JumpBack]ClaimMilestones_CloseExplorationOverview"
+    ],
+    "on_error": [
+      "__ClaimMilestonesEscRecoverExploration",
+      "Action_ReturnFalse"
+    ]
+  },
+  "__ClaimMilestonesEscRecoverExploration": {
+    "desc": "私有兜底：退出城区探索超时后按 ESC 重试（无 DirectHit 进 next 循环）",
+    "max_hit": 4,
+    "recognition": {
+      "type": "DirectHit"
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "ClickKey",
+      "param": {
+        "key": 27
+      }
+    },
+    "post_wait_freezes": {
+      "time": 350,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.96,
+      "rate_limit": 200,
+      "timeout": 1500
+    },
+    "post_delay": 300,
+    "rate_limit": 0,
+    "next": [
+      "ClaimMilestones_ExitExploration"
     ],
     "on_error": [
       "Action_ReturnFalse"
@@ -458,7 +646,7 @@
         "expected": "进度总览"
       }
     },
-    "pre_delay": 0,
+    "pre_delay": 150,
     "action": {
       "type": "Click",
       "param": {
@@ -470,7 +658,19 @@
         ]
       }
     },
-    "post_delay": 600,
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.96,
+      "rate_limit": 200,
+      "timeout": 1500
+    },
+    "post_delay": 300,
     "rate_limit": 0
   },
   "ClaimMilestones_ReturnHomeFromExploration": {
@@ -513,7 +713,7 @@
         ]
       }
     },
-    "pre_delay": 0,
+    "pre_delay": 150,
     "action": {
       "type": "Click",
       "param": {
@@ -525,7 +725,19 @@
         ]
       }
     },
-    "post_delay": 800,
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.96,
+      "rate_limit": 200,
+      "timeout": 1500
+    },
+    "post_delay": 350,
     "rate_limit": 0
   },
   "ClaimMilestones_CloseExplorationOverview": {
@@ -542,7 +754,7 @@
         "expected": "城区探索"
       }
     },
-    "pre_delay": 0,
+    "pre_delay": 150,
     "action": {
       "type": "Click",
       "param": {
@@ -554,7 +766,19 @@
         ]
       }
     },
-    "post_delay": 600,
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.96,
+      "rate_limit": 200,
+      "timeout": 1500
+    },
+    "post_delay": 300,
     "rate_limit": 0
   },
   "ClaimMilestones_StagePlanEntry": {
@@ -572,7 +796,7 @@
     "rate_limit": 0,
     "next": [
       "ClaimMilestones_StagePlanPageReady",
-      "[JumpBack]ClaimMilestones_StagePlanClickTile",
+      "ClaimMilestones_StagePlanClickTile",
       "[JumpBack]Interface_InScene_Interrupts",
       "[JumpBack]Interface_Scene_EscMenuPage1"
     ],
@@ -582,6 +806,7 @@
   },
   "ClaimMilestones_StagePlanClickTile": {
     "desc": "在 ESC 第 1 页点击「阶段计划」瓷砖（实证自 01_esc_p1.png）",
+    "max_hit": 4,
     "recognition": {
       "type": "OCR",
       "param": {
@@ -594,12 +819,32 @@
         "expected": "阶段计划"
       }
     },
-    "pre_delay": 0,
+    "pre_delay": 150,
     "action": {
       "type": "Click"
     },
-    "post_delay": 500,
-    "rate_limit": 0
+    "post_wait_freezes": {
+      "time": 350,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.96,
+      "rate_limit": 200,
+      "timeout": 1500
+    },
+    "post_delay": 300,
+    "timeout": 5000,
+    "rate_limit": 0,
+    "next": [
+      "ClaimMilestones_StagePlanPageReady",
+      "[JumpBack]Interface_InScene_Interrupts"
+    ],
+    "on_error": [
+      "ClaimMilestones_StagePlanEntry"
+    ]
   },
   "ClaimMilestones_StagePlanPageReady": {
     "desc": "确认已进入「阶段计划」页面（实证自 08_stage_plan.png「阶段计划」+「已完成阶段事项」）",
@@ -665,7 +910,7 @@
     "post_delay": 0,
     "rate_limit": 0,
     "next": [
-      "[JumpBack]Scene_RedlineGuard",
+      "[JumpBack]Interface_InScene_Interrupts",
       "ClaimMilestones_ClaimStagePlanCard",
       "ClaimMilestones_ClaimStagePlanBanner",
       "[JumpBack]Popup_Dismiss",
@@ -734,13 +979,47 @@
       "type": "DoNothing"
     },
     "post_delay": 0,
-    "timeout": 15000,
+    "timeout": 3500,
     "rate_limit": 0,
     "next": [
       "ClaimMilestones_OpenAchievementsAfterExit",
       "[JumpBack]ClaimMilestones_ReturnHomeFromStagePlan",
-      "[JumpBack]ClaimMilestones_CloseStagePlan",
-      "[JumpBack]Scene_PressEsc"
+      "[JumpBack]ClaimMilestones_CloseStagePlan"
+    ],
+    "on_error": [
+      "__ClaimMilestonesEscRecoverStagePlan",
+      "Action_ReturnFalse"
+    ]
+  },
+  "__ClaimMilestonesEscRecoverStagePlan": {
+    "desc": "私有兜底：退出阶段计划超时后按 ESC 重试（无 DirectHit 进 next 循环）",
+    "max_hit": 4,
+    "recognition": {
+      "type": "DirectHit"
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "ClickKey",
+      "param": {
+        "key": 27
+      }
+    },
+    "post_wait_freezes": {
+      "time": 350,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.96,
+      "rate_limit": 200,
+      "timeout": 1500
+    },
+    "post_delay": 300,
+    "rate_limit": 0,
+    "next": [
+      "ClaimMilestones_ExitStagePlan"
     ],
     "on_error": [
       "Action_ReturnFalse"
@@ -826,7 +1105,7 @@
         "expected": "阶段计划"
       }
     },
-    "pre_delay": 0,
+    "pre_delay": 150,
     "action": {
       "type": "Click",
       "param": {
@@ -838,7 +1117,19 @@
         ]
       }
     },
-    "post_delay": 800,
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.96,
+      "rate_limit": 200,
+      "timeout": 1500
+    },
+    "post_delay": 350,
     "rate_limit": 0
   },
   "ClaimMilestones_CloseStagePlan": {
@@ -855,7 +1146,7 @@
         "expected": "阶段计划"
       }
     },
-    "pre_delay": 0,
+    "pre_delay": 150,
     "action": {
       "type": "Click",
       "param": {
@@ -867,7 +1158,19 @@
         ]
       }
     },
-    "post_delay": 700,
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.96,
+      "rate_limit": 200,
+      "timeout": 1500
+    },
+    "post_delay": 300,
     "rate_limit": 0
   },
   "ClaimMilestones_AchievementsEntry": {
@@ -886,7 +1189,7 @@
     "next": [
       "ClaimMilestones_AchievementPageReady",
       "ClaimMilestones_AchievementOverviewReady",
-      "[JumpBack]ClaimMilestones_AchClickTile",
+      "ClaimMilestones_AchClickTile",
       "[JumpBack]Interface_InScene_Interrupts",
       "[JumpBack]Interface_Scene_EscMenuPage2"
     ],
@@ -896,6 +1199,7 @@
   },
   "ClaimMilestones_AchClickTile": {
     "desc": "在 ESC 第 2 页点击「成就」瓷砖（实证自 02_esc_p2.png）",
+    "max_hit": 4,
     "recognition": {
       "type": "OCR",
       "param": {
@@ -908,12 +1212,33 @@
         "expected": "成就"
       }
     },
-    "pre_delay": 0,
+    "pre_delay": 150,
     "action": {
       "type": "Click"
     },
-    "post_delay": 500,
-    "rate_limit": 0
+    "post_wait_freezes": {
+      "time": 350,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.96,
+      "rate_limit": 200,
+      "timeout": 1500
+    },
+    "post_delay": 300,
+    "timeout": 5000,
+    "rate_limit": 0,
+    "next": [
+      "ClaimMilestones_AchievementPageReady",
+      "ClaimMilestones_AchievementOverviewReady",
+      "[JumpBack]Interface_InScene_Interrupts"
+    ],
+    "on_error": [
+      "ClaimMilestones_AchievementsEntry"
+    ]
   },
   "ClaimMilestones_AchievementOverviewReady": {
     "desc": "确认处于「成就」5 柱总览页（实证自 10_achievements.png「达成总数」；五柱中心 x=120/222/696/806/915, y=410）",
@@ -942,10 +1267,10 @@
               "type": "OCR",
               "param": {
                 "roi": [
-                  50,
-                  610,
-                  180,
-                  55
+                  45,
+                  600,
+                  200,
+                  65
                 ],
                 "expected": "达成总数"
               }
@@ -970,7 +1295,7 @@
     "recognition": {
       "type": "DirectHit"
     },
-    "pre_delay": 0,
+    "pre_delay": 150,
     "action": {
       "type": "Click",
       "param": {
@@ -982,7 +1307,19 @@
         ]
       }
     },
-    "post_delay": 800,
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.96,
+      "rate_limit": 200,
+      "timeout": 1500
+    },
+    "post_delay": 350,
     "rate_limit": 0,
     "next": [
       "ClaimMilestones_AchievementPageReady"
@@ -1052,7 +1389,7 @@
     "post_delay": 0,
     "rate_limit": 0,
     "next": [
-      "[JumpBack]Scene_RedlineGuard",
+      "[JumpBack]Interface_InScene_Interrupts",
       "ClaimMilestones_ClaimAchievement",
       "[JumpBack]Popup_Dismiss",
       "ClaimMilestones_NextAchievementPillar",
@@ -1060,8 +1397,8 @@
     ]
   },
   "ClaimMilestones_ClaimAchievement": {
-    "desc": "[待实机取证成就可领行截图] 实测右侧领奖按钮文案与 ROI 后启用",
-    "enabled": false,
+    "desc": "右侧成就列表可领行点击「领取」按钮（仅匹配独立领取按钮，点击后等待列表状态变化；参照本轮实机截图恢复启用）",
+    "enabled": true,
     "max_hit": 16,
     "recognition": {
       "type": "OCR",
@@ -1072,16 +1409,20 @@
           155,
           490
         ],
-        "expected": "^领取$"
+        "expected": "^(领取|Claim)$"
       }
     },
     "pre_delay": 0,
     "action": {
       "type": "Click"
     },
+    "anchor": {
+      "MouseMoveResetAnchor": "MouseMoveReset"
+    },
     "post_delay": 450,
     "rate_limit": 0,
     "next": [
+      "[JumpBack][Anchor]MouseMoveResetAnchor",
       "ClaimMilestones_AchievementClaimLoop"
     ]
   },
@@ -1114,17 +1455,15 @@
       "type": "DoNothing"
     },
     "post_delay": 0,
-    "timeout": 15000,
+    "timeout": 3500,
     "rate_limit": 0,
     "next": [
       "Scene_AnyEnterWorld",
       "[JumpBack]ClaimMilestones_ReturnHomeFromAchievements",
-      "[JumpBack]ClaimMilestones_CloseAchievements",
-      "[JumpBack]Scene_PressEsc",
-      "ClaimMilestones_ReturnWorld"
+      "[JumpBack]ClaimMilestones_CloseAchievements"
     ],
     "on_error": [
-      "Action_ReturnFalse"
+      "ClaimMilestones_ReturnWorld"
     ]
   },
   "ClaimMilestones_ReturnHomeFromAchievements": {
@@ -1142,7 +1481,7 @@
         "expected": "成就"
       }
     },
-    "pre_delay": 0,
+    "pre_delay": 150,
     "action": {
       "type": "Click",
       "param": {
@@ -1154,7 +1493,19 @@
         ]
       }
     },
-    "post_delay": 800,
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.96,
+      "rate_limit": 200,
+      "timeout": 1500
+    },
+    "post_delay": 350,
     "rate_limit": 0
   },
   "ClaimMilestones_CloseAchievements": {
@@ -1171,7 +1522,7 @@
         "expected": "成就"
       }
     },
-    "pre_delay": 0,
+    "pre_delay": 150,
     "action": {
       "type": "Click",
       "param": {
@@ -1183,7 +1534,19 @@
         ]
       }
     },
-    "post_delay": 600,
+    "post_wait_freezes": {
+      "time": 300,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.96,
+      "rate_limit": 200,
+      "timeout": 1500
+    },
+    "post_delay": 300,
     "rate_limit": 0
   },
   "ClaimMilestones_ReturnWorld": {
@@ -1206,5 +1569,125 @@
     "focus": {
       "Node.Action.Starting": "里程碑巡检结束，正在返回大世界"
     }
+  },
+  "ClaimMilestones_DistrictLoadWait1": {
+    "desc": "城区探索子城区详情加载分段轮询，段内持续识别目标页并检查中断（第 1/6 段，5s 超时后立即进入下一段继续轮询）",
+    "recognition": {
+      "type": "DirectHit"
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "DoNothing"
+    },
+    "post_delay": 0,
+    "timeout": 5000,
+    "rate_limit": 500,
+    "next": [
+      "[JumpBack]Interface_InScene_Interrupts",
+      "ClaimMilestones_DistrictPageReady"
+    ],
+    "on_error": [
+      "ClaimMilestones_DistrictLoadWait2"
+    ]
+  },
+  "ClaimMilestones_DistrictLoadWait2": {
+    "desc": "城区探索子城区详情加载分段轮询，段内持续识别目标页并检查中断（第 2/6 段，5s 超时后立即进入下一段继续轮询）",
+    "recognition": {
+      "type": "DirectHit"
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "DoNothing"
+    },
+    "post_delay": 0,
+    "timeout": 5000,
+    "rate_limit": 500,
+    "next": [
+      "[JumpBack]Interface_InScene_Interrupts",
+      "ClaimMilestones_DistrictPageReady"
+    ],
+    "on_error": [
+      "ClaimMilestones_DistrictLoadWait3"
+    ]
+  },
+  "ClaimMilestones_DistrictLoadWait3": {
+    "desc": "城区探索子城区详情加载分段轮询，段内持续识别目标页并检查中断（第 3/6 段，5s 超时后立即进入下一段继续轮询）",
+    "recognition": {
+      "type": "DirectHit"
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "DoNothing"
+    },
+    "post_delay": 0,
+    "timeout": 5000,
+    "rate_limit": 500,
+    "next": [
+      "[JumpBack]Interface_InScene_Interrupts",
+      "ClaimMilestones_DistrictPageReady"
+    ],
+    "on_error": [
+      "ClaimMilestones_DistrictLoadWait4"
+    ]
+  },
+  "ClaimMilestones_DistrictLoadWait4": {
+    "desc": "城区探索子城区详情加载分段轮询，段内持续识别目标页并检查中断（第 4/6 段，5s 超时后立即进入下一段继续轮询）",
+    "recognition": {
+      "type": "DirectHit"
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "DoNothing"
+    },
+    "post_delay": 0,
+    "timeout": 5000,
+    "rate_limit": 500,
+    "next": [
+      "[JumpBack]Interface_InScene_Interrupts",
+      "ClaimMilestones_DistrictPageReady"
+    ],
+    "on_error": [
+      "ClaimMilestones_DistrictLoadWait5"
+    ]
+  },
+  "ClaimMilestones_DistrictLoadWait5": {
+    "desc": "城区探索子城区详情加载分段轮询，段内持续识别目标页并检查中断（第 5/6 段，5s 超时后立即进入下一段继续轮询）",
+    "recognition": {
+      "type": "DirectHit"
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "DoNothing"
+    },
+    "post_delay": 0,
+    "timeout": 5000,
+    "rate_limit": 500,
+    "next": [
+      "[JumpBack]Interface_InScene_Interrupts",
+      "ClaimMilestones_DistrictPageReady"
+    ],
+    "on_error": [
+      "ClaimMilestones_DistrictLoadWait6"
+    ]
+  },
+  "ClaimMilestones_DistrictLoadWait6": {
+    "desc": "城区探索子城区详情加载分段轮询，段内持续识别目标页并检查中断（第 6/6 段，5s 超时后立即进入下一段继续轮询）",
+    "recognition": {
+      "type": "DirectHit"
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "DoNothing"
+    },
+    "post_delay": 0,
+    "timeout": 5000,
+    "rate_limit": 500,
+    "next": [
+      "[JumpBack]Interface_InScene_Interrupts",
+      "ClaimMilestones_DistrictPageReady"
+    ],
+    "on_error": [
+      "ClaimMilestones_ExitExploration"
+    ]
   }
 }

@@ -98,7 +98,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 3500
+      "timeout": 1500
     },
     "post_delay": 500,
     "focus": {
@@ -140,7 +140,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 300
   },
@@ -172,7 +172,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 400,
     "focus": {
@@ -240,7 +240,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 400,
     "focus": {
@@ -314,6 +314,21 @@
                   55
                 ],
                 "expected": "\\d+%"
+              }
+            }
+          },
+          {
+            "sub_name": "center_pct",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  540,
+                  610,
+                  200,
+                  50
+                ],
+                "expected": "\\d+(?:\\.\\d+)?%"
               }
             }
           },

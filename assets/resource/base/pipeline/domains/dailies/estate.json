@@ -39,6 +39,7 @@
   },
   "ClaimEstate_EnterFromMenu": {
     "desc": "在 ESC 第 1 页继承 OCR「地产」区域点击进入城市地产",
+    "max_hit": 4,
     "recognition": {
       "type": "OCR",
       "param": {
@@ -51,8 +52,12 @@
         "expected": "地产"
       }
     },
+    "pre_delay": 150,
     "action": {
       "type": "Click"
+    },
+    "anchor": {
+      "MouseMoveResetAnchor": "MouseMoveReset"
     },
     "post_wait_freezes": {
       "time": 300,
@@ -64,12 +69,16 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 3500
+      "timeout": 1500
     },
     "post_delay": 400,
+    "timeout": 5000,
     "next": [
-      "ClaimEstate_PageReady",
-      "[JumpBack]ClaimEstate_DismissTutorialConfirm"
+      "[JumpBack][Anchor]MouseMoveResetAnchor",
+      "ClaimEstate_LoadWait1"
+    ],
+    "on_error": [
+      "ClaimEstate_Loop"
     ]
   },
   "ClaimEstate_DismissTutorialConfirm": {
@@ -99,7 +108,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 300
   },
@@ -122,7 +131,7 @@
     },
     "timeout": 8000,
     "next": [
-      "[JumpBack]Scene_RedlineGuard",
+      "[JumpBack]Interface_InScene_Interrupts",
       "ClaimEstate_NormalIncomeEntry",
       "ClaimEstate_AssistDispatchEntry",
       "ClaimEstate_StagePlanEntry",
@@ -146,7 +155,8 @@
     ]
   },
   "ClaimEstate_ClickNormalIncome": {
-    "desc": "识别左上角「当前可领取」标签并使用 target_offset=[-45,25,0,0] 点击其左下方收益领取框，不触碰里程碑/购买按钮",
+    "desc": "等待收益栏静止后识别左上角「当前可领取」标签，使用 target_offset=[-45,28,-45,0] 收缩至已实证可点区域 [138,95,68,18]（限次 3 次自动重试）",
+    "max_hit": 3,
     "recognition": {
       "type": "OCR",
       "param": {
@@ -159,16 +169,32 @@
         "expected": "当前可领取"
       }
     },
+    "pre_wait_freezes": {
+      "time": 300,
+      "target": [
+        20,
+        60,
+        290,
+        95
+      ],
+      "threshold": 0.98,
+      "rate_limit": 150,
+      "timeout": 2000
+    },
+    "pre_delay": 150,
     "action": {
       "type": "Click",
       "param": {
         "target_offset": [
           -45,
-          25,
-          0,
+          28,
+          -45,
           0
         ]
       }
+    },
+    "anchor": {
+      "MouseMoveResetAnchor": "MouseMoveReset"
     },
     "post_wait_freezes": {
       "time": 300,
@@ -180,11 +206,13 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 300,
     "next": [
+      "[JumpBack][Anchor]MouseMoveResetAnchor",
       "[JumpBack]Popup_Dismiss",
+      "ClaimEstate_ClickNormalIncome",
       "ClaimEstate_AssistDispatchEntry",
       "ClaimEstate_StagePlanEntry",
       "ClaimEstate_Exit"
@@ -229,7 +257,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 300,
     "next": [
@@ -270,7 +298,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 400,
     "next": [
@@ -292,7 +320,7 @@
           160,
           45
         ],
-        "expected": "当前可领取"
+        "expected": "当前可领取|后可领取收益"
       }
     },
     "action": {
@@ -321,7 +349,7 @@
     ]
   },
   "ClaimEstate_StagePlanEntry": {
-    "desc": "【待实机校准】城市地产阶段计划领奖骨架（默认关闭；含经验不足 Toast 护栏，避免原地无弹窗时误发 ESC 退出地产）",
+    "desc": "【待实机校准】城市地产阶段计划领奖骨架（默认关闭；等待静止后向上偏移 -28px 点击圆形等级徽章中心，含经验不足 Toast 护栏）",
     "enabled": false,
     "recognition": {
       "type": "OCR",
@@ -335,8 +363,29 @@
         "expected": "计划阶段"
       }
     },
+    "pre_wait_freezes": {
+      "time": 300,
+      "target": [
+        560,
+        20,
+        160,
+        100
+      ],
+      "threshold": 0.98,
+      "rate_limit": 150,
+      "timeout": 2000
+    },
+    "pre_delay": 150,
     "action": {
-      "type": "Click"
+      "type": "Click",
+      "param": {
+        "target_offset": [
+          0,
+          -28,
+          0,
+          0
+        ]
+      }
     },
     "post_wait_freezes": {
       "time": 300,
@@ -348,7 +397,7 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 2500
+      "timeout": 1500
     },
     "post_delay": 300,
     "next": [
@@ -384,7 +433,7 @@
     ]
   },
   "ClaimEstate_StagePlanStillOverview": {
-    "desc": "兜底护栏：若仍停留在城市地产总览（可见当前可领取），不发额外 ESC，直接转至 ClaimEstate_Exit",
+    "desc": "兜底护栏：若仍停留在城市地产总览（可见当前可领取或倒计时），不发额外 ESC，直接转至 ClaimEstate_Exit",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -394,7 +443,7 @@
           160,
           45
         ],
-        "expected": "当前可领取"
+        "expected": "当前可领取|后可领取收益"
       }
     },
     "action": {
@@ -461,5 +510,131 @@
     "focus": {
       "Node.Action.Starting": "城市地产检查完成，正在返回大世界"
     }
+  },
+  "ClaimEstate_LoadWait1": {
+    "desc": "城市地产加载分段轮询，段内持续识别目标页并检查中断（第 1/6 段，5s 超时后立即进入下一段继续轮询）",
+    "recognition": {
+      "type": "DirectHit"
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "DoNothing"
+    },
+    "post_delay": 0,
+    "timeout": 5000,
+    "rate_limit": 500,
+    "next": [
+      "[JumpBack]Interface_InScene_Interrupts",
+      "ClaimEstate_PageReady",
+      "[JumpBack]ClaimEstate_DismissTutorialConfirm"
+    ],
+    "on_error": [
+      "ClaimEstate_LoadWait2"
+    ]
+  },
+  "ClaimEstate_LoadWait2": {
+    "desc": "城市地产加载分段轮询，段内持续识别目标页并检查中断（第 2/6 段，5s 超时后立即进入下一段继续轮询）",
+    "recognition": {
+      "type": "DirectHit"
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "DoNothing"
+    },
+    "post_delay": 0,
+    "timeout": 5000,
+    "rate_limit": 500,
+    "next": [
+      "[JumpBack]Interface_InScene_Interrupts",
+      "ClaimEstate_PageReady",
+      "[JumpBack]ClaimEstate_DismissTutorialConfirm"
+    ],
+    "on_error": [
+      "ClaimEstate_LoadWait3"
+    ]
+  },
+  "ClaimEstate_LoadWait3": {
+    "desc": "城市地产加载分段轮询，段内持续识别目标页并检查中断（第 3/6 段，5s 超时后立即进入下一段继续轮询）",
+    "recognition": {
+      "type": "DirectHit"
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "DoNothing"
+    },
+    "post_delay": 0,
+    "timeout": 5000,
+    "rate_limit": 500,
+    "next": [
+      "[JumpBack]Interface_InScene_Interrupts",
+      "ClaimEstate_PageReady",
+      "[JumpBack]ClaimEstate_DismissTutorialConfirm"
+    ],
+    "on_error": [
+      "ClaimEstate_LoadWait4"
+    ]
+  },
+  "ClaimEstate_LoadWait4": {
+    "desc": "城市地产加载分段轮询，段内持续识别目标页并检查中断（第 4/6 段，5s 超时后立即进入下一段继续轮询）",
+    "recognition": {
+      "type": "DirectHit"
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "DoNothing"
+    },
+    "post_delay": 0,
+    "timeout": 5000,
+    "rate_limit": 500,
+    "next": [
+      "[JumpBack]Interface_InScene_Interrupts",
+      "ClaimEstate_PageReady",
+      "[JumpBack]ClaimEstate_DismissTutorialConfirm"
+    ],
+    "on_error": [
+      "ClaimEstate_LoadWait5"
+    ]
+  },
+  "ClaimEstate_LoadWait5": {
+    "desc": "城市地产加载分段轮询，段内持续识别目标页并检查中断（第 5/6 段，5s 超时后立即进入下一段继续轮询）",
+    "recognition": {
+      "type": "DirectHit"
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "DoNothing"
+    },
+    "post_delay": 0,
+    "timeout": 5000,
+    "rate_limit": 500,
+    "next": [
+      "[JumpBack]Interface_InScene_Interrupts",
+      "ClaimEstate_PageReady",
+      "[JumpBack]ClaimEstate_DismissTutorialConfirm"
+    ],
+    "on_error": [
+      "ClaimEstate_LoadWait6"
+    ]
+  },
+  "ClaimEstate_LoadWait6": {
+    "desc": "城市地产加载分段轮询，段内持续识别目标页并检查中断（第 6/6 段，5s 超时后立即进入下一段继续轮询）",
+    "recognition": {
+      "type": "DirectHit"
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "DoNothing"
+    },
+    "post_delay": 0,
+    "timeout": 5000,
+    "rate_limit": 500,
+    "next": [
+      "[JumpBack]Interface_InScene_Interrupts",
+      "ClaimEstate_PageReady",
+      "[JumpBack]ClaimEstate_DismissTutorialConfirm"
+    ],
+    "on_error": [
+      "ClaimEstate_Loop"
+    ]
   }
 }

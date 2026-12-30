@@ -10,12 +10,13 @@ import (
 )
 
 type matchOrderState struct {
-	beanSlot       int
-	cupSlot        int
-	step1Templates []CachedTileTemplate
-	step2Templates []CachedTileTemplate
-	queuedNext     QueuedOrderHint
-	orderSpan      *platform.PerfSpan
+	beanSlot        int
+	cupSlot         int
+	preclickedReady bool
+	step1Templates  []CachedTileTemplate
+	step2Templates  []CachedTileTemplate
+	queuedNext      QueuedOrderHint
+	orderSpan       *platform.PerfSpan
 }
 
 func (ord *matchOrderState) resetForNextOrder() {
@@ -92,6 +93,7 @@ func (a *MatchAction) tryPreclickQueuedOrder(
 	lay UILayout,
 	stepTileClicks *int,
 	ord *matchOrderState,
+	source string,
 ) bool {
 	if !ord.queuedNext.Valid || *stepTileClicks != 0 {
 		return false
@@ -123,12 +125,16 @@ func (a *MatchAction) tryPreclickQueuedOrder(
 			*stepTileClicks++
 		}
 	}
+	ord.preclickedReady = hint.CupIdx >= 0 || !hint.HasOtherSlots
 	a.diag.Emit("coffeehouse", "queued_order_preclick", map[string]any{
-		"bean_idx":   hint.BeanIdx,
-		"cup_idx":    hint.CupIdx,
-		"bean_score": hint.BeanScore,
-		"cup_score":  hint.CupScore,
-		"strip_y":    hint.StripY,
+		"source":          source,
+		"bean_idx":        hint.BeanIdx,
+		"cup_idx":         hint.CupIdx,
+		"has_other_slots": hint.HasOtherSlots,
+		"preclick_ready":  ord.preclickedReady,
+		"bean_score":      hint.BeanScore,
+		"cup_score":       hint.CupScore,
+		"strip_y":         hint.StripY,
 	})
 	_ = sess.SleepInterruptible(90 * time.Millisecond)
 	return true
@@ -152,7 +158,7 @@ func (a *MatchAction) handleMatchStep(
 		ord.orderSpan = platform.StartPerfSpan(a.diag, "coffee.order_total")
 	}
 	// 上一杯出餐前若已预判队列第 2 单，进入 Step 1 面板后立即抢先点选豆子与杯型，不等 2->1 滑动动画结束。
-	if st == StateMatchStepBeans && a.tryPreclickQueuedOrder(sess, img, lay, stepTileClicks, ord) {
+	if st == StateMatchStepBeans && a.tryPreclickQueuedOrder(sess, img, lay, stepTileClicks, ord, "pre_serve") {
 		return
 	}
 
@@ -182,6 +188,9 @@ func (a *MatchAction) handleMatchStep(
 
 	rawDec := PlanTileClicks(analysis.Tiles, lay, isMix)
 	dec, selectedCnt, matchedCnt := RefineMatchDecision(st, lay, analysis, rawDec, orderCtx)
+	if st == StateMatchStepBeans && matchedCnt > 0 {
+		ord.preclickedReady = false
+	}
 	nextActive := IsNextButtonActive(img, lay)
 	a.diag.Emit("coffeehouse", "step_decision", map[string]any{
 		"step":           st,
@@ -196,6 +205,27 @@ func (a *MatchAction) handleMatchStep(
 		"next_active":    nextActive,
 	})
 
+	if dec.Kind == DecisionWait {
+		if st == StateMatchStepBeans && matchedCnt == 0 {
+			if *stepTileClicks == 0 {
+				if liveHint := ScanQueuedOrder2(img, lay, ord.step1Templates); liveHint.Valid {
+					ord.queuedNext = liveHint
+					if a.tryPreclickQueuedOrder(sess, img, lay, stepTileClicks, ord, "step1_wait_live") {
+						return
+					}
+				}
+			}
+			if ord.preclickedReady && selectedCnt > 0 && nextActive {
+				dec = TileDecision{
+					Kind:      DecisionServeNext,
+					TileIndex: -1,
+					ClickXY:   contract.Point{X: lay.Match.NextButton.ClickXY[0], Y: lay.Match.NextButton.ClickXY[1]},
+				}
+				ord.preclickedReady = false
+				a.diag.Emit("coffeehouse", "queued_order_early_next", map[string]any{"selected_tiles": selectedCnt})
+			}
+		}
+	}
 	if dec.Kind == DecisionWait {
 		*emptyWaitStreak++
 		if st == StateMatchStepMix && *emptyWaitStreak >= 4 && selectedCnt == 0 && matchedCnt == 0 && nextActive {

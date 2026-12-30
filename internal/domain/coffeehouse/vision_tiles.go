@@ -361,14 +361,15 @@ func ScanQueuedOrder2(img *image.RGBA, lay UILayout, step1Clean []CachedTileTemp
 	}
 
 	hsvBox := lay.Match.OrderSlotHSVBoxXYWH
-	beanThreshold := max(lay.Match.Thresholds.BeansPrimary+0.07, 0.76)
+	beanThreshold := max(lay.Match.Thresholds.BeansPrimary+0.03, 0.72)
 	cupThreshold := max(lay.Match.Thresholds.BeansSecondary+0.04, 0.72)
 
 	bestHint := QueuedOrderHint{BeanIdx: -1, CupIdx: -1}
-	for y := yStart; y <= yLimit; y += 8 {
-		// 先用低开销像素检测确认该行存在暗底订单卡且 0 号槽位非空，避免对纯背景跑模板匹配。
-		cardRightDark := darkFraction(img, contract.Rect{X: strip1.X + 180, Y: y + 18, W: 90, H: 44}, 52, 4)
-		if cardRightDark < 0.55 {
+	for y := yStart; y <= yLimit; y += 4 {
+		// 使用不受右侧槽位内容影响的上下暗框边缘检测订单卡，避免 3/4 槽订单覆盖卡片右侧误漏检第 2 单。
+		topDark := darkFraction(img, contract.Rect{X: strip1.X + 8, Y: y + 5, W: strip1.W - 20, H: 8}, 52, 2)
+		botDark := darkFraction(img, contract.Rect{X: strip1.X + 8, Y: y + 70, W: strip1.W - 20, H: 8}, 52, 2)
+		if topDark < 0.55 || botDark < 0.45 {
 			continue
 		}
 		slot0Box := contract.Rect{X: strip1.X + hsvBox[0], Y: y + hsvBox[1], W: hsvBox[2], H: hsvBox[3]}
@@ -391,14 +392,16 @@ func ScanQueuedOrder2(img *image.RGBA, lay UILayout, step1Clean []CachedTileTemp
 		if bIdx < 0 || bScore < beanThreshold || bScore <= bestHint.BeanScore {
 			continue
 		}
-		// 顺便检查队列第 2 单的杯型（槽位 1..3，取最高分达标杯型）。
+		// 顺便检查队列第 2 单是否存在其他槽位及最高分达标杯型（槽位 1..3）。
 		cIdx, cScore := -1, 0.0
+		hasOtherSlots := false
 		for s := 1; s < spec.slotCount; s++ {
 			sx := stripRect.X + int(math.Round(float64(s)*lay.Match.OrderSlotStrideX))
 			sBox := contract.Rect{X: sx + hsvBox[0], Y: y + hsvBox[1], W: hsvBox[2], H: hsvBox[3]}
 			if !isOrderSlotOccupied(img, sBox) {
 				continue
 			}
+			hasOtherSlots = true
 			sHSV, sSat := tileHSVHist(img, sBox)
 			sScores := scoreOrderSlot(stripSmall, s, spec, step1Clean, nil, sHSV, sSat)
 			for i := spec.primaryCnt; i < len(sScores); i++ {
@@ -408,12 +411,13 @@ func ScanQueuedOrder2(img *image.RGBA, lay UILayout, step1Clean []CachedTileTemp
 			}
 		}
 		bestHint = QueuedOrderHint{
-			Valid:     true,
-			BeanIdx:   bIdx,
-			CupIdx:    cIdx,
-			StripY:    y,
-			BeanScore: bScore,
-			CupScore:  cScore,
+			Valid:         true,
+			BeanIdx:       bIdx,
+			CupIdx:        cIdx,
+			HasOtherSlots: hasOtherSlots,
+			StripY:        y,
+			BeanScore:     bScore,
+			CupScore:      cScore,
 		}
 	}
 	return bestHint

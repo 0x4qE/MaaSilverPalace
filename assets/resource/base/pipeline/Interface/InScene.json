@@ -1,199 +1,219 @@
 {
   "Interface_InScene_Interrupts": {
-    "desc": "公共场景内中断网关：使用 Or 识别门控匹配付费/抽卡红线、加载中、首登月卡、玩法说明与领奖遮罩弹窗，命中后分发给对应私有处理器，无中断时立即未命中交还父循环",
+    "desc": "公共场景内中断网关：InSceneInterruptGate 帧指纹边沿门控 + 真实中断识别（红藤/付费红线、加载中、首登月卡、玩法说明、领奖遮罩）。只有画面变化且实际命中中断时才成功并分发给下方处理器；静止画面与无中断画面快速失败，绝不饿死父级 next 列表。",
     "recognition": {
-      "type": "Or",
+      "type": "And",
       "param": {
-        "any_of": [
+        "all_of": [
           {
-            "sub_name": "redline_nav",
+            "sub_name": "frame_changed",
             "recognition": {
-              "type": "OCR",
+              "type": "Custom",
               "param": {
-                "roi": [
-                  20,
-                  15,
-                  220,
-                  340
-                ],
-                "expected": "哲人石|哲石炼取|礼包中心|当期特选|思绪兑换|破幕|¥|￥"
+                "custom_recognition": "InSceneInterruptGate"
               }
             }
           },
           {
-            "sub_name": "redline_cards",
+            "sub_name": "interrupt_present",
             "recognition": {
-              "type": "OCR",
+              "type": "Or",
               "param": {
-                "roi": [
-                  200,
-                  120,
-                  1060,
-                  570
-                ],
-                "expected": "哲人石|哲石炼取|礼包中心|引路的月辉|真理的信标|思维碎片|思维砂砾|晶体兑取|审视弹|解谜弹|演绎弹|请适度娱乐|¥|￥"
-              }
-            }
-          },
-          {
-            "sub_name": "redline_gacha_btns",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  740,
-                  620,
-                  520,
-                  85
-                ],
-                "expected": "破幕1次|破幕10次"
-              }
-            }
-          },
-          {
-            "sub_name": "loading_connecting",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  540,
-                  70,
-                  200,
-                  70
-                ],
-                "expected": "连接中"
-              }
-            }
-          },
-          {
-            "sub_name": "loading_lore",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  0,
-                  560,
-                  260,
-                  140
-                ],
-                "expected": "重归白银城"
-              }
-            }
-          },
-          {
-            "sub_name": "loading_pct",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  1195,
-                  630,
-                  75,
-                  55
-                ],
-                "expected": "\\d+%"
-              }
-            }
-          },
-          {
-            "sub_name": "monthly_card_gate",
-            "recognition": {
-              "type": "And",
-              "param": {
-                "all_of": [
+                "any_of": [
                   {
-                    "sub_name": "monthly_days_remaining",
+                    "sub_name": "redline_nav",
                     "recognition": {
                       "type": "OCR",
                       "param": {
                         "roi": [
-                          520,
-                          180,
-                          240,
-                          60
+                          20,
+                          15,
+                          220,
+                          340
                         ],
-                        "expected": "剩余天数"
+                        "expected": "哲人石|哲石炼取|礼包中心|当期特选|思绪兑换|破幕|¥|￥"
                       }
                     }
                   },
                   {
-                    "sub_name": "monthly_tap_claim",
+                    "sub_name": "redline_cards",
+                    "recognition": {
+                      "type": "OCR",
+                      "param": {
+                        "roi": [
+                          200,
+                          120,
+                          1060,
+                          570
+                        ],
+                        "expected": "哲人石|哲石炼取|礼包中心|引路的月辉|真理的信标|思维碎片|思维砂砾|晶体兑取|审视弹|解谜弹|演绎弹|请适度娱乐|¥|￥"
+                      }
+                    }
+                  },
+                  {
+                    "sub_name": "redline_gacha_btns",
+                    "recognition": {
+                      "type": "OCR",
+                      "param": {
+                        "roi": [
+                          740,
+                          620,
+                          520,
+                          85
+                        ],
+                        "expected": "破幕1次|破幕10次"
+                      }
+                    }
+                  },
+                  {
+                    "sub_name": "loading_connecting",
                     "recognition": {
                       "type": "OCR",
                       "param": {
                         "roi": [
                           540,
-                          520,
+                          70,
                           200,
-                          80
+                          70
                         ],
-                        "expected": "点击领取"
+                        "expected": "连接中"
                       }
                     }
-                  }
-                ]
-              }
-            }
-          },
-          {
-            "sub_name": "sg_intro_gate",
-            "recognition": {
-              "type": "And",
-              "param": {
-                "all_of": [
+                  },
                   {
-                    "sub_name": "sg_intro_title",
+                    "sub_name": "loading_lore",
                     "recognition": {
                       "type": "OCR",
                       "param": {
                         "roi": [
+                          0,
+                          560,
                           260,
-                          70,
-                          760,
-                          120
+                          140
                         ],
-                        "expected": [
-                          "红藤秘弈",
-                          "内幕交换"
+                        "expected": "重归白银城"
+                      }
+                    }
+                  },
+                  {
+                    "sub_name": "loading_pct",
+                    "recognition": {
+                      "type": "OCR",
+                      "param": {
+                        "roi": [
+                          1195,
+                          630,
+                          75,
+                          55
+                        ],
+                        "expected": "\\d+%"
+                      }
+                    }
+                  },
+                  {
+                    "sub_name": "monthly_card_gate",
+                    "recognition": {
+                      "type": "And",
+                      "param": {
+                        "all_of": [
+                          {
+                            "sub_name": "monthly_days_remaining",
+                            "recognition": {
+                              "type": "OCR",
+                              "param": {
+                                "roi": [
+                                  520,
+                                  180,
+                                  240,
+                                  60
+                                ],
+                                "expected": "剩余天数"
+                              }
+                            }
+                          },
+                          {
+                            "sub_name": "monthly_tap_claim",
+                            "recognition": {
+                              "type": "OCR",
+                              "param": {
+                                "roi": [
+                                  540,
+                                  520,
+                                  200,
+                                  80
+                                ],
+                                "expected": "点击领取"
+                              }
+                            }
+                          }
                         ]
                       }
                     }
                   },
                   {
-                    "sub_name": "sg_intro_confirm",
+                    "sub_name": "sg_intro_gate",
+                    "recognition": {
+                      "type": "And",
+                      "param": {
+                        "all_of": [
+                          {
+                            "sub_name": "sg_intro_title",
+                            "recognition": {
+                              "type": "OCR",
+                              "param": {
+                                "roi": [
+                                  260,
+                                  70,
+                                  760,
+                                  120
+                                ],
+                                "expected": [
+                                  "红藤秘弈",
+                                  "内幕交换"
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "sub_name": "sg_intro_confirm",
+                            "recognition": {
+                              "type": "OCR",
+                              "param": {
+                                "roi": [
+                                  500,
+                                  620,
+                                  280,
+                                  80
+                                ],
+                                "expected": "确定"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "sub_name": "dismiss_popup_gate",
                     "recognition": {
                       "type": "OCR",
                       "param": {
                         "roi": [
-                          500,
-                          620,
-                          280,
-                          80
+                          360,
+                          220,
+                          560,
+                          460
                         ],
-                        "expected": "确定"
+                        "expected": "点击空白区域关闭|点击空白|点击任意处|已获得|获得奖励|获得以下"
                       }
                     }
                   }
                 ]
               }
             }
-          },
-          {
-            "sub_name": "dismiss_popup_gate",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  360,
-                  220,
-                  560,
-                  460
-                ],
-                "expected": "点击空白区域关闭|点击空白|点击任意处|获得奖励|获得以下"
-              }
-            }
           }
-        ]
+        ],
+        "box_index": 1
       }
     },
     "pre_delay": 0,

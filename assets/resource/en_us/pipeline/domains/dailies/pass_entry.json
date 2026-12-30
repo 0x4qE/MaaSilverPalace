@@ -24,7 +24,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Records"
+        "expected": "(?i)Records|Chronicles"
       }
     }
   },

@@ -14,7 +14,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Tap\\s*blank\\s*space|Tap\\s*anywhere|Press\\s*anywhere|Rewards\\s*Obtained|Obtained"
+        "expected": "(?i)Tap\\s*blank\\s*space|Tap\\s*anywhere|Press\\s*anywhere|Rewards\\s*Obtained|Obtained|Tap\\s*to\\s*close|Press\\s*anywhere\\s*to\\s*close"
       }
     }
   },

@@ -3,49 +3,11 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Claim\\s*All"
+        "expected": "(?i)Collect\\s*All|Claim\\s*All"
       }
     },
     "focus": {
-      "Node.Action.Succeeded": "Claimed all Daily Records EXP"
-    }
-  },
-  "ClaimPass_WeeklyTab": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "expected": "(?i)Weekly\\s*Records|Weekly"
-      }
-    }
-  },
-  "ClaimPass_ClickClaimAllSafeWeekly": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "expected": "(?i)Claim\\s*All"
-      }
-    },
-    "focus": {
-      "Node.Action.Succeeded": "Claimed all Weekly Records EXP"
-    }
-  },
-  "ClaimPass_SeasonTab": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "expected": "(?i)Period\\s*Records|Period"
-      }
-    }
-  },
-  "ClaimPass_ClickClaimAllSafeSeason": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "expected": "(?i)Claim\\s*All"
-      }
-    },
-    "focus": {
-      "Node.Action.Succeeded": "Claimed all Period Records EXP"
+      "Node.Action.Succeeded": "Clicked Collect All to claim all claimable Records rewards"
     }
   },
   "ClaimPass_RewardsReady": {
@@ -60,11 +22,11 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "expected": "(?i)Claim\\s*All"
+        "expected": "(?i)Collect\\s*All|Claim\\s*All"
       }
     },
     "focus": {
-      "Node.Action.Succeeded": "Claimed all free Journal tier rewards"
+      "Node.Action.Succeeded": "Clicked Collect All to claim all claimable Journal rewards"
     }
   }
 }

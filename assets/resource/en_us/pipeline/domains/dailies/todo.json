@@ -1,7 +1,7 @@
 {
   "ClaimTodo_Start": {
     "focus": {
-      "Node.Action.Starting": "Checking City Roaming daily activity"
+      "Node.Action.Starting": "Checking City Roaming daily activity and Truthfinder's Warrant"
     }
   },
   "ClaimTodo_SwitchToRoamTab": {
@@ -34,6 +34,14 @@
   "ClaimTodo_Exit": {
     "focus": {
       "Node.Action.Starting": "City Roaming check complete; returning to world"
+    }
+  },
+  "ClaimTodo_WorldReady": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Function\\s*Wheel"
+      }
     }
   }
 }

@@ -25,7 +25,7 @@
     "timeout": 25000,
     "next": [
       "CombatStamina_TrialsReady",
-      "[JumpBack]CombatStamina_SwitchToTrialsTab",
+      "CombatStamina_SwitchToTrialsTab",
       "[JumpBack]Interface_InScene_Interrupts",
       "[JumpBack]Interface_Scene_Todo"
     ],
@@ -34,7 +34,8 @@
     ]
   },
   "CombatStamina_SwitchToTrialsTab": {
-    "desc": "在待办事项顶栏自适应 OCR 点击「历练」页签",
+    "desc": "在待办事项顶栏自适应 OCR 点击「历练」页签并等待页签切换静止",
+    "max_hit": 4,
     "recognition": {
       "type": "OCR",
       "param": {
@@ -47,10 +48,31 @@
         "expected": "历练"
       }
     },
+    "pre_delay": 150,
     "action": {
       "type": "Click"
     },
-    "post_delay": 1000
+    "post_wait_freezes": {
+      "time": 350,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.96,
+      "rate_limit": 200,
+      "timeout": 1500
+    },
+    "post_delay": 300,
+    "timeout": 5000,
+    "next": [
+      "CombatStamina_TrialsReady",
+      "[JumpBack]Interface_InScene_Interrupts"
+    ],
+    "on_error": [
+      "CombatStamina_EnterTrialsLoop"
+    ]
   },
   "CombatStamina_TrialsReady": {
     "desc": "确认左上角二级标题已显示「历练」",
@@ -359,6 +381,7 @@
     "timeout": 25000,
     "next": [
       "[JumpBack]CombatStamina_PauseConfirmExit",
+      "CombatStamina_Exit",
       "Interface_Scene_MainWorld"
     ],
     "on_error": [

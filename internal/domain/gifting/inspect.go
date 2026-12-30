@@ -153,6 +153,16 @@ func IdentifySelectedCharacter(eng *vision.Engine, img *image.RGBA, lay Layout, 
 				return m.CharID
 			}
 		}
+		// 红点通知/金色选中光环可能干扰选中定位：回退为扫描整条顶部头像栏，取 AvatarMatcher 最佳命中。
+		best := vision.AvatarMatch{Score: -1}
+		for _, cx := range lay.TopStrip.CXList {
+			if m := matcher.MatchCircle(img, cx, lay.TopStrip.CY, lay.TopStrip.Radius); m.Hit && m.Score > best.Score {
+				best = m
+			}
+		}
+		if best.Hit {
+			return best.CharID
+		}
 	}
 	return ""
 }

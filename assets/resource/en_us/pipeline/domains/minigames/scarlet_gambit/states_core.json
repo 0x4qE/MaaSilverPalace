@@ -375,5 +375,59 @@
         ]
       }
     }
+  },
+  "ScarletGambit_StateVictoryActions": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "sg_victory_actions_header",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  530,
+                  110,
+                  220,
+                  70
+                ],
+                "expected": "(?i)Success"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_victory_actions_exit_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  295,
+                  605,
+                  360,
+                  82
+                ],
+                "expected": "(?i)Exit"
+              }
+            }
+          },
+          {
+            "sub_name": "sg_victory_actions_retry_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  655,
+                  605,
+                  600,
+                  82
+                ],
+                "expected": "(?i)Try\\s*Again"
+              }
+            }
+          }
+        ]
+      }
+    }
   }
 }

@@ -1,6 +1,6 @@
 {
   "ClaimTodo_Start": {
-    "desc": "通过公共场景接口打开待办事项「城中漫游」，领取已完成活跃任务与档位奖励",
+    "desc": "领取城中漫游日常（已完成活跃任务 + 带红点活跃度宝箱）并在同一任务内继续领取侦探行令全部可领奖励",
     "recognition": {
       "type": "DirectHit"
     },
@@ -25,7 +25,7 @@
     "timeout": 25000,
     "next": [
       "ClaimTodo_RoamReady",
-      "[JumpBack]ClaimTodo_SwitchToRoamTab",
+      "ClaimTodo_SwitchToRoamTab",
       "[JumpBack]Interface_InScene_Interrupts",
       "[JumpBack]StartGame_ClickMonthlyCard",
       "[JumpBack]StartGame_ClickToStart",
@@ -37,7 +37,8 @@
     ]
   },
   "ClaimTodo_SwitchToRoamTab": {
-    "desc": "在待办事项顶栏继承 OCR「城中漫游」区域点击切换",
+    "desc": "在待办事项顶栏继承 OCR「城中漫游」区域点击切换并等待静止",
+    "max_hit": 4,
     "recognition": {
       "type": "OCR",
       "param": {
@@ -50,10 +51,31 @@
         "expected": "城中漫游"
       }
     },
+    "pre_delay": 150,
     "action": {
       "type": "Click"
     },
-    "post_delay": 700
+    "post_wait_freezes": {
+      "time": 350,
+      "target": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "threshold": 0.96,
+      "rate_limit": 200,
+      "timeout": 1500
+    },
+    "post_delay": 300,
+    "timeout": 5000,
+    "next": [
+      "ClaimTodo_RoamReady",
+      "[JumpBack]Interface_InScene_Interrupts"
+    ],
+    "on_error": [
+      "ClaimTodo_Loop"
+    ]
   },
   "ClaimTodo_RoamReady": {
     "desc": "确认已进入「城中漫游」子页",
@@ -73,7 +95,7 @@
       "type": "DoNothing"
     },
     "next": [
-      "[JumpBack]Scene_RedlineGuard",
+      "[JumpBack]Interface_InScene_Interrupts",
       "[JumpBack]ClaimTodo_TasksEntry",
       "ClaimTodo_MilestonesEntry",
       "ClaimTodo_Exit"
@@ -122,7 +144,7 @@
     }
   },
   "ClaimTodo_MilestonesEntry": {
-    "desc": "城中漫游 20/40/60/80/100 档位奖励领取开关节点（由 interface.json Todo_Actions / Daily Profile 控制 enabled）",
+    "desc": "城中漫游活跃度档位智能领奖开关节点（由 interface.json Todo_Actions / Daily Profile 控制 enabled；检测红点后点击任意红点即一次领取全部可领档位）",
     "enabled": true,
     "recognition": {
       "type": "DirectHit"
@@ -135,7 +157,7 @@
     ]
   },
   "ClaimTodo_ClaimMilestones": {
-    "desc": "依次点击左侧 20/40/60/80/100 无文字活跃度宝箱槽位（前置已由 ClaimTodo_RoamReady 门控，已领档位点击无副作用）",
+    "desc": "红点智能领奖主循环：仅在检测到带红点的可领档位时点击一次（点击任意红点会一次领取全部可领档位），无红点直接结束，不再从低到高盲点 20/40/60/80/100",
     "recognition": {
       "type": "DirectHit"
     },
@@ -143,13 +165,40 @@
       "type": "DoNothing"
     },
     "next": [
-      "ClaimTodo_Milestone20"
+      "[JumpBack]ClaimTodo_MilestoneRedDot20",
+      "[JumpBack]ClaimTodo_MilestoneRedDot40",
+      "[JumpBack]ClaimTodo_MilestoneRedDot60",
+      "[JumpBack]ClaimTodo_MilestoneRedDot80",
+      "[JumpBack]ClaimTodo_MilestoneRedDot100",
+      "ClaimTodo_Exit"
     ]
   },
-  "ClaimTodo_Milestone20": {
-    "desc": "无文字图标槽位：点击左侧 20 活跃度宝箱节点 (220,458)（前置已由 ClaimTodo_RoamReady 校验页面）",
+  "ClaimTodo_MilestoneRedDot20": {
+    "desc": "检测 20 活跃度档位宝箱右上角红点（实测红点约在 (238,451)，ROI 覆盖宝箱圆圈右上角）；命中后点击该档位圆圈中心 (220,458)，游戏会一次领取全部带红点档位；无红点不点击",
+    "max_hit": 1,
     "recognition": {
-      "type": "DirectHit"
+      "type": "ColorMatch",
+      "param": {
+        "roi": [
+          226,
+          438,
+          28,
+          26
+        ],
+        "method": 40,
+        "lower": [
+          0,
+          150,
+          170
+        ],
+        "upper": [
+          15,
+          255,
+          255
+        ],
+        "connected": true,
+        "count": 8
+      }
     },
     "action": {
       "type": "Click",
@@ -159,19 +208,46 @@
           450,
           16,
           16
-        ]
+        ],
+        "target_method": "Center"
       }
     },
-    "post_delay": 600,
+    "anchor": {
+      "MouseMoveResetAnchor": "MouseMoveReset"
+    },
+    "post_delay": 700,
     "next": [
+      "[JumpBack][Anchor]MouseMoveResetAnchor",
       "[JumpBack]Popup_Dismiss",
-      "ClaimTodo_Milestone40"
+      "NoOp"
     ]
   },
-  "ClaimTodo_Milestone40": {
-    "desc": "无文字图标槽位：点击左侧 40 活跃度宝箱节点 (220,400)",
+  "ClaimTodo_MilestoneRedDot40": {
+    "desc": "检测 40 活跃度档位宝箱右上角红点（实测红点约在 (238,393)，ROI 覆盖宝箱圆圈右上角）；命中后点击该档位圆圈中心 (220,400)，游戏会一次领取全部带红点档位；无红点不点击",
+    "max_hit": 1,
     "recognition": {
-      "type": "DirectHit"
+      "type": "ColorMatch",
+      "param": {
+        "roi": [
+          226,
+          380,
+          28,
+          26
+        ],
+        "method": 40,
+        "lower": [
+          0,
+          150,
+          170
+        ],
+        "upper": [
+          15,
+          255,
+          255
+        ],
+        "connected": true,
+        "count": 8
+      }
     },
     "action": {
       "type": "Click",
@@ -181,19 +257,46 @@
           392,
           16,
           16
-        ]
+        ],
+        "target_method": "Center"
       }
     },
-    "post_delay": 600,
+    "anchor": {
+      "MouseMoveResetAnchor": "MouseMoveReset"
+    },
+    "post_delay": 700,
     "next": [
+      "[JumpBack][Anchor]MouseMoveResetAnchor",
       "[JumpBack]Popup_Dismiss",
-      "ClaimTodo_Milestone60"
+      "NoOp"
     ]
   },
-  "ClaimTodo_Milestone60": {
-    "desc": "无文字图标槽位：点击左侧 60 活跃度宝箱节点 (220,342)",
+  "ClaimTodo_MilestoneRedDot60": {
+    "desc": "检测 60 活跃度档位宝箱右上角红点（实测红点约在 (238,335)，ROI 覆盖宝箱圆圈右上角）；命中后点击该档位圆圈中心 (220,342)，游戏会一次领取全部带红点档位；无红点不点击",
+    "max_hit": 1,
     "recognition": {
-      "type": "DirectHit"
+      "type": "ColorMatch",
+      "param": {
+        "roi": [
+          226,
+          322,
+          28,
+          26
+        ],
+        "method": 40,
+        "lower": [
+          0,
+          150,
+          170
+        ],
+        "upper": [
+          15,
+          255,
+          255
+        ],
+        "connected": true,
+        "count": 8
+      }
     },
     "action": {
       "type": "Click",
@@ -203,19 +306,46 @@
           334,
           16,
           16
-        ]
+        ],
+        "target_method": "Center"
       }
     },
-    "post_delay": 600,
+    "anchor": {
+      "MouseMoveResetAnchor": "MouseMoveReset"
+    },
+    "post_delay": 700,
     "next": [
+      "[JumpBack][Anchor]MouseMoveResetAnchor",
       "[JumpBack]Popup_Dismiss",
-      "ClaimTodo_Milestone80"
+      "NoOp"
     ]
   },
-  "ClaimTodo_Milestone80": {
-    "desc": "无文字图标槽位：点击左侧 80 活跃度宝箱节点 (220,284)",
+  "ClaimTodo_MilestoneRedDot80": {
+    "desc": "检测 80 活跃度档位宝箱右上角红点（实测红点约在 (238,277)，ROI 覆盖宝箱圆圈右上角）；命中后点击该档位圆圈中心 (220,284)，游戏会一次领取全部带红点档位；无红点不点击",
+    "max_hit": 1,
     "recognition": {
-      "type": "DirectHit"
+      "type": "ColorMatch",
+      "param": {
+        "roi": [
+          226,
+          264,
+          28,
+          26
+        ],
+        "method": 40,
+        "lower": [
+          0,
+          150,
+          170
+        ],
+        "upper": [
+          15,
+          255,
+          255
+        ],
+        "connected": true,
+        "count": 8
+      }
     },
     "action": {
       "type": "Click",
@@ -225,19 +355,46 @@
           276,
           16,
           16
-        ]
+        ],
+        "target_method": "Center"
       }
     },
-    "post_delay": 600,
+    "anchor": {
+      "MouseMoveResetAnchor": "MouseMoveReset"
+    },
+    "post_delay": 700,
     "next": [
+      "[JumpBack][Anchor]MouseMoveResetAnchor",
       "[JumpBack]Popup_Dismiss",
-      "ClaimTodo_Milestone100"
+      "NoOp"
     ]
   },
-  "ClaimTodo_Milestone100": {
-    "desc": "无文字图标槽位：点击左侧 100 活跃度宝箱节点 (220,226)",
+  "ClaimTodo_MilestoneRedDot100": {
+    "desc": "检测 100 活跃度档位宝箱右上角红点（实测红点约在 (238,219)，ROI 覆盖宝箱圆圈右上角）；命中后点击该档位圆圈中心 (220,226)，游戏会一次领取全部带红点档位；无红点不点击",
+    "max_hit": 1,
     "recognition": {
-      "type": "DirectHit"
+      "type": "ColorMatch",
+      "param": {
+        "roi": [
+          226,
+          206,
+          28,
+          26
+        ],
+        "method": 40,
+        "lower": [
+          0,
+          150,
+          170
+        ],
+        "upper": [
+          15,
+          255,
+          255
+        ],
+        "connected": true,
+        "count": 8
+      }
     },
     "action": {
       "type": "Click",
@@ -247,17 +404,22 @@
           218,
           16,
           16
-        ]
+        ],
+        "target_method": "Center"
       }
+    },
+    "anchor": {
+      "MouseMoveResetAnchor": "MouseMoveReset"
     },
     "post_delay": 700,
     "next": [
+      "[JumpBack][Anchor]MouseMoveResetAnchor",
       "[JumpBack]Popup_Dismiss",
-      "ClaimTodo_Exit"
+      "NoOp"
     ]
   },
   "ClaimTodo_Exit": {
-    "desc": "城中漫游日常活跃检查完成：统一交棒公共场景接口 Interface_Scene_MainWorld 复位返回大世界",
+    "desc": "城中漫游日常检查完成：先复位回大世界，再按开关决定是否继续侦探行令领取",
     "recognition": {
       "type": "DirectHit"
     },
@@ -265,13 +427,57 @@
       "type": "DoNothing"
     },
     "next": [
-      "Interface_Scene_MainWorld"
+      "ClaimTodo_ReturnWorldForPass"
     ],
     "on_error": [
       "Action_ReturnFalse"
     ],
     "focus": {
-      "Node.Action.Starting": "城中漫游日常活跃检查完成，正在返回大世界"
+      "Node.Action.Starting": "城中漫游检查完成，正在复位返回大世界"
     }
+  },
+  "ClaimTodo_ReturnWorldForPass": {
+    "desc": "分段等待大世界就绪后继续行令领取（复用公共场景复位子树：处理中断/弹窗/ESC 菜单/右上主页图标）",
+    "recognition": {
+      "type": "DirectHit"
+    },
+    "action": {
+      "type": "DoNothing"
+    },
+    "timeout": 30000,
+    "rate_limit": 0,
+    "next": [
+      "ClaimTodo_WorldReady",
+      "[JumpBack]Interface_InScene_Interrupts",
+      "[JumpBack]Coffeehouse_ConfirmExit",
+      "[JumpBack]__ScenePrivateCloseStarX",
+      "[JumpBack]__ScenePrivateExitMenuToWorld",
+      "[JumpBack]__ScenePrivateReturnHome"
+    ],
+    "on_error": [
+      "Action_ReturnFalse"
+    ]
+  },
+  "ClaimTodo_WorldReady": {
+    "desc": "确认已复位到大世界主界面（右下角「功能轮盘」）后执行行令子流程；行令开关关闭时 NoOp 收尾",
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          1120,
+          665,
+          155,
+          45
+        ],
+        "expected": "功能轮盘"
+      }
+    },
+    "action": {
+      "type": "DoNothing"
+    },
+    "next": [
+      "ClaimPass_Start",
+      "NoOp"
+    ]
   }
 }

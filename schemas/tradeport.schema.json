@@ -96,6 +96,14 @@
         }
       }
     },
+    "item_aliases": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "items": { "type": "string", "minLength": 1 }
+      }
+    },
     "default_min_silver_reserve": { "type": "integer", "minimum": 0 },
     "max_buys_per_run": { "type": "integer", "minimum": 1, "maximum": 100 },
     "timings_ms": {

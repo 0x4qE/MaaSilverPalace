@@ -317,6 +317,89 @@ func TestCoffeehouse_InterferenceRecovery_WrongMixUnselect(t *testing.T) {
 	if dCupUnselect.Kind != coffeehouse.DecisionClickTile || dCupUnselect.TileIndex != 4 {
 		t.Fatalf("expected PlanTileClicks to unselect spurious cup tile 4, got %+v", dCupUnselect)
 	}
+
+	// 3. 2->1 滑动过渡帧（第 1 单无置信豆子命中）：严禁撤回已抢先点选的豆子或杯型。
+	slidingTiles := []coffeehouse.TileObservation{
+		{Index: 0, Center: contract.Point{X: 1003, Y: 179}, Selected: true, BestSlot: 0, Score: 0.30},
+		{Index: 1, Center: contract.Point{X: 1100, Y: 179}, Selected: false, BestSlot: -1, Score: 0.42},
+		{Index: 2, Center: contract.Point{X: 1197, Y: 179}, Selected: false, BestSlot: -1, Score: 0.20},
+		{Index: 3, Center: contract.Point{X: 1003, Y: 329}, Selected: true, BestSlot: -1, Score: 0.15},
+		{Index: 4, Center: contract.Point{X: 1100, Y: 329}, Selected: false, BestSlot: -1, Score: 0.10},
+		{Index: 5, Center: contract.Point{X: 1197, Y: 329}, Selected: false, BestSlot: -1, Score: 0.12},
+	}
+	dKeep := coffeehouse.PlanTileClicks(slidingTiles, lay, false)
+	if dKeep.Kind != coffeehouse.DecisionServeNext {
+		t.Fatalf("expected PlanTileClicks to preserve preclicked bean/cup during 2->1 slide, got %+v", dKeep)
+	}
+}
+
+func TestScanQueuedOrder2_FrameBandsAndOtherSlots(t *testing.T) {
+	dataDir := filepath.Clean(filepath.Join("..", "..", "..", "..", "data"))
+	lay, err := coffeehouse.LoadLayout(dataDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	buildScene := func(fillSlots23 bool) (*image.RGBA, []coffeehouse.CachedTileTemplate) {
+		img := image.NewRGBA(image.Rect(0, 0, 1280, 720))
+		for y := range 720 {
+			for x := range 1280 {
+				img.SetRGBA(x, y, color.RGBA{R: 130, G: 95, B: 75, A: 255})
+			}
+		}
+		strip1 := lay.Match.OrderStripROI
+		// 右侧 Step 1 选豆面板在实机中为深炭黑底（x >= 958, y >= 90），避免暖棕背景污染 tileHSVHist。
+		for y := 90; y < 720; y++ {
+			for x := 958; x < 1280; x++ {
+				img.SetRGBA(x, y, color.RGBA{R: 28, G: 24, B: 22, A: 255})
+			}
+		}
+		// 画第 2 单暗底卡片（y=248..328）。
+		cardY := 248
+		for y := cardY; y < cardY+strip1[3]; y++ {
+			for x := strip1[0]; x < strip1[0]+strip1[2]; x++ {
+				img.SetRGBA(x, y, color.RGBA{R: 28, G: 24, B: 22, A: 255})
+			}
+		}
+		// 在格 0（1003,179）和第 2 单 slot0 按实机缩放比例（0.76x）绘制相同的蓝色豆袋图案。
+		paintBean := func(cx, cy int, sc float64) {
+			rx := int(math.Round(11.0 * sc))
+			ry := int(math.Round(20.0 * sc))
+			for dy := -ry; dy <= ry; dy++ {
+				for dx := -rx; dx <= rx; dx++ {
+					img.SetRGBA(cx+dx, cy+dy, color.RGBA{R: 45, G: 115, B: 235, A: 255})
+				}
+			}
+		}
+		paintBean(1003, 179, 1.0)
+		hsvBox := lay.Match.OrderSlotHSVBoxXYWH
+		s0cx := strip1[0] + hsvBox[0] + hsvBox[2]/2
+		s0cy := cardY + hsvBox[1] + hsvBox[3]/2
+		paintBean(s0cx, s0cy, 0.76)
+		if fillSlots23 {
+			// 填满 slot 2 与 slot 3 高亮像素（旧版 cardRightDark 会低于 0.55 而漏检）。
+			for s := 2; s < 4; s++ {
+				scx := strip1[0] + int(math.Round(float64(s)*lay.Match.OrderSlotStrideX)) + hsvBox[0] + hsvBox[2]/2
+				for dy := -18; dy <= 18; dy++ {
+					for dx := -22; dx <= 22; dx++ {
+						img.SetRGBA(scx+dx, s0cy+dy, color.RGBA{R: 235, G: 220, B: 195, A: 255})
+					}
+				}
+			}
+		}
+		tpls, _ := coffeehouse.ExtractTileTemplatesWithCache(img, lay, 6, 3, 26, 27, 2, 22, 23, nil)
+		return img, tpls
+	}
+
+	img4, tpls4 := buildScene(true)
+	h4 := coffeehouse.ScanQueuedOrder2(img4, lay, tpls4)
+	if !h4.Valid || h4.BeanIdx != 0 || !h4.HasOtherSlots {
+		t.Fatalf("expected 4-slot bright Order 2 detected with HasOtherSlots=true, got %+v", h4)
+	}
+	img1, tpls1 := buildScene(false)
+	h1 := coffeehouse.ScanQueuedOrder2(img1, lay, tpls1)
+	if !h1.Valid || h1.BeanIdx != 0 || h1.HasOtherSlots {
+		t.Fatalf("expected 1-slot bean-only Order 2 detected with HasOtherSlots=false, got %+v", h1)
+	}
 }
 
 func TestHeatQTE_InitialBlackBarDetection_AndGoalMarkRelease(t *testing.T) {

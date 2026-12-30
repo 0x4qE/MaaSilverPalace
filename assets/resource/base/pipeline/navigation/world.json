@@ -21,45 +21,32 @@
     }
   },
   "Popup_Dismiss": {
-    "desc": "点击底部安全空白区 (640,660) 关闭领奖/提示弹窗（避免误触弹窗内道具卡片）",
+    "desc": "点击领奖/提示遮罩的空白区 (180,360) 关闭弹窗（避开居中奖励卡片与底部「点击空白区域关闭」文字，避免点文字不生效）",
     "recognition": {
       "type": "OCR",
       "param": {
         "roi": [
-          360,
-          220,
-          560,
-          460
+          300,
+          100,
+          680,
+          590
         ],
-        "expected": "点击空白|点击任意处|获得奖励|获得以下"
+        "expected": "点击空白区域关闭|点击空白|点击任意处|已获得|获得奖励|获得以下"
       }
     },
     "action": {
       "type": "Click",
       "param": {
         "target": [
-          640,
-          660,
-          40,
-          20
-        ]
+          120,
+          320,
+          120,
+          80
+        ],
+        "target_method": "Center"
       }
     },
     "post_delay": 600
-  },
-  "Scene_PressEsc": {
-    "desc": "按 ESC 逐层退出当前界面（带 max_hit=8 限次防死循环）",
-    "max_hit": 8,
-    "recognition": {
-      "type": "DirectHit"
-    },
-    "action": {
-      "type": "ClickKey",
-      "param": {
-        "key": 27
-      }
-    },
-    "post_delay": 800
   },
   "Scene_Page1Ready": {
     "desc": "ESC 主菜单第 1 页锚点判定：识别「城中大事」",

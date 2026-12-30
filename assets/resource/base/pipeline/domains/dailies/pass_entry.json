@@ -1,6 +1,6 @@
 {
   "ClaimPass_Start": {
-    "desc": "侦探行令：先领纪事（当日/本周/本期）经验，再领行录免费档位奖励；严格避开付费/买等级按钮",
+    "desc": "侦探行令：进入后自动依次点击纪事页与行录页底部的「一键收取」，一次收齐全部可领奖励（不区分当日/本周/本期，不区分付费/免费档位；仍避开等级购买）",
     "recognition": {
       "type": "DirectHit"
     },
@@ -38,6 +38,7 @@
   },
   "ClaimPass_EnterFromMenu": {
     "desc": "在 ESC 第 1 页继承 OCR「侦探行令」区域点击进入",
+    "max_hit": 4,
     "recognition": {
       "type": "OCR",
       "param": {
@@ -50,6 +51,7 @@
         "expected": "侦探行令"
       }
     },
+    "pre_delay": 150,
     "action": {
       "type": "Click"
     },
@@ -63,11 +65,15 @@
       ],
       "threshold": 0.95,
       "rate_limit": 200,
-      "timeout": 3500
+      "timeout": 1500
     },
     "post_delay": 400,
+    "timeout": 5000,
     "next": [
-      "ClaimPass_PageReady"
+      "ClaimPass_LoadWait1"
+    ],
+    "on_error": [
+      "ClaimPass_Loop"
     ]
   },
   "ClaimPass_PageReady": {
@@ -89,24 +95,9 @@
     },
     "timeout": 8000,
     "next": [
-      "[JumpBack]Scene_RedlineGuard",
-      "[JumpBack]ClaimPass_ChroniclesEntry",
-      "ClaimPass_RewardsEntry",
+      "[JumpBack]Interface_InScene_Interrupts",
+      "ClaimPass_GoChroniclesTab",
       "ClaimPass_Exit"
-    ]
-  },
-  "ClaimPass_ChroniclesEntry": {
-    "desc": "侦探行令「纪事」页签总开关节点（任一纪事范围启用时开启）",
-    "enabled": true,
-    "max_hit": 1,
-    "recognition": {
-      "type": "DirectHit"
-    },
-    "action": {
-      "type": "DoNothing"
-    },
-    "next": [
-      "ClaimPass_GoChroniclesTab"
     ]
   },
   "ClaimPass_GoChroniclesTab": {
@@ -126,8 +117,12 @@
       }
     },
     "post_delay": 900,
+    "timeout": 4000,
     "next": [
       "ClaimPass_ChroniclesReady"
+    ],
+    "on_error": [
+      "ClaimPass_GoRewardsTab"
     ]
   },
   "ClaimPass_ChroniclesReady": {
@@ -149,11 +144,9 @@
     },
     "timeout": 4000,
     "next": [
-      "[JumpBack]Scene_RedlineGuard",
-      "[JumpBack]ClaimPass_DailyEntry",
-      "[JumpBack]ClaimPass_WeeklyEntry",
-      "[JumpBack]ClaimPass_SeasonEntry",
-      "NoOp"
+      "[JumpBack]Interface_InScene_Interrupts",
+      "[JumpBack]ClaimPass_ClickClaimAllSafe",
+      "ClaimPass_GoRewardsTab"
     ]
   },
   "ClaimPass_Exit": {
@@ -173,5 +166,125 @@
     "focus": {
       "Node.Action.Starting": "侦探行令检查完成，正在返回大世界"
     }
+  },
+  "ClaimPass_LoadWait1": {
+    "desc": "侦探行令加载分段轮询，段内持续识别目标页并检查中断（第 1/6 段，5s 超时后立即进入下一段继续轮询）",
+    "recognition": {
+      "type": "DirectHit"
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "DoNothing"
+    },
+    "post_delay": 0,
+    "timeout": 5000,
+    "rate_limit": 500,
+    "next": [
+      "[JumpBack]Interface_InScene_Interrupts",
+      "ClaimPass_PageReady"
+    ],
+    "on_error": [
+      "ClaimPass_LoadWait2"
+    ]
+  },
+  "ClaimPass_LoadWait2": {
+    "desc": "侦探行令加载分段轮询，段内持续识别目标页并检查中断（第 2/6 段，5s 超时后立即进入下一段继续轮询）",
+    "recognition": {
+      "type": "DirectHit"
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "DoNothing"
+    },
+    "post_delay": 0,
+    "timeout": 5000,
+    "rate_limit": 500,
+    "next": [
+      "[JumpBack]Interface_InScene_Interrupts",
+      "ClaimPass_PageReady"
+    ],
+    "on_error": [
+      "ClaimPass_LoadWait3"
+    ]
+  },
+  "ClaimPass_LoadWait3": {
+    "desc": "侦探行令加载分段轮询，段内持续识别目标页并检查中断（第 3/6 段，5s 超时后立即进入下一段继续轮询）",
+    "recognition": {
+      "type": "DirectHit"
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "DoNothing"
+    },
+    "post_delay": 0,
+    "timeout": 5000,
+    "rate_limit": 500,
+    "next": [
+      "[JumpBack]Interface_InScene_Interrupts",
+      "ClaimPass_PageReady"
+    ],
+    "on_error": [
+      "ClaimPass_LoadWait4"
+    ]
+  },
+  "ClaimPass_LoadWait4": {
+    "desc": "侦探行令加载分段轮询，段内持续识别目标页并检查中断（第 4/6 段，5s 超时后立即进入下一段继续轮询）",
+    "recognition": {
+      "type": "DirectHit"
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "DoNothing"
+    },
+    "post_delay": 0,
+    "timeout": 5000,
+    "rate_limit": 500,
+    "next": [
+      "[JumpBack]Interface_InScene_Interrupts",
+      "ClaimPass_PageReady"
+    ],
+    "on_error": [
+      "ClaimPass_LoadWait5"
+    ]
+  },
+  "ClaimPass_LoadWait5": {
+    "desc": "侦探行令加载分段轮询，段内持续识别目标页并检查中断（第 5/6 段，5s 超时后立即进入下一段继续轮询）",
+    "recognition": {
+      "type": "DirectHit"
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "DoNothing"
+    },
+    "post_delay": 0,
+    "timeout": 5000,
+    "rate_limit": 500,
+    "next": [
+      "[JumpBack]Interface_InScene_Interrupts",
+      "ClaimPass_PageReady"
+    ],
+    "on_error": [
+      "ClaimPass_LoadWait6"
+    ]
+  },
+  "ClaimPass_LoadWait6": {
+    "desc": "侦探行令加载分段轮询，段内持续识别目标页并检查中断（第 6/6 段，5s 超时后立即进入下一段继续轮询）",
+    "recognition": {
+      "type": "DirectHit"
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "DoNothing"
+    },
+    "post_delay": 0,
+    "timeout": 5000,
+    "rate_limit": 500,
+    "next": [
+      "[JumpBack]Interface_InScene_Interrupts",
+      "ClaimPass_PageReady"
+    ],
+    "on_error": [
+      "ClaimPass_Loop"
+    ]
   }
 }

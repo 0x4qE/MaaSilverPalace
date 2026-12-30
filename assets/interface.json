@@ -180,7 +180,6 @@
     "tasks/RunBounties.json",
     "tasks/RunHilbert.json",
     "tasks/ClaimTodo.json",
-    "tasks/ClaimPass.json",
     "tasks/CloseGame.json",
     "tasks/ClaimEvents.json",
     "tasks/ReturnMainWorld.json",

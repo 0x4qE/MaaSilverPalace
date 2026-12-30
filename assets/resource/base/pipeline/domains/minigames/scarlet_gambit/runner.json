@@ -230,6 +230,7 @@
       "ScarletGambit_StateRoundStart",
       "ScarletGambit_StateVictorySummary",
       "ScarletGambit_StateRewardClaim",
+      "ScarletGambit_StateVictoryActions",
       "ScarletGambit_StateDefeatSummary",
       "ScarletGambit_StateDefeatActions",
       "ScarletGambit_StateWaxSealTarget",
