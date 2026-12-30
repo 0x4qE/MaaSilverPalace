@@ -171,13 +171,13 @@ func TestHostCustomComponentsPreflightSinkAndPretask(t *testing.T) {
 		"RunBounties_WalkToBoard", "RunBounties_NavigateAndFight", "RunBounties_ObserveClues",
 		"RunHilbert_Init", "RunHilbert_NavigateRoom", "RunHilbert_SelectCard", "RunHilbert_CombatKernel",
 		"Coffeehouse_MatchLoop", "SGNavigationAction", "SGCardAction", "SGShopAction",
-		"CloseGame_CloseDesktop",
+		"CloseGame_CloseDesktop", "Action_ReturnFalse",
 	} {
 		if !slices.Contains(acts, wantAct) {
 			t.Fatalf("missing registered CustomAction %q in %v", wantAct, acts)
 		}
 	}
-	for _, removedAct := range []string{"Task_RunSubtask", "Task_CollectFailures", "Pipeline_ApplyOverride", "Action_ReturnFalse", "Scene_NavigateToTarget"} {
+	for _, removedAct := range []string{"Task_RunSubtask", "Task_CollectFailures", "Pipeline_ApplyOverride", "Scene_NavigateToTarget"} {
 		if slices.Contains(acts, removedAct) {
 			t.Fatalf("removed CustomAction %q should not be registered: %v", removedAct, acts)
 		}

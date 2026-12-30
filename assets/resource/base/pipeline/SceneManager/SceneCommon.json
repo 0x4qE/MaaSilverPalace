@@ -59,16 +59,17 @@
     }
   },
   "Action_ReturnFalse": {
-    "desc": "统一失败汇点节点：通过 StopTask 确保 on_error 失败路径不会静默上报成功",
+    "desc": "统一失败汇点：动作返回 false，任务以失败状态结束",
     "recognition": {
       "type": "DirectHit"
     },
     "action": {
-      "type": "StopTask"
+      "type": "Custom",
+      "param": {"custom_action": "Action_ReturnFalse"}
     },
     "focus": {
       "Node.Action.Starting": {
-        "content": "流程失败，已安全中止任务（FalseAction）",
+        "content": "任务失败，已停止执行",
         "display": [
           "log",
           "toast",

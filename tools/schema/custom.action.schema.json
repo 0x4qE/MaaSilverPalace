@@ -5,6 +5,7 @@
   "properties": {
     "custom_action": {
       "enum": [
+        "Action_ReturnFalse",
         "Camera_Calibrate",
         "SGCardAction",
         "SGNavigationAction",

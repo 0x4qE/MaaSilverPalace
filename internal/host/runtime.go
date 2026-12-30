@@ -88,6 +88,8 @@ func (rt *Runtime) buildComponentRegistry() {
 	arenaKernel := combat.NewArenaCombatKernelAction(rt.Cfg, rt.Paths, rt.Diag, rt.Bus)
 	arenaKernel.BindSettings(arenaSettings)
 	rt.actions = map[string]maa.CustomActionRunner{
+		// StopTask terminates successfully in MaaFramework 6.0; fatal nodes need a false action result.
+		"Action_ReturnFalse":           maa.CustomActionFunc(func(*maa.Context, *maa.CustomActionArg) bool { return false }),
 		"Camera_Calibrate":             &cameraCalibrationAction{rt: rt},
 		"CloseGame_CloseDesktop":       &CloseGameAction{cfg: rt.Cfg, paths: rt.Paths, diag: rt.Diag},
 		"Arena_PrepareSettings":        prepareArenaSettings,

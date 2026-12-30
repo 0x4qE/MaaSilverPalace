@@ -61,7 +61,7 @@
   "Action_ReturnFalse": {
     "focus": {
       "Node.Action.Starting": {
-        "content": "Flow failed; task stopped safely (Action_ReturnFalse)",
+        "content": "Task failed and stopped.",
         "display": [
           "log",
           "toast",
