@@ -94,7 +94,7 @@ jobs:
 
   package:
     name: Package Windows and Linux
-    needs: [meta, build-native]
+    needs: [meta, build-native, package-macos]
     runs-on: windows-latest
     permissions:
       contents: read
@@ -171,6 +171,12 @@ jobs:
         run: |
           uv run python scripts/bundle_release.py --platform win-x86_64 --bundle both --version "${{ steps.meta.outputs.build_version }}" --channel "${{ steps.meta.outputs.channel }}" --prebuilt-native-dir native/prebuilt
           uv run python scripts/bundle_release.py --platform linux-x86_64 --bundle full --version "${{ steps.meta.outputs.build_version }}" --channel "${{ steps.meta.outputs.channel }}" --prebuilt-native-dir native/prebuilt
+
+      - name: Download macOS bundle for release notes
+        uses: actions/download-artifact@v8
+        with:
+          name: macos-bundle
+          path: dist/release
 
       - name: Render release notes
         shell: pwsh

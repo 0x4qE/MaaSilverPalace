@@ -44,6 +44,7 @@
 
 - **工具链、机械门禁与工程文档升级**：全仓前端校验切换至 `pnpm` 并在 CI 接入 `pnpm/setup@v3`；新增架构门禁 `AG-07`（测试归口）与 `AG-08`（文件体量上限）、Pipeline 全图 100% 可达与模板闭环校验、`maa-tools check`、`deadcode`、`go mod tidy -diff`、强化 `golangci-lint`（`nolintlint`/`gosec`/`modernize`/`bodyclose`）与 `-race` 竞态检测；接入版本锁定 `maallmwiki` 官方知识库并同步更新工程手册与编码规范。
 - **MSE 工具链对齐**：`tools/schema/` 的 MaaFramework 官方 Schema 固定回 `v6.0.0`（与 `maatools.config.mts` 和本地运行库一致），修正 `.vscode/settings.json` 中误把 Custom Schema 自身关联到 Draft-07 元 Schema 的错误配置，`default_pipeline.json` 改用官方示例的扁平默认写法以兼容 MSE 属性求值；同步修正 MSE 调试 Agent 映射、任务配置与工具链文档，清理已删除 `ClaimPass` 任务在本地 MSE 配置中的残留。
+- **发布流水线修正**：正式版打包任务改为等待 macOS 产物就绪并下载后再渲染发布说明，修复稳定版发布流程因缺少 `MaaSilverPalace-macos-arm64-<version>.zip` 而在渲染发布说明阶段失败的问题。
 
 ## 1.0.0 (2026-12-26)
 
