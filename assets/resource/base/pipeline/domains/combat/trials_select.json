@@ -7,6 +7,7 @@
     "action": {
       "type": "DoNothing"
     },
+    "anchor": {"CombatStamina_ExitOutcome": "NoOp"},
     "timeout": 30000,
     "next": [
       "CombatStamina_EnsureCamera",
@@ -190,27 +191,11 @@
     "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_Abort": {
-    "desc": "历练流程异常时返回大世界并恢复战斗设置，随后报告失败",
+    "desc": "异常退出复用同一历练退场流程，指定恢复设置后的失败出口",
     "recognition": {"type": "DirectHit"},
     "action": {"type": "DoNothing"},
-    "timeout": 30000,
-    "next": [
-      "CombatStamina_AbortRestore",
-      "[JumpBack]CombatStamina_ReturnWorld"
-    ],
-    "on_error": ["Action_ReturnFalse"]
-  },
-  "CombatStamina_AbortRestore": {
-    "desc": "确认回到大世界后恢复战斗设置并结束异常任务",
-    "recognition": {
-      "type": "Custom",
-      "param": {"custom_recognition": "CombatStamina_CanRestoreSettings"}
-    },
-    "action": {
-      "type": "Custom",
-      "param": {"custom_action": "Arena_RestoreSettings"}
-    },
-    "next": ["Action_ReturnFalse"]
+    "anchor": {"CombatStamina_ExitOutcome": "Action_ReturnFalse"},
+    "next": ["CombatStamina_ReturnWorld"]
   },
   "CombatStamina_RestoreCombatSettings": {
     "desc": "历练结束回到大世界后还原进战前的游戏设置；副本内「功能轮盘」仍在时不还原，避免误开战斗暂停",
@@ -229,6 +214,7 @@
     },
     "post_delay": 0,
     "rate_limit": 0,
+    "next": ["[Anchor]CombatStamina_ExitOutcome"],
     "focus": {
       "Node.PipelineNode.Succeeded": "已返回大世界并还原进战前设置"
     }
@@ -494,8 +480,9 @@
     "next": [
       "CombatStamina_RestoreCombatSettings",
       "CombatStamina_ClaimAbandonConfirm",
-      "[JumpBack]CombatStamina_PauseConfirmExit",
+      "CombatStamina_PauseConfirmExit",
       "CombatStamina_Exit",
+      "CombatStamina_WaitRestore",
       "[JumpBack]Interface_Scene_MainWorld"
     ],
     "on_error": [
@@ -504,5 +491,13 @@
     "focus": {
       "Node.Action.Starting": "历练流程结束，正在复位返回大世界 /world/idle"
     }
+  },
+  "CombatStamina_WaitRestore": {
+    "desc": "已出现大世界 HUD，等待战斗标记消失后再还原设置；不重复调用场景复位",
+    "recognition": {"type": "Or", "param": {"any_of": ["Scene_AnyEnterWorld"]}},
+    "action": {"type": "DoNothing"},
+    "timeout": 25000,
+    "next": ["CombatStamina_RestoreCombatSettings"],
+    "on_error": ["Action_ReturnFalse"]
   }
 }

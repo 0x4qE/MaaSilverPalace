@@ -283,6 +283,7 @@ var nodeStates = map[string][]string{
 	"CombatStamina_RefillGuard":           {},
 	"CombatStamina_MapPinFastTravel":      {"trial_pin"},
 	"CombatStamina_WeeklyEnterTrial":      {},
+	"CombatStamina_RestoreCombatSettings": {"world_idle"},
 	"ClaimMail_EnterFromMenu":             {"esc_p1"},
 	"ClaimMail_PageReady":                 {"mail"},
 	"ClaimMail_ClickClaimAll":             {},
@@ -375,6 +376,9 @@ func buildFastOverrides(allNodes []string, entry, stopReady string) map[string]m
 			"rate_limit":        10,
 		}
 	}
+	// The simulated HUD has no game text or settings screen. Model the restore
+	// recognition through scene state and leave task routing to MaaFramework.
+	ov["CombatStamina_RestoreCombatSettings"]["action"] = map[string]any{"type": "DoNothing"}
 	if stopReady != "" {
 		ov[stopReady]["next"] = []string{}
 	}
@@ -515,6 +519,10 @@ func TestLiveMaaFrameworkCPPEngineAllChainsAndMultiDomainEndToEnd(t *testing.T) 
 	for _, tc := range chainCases {
 		t.Run(tc.entry, func(t *testing.T) {
 			ov := buildFastOverrides(allNodes, tc.entry, tc.stopReady)
+			if tc.entry == "CombatStamina_ReturnWorld" {
+				// Directly exercising the subflow: provide the normal caller continuation.
+				ov[tc.entry]["anchor"] = map[string]string{"CombatStamina_ExitOutcome": "NoOp"}
+			}
 
 			// 1. 已处于目标状态时应立即完成，不触发多余跳转。
 			sim.setState(tc.doneState)
@@ -532,10 +540,44 @@ func TestLiveMaaFrameworkCPPEngineAllChainsAndMultiDomainEndToEnd(t *testing.T) 
 		})
 	}
 
+	t.Run("CombatStamina_Abort", func(t *testing.T) {
+		ov := buildFastOverrides(allNodes, "CombatStamina_Abort", "")
+		sim.setState("trials_ready")
+		job, err := tasker.PostTask("CombatStamina_Abort", ov)
+		if err != nil {
+			t.Fatal(err)
+		}
+		job.Wait()
+		actions := executedActions(t, job)
+		restore := slices.Index(actions, "CombatStamina_RestoreCombatSettings")
+		if sim.getState() != "world_idle" || restore < 0 || slices.Index(actions, "Action_ReturnFalse") <= restore || slices.Contains(actions[restore+1:], "CombatStamina_RestoreCombatSettings") {
+			t.Fatalf("abort must return to world, restore once and finish through the failure node: state=%s actions=%v", sim.getState(), actions)
+		}
+	})
+
+	t.Run("CombatStamina_RestoreUnavailable", func(t *testing.T) {
+		ov := buildFastOverrides(allNodes, "CombatStamina_ReturnWorld", "")
+		ov["CombatStamina_ReturnWorld"]["anchor"] = map[string]string{"CombatStamina_ExitOutcome": "NoOp"}
+		ov["CombatStamina_RestoreCombatSettings"]["recognition"] = map[string]any{
+			"type":  "Custom",
+			"param": map[string]any{"custom_recognition": "TestSceneMatch", "custom_recognition_param": sceneMatchParam{}},
+		}
+		ov["CombatStamina_WaitRestore"]["timeout"] = 200
+		sim.setState("world_idle")
+		job, err := tasker.PostTask("CombatStamina_ReturnWorld", ov)
+		if err != nil {
+			t.Fatal(err)
+		}
+		job.Wait()
+		actions := executedActions(t, job)
+		if !slices.Contains(actions, "Action_ReturnFalse") || slices.Contains(actions, "CombatStamina_RestoreCombatSettings") || slices.Contains(actions, "Interface_Scene_MainWorld") {
+			t.Fatalf("unsafe restore must end without reentering world navigation: actions=%v", actions)
+		}
+	})
+
 	sim.setState("world_idle")
 	fullOv := buildFastOverrides(allNodes, "", "")
 	fullOv["CombatStamina_PrepareCombatSettings"] = map[string]any{"recognition": map[string]any{"type": "DirectHit"}, "action": map[string]any{"type": "DoNothing"}, "next": []string{"CombatStamina_SelectCategory"}}
-	fullOv["CombatStamina_RestoreCombatSettings"] = map[string]any{"action": map[string]any{"type": "DoNothing"}}
 	fullOv["CombatStamina_WorldReady"] = map[string]any{"recognition": map[string]any{"type": "DirectHit"}, "next": []string{"CombatStamina_Loop"}}
 	fullOv["CombatStamina_Loop"] = map[string]any{"next": []string{"CombatStamina_CombatNode"}}
 	fullOv["CombatStamina_CombatNode"] = map[string]any{
