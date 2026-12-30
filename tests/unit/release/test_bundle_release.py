@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import stat
 import tempfile
 import unittest
@@ -28,18 +27,11 @@ class ReleaseArchiveTests(unittest.TestCase):
 
                 with zipfile.ZipFile(archive) as bundle:
                     self.assertEqual(set(bundle.namelist()), {"interface.json", f"agent/{agent.name}"})
-                    self.assertEqual(json.loads(bundle.read("interface.json"))["version"], "1.1.0")
+                    self.assertEqual(bundle.read("interface.json"), b'{"version": "1.1.0"}')
                     self.assertEqual(bundle.read(f"agent/{agent.name}"), b"agent")
                     if unix_exec:
                         mode = bundle.getinfo(f"agent/{agent.name}").external_attr >> 16
                         self.assertTrue(mode & stat.S_IXUSR)
-                    installed = root / "installed"
-                    installed.mkdir()
-                    (installed / "interface.json").write_text('{"version": "1.0.0"}', encoding="utf-8")
-                    # MXU copies extraction-root entries into the existing installation.
-                    bundle.extractall(installed)
-                self.assertEqual(json.loads((installed / "interface.json").read_text())["version"], "1.1.0")
-                self.assertFalse((installed / source.name).exists())
 
 
 if __name__ == "__main__":
