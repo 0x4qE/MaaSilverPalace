@@ -20,177 +20,16 @@
               "type": "Or",
               "param": {
                 "any_of": [
-                  {
-                    "sub_name": "shop_header",
-                    "recognition": {
-                      "type": "OCR",
-                      "param": {
-                        "roi": [
-                          20,
-                          15,
-                          220,
-                          75
-                        ],
-                        "expected": "商城|当期特选|礼包中心|思绪兑换|哲石炼取"
-                      }
-                    }
-                  },
-                  {
-                    "sub_name": "shop_left_nav",
-                    "recognition": {
-                      "type": "OCR",
-                      "param": {
-                        "roi": [
-                          20,
-                          75,
-                          185,
-                          265
-                        ],
-                        "expected": "当期特选|礼包中心|思绪兑换|哲石炼取"
-                      }
-                    }
-                  },
-                  {
-                    "sub_name": "payment_checkout_body",
-                    "recognition": {
-                      "type": "OCR",
-                      "param": {
-                        "roi": [
-                          200,
-                          120,
-                          1060,
-                          570
-                        ],
-                        "expected": "¥|￥|请适度娱乐|理性消费|双倍.{0,4}仅限一次|哲石炼取|礼包中心|思绪兑换|晶体兑取|前往充值|确认支付"
-                      }
-                    }
-                  },
-                  {
-                    "sub_name": "paid_stone_exchange_modal",
-                    "recognition": {
-                      "type": "OCR",
-                      "param": {
-                        "roi": [
-                          300,
-                          160,
-                          680,
-                          390
-                        ],
-                        "expected": "哲人石.{0,12}(?:兑换|购买|不足|充值)|(?:消耗|使用).{0,10}哲人石"
-                      }
-                    }
-                  },
-                  {
-                    "sub_name": "gacha_top_header",
-                    "recognition": {
-                      "type": "OCR",
-                      "param": {
-                        "roi": [
-                          20,
-                          15,
-                          140,
-                          55
-                        ],
-                        "expected": "破幕"
-                      }
-                    }
-                  },
-                  {
-                    "sub_name": "gacha_pull_buttons",
-                    "recognition": {
-                      "type": "OCR",
-                      "param": {
-                        "roi": [
-                          740,
-                          620,
-                          520,
-                          85
-                        ],
-                        "expected": "破幕1次|破幕10次"
-                      }
-                    }
-                  },
-                  {
-                    "sub_name": "loading_connecting",
-                    "recognition": {
-                      "type": "OCR",
-                      "param": {
-                        "roi": [
-                          540,
-                          70,
-                          200,
-                          70
-                        ],
-                        "expected": "连接中"
-                      }
-                    }
-                  },
-                  {
-                    "sub_name": "loading_lore",
-                    "recognition": {
-                      "type": "OCR",
-                      "param": {
-                        "roi": [
-                          0,
-                          560,
-                          260,
-                          140
-                        ],
-                        "expected": "重归白银城"
-                      }
-                    }
-                  },
-                  {
-                    "sub_name": "loading_pct",
-                    "recognition": {
-                      "type": "OCR",
-                      "param": {
-                        "roi": [
-                          1195,
-                          630,
-                          75,
-                          55
-                        ],
-                        "expected": "\\d+%"
-                      }
-                    }
-                  },
+                  "Scene_RedlineGuard",
+                  "__ScenePrivateWaitLoading",
                   {
                     "sub_name": "monthly_card_gate",
                     "recognition": {
                       "type": "And",
                       "param": {
                         "all_of": [
-                          {
-                            "sub_name": "monthly_days_remaining",
-                            "recognition": {
-                              "type": "OCR",
-                              "param": {
-                                "roi": [
-                                  520,
-                                  180,
-                                  240,
-                                  60
-                                ],
-                                "expected": "剩余天数"
-                              }
-                            }
-                          },
-                          {
-                            "sub_name": "monthly_tap_claim",
-                            "recognition": {
-                              "type": "OCR",
-                              "param": {
-                                "roi": [
-                                  540,
-                                  520,
-                                  200,
-                                  80
-                                ],
-                                "expected": "点击领取"
-                              }
-                            }
-                          }
+                          "__ScenePrivateMonthlyCardTitle",
+                          "__ScenePrivateMonthlyCardConfirm"
                         ]
                       }
                     }
@@ -201,39 +40,8 @@
                       "type": "And",
                       "param": {
                         "all_of": [
-                          {
-                            "sub_name": "sg_intro_title",
-                            "recognition": {
-                              "type": "OCR",
-                              "param": {
-                                "roi": [
-                                  260,
-                                  70,
-                                  760,
-                                  120
-                                ],
-                                "expected": [
-                                  "红藤秘弈",
-                                  "内幕交换"
-                                ]
-                              }
-                            }
-                          },
-                          {
-                            "sub_name": "sg_intro_confirm",
-                            "recognition": {
-                              "type": "OCR",
-                              "param": {
-                                "roi": [
-                                  500,
-                                  620,
-                                  280,
-                                  80
-                                ],
-                                "expected": "确定"
-                              }
-                            }
-                          }
+                          "__ScenePrivateScarletIntroTitle",
+                          "__ScenePrivateScarletIntroConfirm"
                         ]
                       }
                     }

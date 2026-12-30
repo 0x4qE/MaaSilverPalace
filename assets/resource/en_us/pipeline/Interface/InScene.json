@@ -19,177 +19,16 @@
               "type": "Or",
               "param": {
                 "any_of": [
-                  {
-                    "sub_name": "shop_header",
-                    "recognition": {
-                      "type": "OCR",
-                      "param": {
-                        "roi": [
-                          20,
-                          15,
-                          220,
-                          75
-                        ],
-                        "expected": "(?i)Store|Curated\\s*Bundles|Gift\\s*Center|Mind\\s*Shard\\s*Exchange|Philosophy\\s*Shop"
-                      }
-                    }
-                  },
-                  {
-                    "sub_name": "shop_left_nav",
-                    "recognition": {
-                      "type": "OCR",
-                      "param": {
-                        "roi": [
-                          20,
-                          75,
-                          185,
-                          265
-                        ],
-                        "expected": "(?i)Curated\\s*Bundles|Gift\\s*Center|Mind\\s*Shard\\s*Exchange|Philosophy\\s*Shop"
-                      }
-                    }
-                  },
-                  {
-                    "sub_name": "payment_checkout_body",
-                    "recognition": {
-                      "type": "OCR",
-                      "param": {
-                        "roi": [
-                          200,
-                          120,
-                          1060,
-                          570
-                        ],
-                        "expected": "(?i)¥|￥|\\$|spend\\s*responsibly|play\\s*in\\s*moderation|Double\\s*\\(Once\\s*Only\\)|Top\\s*Up|Recharge|Curated\\s*Bundles|Gift\\s*Center|Mind\\s*Shard\\s*Exchange|Philosophy\\s*Shop"
-                      }
-                    }
-                  },
-                  {
-                    "sub_name": "paid_stone_exchange_modal",
-                    "recognition": {
-                      "type": "OCR",
-                      "param": {
-                        "roi": [
-                          300,
-                          160,
-                          680,
-                          390
-                        ],
-                        "expected": "(?i)(?:spend|use|exchange|insufficient|purchase).{0,16}Philosopher.?s\\s*Stone|Philosopher.?s\\s*Stone.{0,16}(?:exchange|purchase|top\\s*up)"
-                      }
-                    }
-                  },
-                  {
-                    "sub_name": "gacha_top_header",
-                    "recognition": {
-                      "type": "OCR",
-                      "param": {
-                        "roi": [
-                          20,
-                          15,
-                          140,
-                          55
-                        ],
-                        "expected": "(?i)Revelation"
-                      }
-                    }
-                  },
-                  {
-                    "sub_name": "gacha_pull_buttons",
-                    "recognition": {
-                      "type": "OCR",
-                      "param": {
-                        "roi": [
-                          740,
-                          620,
-                          520,
-                          85
-                        ],
-                        "expected": "(?i)Revelation\\s*[×x]\\s*(1|10)"
-                      }
-                    }
-                  },
-                  {
-                    "sub_name": "loading_connecting",
-                    "recognition": {
-                      "type": "OCR",
-                      "param": {
-                        "roi": [
-                          540,
-                          70,
-                          200,
-                          70
-                        ],
-                        "expected": "(?i)Connecting"
-                      }
-                    }
-                  },
-                  {
-                    "sub_name": "loading_lore",
-                    "recognition": {
-                      "type": "OCR",
-                      "param": {
-                        "roi": [
-                          0,
-                          560,
-                          260,
-                          140
-                        ],
-                        "expected": "(?i)Back\\s*to\\s*Silvernia|Silvernia"
-                      }
-                    }
-                  },
-                  {
-                    "sub_name": "loading_pct",
-                    "recognition": {
-                      "type": "OCR",
-                      "param": {
-                        "roi": [
-                          1195,
-                          630,
-                          75,
-                          55
-                        ],
-                        "expected": "\\d+%"
-                      }
-                    }
-                  },
+                  "Scene_RedlineGuard",
+                  "__ScenePrivateWaitLoading",
                   {
                     "sub_name": "monthly_card_gate",
                     "recognition": {
                       "type": "And",
                       "param": {
                         "all_of": [
-                          {
-                            "sub_name": "monthly_days_remaining",
-                            "recognition": {
-                              "type": "OCR",
-                              "param": {
-                                "roi": [
-                                  520,
-                                  180,
-                                  240,
-                                  60
-                                ],
-                                "expected": "(?i)Days\\s*Remaining"
-                              }
-                            }
-                          },
-                          {
-                            "sub_name": "monthly_tap_claim",
-                            "recognition": {
-                              "type": "OCR",
-                              "param": {
-                                "roi": [
-                                  540,
-                                  520,
-                                  200,
-                                  80
-                                ],
-                                "expected": "(?i)Claim|Tap\\s*to\\s*Claim"
-                              }
-                            }
-                          }
+                          "__ScenePrivateMonthlyCardTitle",
+                          "__ScenePrivateMonthlyCardConfirm"
                         ]
                       }
                     }
@@ -200,39 +39,8 @@
                       "type": "And",
                       "param": {
                         "all_of": [
-                          {
-                            "sub_name": "sg_intro_title",
-                            "recognition": {
-                              "type": "OCR",
-                              "param": {
-                                "roi": [
-                                  260,
-                                  70,
-                                  760,
-                                  120
-                                ],
-                                "expected": [
-                                  "(?i)Scarlet\\s*Gambit",
-                                  "(?i)Curio\\s*Exchange"
-                                ]
-                              }
-                            }
-                          },
-                          {
-                            "sub_name": "sg_intro_confirm",
-                            "recognition": {
-                              "type": "OCR",
-                              "param": {
-                                "roi": [
-                                  500,
-                                  620,
-                                  280,
-                                  80
-                                ],
-                                "expected": "(?i)Confirm|OK"
-                              }
-                            }
-                          }
+                          "__ScenePrivateScarletIntroTitle",
+                          "__ScenePrivateScarletIntroConfirm"
                         ]
                       }
                     }

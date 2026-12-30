@@ -1,4 +1,144 @@
 {
+  "CombatStamina_RecoStartLower": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          560,
+          388,
+          340,
+          42
+        ],
+        "expected": "开启历练"
+      }
+    }
+  },
+  "CombatStamina_RecoRewardUpper": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          560,
+          328,
+          340,
+          60
+        ],
+        "expected": "领取奖励"
+      }
+    }
+  },
+  "CombatStamina_RecoRewardWorldHUD": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          1120,
+          665,
+          155,
+          45
+        ],
+        "expected": "功能轮盘"
+      }
+    }
+  },
+  "CombatStamina_RecoRewardWeeklyHUD": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          20,
+          155,
+          220,
+          50
+        ],
+        "expected": "历练完成"
+      }
+    }
+  },
+  "CombatStamina_RecoRewardPrompt": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          560,
+          320,
+          340,
+          100
+        ],
+        "expected": "领取奖励"
+      }
+    }
+  },
+  "CombatStamina_RecoClaimHeader": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          280,
+          175,
+          450,
+          85
+        ],
+        "expected": "领取奖励|可消耗精力领取"
+      }
+    }
+  },
+  "CombatStamina_RecoForfeitDialog": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          470,
+          325,
+          340,
+          50
+        ],
+        "expected": "将放弃奖励并退出当前历练"
+      }
+    }
+  },
+  "CombatStamina_RecoForfeitConfirm": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          700,
+          400,
+          90,
+          50
+        ],
+        "expected": "确认"
+      }
+    }
+  },
+  "CombatStamina_RecoVictoryBanner": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          310,
+          120,
+          660,
+          140
+        ],
+        "expected": "历练成功"
+      }
+    }
+  },
+  "CombatStamina_RecoRetryButton": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          700,
+          635,
+          220,
+          48
+        ],
+        "expected": "再来一次"
+      }
+    }
+  },
   "CombatStamina_EnterTargetStage": {
     "desc": "按 interface.json 启用的具体副本 OCR 节点进入对应副本（支持自动滚动至折叠卡片），未指定具体副本时回退至 CombatStamina_StageAutoDefault",
     "recognition": {
@@ -2152,36 +2292,8 @@
       "type": "And",
       "param": {
         "all_of": [
-          {
-            "sub_name": "abandon_confirm_text",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  470,
-                  325,
-                  340,
-                  50
-                ],
-                "expected": "将放弃奖励并退出当前历练"
-              }
-            }
-          },
-          {
-            "sub_name": "abandon_confirm_btn",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  700,
-                  400,
-                  90,
-                  50
-                ],
-                "expected": "确认"
-              }
-            }
-          }
+          "CombatStamina_RecoForfeitDialog",
+          "CombatStamina_RecoForfeitConfirm"
         ],
         "box_index": 1
       }
@@ -2239,36 +2351,8 @@
       "type": "And",
       "param": {
         "all_of": [
-          {
-            "sub_name": "abandon_confirm_text",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  470,
-                  325,
-                  340,
-                  50
-                ],
-                "expected": "将放弃奖励并退出当前历练"
-              }
-            }
-          },
-          {
-            "sub_name": "abandon_confirm_btn",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  700,
-                  400,
-                  90,
-                  50
-                ],
-                "expected": "确认"
-              }
-            }
-          }
+          "CombatStamina_RecoForfeitDialog",
+          "CombatStamina_RecoForfeitConfirm"
         ],
         "box_index": 1
       }
@@ -2709,36 +2793,8 @@
       "type": "And",
       "param": {
         "all_of": [
-          {
-            "sub_name": "start_trial_prompt_lower",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  560,
-                  388,
-                  340,
-                  42
-                ],
-                "expected": "开启历练"
-              }
-            }
-          },
-          {
-            "sub_name": "reward_prompt_upper",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  560,
-                  328,
-                  340,
-                  60
-                ],
-                "expected": "领取奖励"
-              }
-            }
-          },
+          "CombatStamina_RecoStartLower",
+          "CombatStamina_RecoRewardUpper",
           {
             "sub_name": "f_key_on_reward_row",
             "recognition": {
@@ -2784,36 +2840,8 @@
       "type": "And",
       "param": {
         "all_of": [
-          {
-            "sub_name": "start_trial_prompt_lower",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  560,
-                  388,
-                  340,
-                  42
-                ],
-                "expected": "开启历练"
-              }
-            }
-          },
-          {
-            "sub_name": "reward_prompt_upper",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  560,
-                  328,
-                  340,
-                  60
-                ],
-                "expected": "领取奖励"
-              }
-            }
-          },
+          "CombatStamina_RecoStartLower",
+          "CombatStamina_RecoRewardUpper",
           {
             "sub_name": "f_key_on_start_row",
             "recognition": {
@@ -2894,55 +2922,13 @@
               "type": "Or",
               "param": {
                 "any_of": [
-                  {
-                    "sub_name": "world_hud_tab",
-                    "recognition": {
-                      "type": "OCR",
-                      "param": {
-                        "roi": [
-                          1120,
-                          665,
-                          155,
-                          45
-                        ],
-                        "expected": "功能轮盘"
-                      }
-                    }
-                  },
-                  {
-                    "sub_name": "weekly_completed_hud",
-                    "recognition": {
-                      "type": "OCR",
-                      "param": {
-                        "roi": [
-                          20,
-                          155,
-                          220,
-                          50
-                        ],
-                        "expected": "历练完成"
-                      }
-                    }
-                  }
+                  "CombatStamina_RecoRewardWorldHUD",
+                  "CombatStamina_RecoRewardWeeklyHUD"
                 ]
               }
             }
           },
-          {
-            "sub_name": "reward_f_prompt",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  560,
-                  320,
-                  340,
-                  100
-                ],
-                "expected": "领取奖励"
-              }
-            }
-          }
+          "CombatStamina_RecoRewardPrompt"
         ]
       }
     },
@@ -2969,36 +2955,8 @@
       "type": "And",
       "param": {
         "all_of": [
-          {
-            "sub_name": "claim_modal_header",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  280,
-                  175,
-                  450,
-                  85
-                ],
-                "expected": "领取奖励|可消耗精力领取"
-              }
-            }
-          },
-          {
-            "sub_name": "claim_abandon_btn",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  430,
-                  480,
-                  200,
-                  60
-                ],
-                "expected": "放弃奖励"
-              }
-            }
-          }
+          "CombatStamina_RecoClaimHeader",
+          "CombatStamina_ClaimAbandon"
         ]
       }
     },
@@ -3121,36 +3079,8 @@
       "type": "Or",
       "param": {
         "any_of": [
-          {
-            "sub_name": "victory_banner",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  310,
-                  120,
-                  660,
-                  140
-                ],
-                "expected": "历练成功"
-              }
-            }
-          },
-          {
-            "sub_name": "retry_button",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  700,
-                  635,
-                  220,
-                  48
-                ],
-                "expected": "再来一次"
-              }
-            }
-          }
+          "CombatStamina_RecoVictoryBanner",
+          "CombatStamina_RecoRetryButton"
         ]
       }
     },
@@ -3511,55 +3441,13 @@
               "type": "Or",
               "param": {
                 "any_of": [
-                  {
-                    "sub_name": "world_hud_tab",
-                    "recognition": {
-                      "type": "OCR",
-                      "param": {
-                        "roi": [
-                          1120,
-                          665,
-                          155,
-                          45
-                        ],
-                        "expected": "功能轮盘"
-                      }
-                    }
-                  },
-                  {
-                    "sub_name": "weekly_completed_hud",
-                    "recognition": {
-                      "type": "OCR",
-                      "param": {
-                        "roi": [
-                          20,
-                          155,
-                          220,
-                          50
-                        ],
-                        "expected": "历练完成"
-                      }
-                    }
-                  }
+                  "CombatStamina_RecoRewardWorldHUD",
+                  "CombatStamina_RecoRewardWeeklyHUD"
                 ]
               }
             }
           },
-          {
-            "sub_name": "reward_f_prompt",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  560,
-                  320,
-                  340,
-                  100
-                ],
-                "expected": "领取奖励"
-              }
-            }
-          }
+          "CombatStamina_RecoRewardPrompt"
         ]
       }
     },
@@ -3682,36 +3570,8 @@
       "type": "And",
       "param": {
         "all_of": [
-          {
-            "sub_name": "claim_modal_header",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  280,
-                  175,
-                  450,
-                  85
-                ],
-                "expected": "领取奖励|可消耗精力领取"
-              }
-            }
-          },
-          {
-            "sub_name": "claim_abandon_btn",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  430,
-                  480,
-                  200,
-                  60
-                ],
-                "expected": "放弃奖励"
-              }
-            }
-          }
+          "CombatStamina_RecoClaimHeader",
+          "CombatStamina_ClaimAbandon"
         ]
       }
     },
@@ -3824,36 +3684,8 @@
       "type": "Or",
       "param": {
         "any_of": [
-          {
-            "sub_name": "victory_banner",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  310,
-                  120,
-                  660,
-                  140
-                ],
-                "expected": "历练成功"
-              }
-            }
-          },
-          {
-            "sub_name": "retry_button",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  700,
-                  635,
-                  220,
-                  48
-                ],
-                "expected": "再来一次"
-              }
-            }
-          }
+          "CombatStamina_RecoVictoryBanner",
+          "CombatStamina_RecoRetryButton"
         ]
       }
     },

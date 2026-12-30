@@ -1,4 +1,144 @@
 {
+  "CombatStamina_RecoStartLower": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          560,
+          388,
+          340,
+          42
+        ],
+        "expected": "(?i)Start\\s*Gauntlet|Start\\s*Trial"
+      }
+    }
+  },
+  "CombatStamina_RecoRewardUpper": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          560,
+          328,
+          340,
+          60
+        ],
+        "expected": "(?i)Claim\\s*Rewards?"
+      }
+    }
+  },
+  "CombatStamina_RecoRewardWorldHUD": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          1120,
+          665,
+          155,
+          45
+        ],
+        "expected": "(?i)Function\\s*Wheel"
+      }
+    }
+  },
+  "CombatStamina_RecoRewardWeeklyHUD": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          20,
+          155,
+          220,
+          50
+        ],
+        "expected": "(?i)Gauntlet\\s*Complete|Trial\\s*Complete"
+      }
+    }
+  },
+  "CombatStamina_RecoRewardPrompt": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          560,
+          320,
+          340,
+          100
+        ],
+        "expected": "(?i)Claim\\s*Rewards?"
+      }
+    }
+  },
+  "CombatStamina_RecoClaimHeader": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          280,
+          175,
+          450,
+          85
+        ],
+        "expected": "(?i)Claim\\s*Rewards?|spend\\s*Vitality\\s*to\\s*claim"
+      }
+    }
+  },
+  "CombatStamina_RecoForfeitDialog": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          470,
+          325,
+          340,
+          50
+        ],
+        "expected": "(?i)Forfeit.*Reward|exit.*Gauntlet|Are\\s*you\\s*sure"
+      }
+    }
+  },
+  "CombatStamina_RecoForfeitConfirm": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          700,
+          400,
+          90,
+          50
+        ],
+        "expected": "(?i)^Confirm$|^OK$"
+      }
+    }
+  },
+  "CombatStamina_RecoVictoryBanner": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          310,
+          120,
+          660,
+          140
+        ],
+        "expected": "(?i)Gauntlet\\s*Complete"
+      }
+    }
+  },
+  "CombatStamina_RecoRetryButton": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          700,
+          635,
+          220,
+          48
+        ],
+        "expected": "(?i)Try\\s*Again"
+      }
+    }
+  },
   "CombatStamina_Stage_CombatTraining": {
     "recognition": {
       "type": "And",
@@ -1337,36 +1477,8 @@
       "type": "And",
       "param": {
         "all_of": [
-          {
-            "sub_name": "abandon_confirm_text",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  470,
-                  325,
-                  340,
-                  50
-                ],
-                "expected": "(?i)Forfeit.*Reward|exit.*Gauntlet|Are\\s*you\\s*sure"
-              }
-            }
-          },
-          {
-            "sub_name": "abandon_confirm_btn",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  700,
-                  400,
-                  90,
-                  50
-                ],
-                "expected": "(?i)^Confirm$|^OK$"
-              }
-            }
-          }
+          "CombatStamina_RecoForfeitDialog",
+          "CombatStamina_RecoForfeitConfirm"
         ],
         "box_index": 1
       }
@@ -1397,36 +1509,8 @@
       "type": "And",
       "param": {
         "all_of": [
-          {
-            "sub_name": "abandon_confirm_text",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  470,
-                  325,
-                  340,
-                  50
-                ],
-                "expected": "(?i)Forfeit.*Reward|exit.*Gauntlet|Are\\s*you\\s*sure"
-              }
-            }
-          },
-          {
-            "sub_name": "abandon_confirm_btn",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  700,
-                  400,
-                  90,
-                  50
-                ],
-                "expected": "(?i)^Confirm$|^OK$"
-              }
-            }
-          }
+          "CombatStamina_RecoForfeitDialog",
+          "CombatStamina_RecoForfeitConfirm"
         ],
         "box_index": 1
       }
@@ -1440,36 +1524,8 @@
       "type": "And",
       "param": {
         "all_of": [
-          {
-            "sub_name": "claim_modal_header",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  280,
-                  175,
-                  450,
-                  85
-                ],
-                "expected": "(?i)Claim\\s*Rewards?|spend\\s*Vitality\\s*to\\s*claim"
-              }
-            }
-          },
-          {
-            "sub_name": "claim_abandon_btn",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  430,
-                  480,
-                  200,
-                  60
-                ],
-                "expected": "(?i)Forfeit\\s*Rewards?"
-              }
-            }
-          }
+          "CombatStamina_RecoClaimHeader",
+          "CombatStamina_ClaimAbandon"
         ]
       }
     }
@@ -1496,36 +1552,8 @@
       "type": "Or",
       "param": {
         "any_of": [
-          {
-            "sub_name": "victory_banner",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  310,
-                  120,
-                  660,
-                  140
-                ],
-                "expected": "(?i)Gauntlet\\s*Complete"
-              }
-            }
-          },
-          {
-            "sub_name": "retry_button",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  700,
-                  635,
-                  220,
-                  48
-                ],
-                "expected": "(?i)Try\\s*Again"
-              }
-            }
-          }
+          "CombatStamina_RecoVictoryBanner",
+          "CombatStamina_RecoRetryButton"
         ]
       }
     }
@@ -1717,36 +1745,8 @@
       "type": "And",
       "param": {
         "all_of": [
-          {
-            "sub_name": "start_trial_prompt_lower",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  560,
-                  388,
-                  340,
-                  42
-                ],
-                "expected": "(?i)Start\\s*Gauntlet|Start\\s*Trial"
-              }
-            }
-          },
-          {
-            "sub_name": "reward_prompt_upper",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  560,
-                  328,
-                  340,
-                  60
-                ],
-                "expected": "(?i)Claim\\s*Rewards?"
-              }
-            }
-          },
+          "CombatStamina_RecoStartLower",
+          "CombatStamina_RecoRewardUpper",
           {
             "sub_name": "f_key_on_reward_row",
             "recognition": {
@@ -1775,36 +1775,8 @@
       "type": "And",
       "param": {
         "all_of": [
-          {
-            "sub_name": "start_trial_prompt_lower",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  560,
-                  388,
-                  340,
-                  42
-                ],
-                "expected": "(?i)Start\\s*Gauntlet|Start\\s*Trial"
-              }
-            }
-          },
-          {
-            "sub_name": "reward_prompt_upper",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  560,
-                  328,
-                  340,
-                  60
-                ],
-                "expected": "(?i)Claim\\s*Rewards?"
-              }
-            }
-          },
+          "CombatStamina_RecoStartLower",
+          "CombatStamina_RecoRewardUpper",
           {
             "sub_name": "f_key_on_start_row",
             "recognition": {
@@ -1839,21 +1811,7 @@
               "type": "Or",
               "param": {
                 "any_of": [
-                  {
-                    "sub_name": "world_hud_tab",
-                    "recognition": {
-                      "type": "OCR",
-                      "param": {
-                        "roi": [
-                          1120,
-                          665,
-                          155,
-                          45
-                        ],
-                        "expected": "(?i)Function\\s*Wheel"
-                      }
-                    }
-                  },
+                  "CombatStamina_RecoRewardWorldHUD",
                   {
                     "sub_name": "weekly_completed_hud",
                     "recognition": {
@@ -1873,21 +1831,7 @@
               }
             }
           },
-          {
-            "sub_name": "reward_f_prompt",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  560,
-                  320,
-                  340,
-                  100
-                ],
-                "expected": "(?i)Claim\\s*Rewards?"
-              }
-            }
-          }
+          "CombatStamina_RecoRewardPrompt"
         ]
       }
     },
@@ -2041,55 +1985,13 @@
               "type": "Or",
               "param": {
                 "any_of": [
-                  {
-                    "sub_name": "world_hud_tab",
-                    "recognition": {
-                      "type": "OCR",
-                      "param": {
-                        "roi": [
-                          1120,
-                          665,
-                          155,
-                          45
-                        ],
-                        "expected": "(?i)Function\\s*Wheel"
-                      }
-                    }
-                  },
-                  {
-                    "sub_name": "weekly_completed_hud",
-                    "recognition": {
-                      "type": "OCR",
-                      "param": {
-                        "roi": [
-                          20,
-                          155,
-                          220,
-                          50
-                        ],
-                        "expected": "(?i)Gauntlet\\s*Complete|Trial\\s*Complete"
-                      }
-                    }
-                  }
+                  "CombatStamina_RecoRewardWorldHUD",
+                  "CombatStamina_RecoRewardWeeklyHUD"
                 ]
               }
             }
           },
-          {
-            "sub_name": "reward_f_prompt",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  560,
-                  320,
-                  340,
-                  100
-                ],
-                "expected": "(?i)Claim\\s*Rewards?"
-              }
-            }
-          }
+          "CombatStamina_RecoRewardPrompt"
         ]
       }
     }
@@ -2159,36 +2061,8 @@
       "type": "And",
       "param": {
         "all_of": [
-          {
-            "sub_name": "claim_modal_header",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  280,
-                  175,
-                  450,
-                  85
-                ],
-                "expected": "(?i)Claim\\s*Rewards?|spend\\s*Vitality\\s*to\\s*claim"
-              }
-            }
-          },
-          {
-            "sub_name": "claim_abandon_btn",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  430,
-                  480,
-                  200,
-                  60
-                ],
-                "expected": "(?i)Forfeit\\s*Rewards?"
-              }
-            }
-          }
+          "CombatStamina_RecoClaimHeader",
+          "CombatStamina_ClaimAbandon"
         ]
       }
     }
@@ -2215,36 +2089,8 @@
       "type": "Or",
       "param": {
         "any_of": [
-          {
-            "sub_name": "victory_banner",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  310,
-                  120,
-                  660,
-                  140
-                ],
-                "expected": "(?i)Gauntlet\\s*Complete"
-              }
-            }
-          },
-          {
-            "sub_name": "retry_button",
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [
-                  700,
-                  635,
-                  220,
-                  48
-                ],
-                "expected": "(?i)Try\\s*Again"
-              }
-            }
-          }
+          "CombatStamina_RecoVictoryBanner",
+          "CombatStamina_RecoRetryButton"
         ]
       }
     }
