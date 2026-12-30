@@ -181,7 +181,7 @@
       "CombatStamina_StageAutoDefault"
     ],
     "on_error": [
-      "Action_ReturnFalse"
+      "CombatStamina_Abort"
     ]
   },
   "CombatStamina_Stage_CombatTraining": {
@@ -245,7 +245,8 @@
     "rate_limit": 0,
     "next": [
       "CombatStamina_RouteToArena"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_Stage_MotiveAnalysis": {
     "desc": "OCR 识别目标副本「动机分析」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
@@ -308,7 +309,8 @@
     "rate_limit": 0,
     "next": [
       "CombatStamina_RouteToArena"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_Stage_FundRaising": {
     "desc": "OCR 识别目标副本「资金筹集」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
@@ -371,7 +373,8 @@
     "rate_limit": 0,
     "next": [
       "CombatStamina_RouteToArena"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_Stage_EternityAndInstant": {
     "desc": "OCR 识别目标副本「永恒与瞬息」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
@@ -434,7 +437,8 @@
     "rate_limit": 0,
     "next": [
       "CombatStamina_WaitWeeklyEntry"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_Stage_FarewellAndImmolation": {
     "desc": "OCR 识别目标副本「告别与焚毁」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
@@ -497,7 +501,8 @@
     "rate_limit": 0,
     "next": [
       "CombatStamina_WaitWeeklyEntry"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_Stage_WolfKingHunt": {
     "desc": "OCR 识别目标副本「狼王的狩猎」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
@@ -560,7 +565,8 @@
     "rate_limit": 0,
     "next": [
       "CombatStamina_RouteToArena"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_Stage_InspectorControl": {
     "desc": "OCR 识别目标副本「督察的管制」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
@@ -623,7 +629,8 @@
     "rate_limit": 0,
     "next": [
       "CombatStamina_RouteToArena"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_Stage_RebelUnrest": {
     "desc": "OCR 识别目标副本「乱党的骚动」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
@@ -686,7 +693,8 @@
     "rate_limit": 0,
     "next": [
       "CombatStamina_RouteToArena"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_Stage_RollingStoneBarrage": {
     "desc": "OCR 识别目标副本「滚石的炮火」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
@@ -749,7 +757,8 @@
     "rate_limit": 0,
     "next": [
       "CombatStamina_RouteToArena"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_Stage_ForeignChallenge": {
     "desc": "OCR 识别目标副本「异国的挑战」卡片标题及对应「前往」按钮（需滚动列表后出现），通过 box_index=1 点击进入",
@@ -812,7 +821,8 @@
     "rate_limit": 0,
     "next": [
       "CombatStamina_RouteToArena"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_Stage_KnightsDuel": {
     "desc": "OCR 识别目标副本「骑士的决斗」卡片标题及对应「前往」按钮（需滚动列表后出现），通过 box_index=1 点击进入",
@@ -875,7 +885,8 @@
     "rate_limit": 0,
     "next": [
       "CombatStamina_RouteToArena"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_Stage_HeroPath": {
     "desc": "OCR 识别目标副本「英雄的道路」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
@@ -938,7 +949,8 @@
     "rate_limit": 0,
     "next": [
       "CombatStamina_RouteToArena"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_Stage_GuardianResilience": {
     "desc": "OCR 识别目标副本「护卫的刚韧」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
@@ -1001,7 +1013,8 @@
     "rate_limit": 0,
     "next": [
       "CombatStamina_RouteToArena"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_Stage_KillerObsession": {
     "desc": "OCR 识别目标副本「凶手的执意」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
@@ -1064,7 +1077,8 @@
     "rate_limit": 0,
     "next": [
       "CombatStamina_RouteToArena"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_Stage_OracleOfTheDead": {
     "desc": "OCR 识别目标副本「亡者的谕示」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
@@ -1127,7 +1141,8 @@
     "rate_limit": 0,
     "next": [
       "CombatStamina_RouteToArena"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_Stage_SaviorAid": {
     "desc": "OCR 识别目标副本「救星的援手」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
@@ -1190,7 +1205,8 @@
     "rate_limit": 0,
     "next": [
       "CombatStamina_RouteToArena"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_Stage_WitnessVerdict": {
     "desc": "OCR 识别目标副本「证人的裁决」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
@@ -1253,7 +1269,8 @@
     "rate_limit": 0,
     "next": [
       "CombatStamina_RouteToArena"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_Stage_BurnExperiment": {
     "desc": "OCR 识别目标副本「燃烧实验」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
@@ -1316,7 +1333,8 @@
     "rate_limit": 0,
     "next": [
       "CombatStamina_RouteToArena"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_Stage_CondenseExperiment": {
     "desc": "OCR 识别目标副本「凝结实验」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
@@ -1379,7 +1397,8 @@
     "rate_limit": 0,
     "next": [
       "CombatStamina_RouteToArena"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_Stage_ShockExperiment": {
     "desc": "OCR 识别目标副本「电激实验」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
@@ -1442,7 +1461,8 @@
     "rate_limit": 0,
     "next": [
       "CombatStamina_RouteToArena"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_Stage_GravityExperiment": {
     "desc": "OCR 识别目标副本「重力实验」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
@@ -1505,7 +1525,8 @@
     "rate_limit": 0,
     "next": [
       "CombatStamina_RouteToArena"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_Stage_RadiationExperiment": {
     "desc": "OCR 识别目标副本「辐射实验」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
@@ -1568,7 +1589,8 @@
     "rate_limit": 0,
     "next": [
       "CombatStamina_RouteToArena"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_Stage_PurifyExperiment": {
     "desc": "OCR 识别目标副本「纯化实验」卡片标题及对应「前往」按钮，通过 box_index=1 点击进入",
@@ -1631,7 +1653,8 @@
     "rate_limit": 0,
     "next": [
       "CombatStamina_RouteToArena"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_Stage_CorruptExperiment": {
     "desc": "OCR 识别目标副本「腐化实验」卡片标题及对应「前往」按钮（需滚动列表后出现），通过 box_index=1 点击进入",
@@ -1694,7 +1717,8 @@
     "rate_limit": 0,
     "next": [
       "CombatStamina_RouteToArena"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_ScrollPotentialDown": {
     "desc": "潜质探索第 3 行（腐化实验）位于折叠区：识别上方前两行副本卡片后向上滑动列表显露目标卡片",
@@ -1809,7 +1833,8 @@
     "rate_limit": 0,
     "next": [
       "CombatStamina_RouteToArena"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_RouteToArena": {
     "desc": "根据副本类型处理世界地图「快速移动」、周本「进入历练」或补体弹窗策略",
@@ -1834,7 +1859,7 @@
       "[JumpBack]Popup_Dismiss"
     ],
     "on_error": [
-      "Action_ReturnFalse"
+      "CombatStamina_Abort"
     ]
   },
   "CombatStamina_RefillGuard": {
@@ -1903,6 +1928,7 @@
       "CombatStamina_ClaimAbandon",
       "CombatStamina_ReturnWorld"
     ],
+    "on_error": ["CombatStamina_Abort"],
     "focus": {
       "Node.Action.Succeeded": "检测到「精力补充」弹窗（策略 none），已点击取消并安全退出"
     }
@@ -1968,6 +1994,7 @@
       "CombatStamina_RefillItemConfirm",
       "CombatStamina_RefillCancelExit"
     ],
+    "on_error": ["CombatStamina_Abort"],
     "focus": {
       "Node.Action.Succeeded": "已选中「精力补充」左卡「稳定剂」，正在校验说明文案"
     }
@@ -2021,7 +2048,8 @@
     "next": [
       "CombatStamina_ClaimAbandon",
       "CombatStamina_ReturnWorld"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_RefillCrystalOrPaidAbort": {
     "desc": "安全护栏：若说明行出现反应釜晶体/哲人石/￥而非稳定剂，立即按 ESC 关闭并撤离",
@@ -2050,6 +2078,7 @@
       "CombatStamina_ClaimAbandon",
       "CombatStamina_ReturnWorld"
     ],
+    "on_error": ["CombatStamina_Abort"],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "安全拦截：精力补充说明命中晶体/付费词条，已取消并撤离",
@@ -2136,6 +2165,7 @@
       "CombatStamina_Loop",
       "CombatStamina_RouteToArena"
     ],
+    "on_error": ["CombatStamina_Abort"],
     "focus": {
       "Node.Action.Succeeded": "已确认使用背包「稳定剂」补充精力"
     }
@@ -2229,6 +2259,7 @@
       "CombatStamina_Loop",
       "CombatStamina_RouteToArena"
     ],
+    "on_error": ["CombatStamina_Abort"],
     "focus": {
       "Node.Action.Succeeded": "已完成「稳定剂」兑换次数二次确认，继续历练流程"
     }
@@ -2251,6 +2282,7 @@
       "CombatStamina_ClaimAbandon",
       "CombatStamina_ReturnWorld"
     ],
+    "on_error": ["CombatStamina_Abort"],
     "focus": {
       "Node.Action.Succeeded": "背包无可用稳定剂或未通过校验，已关闭补体弹窗准备安全退出"
     }
@@ -2424,6 +2456,7 @@
     "next": [
       "CombatStamina_ReturnWorld"
     ],
+    "on_error": ["CombatStamina_Abort"],
     "focus": {
       "Node.Action.Succeeded": "检测到开战前「当前精力不足」提示（策略 none），已取消并返回大世界"
     }
@@ -2493,6 +2526,7 @@
       "CombatStamina_CombatNode",
       "CombatStamina_Loop"
     ],
+    "on_error": ["CombatStamina_Abort"],
     "focus": {
       "Node.Action.Succeeded": "已确认开战前精力不足提示（策略 item_only），进入历练并将在领奖时补充稳定剂"
     }
@@ -2530,6 +2564,7 @@
     "next": [
       "CombatStamina_WaitArenaEntry"
     ],
+    "on_error": ["CombatStamina_Abort"],
     "focus": {
       "Node.Action.Succeeded": "已点击「快速移动」，正在前往历练副本"
     }
@@ -2682,7 +2717,8 @@
     },
     "post_delay": 0,
     "rate_limit": 0,
-    "next": ["CombatStamina_PrepareCombatSettings"]
+    "next": ["CombatStamina_PrepareCombatSettings"],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_Loop": {
     "desc": "纯 Pipeline 历练战前循环：先点阶数页「进入历练」；同屏「领取奖励」在上、「开启历练」在下时先滚轮切到下行，再只在「开启历练」位于上行或单独出现时按 F。否则缓步直走 W 靠近沙漏信标。战前绝不调用战后奖励书寻路",
@@ -2718,7 +2754,7 @@
       "CombatStamina_ApproachBeacon"
     ],
     "on_error": [
-      "Action_ReturnFalse"
+      "CombatStamina_Abort"
     ]
   },
   "CombatStamina_PostCombatLoop": {
@@ -2750,7 +2786,7 @@
       "[JumpBack]Popup_Dismiss"
     ],
     "on_error": [
-      "Action_ReturnFalse"
+      "CombatStamina_Abort"
     ]
   },
   "CombatStamina_ApproachBeacon": {
@@ -2784,7 +2820,8 @@
       "CombatStamina_StartInteract",
       "CombatStamina_CombatNode",
       "CombatStamina_Loop"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_StartInteract_SelectWhenRewardListed": {
     "desc": "2026-12-28 实机：上行「领取奖励」[703,340]、下行「开启历练」[703,391] 时，[F] 在上行 [622,343]。直接按 F 会领奖。仅当 [F] 仍在上行时向下滚轮 dy=-120，切到「开启历练」。",
@@ -2829,6 +2866,7 @@
       "CombatStamina_CombatNode",
       "CombatStamina_Loop"
     ],
+    "on_error": ["CombatStamina_Abort"],
     "focus": {
       "Node.Action.Succeeded": "同屏领奖在上，已滚轮切到下行「开启历练」"
     }
@@ -2875,6 +2913,7 @@
       "CombatStamina_CombatNode",
       "CombatStamina_Loop"
     ],
+    "on_error": ["CombatStamina_Abort"],
     "focus": {
       "Node.Action.Succeeded": "已交互开启历练，准备进入阶数确认"
     }
@@ -2906,7 +2945,7 @@
       "CombatStamina_ApproachBeacon"
     ],
     "on_error": [
-      "Action_ReturnFalse"
+      "CombatStamina_Abort"
     ]
   },
   "CombatStamina_LeftoverRewardInteract": {
@@ -2959,6 +2998,7 @@
       "CombatStamina_LeftoverClaimModal",
       "CombatStamina_Loop"
     ],
+    "on_error": ["CombatStamina_Abort"],
     "focus": {
       "Node.Action.Succeeded": "战前发现残留「领取奖励」，已打开领奖弹窗"
     }
@@ -2984,7 +3024,8 @@
       "CombatStamina_LeftoverClaim2x",
       "CombatStamina_LeftoverClaim1x",
       "CombatStamina_LeftoverClaimAbandon"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_LeftoverClaim2x": {
     "desc": "战前残留领奖选中双倍 (x2, 60 精力)；由 Stamina_RewardMultiplier=x2_60 开启。精力不足时降级至 LeftoverClaim1x",
@@ -3014,7 +3055,8 @@
     "rate_limit": 0,
     "next": [
       "CombatStamina_LeftoverClaimConfirm"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_LeftoverClaim1x": {
     "desc": "战前残留领奖选中单倍 (x1, 30 精力)；兼作双倍精力不足时的降级兜底",
@@ -3044,7 +3086,8 @@
     "rate_limit": 0,
     "next": [
       "CombatStamina_LeftoverClaimConfirm"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_LeftoverClaimConfirm": {
     "desc": "战前残留领奖弹窗点击「领取奖励」。领取后进入上一场结算，不能走战后循环，否则接不回本轮开战",
@@ -3182,6 +3225,7 @@
       "CombatStamina_CombatNode",
       "CombatStamina_Loop"
     ],
+    "on_error": ["CombatStamina_Abort"],
     "focus": {
       "Node.Action.Succeeded": "已交互开启历练，准备进入阶数确认或战斗"
     }
@@ -3227,6 +3271,7 @@
       "CombatStamina_CombatNode",
       "CombatStamina_Loop"
     ],
+    "on_error": ["CombatStamina_Abort"],
     "focus": {
       "Node.Action.Succeeded": "已点击阶数选择页右下「进入历练」，正在加载战斗场地"
     }
@@ -3271,6 +3316,7 @@
       "CombatStamina_CombatNode",
       "CombatStamina_Loop"
     ],
+    "on_error": ["CombatStamina_Abort"],
     "focus": {
       "Node.Action.Succeeded": "已在「搭档」编队页点击「开始战斗」，正在进入周本战斗"
     }
@@ -3509,6 +3555,7 @@
       "CombatStamina_PauseConfirmExit",
       "CombatStamina_PostCombatLoop"
     ],
+    "on_error": ["CombatStamina_Abort"],
     "focus": {
       "Node.Action.Succeeded": "周本已处于「历练完成」终态，按 Esc 准备退出战斗"
     }
@@ -3599,7 +3646,8 @@
       "CombatStamina_Claim2x",
       "CombatStamina_Claim1x",
       "CombatStamina_ClaimAbandon"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_Claim2x": {
     "desc": "选中双倍 (x2, 60 精力) 单选框 (875,407)（由 Stamina_RewardMultiplier=x2_60 开启）；精力不足双倍或低于保留下限时 CombatStamina_CheckBudget 返回未命中，自动降级至 CombatStamina_Claim1x",
@@ -3629,7 +3677,8 @@
     "rate_limit": 0,
     "next": [
       "CombatStamina_ClaimConfirm"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_Claim1x": {
     "desc": "选中单倍 (x1, 30 精力) 单选框 (875,317)（始终开启，兼作双倍精力不足时的自动降级兜底并记录预计剩余精力）",
@@ -3659,7 +3708,8 @@
     "rate_limit": 0,
     "next": [
       "CombatStamina_ClaimConfirm"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_ClaimConfirm": {
     "desc": "继承 OCR「领取奖励」区域点击领奖弹窗右下确认按钮（已在实机截图 10_reward_modal.png 核实）",
@@ -3688,6 +3738,7 @@
       "CombatStamina_VictoryScreen",
       "CombatStamina_PostCombatLoop"
     ],
+    "on_error": ["CombatStamina_Abort"],
     "focus": {
       "Node.Action.Succeeded": "已点击「领取奖励」结算历练收益"
     }
@@ -3717,7 +3768,8 @@
       "CombatStamina_VictoryReserveExit",
       "CombatStamina_Retry",
       "CombatStamina_Exit"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_VictoryInsufficientExit": {
     "desc": "检测到「再来一次」上方精力消耗数字标红且不补充精力时，直接退出历练避免触发补体弹窗",
@@ -3754,6 +3806,7 @@
     "next": [
       "CombatStamina_Exit"
     ],
+    "on_error": ["CombatStamina_Abort"],
     "focus": {
       "Node.PipelineNode.Succeeded": {
         "content": "剩余精力不足以继续挑战（消耗标红），准备安全退出历练",
@@ -3784,6 +3837,7 @@
     "next": [
       "CombatStamina_Exit"
     ],
+    "on_error": ["CombatStamina_Abort"],
     "focus": {
       "Node.PipelineNode.Succeeded": {
         "content": "剩余精力已触及保留下限，安全退出历练",
@@ -3831,6 +3885,7 @@
       "CombatStamina_NoStaminaPromptConfirm",
       "CombatStamina_Loop"
     ],
+    "on_error": ["CombatStamina_Abort"],
     "focus": {
       "Node.Action.Succeeded": "已点击「再来一次」，开启下一轮历练"
     }
@@ -3893,7 +3948,7 @@
       "CombatStamina_FailedCombat_World"
     ],
     "on_error": [
-      "CombatStamina_ReturnWorld"
+      "CombatStamina_Abort"
     ],
     "focus": {
       "Node.Action.Starting": "战斗未完成，正在退出战斗并还原设置"
@@ -3948,7 +4003,8 @@
     "next": [
       "CombatStamina_PauseConfirmExit",
       "CombatStamina_FailedCombatLoop"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_FailedCombat_OpenPause": {
     "desc": "战斗失败后识别到战斗目标时按 Esc 打开暂停菜单",
@@ -3976,7 +4032,8 @@
     "next": [
       "CombatStamina_FailedCombat_ExitPause",
       "CombatStamina_PauseConfirmExit"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_FailedCombat_World": {
     "desc": "战斗失败后已处于大世界时返回大世界并还原设置",
@@ -4000,7 +4057,8 @@
     "rate_limit": 0,
     "next": [
       "CombatStamina_ReturnWorld"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "Arena_BossCompleteBanner": {
     "desc": "周本或常规历练完成横幅识别（历练完成/历练成功）",
@@ -4023,6 +4081,7 @@
       "CombatStamina_RewardHomingNode",
       "CombatStamina_ClaimModal",
       "CombatStamina_VictoryScreen"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   }
 }

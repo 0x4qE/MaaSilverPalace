@@ -49,7 +49,7 @@
       "[JumpBack]Interface_Scene_Todo"
     ],
     "on_error": [
-      "Action_ReturnFalse"
+      "CombatStamina_Abort"
     ]
   },
   "CombatStamina_SwitchToTrialsTab": {
@@ -90,7 +90,7 @@
       "[JumpBack]Interface_InScene_Interrupts"
     ],
     "on_error": [
-      "Action_ReturnFalse"
+      "CombatStamina_Abort"
     ]
   },
   "CombatStamina_TrialsReady": {
@@ -117,6 +117,7 @@
       "CombatStamina_SkipInsufficient",
       "CombatStamina_SelectCategory"
     ],
+    "on_error": ["CombatStamina_Abort"],
     "focus": {
       "Node.PipelineNode.Succeeded": "已进入「待办事项 -> 历练」界面"
     }
@@ -141,6 +142,7 @@
     "next": [
       "CombatStamina_ReturnWorld"
     ],
+    "on_error": ["CombatStamina_Abort"],
     "focus": {
       "Node.PipelineNode.Succeeded": {
         "content": "当前精力不足以支付单次消耗或低于保留下限，跳过历练清体力",
@@ -194,7 +196,7 @@
     "timeout": 30000,
     "next": [
       "CombatStamina_AbortRestore",
-      "[JumpBack]Interface_Scene_MainWorld"
+      "[JumpBack]CombatStamina_ReturnWorld"
     ],
     "on_error": ["Action_ReturnFalse"]
   },
@@ -271,7 +273,8 @@
     "post_delay": 900,
     "next": [
       "CombatStamina_DailyPrepReady"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_CatPotentialExplore": {
     "desc": "左侧分类：潜质探索（7 座副本，30 精力）",
@@ -294,7 +297,8 @@
     "post_delay": 900,
     "next": [
       "CombatStamina_PotentialReady"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_CatEquipmentPrep": {
     "desc": "左侧分类：行装整顿（6 座副本，30 精力）",
@@ -317,7 +321,8 @@
     "post_delay": 900,
     "next": [
       "CombatStamina_EquipmentReady"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_CatSkillAccum": {
     "desc": "左侧分类：手法积累（6 座副本，30 精力）",
@@ -340,7 +345,8 @@
     "post_delay": 900,
     "next": [
       "CombatStamina_SkillReady"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_CatMajorCaseReview": {
     "desc": "左侧分类：重案回顾（2 座周本，60 精力，每周共享 3 次领奖）",
@@ -363,7 +369,8 @@
     "post_delay": 900,
     "next": [
       "CombatStamina_WeeklyReady"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_DailyPrepReady": {
     "desc": "校验日常筹备右侧卡片区已就绪",
@@ -384,7 +391,8 @@
     },
     "next": [
       "CombatStamina_EnterTargetStage"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_PotentialReady": {
     "desc": "校验潜质探索右侧网格区已就绪",
@@ -405,7 +413,8 @@
     },
     "next": [
       "CombatStamina_EnterTargetStage"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_EquipmentReady": {
     "desc": "校验行装整顿横向卡片区已就绪",
@@ -426,7 +435,8 @@
     },
     "next": [
       "CombatStamina_EnterTargetStage"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_SkillReady": {
     "desc": "校验手法积累右侧网格区已就绪",
@@ -447,7 +457,8 @@
     },
     "next": [
       "CombatStamina_EnterTargetStage"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_WeeklyReady": {
     "desc": "校验重案回顾周本卡片区已就绪",
@@ -468,7 +479,8 @@
     },
     "next": [
       "CombatStamina_EnterTargetStage"
-    ]
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_ReturnWorld": {
     "desc": "历练结束或异常退场：优先处理战斗暂停退出确认中断，随后统一交棒公共场景接口 Interface_Scene_MainWorld 复位返回大世界",
