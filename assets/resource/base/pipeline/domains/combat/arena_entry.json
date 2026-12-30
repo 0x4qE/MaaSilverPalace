@@ -2923,7 +2923,21 @@
               "param": {
                 "any_of": [
                   "CombatStamina_RecoRewardWorldHUD",
-                  "CombatStamina_RecoRewardWeeklyHUD"
+                  {
+                    "sub_name": "weekly_completed_hud",
+                    "recognition": {
+                      "type": "OCR",
+                      "param": {
+                        "roi": [
+                          20,
+                          155,
+                          220,
+                          50
+                        ],
+                        "expected": "历练完成"
+                      }
+                    }
+                  }
                 ]
               }
             }
