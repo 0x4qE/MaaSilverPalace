@@ -7,12 +7,31 @@
     "action": {
       "type": "DoNothing"
     },
+    "timeout": 30000,
     "next": [
-      "CombatStamina_EnterTrialsLoop"
+      "CombatStamina_EnsureCamera",
+      "[JumpBack]Interface_Scene_MainWorld"
     ],
+    "on_error": ["Action_ReturnFalse"],
     "focus": {
       "Node.Action.Starting": "开始执行「历练清体力」"
     }
+  },
+  "CombatStamina_EnsureCamera": {
+    "desc": "进入历练前按配置周期校验并测定镜头灵敏度",
+    "recognition": {
+      "type": "Or",
+      "param": {"any_of": ["Scene_AnyEnterWorld"]}
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Custom",
+      "param": {"custom_action": "Camera_Calibrate"}
+    },
+    "post_delay": 0,
+    "rate_limit": 0,
+    "next": ["CombatStamina_EnterTrialsLoop"],
+    "on_error": ["Action_ReturnFalse"]
   },
   "CombatStamina_EnterTrialsLoop": {
     "desc": "确保通过公共场景接口打开待办事项并切换至「历练」顶层页签",
@@ -71,7 +90,7 @@
       "[JumpBack]Interface_InScene_Interrupts"
     ],
     "on_error": [
-      "CombatStamina_EnterTrialsLoop"
+      "Action_ReturnFalse"
     ]
   },
   "CombatStamina_TrialsReady": {
@@ -96,7 +115,7 @@
     "rate_limit": 0,
     "next": [
       "CombatStamina_SkipInsufficient",
-      "CombatStamina_PrepareCombatSettings"
+      "CombatStamina_SelectCategory"
     ],
     "focus": {
       "Node.PipelineNode.Succeeded": "已进入「待办事项 -> 历练」界面"
@@ -133,18 +152,10 @@
     }
   },
   "CombatStamina_PrepareCombatSettings": {
-    "desc": "精力预检通过后、前往副本前开启游戏战斗辅助，二次确认后再返回历练界面",
+    "desc": "确认传送落地后设置战斗模式与辅助功能，退出设置回到当前位置再开启历练",
     "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [
-          55,
-          18,
-          120,
-          50
-        ],
-        "expected": "历练"
-      }
+      "type": "Or",
+      "param": {"any_of": ["Scene_AnyEnterWorld"]}
     },
     "pre_delay": 0,
     "action": {
@@ -156,14 +167,48 @@
     "post_delay": 0,
     "rate_limit": 0,
     "next": [
-      "CombatStamina_SelectCategory"
+      "CombatStamina_SettingsClosed"
     ],
     "on_error": [
-      "CombatStamina_ReturnWorld"
+      "CombatStamina_Abort"
     ],
     "focus": {
       "Node.Action.Starting": "正在设置进战前的战斗模式与辅助功能"
     }
+  },
+  "CombatStamina_SettingsClosed": {
+    "desc": "确认战斗设置已退出并回到副本位置，再开始历练",
+    "recognition": {
+      "type": "Or",
+      "param": {"any_of": ["Scene_AnyEnterWorld"]}
+    },
+    "action": {"type": "DoNothing"},
+    "timeout": 15000,
+    "next": ["CombatStamina_Loop"],
+    "on_error": ["CombatStamina_Abort"]
+  },
+  "CombatStamina_Abort": {
+    "desc": "历练流程异常时返回大世界并恢复战斗设置，随后报告失败",
+    "recognition": {"type": "DirectHit"},
+    "action": {"type": "DoNothing"},
+    "timeout": 30000,
+    "next": [
+      "CombatStamina_AbortRestore",
+      "[JumpBack]Interface_Scene_MainWorld"
+    ],
+    "on_error": ["Action_ReturnFalse"]
+  },
+  "CombatStamina_AbortRestore": {
+    "desc": "确认回到大世界后恢复战斗设置并结束异常任务",
+    "recognition": {
+      "type": "Custom",
+      "param": {"custom_recognition": "CombatStamina_CanRestoreSettings"}
+    },
+    "action": {
+      "type": "Custom",
+      "param": {"custom_action": "Arena_RestoreSettings"}
+    },
+    "next": ["Action_ReturnFalse"]
   },
   "CombatStamina_RestoreCombatSettings": {
     "desc": "历练结束回到大世界后还原进战前的游戏设置；副本内「功能轮盘」仍在时不还原，避免误开战斗暂停",
@@ -194,15 +239,16 @@
     "action": {
       "type": "DoNothing"
     },
+    "timeout": 15000,
     "next": [
       "CombatStamina_BuildTargetEntry",
       "CombatStamina_CatDailyPrep",
       "CombatStamina_CatPotentialExplore",
       "CombatStamina_CatEquipmentPrep",
       "CombatStamina_CatSkillAccum",
-      "CombatStamina_CatMajorCaseReview",
-      "CombatStamina_ReturnWorld"
-    ]
+      "CombatStamina_CatMajorCaseReview"
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_CatDailyPrep": {
     "desc": "左侧分类：日常筹备（3 座副本，30 精力）",
@@ -438,7 +484,7 @@
       "CombatStamina_ClaimAbandonConfirm",
       "[JumpBack]CombatStamina_PauseConfirmExit",
       "CombatStamina_Exit",
-      "Interface_Scene_MainWorld"
+      "[JumpBack]Interface_Scene_MainWorld"
     ],
     "on_error": [
       "Action_ReturnFalse"

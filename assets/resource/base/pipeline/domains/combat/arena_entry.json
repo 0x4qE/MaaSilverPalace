@@ -293,7 +293,7 @@
     "post_delay": 400,
     "rate_limit": 0,
     "next": [
-      "CombatStamina_RouteToArena"
+      "CombatStamina_WaitWeeklyEntry"
     ]
   },
   "CombatStamina_Stage_FarewellAndImmolation": {
@@ -356,7 +356,7 @@
     "post_delay": 400,
     "rate_limit": 0,
     "next": [
-      "CombatStamina_RouteToArena"
+      "CombatStamina_WaitWeeklyEntry"
     ]
   },
   "CombatStamina_Stage_WolfKingHunt": {
@@ -1690,7 +1690,6 @@
       "CombatStamina_RefillUseItem",
       "CombatStamina_RefillExchangeConfirm",
       "CombatStamina_MapPinFastTravel",
-      "CombatStamina_WeeklyEnterTrial",
       "[JumpBack]Wait_LoadingExit",
       "[JumpBack]Popup_Dismiss"
     ],
@@ -2451,6 +2450,42 @@
       "Node.Action.Succeeded": "已点击「快速移动」，正在前往历练副本"
     }
   },
+  "CombatStamina_PrepareWeeklySettings": {
+    "desc": "周本从大世界设置战斗模式，随后打开历练并选择周本难度",
+    "recognition": {
+      "type": "Or",
+      "param": {"any_of": ["Scene_AnyEnterWorld"]}
+    },
+    "action": {
+      "type": "Custom",
+      "param": {"custom_action": "Arena_PrepareSettings"}
+    },
+    "next": ["CombatStamina_WeeklySettingsClosed"],
+    "on_error": ["CombatStamina_Abort"]
+  },
+  "CombatStamina_WeeklySettingsClosed": {
+    "desc": "确认退出设置后打开待办历练页",
+    "recognition": {
+      "type": "Or",
+      "param": {"any_of": ["Scene_AnyEnterWorld"]}
+    },
+    "action": {"type": "DoNothing"},
+    "timeout": 15000,
+    "next": ["CombatStamina_EnterTrialsLoop"],
+    "on_error": ["CombatStamina_Abort"]
+  },
+  "CombatStamina_WaitWeeklyEntry": {
+    "desc": "等待周本难度菜单出现，随后进入周本编队",
+    "recognition": {"type": "DirectHit"},
+    "action": {"type": "DoNothing"},
+    "timeout": 90000,
+    "next": [
+      "[JumpBack]Wait_LoadingExit",
+      "CombatStamina_WeeklyEnterTrial",
+      "[JumpBack]Popup_Dismiss"
+    ],
+    "on_error": ["CombatStamina_Abort"]
+  },
   "CombatStamina_WeeklyEnterTrial": {
     "desc": "重案回顾 2 座周本：在阶数选择页继承 OCR「进入历练」区域点击进入搭档编队或战斗场地（已在实机截图核实）",
     "recognition": {
@@ -2481,15 +2516,45 @@
       "timeout": 1500
     },
     "post_delay": 400,
+    "timeout": 90000,
     "next": [
-      "CombatStamina_WaitArenaEntry"
+      "[JumpBack]Wait_LoadingExit",
+      "CombatStamina_RefillGuard",
+      "CombatStamina_RefillUseItem",
+      "CombatStamina_RefillExchangeConfirm",
+      "CombatStamina_NoStaminaPromptCancel",
+      "CombatStamina_NoStaminaPromptConfirm",
+      "CombatStamina_WeeklyPartyStart",
+      "CombatStamina_CombatNode",
+      "[JumpBack]Popup_Dismiss"
     ],
+    "on_error": ["CombatStamina_Abort"],
     "focus": {
       "Node.Action.Succeeded": "已点击「进入历练」，正在加载周本场地"
     }
   },
+  "CombatStamina_WeeklyPartyStart": {
+    "desc": "周本搭档编队确认后开始战斗",
+    "recognition": {
+      "type": "Or",
+      "param": {"any_of": ["CombatStamina_PartyStartCombat"]}
+    },
+    "action": {"type": "Click"},
+    "timeout": 90000,
+    "next": [
+      "[JumpBack]Wait_LoadingExit",
+      "CombatStamina_RefillGuard",
+      "CombatStamina_RefillUseItem",
+      "CombatStamina_RefillExchangeConfirm",
+      "CombatStamina_NoStaminaPromptCancel",
+      "CombatStamina_NoStaminaPromptConfirm",
+      "CombatStamina_CombatNode",
+      "[JumpBack]Popup_Dismiss"
+    ],
+    "on_error": ["CombatStamina_Abort"]
+  },
   "CombatStamina_WaitArenaEntry": {
-    "desc": "等待传送或副本加载结束后进入纯 Pipeline 历练状态机 CombatStamina_Loop",
+    "desc": "等待地图传送加载结束，确认大世界界面后设置战斗模式",
     "recognition": {
       "type": "DirectHit"
     },
@@ -2498,7 +2563,7 @@
       "type": "DoNothing"
     },
     "post_delay": 0,
-    "timeout": 25000,
+    "timeout": 30000,
     "rate_limit": 0,
     "next": [
       "[JumpBack]Wait_LoadingExit",
@@ -2507,20 +2572,10 @@
       "CombatStamina_RefillUseItem",
       "CombatStamina_NoStaminaPromptCancel",
       "CombatStamina_NoStaminaPromptConfirm",
-      "CombatStamina_PartyStartCombat",
-      "CombatStamina_EnterTrial",
-      "CombatStamina_StartInteract_SelectWhenRewardListed",
-      "CombatStamina_StartInteract_AfterScroll",
-      "CombatStamina_StartInteract",
-      "CombatStamina_CombatNode",
-      "CombatStamina_WorldReady",
-      "CombatStamina_LeftoverClaimAbandonConfirm",
-      "CombatStamina_RewardIfNoStartPrompt",
-      "CombatStamina_LeftoverClaimModal",
-      "CombatStamina_VictoryScreen"
+      "CombatStamina_WorldReady"
     ],
     "on_error": [
-      "Action_ReturnFalse"
+      "CombatStamina_Abort"
     ]
   },
   "CombatStamina_WorldReady": {
@@ -2543,9 +2598,7 @@
     },
     "post_delay": 0,
     "rate_limit": 0,
-    "next": [
-      "CombatStamina_Loop"
-    ]
+    "next": ["CombatStamina_PrepareCombatSettings"]
   },
   "CombatStamina_Loop": {
     "desc": "纯 Pipeline 历练战前循环：先点阶数页「进入历练」；同屏「领取奖励」在上、「开启历练」在下时先滚轮切到下行，再只在「开启历练」位于上行或单独出现时按 F。否则缓步直走 W 靠近沙漏信标。战前绝不调用战后奖励书寻路",
@@ -2575,10 +2628,10 @@
       "CombatStamina_StartInteract_SelectWhenRewardListed",
       "CombatStamina_StartInteract_AfterScroll",
       "CombatStamina_StartInteract",
-      "CombatStamina_RewardIfNoStartPrompt",
-      "CombatStamina_ApproachBeacon",
       "[JumpBack]Wait_LoadingExit",
-      "[JumpBack]Popup_Dismiss"
+      "[JumpBack]Popup_Dismiss",
+      "CombatStamina_RewardIfNoStartPrompt",
+      "CombatStamina_ApproachBeacon"
     ],
     "on_error": [
       "Action_ReturnFalse"
@@ -2782,9 +2835,9 @@
     },
     "pre_delay": 0,
     "action": {
-      "type": "ClickKey",
+      "type": "Custom",
       "param": {
-        "key": 70
+        "custom_action": "Arena_Interact"
       }
     },
     "post_delay": 900,
@@ -2795,11 +2848,11 @@
       "CombatStamina_Loop"
     ],
     "focus": {
-      "Node.Action.Succeeded": "已按 [F] 开启历练，准备进入阶数确认"
+      "Node.Action.Succeeded": "已交互开启历练，准备进入阶数确认"
     }
   },
   "CombatStamina_RewardIfNoStartPrompt": {
-    "desc": "战前没有「开启历练」时才考虑领奖。若同时没有「领取奖励」，继续靠近信标或回到战前循环，避免空等领奖识别直到超时。",
+    "desc": "未出现开启历练提示时，等待确认残留领奖；未知画面超时后停止。",
     "recognition": {
       "type": "OCR",
       "param": {
@@ -2818,11 +2871,14 @@
       "type": "DoNothing"
     },
     "post_delay": 0,
+    "timeout": 3000,
     "rate_limit": 0,
     "next": [
       "CombatStamina_LeftoverRewardInteract",
-      "CombatStamina_ApproachBeacon",
-      "CombatStamina_Loop"
+      "CombatStamina_ApproachBeacon"
+    ],
+    "on_error": [
+      "Action_ReturnFalse"
     ]
   },
   "CombatStamina_LeftoverRewardInteract": {
@@ -2892,9 +2948,9 @@
     },
     "pre_delay": 0,
     "action": {
-      "type": "ClickKey",
+      "type": "Custom",
       "param": {
-        "key": 70
+        "custom_action": "Arena_Interact"
       }
     },
     "post_delay": 800,
@@ -2904,7 +2960,7 @@
       "CombatStamina_Loop"
     ],
     "focus": {
-      "Node.Action.Succeeded": "战前发现残留「领取奖励」，已按 F 打开领奖弹窗"
+      "Node.Action.Succeeded": "战前发现残留「领取奖励」，已打开领奖弹窗"
     }
   },
   "CombatStamina_LeftoverClaimModal": {
@@ -3170,9 +3226,9 @@
     },
     "pre_delay": 0,
     "action": {
-      "type": "ClickKey",
+      "type": "Custom",
       "param": {
-        "key": 70
+        "custom_action": "Arena_Interact"
       }
     },
     "post_delay": 900,
@@ -3183,7 +3239,7 @@
       "CombatStamina_Loop"
     ],
     "focus": {
-      "Node.Action.Succeeded": "已按 [F] 开启历练，准备进入阶数确认或战斗"
+      "Node.Action.Succeeded": "已交互开启历练，准备进入阶数确认或战斗"
     }
   },
   "CombatStamina_EnterTrial": {
@@ -3397,16 +3453,14 @@
       }
     },
     "post_delay": 500,
+    "timeout": 15000,
     "rate_limit": 0,
     "next": [
       "CombatStamina_ClaimModal",
-      "CombatStamina_RewardInteract",
-      "CombatStamina_VictoryScreen",
-      "CombatStamina_PostCombatLoop"
+      "CombatStamina_VictoryScreen"
     ],
     "on_error": [
-      "CombatStamina_CloseEscMenu",
-      "CombatStamina_ReturnWorld"
+      "CombatStamina_Abort"
     ],
     "focus": {
       "Node.Action.Starting": "战后寻路领奖点 Arena_RewardHoming"
@@ -3511,18 +3565,19 @@
     },
     "pre_delay": 0,
     "action": {
-      "type": "ClickKey",
+      "type": "Custom",
       "param": {
-        "key": 70
+        "custom_action": "Arena_Interact"
       }
     },
     "post_delay": 800,
+    "timeout": 15000,
     "rate_limit": 0,
     "next": [
       "CombatStamina_ClaimModal",
-      "CombatStamina_VictoryScreen",
-      "CombatStamina_PostCombatLoop"
-    ]
+      "CombatStamina_VictoryScreen"
+    ],
+    "on_error": ["CombatStamina_Abort"]
   },
   "CombatStamina_WeeklyCompletedFallbackEsc": {
     "desc": "周本「历练完成」后经 3 次寻路仍无领奖弹窗时（实证自 16h_combat_weekly_boss_fixed.png），按 Esc 唤起暂停退出确认",

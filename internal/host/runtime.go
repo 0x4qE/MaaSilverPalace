@@ -74,6 +74,7 @@ func NewRuntime(explicitInstallDir, explicitUserDir string) (*Runtime, error) {
 }
 
 func (rt *Runtime) buildComponentRegistry() {
+	arenaSettings := combat.NewArenaSettings(rt.Cfg, rt.Paths, rt.Diag, rt.Bus)
 	rt.recognitions = map[string]maa.CustomRecognitionRunner{
 		"InSceneInterruptGate":             ariadne.NewInterruptGateRecognition(rt.Cfg, rt.Paths, rt.Diag),
 		"GiftAccomplices_InspectSlot":      gifting.NewInspectSlotRecognition(rt.Cfg, rt.Paths, rt.Diag),
@@ -83,14 +84,15 @@ func (rt *Runtime) buildComponentRegistry() {
 		"RunBounties_SelectNode":           bounties.NewSelectNodeRecognition(rt.Cfg, rt.Paths, rt.Diag, rt.bountyTracker),
 		"RunHilbert_CheckQuota":            hilbert.NewCheckQuotaRecognition(rt.Cfg, rt.Paths, rt.Diag, rt.hilbertTracker),
 	}
-	arenaSettings := combat.NewArenaSettings(rt.Cfg, rt.Paths, rt.Diag, rt.Bus)
 	prepareArenaSettings, restoreArenaSettings := arenaSettings.Actions()
 	arenaKernel := combat.NewArenaCombatKernelAction(rt.Cfg, rt.Paths, rt.Diag, rt.Bus)
 	arenaKernel.BindSettings(arenaSettings)
 	rt.actions = map[string]maa.CustomActionRunner{
+		"Camera_Calibrate":             &cameraCalibrationAction{rt: rt},
 		"CloseGame_CloseDesktop":       &CloseGameAction{cfg: rt.Cfg, paths: rt.Paths, diag: rt.Diag},
 		"Arena_PrepareSettings":        prepareArenaSettings,
 		"Arena_RestoreSettings":        restoreArenaSettings,
+		"Arena_Interact":               combat.NewArenaInteractAction(rt.Cfg, rt.Paths, rt.Diag, rt.Bus),
 		"Arena_CombatKernel":           arenaKernel,
 		"Arena_ClaimSettled":           &combat.ClaimSettledAction{Tracker: rt.staminaTracker},
 		"Arena_RewardHoming":           combat.NewArenaRewardHomingAction(rt.Cfg, rt.Paths, rt.Diag, rt.Bus),

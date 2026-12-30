@@ -4,12 +4,10 @@ import (
 	"fmt"
 	"image"
 	"path/filepath"
-	"sync"
 	"time"
 
 	maa "github.com/MaaXYZ/maa-framework-go/v4"
 
-	"github.com/ArsvineZhu/MaaSilverPalace/internal/ariadne"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/c3"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/config"
 	"github.com/ArsvineZhu/MaaSilverPalace/internal/contract"
@@ -222,33 +220,29 @@ func hasAnyTermAt(eng *vision.Engine, img *image.RGBA, roi [4]int, anchor contra
 
 func runRewardBookHomingOnce(sess *platform.Session, _ *vision.Engine, homing *c3.WorldMarkerHomingSkill, arenaUI ArenaUISpec) (bool, error) {
 	return homing.Run(sess, c3.HomingOptions{
-		MarkerTemplateRel:       rewardBookMarkerRel,
-		InteractROI:             contract.RectFromArray(arenaUI.ROIs["interact_prompt"]),
-		InteractAnchor:          contract.AnchorCenter,
-		InteractTerms:           arenaUI.OCRKeywords["reward_beacon_interact"],
-		FloatingROI:             contract.Rect{},
-		StepHoldMs:              360,
-		MaxSteps:                42,
-		MaxConsecutiveMisses:    18,
-		RequireGoldRing:         false,
-		SearchYawOnMiss:         true,
-		DisableVault:            true,
-		FallbackMobiusBillboard: true,
+		MarkerTemplateRel:    rewardBookMarkerRel,
+		InteractROI:          contract.RectFromArray(arenaUI.ROIs["interact_prompt"]),
+		InteractAnchor:       contract.AnchorCenter,
+		InteractTerms:        arenaUI.OCRKeywords["reward_beacon_interact"],
+		FloatingROI:          contract.Rect{},
+		StepHoldMs:           360,
+		MaxSteps:             42,
+		MaxConsecutiveMisses: 18,
+		RequireGoldRing:      false,
+		SearchYawOnMiss:      true,
+		DisableVault:         true,
+		CenterTarget:         true,
+		MarkerOnly:           true,
 	})
 }
 
 // ArenaCombatKernelAction 为纯 Pipeline 历练流程提供 Arena_CombatKernel 自定义动作入口。
 type ArenaCombatKernelAction struct {
-	cfg             config.Snapshot
-	paths           platform.Paths
-	diag            *platform.DiagStream
-	bus             *platform.InputBus
-	sgMu            sync.Mutex
-	sgVerifiedUntil time.Time
-	sgLockNorth     bool
-	sgSimplified    bool
-	sgCombatMode    string
-	settings        *ArenaSettings
+	cfg      config.Snapshot
+	paths    platform.Paths
+	diag     *platform.DiagStream
+	bus      *platform.InputBus
+	settings *ArenaSettings
 }
 
 func NewArenaCombatKernelAction(cfg config.Snapshot, paths platform.Paths, diag *platform.DiagStream, bus *platform.InputBus) *ArenaCombatKernelAction {
@@ -261,22 +255,27 @@ func (a *ArenaCombatKernelAction) BindSettings(settings *ArenaSettings) {
 
 var _ maa.CustomActionRunner = (*ArenaCombatKernelAction)(nil)
 
-func (a *ArenaCombatKernelAction) isSettingsGuardRecentlyVerified(now time.Time, lockNorth, simplified bool, combatMode string) bool {
-	a.sgMu.Lock()
-	defer a.sgMu.Unlock()
-	return now.Before(a.sgVerifiedUntil) &&
-		a.sgLockNorth == lockNorth &&
-		a.sgSimplified == simplified &&
-		a.sgCombatMode == combatMode
+// 胜利开启新一轮结算，限次节点在轮内保留重试预算。
+var arenaRoundHitCounts = [...]string{
+	"CombatStamina_ApproachBeacon",
+	"CombatStamina_StartInteract_SelectWhenRewardListed",
+	"CombatStamina_StartInteract_AfterScroll",
+	"CombatStamina_StartInteract",
+	"CombatStamina_LeftoverRewardInteract",
+	"CombatStamina_RewardHomingNode",
+	"CombatStamina_RewardInteract",
+	"CombatStamina_CloseEscMenu",
+	"CombatStamina_WeeklyCompletedFallbackEsc",
+	"CombatStamina_Retry",
 }
 
-func (a *ArenaCombatKernelAction) markSettingsGuardVerified(now time.Time, lockNorth, simplified bool, combatMode string) {
-	a.sgMu.Lock()
-	defer a.sgMu.Unlock()
-	a.sgVerifiedUntil = now.Add(5 * time.Minute)
-	a.sgLockNorth = lockNorth
-	a.sgSimplified = simplified
-	a.sgCombatMode = combatMode
+func resetArenaRoundHitCounts(ctx *maa.Context) error {
+	for _, name := range arenaRoundHitCounts {
+		if err := ctx.ClearHitCount(name); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func (a *ArenaCombatKernelAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
@@ -289,6 +288,10 @@ func (a *ArenaCombatKernelAction) Run(ctx *maa.Context, arg *maa.CustomActionArg
 	if params.DryRun {
 		return true
 	}
+	if arg == nil || !a.settings.Prepared(arg.TaskID) {
+		a.diag.Emit("combat", "settings_not_prepared", nil)
+		return false
+	}
 	cat, err := LoadCatalog(a.paths.DataPath())
 	if err != nil {
 		a.diag.Emit("combat", "catalog_error", map[string]any{"err": err.Error()})
@@ -300,30 +303,6 @@ func (a *ArenaCombatKernelAction) Run(ctx *maa.Context, arg *maa.CustomActionArg
 	var frame *image.RGBA
 	if captured, capErr := sess.Capture(); capErr == nil {
 		frame = captured
-	}
-
-	simplified := params.WantsSimplifiedGameMode()
-	alreadyPrepared := a.settings != nil && a.settings.Active()
-	if params.UseSettingsGuard && !alreadyPrepared && frame != nil &&
-		!a.isSettingsGuardRecentlyVerified(time.Now(), params.MinimapLockNorth, simplified, params.CombatMode) &&
-		hasAnyTermAt(eng, frame, arenaUI.ROIs["world_hud"], contract.AnchorRight, arenaUI.Keywords("world_idle")) {
-		sg, _ := ariadne.NewSettingsGuard()
-		if sg != nil {
-			snap, applyErr := sg.Apply(eng, a.bus, params.MinimapLockNorth, simplified, params.CombatMode)
-			if a.settings != nil {
-				a.settings.Remember(sg, snap, params)
-			}
-			if applyErr != nil {
-				a.diag.Emit("combat", "settings_prepare_failed", map[string]any{"err": applyErr.Error()})
-				return false
-			}
-			if snap.Captured && !snap.MinimapChanged && !snap.CombatChanged && len(snap.AssistsWereOff) == 0 {
-				a.markSettingsGuardVerified(time.Now(), params.MinimapLockNorth, simplified, params.CombatMode)
-			}
-			if refreshed, capErr := sess.Capture(); capErr == nil {
-				frame = refreshed
-			}
-		}
 	}
 
 	lay := c3.ResolveLayout(sess)
@@ -353,7 +332,15 @@ func (a *ArenaCombatKernelAction) Run(ctx *maa.Context, arg *maa.CustomActionArg
 		"outcome": outcome,
 		"err":     errMsg(kErr),
 	})
-	return kErr == nil && outcome == c3.CombatVictory
+	if kErr != nil || outcome != c3.CombatVictory {
+		return false
+	}
+	if err := resetArenaRoundHitCounts(ctx); err != nil {
+		a.diag.Emit("combat", "arena_round_reset_failed", map[string]any{"err": err.Error()})
+		return false
+	}
+	a.diag.Emit("combat", "arena_round_counts_reset", nil)
+	return true
 }
 
 // ArenaRewardHomingAction 为战后 3D 奖励书寻路交互提供 Arena_RewardHoming 自定义动作入口。
@@ -405,8 +392,14 @@ func (a *ArenaRewardHomingAction) Run(ctx *maa.Context, arg *maa.CustomActionArg
 				return true
 			}
 			if hasAnyTerm(eng, img, arenaUI.ROIs["interact_prompt"], arenaUI.Keywords("reward_beacon_interact")) {
-				_ = act.TapInteract(sess)
-				_ = sess.SleepInterruptible(900 * time.Millisecond)
+				if err := act.TapInteract(sess); err != nil {
+					span.End("interact_failed", map[string]any{"attempt": attempt, "err": err.Error()})
+					return false
+				}
+				if err := sess.SleepInterruptible(900 * time.Millisecond); err != nil {
+					span.End("stopped")
+					return false
+				}
 				span.End("interacted_direct", map[string]any{"attempt": attempt})
 				return true
 			}
@@ -431,17 +424,23 @@ func (a *ArenaRewardHomingAction) Run(ctx *maa.Context, arg *maa.CustomActionArg
 					continue
 				}
 			}
-			span.End("error", map[string]any{"attempt": attempt})
+			a.diag.Emit("combat", "reward_homing_failed", map[string]any{"attempt": attempt, "err": hErr.Error()})
+			span.End("error", map[string]any{"attempt": attempt, "err": hErr.Error()})
 			return false
 		}
 		if homed {
-			_ = sess.SleepInterruptible(900 * time.Millisecond)
+			if err := sess.SleepInterruptible(900 * time.Millisecond); err != nil {
+				span.End("stopped")
+				return false
+			}
 			span.End("homed", map[string]any{"attempt": attempt})
 			a.diag.Emit("combat", "reward_homing_finished", map[string]any{"homed": true, "attempts": attempt + 1})
 			return true
 		}
-		_ = act.TapInteract(sess)
-		_ = sess.SleepInterruptible(500 * time.Millisecond)
+		if err := sess.SleepInterruptible(500 * time.Millisecond); err != nil {
+			span.End("stopped")
+			return false
+		}
 	}
 	span.End("exhausted")
 	a.diag.Emit("combat", "reward_homing_finished", map[string]any{"homed": false})

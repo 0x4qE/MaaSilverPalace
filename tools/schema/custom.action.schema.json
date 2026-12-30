@@ -5,6 +5,7 @@
   "properties": {
     "custom_action": {
       "enum": [
+        "Camera_Calibrate",
         "SGCardAction",
         "SGNavigationAction",
         "SGShopAction",
@@ -25,7 +26,8 @@
         "RunHilbert_NavigateRoom",
         "RunHilbert_SelectCard",
         "PrologueAssist_Run",
-        "TradePortBuy_Exchange"
+        "TradePortBuy_Exchange",
+        "Arena_Interact"
       ]
     },
     "custom_action_param": {}

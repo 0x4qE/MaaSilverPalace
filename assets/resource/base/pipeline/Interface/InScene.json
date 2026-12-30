@@ -21,7 +21,7 @@
               "param": {
                 "any_of": [
                   {
-                    "sub_name": "redline_nav",
+                    "sub_name": "shop_header",
                     "recognition": {
                       "type": "OCR",
                       "param": {
@@ -29,14 +29,29 @@
                           20,
                           15,
                           220,
-                          340
+                          75
                         ],
-                        "expected": "哲人石|哲石炼取|礼包中心|当期特选|思绪兑换|破幕|¥|￥"
+                        "expected": "商城|当期特选|礼包中心|思绪兑换|哲石炼取"
                       }
                     }
                   },
                   {
-                    "sub_name": "redline_cards",
+                    "sub_name": "shop_left_nav",
+                    "recognition": {
+                      "type": "OCR",
+                      "param": {
+                        "roi": [
+                          20,
+                          75,
+                          185,
+                          265
+                        ],
+                        "expected": "当期特选|礼包中心|思绪兑换|哲石炼取"
+                      }
+                    }
+                  },
+                  {
+                    "sub_name": "payment_checkout_body",
                     "recognition": {
                       "type": "OCR",
                       "param": {
@@ -46,12 +61,42 @@
                           1060,
                           570
                         ],
-                        "expected": "哲人石|哲石炼取|礼包中心|引路的月辉|真理的信标|思维碎片|思维砂砾|晶体兑取|审视弹|解谜弹|演绎弹|请适度娱乐|¥|￥"
+                        "expected": "¥|￥|请适度娱乐|理性消费|双倍.{0,4}仅限一次|哲石炼取|礼包中心|思绪兑换|晶体兑取|前往充值|确认支付"
                       }
                     }
                   },
                   {
-                    "sub_name": "redline_gacha_btns",
+                    "sub_name": "paid_stone_exchange_modal",
+                    "recognition": {
+                      "type": "OCR",
+                      "param": {
+                        "roi": [
+                          300,
+                          160,
+                          680,
+                          390
+                        ],
+                        "expected": "哲人石.{0,12}(?:兑换|购买|不足|充值)|(?:消耗|使用).{0,10}哲人石"
+                      }
+                    }
+                  },
+                  {
+                    "sub_name": "gacha_top_header",
+                    "recognition": {
+                      "type": "OCR",
+                      "param": {
+                        "roi": [
+                          20,
+                          15,
+                          140,
+                          55
+                        ],
+                        "expected": "破幕"
+                      }
+                    }
+                  },
+                  {
+                    "sub_name": "gacha_pull_buttons",
                     "recognition": {
                       "type": "OCR",
                       "param": {

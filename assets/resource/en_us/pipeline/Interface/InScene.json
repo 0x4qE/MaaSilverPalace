@@ -20,7 +20,7 @@
               "param": {
                 "any_of": [
                   {
-                    "sub_name": "redline_nav",
+                    "sub_name": "shop_header",
                     "recognition": {
                       "type": "OCR",
                       "param": {
@@ -28,14 +28,29 @@
                           20,
                           15,
                           220,
-                          340
+                          75
                         ],
-                        "expected": "(?i)Curated\\s*Bundles|Mind\\s*Shard\\s*Exchange|Philosophy\\s*Shop|Guiding\\s*Moonlight|Beacon\\s*of\\s*Truth|Luna.?s\\s*Grace|Purchase\\s*Levels|Philosopher.?s\\s*Stone|Revelation|¥|￥|\\$"
+                        "expected": "(?i)Store|Curated\\s*Bundles|Gift\\s*Center|Mind\\s*Shard\\s*Exchange|Philosophy\\s*Shop"
                       }
                     }
                   },
                   {
-                    "sub_name": "redline_cards",
+                    "sub_name": "shop_left_nav",
+                    "recognition": {
+                      "type": "OCR",
+                      "param": {
+                        "roi": [
+                          20,
+                          75,
+                          185,
+                          265
+                        ],
+                        "expected": "(?i)Curated\\s*Bundles|Gift\\s*Center|Mind\\s*Shard\\s*Exchange|Philosophy\\s*Shop"
+                      }
+                    }
+                  },
+                  {
+                    "sub_name": "payment_checkout_body",
                     "recognition": {
                       "type": "OCR",
                       "param": {
@@ -45,12 +60,42 @@
                           1060,
                           570
                         ],
-                        "expected": "(?i)Curated\\s*Bundles|Mind\\s*Shard\\s*Exchange|Philosophy\\s*Shop|Guiding\\s*Moonlight|Beacon\\s*of\\s*Truth|Luna.?s\\s*Grace|Purchase\\s*Levels|Philosopher.?s\\s*Stone|spend\\s*responsibly|play\\s*in\\s*moderation|Double\\s*\\(Once\\s*Only\\)|¥|￥|\\$"
+                        "expected": "(?i)¥|￥|\\$|spend\\s*responsibly|play\\s*in\\s*moderation|Double\\s*\\(Once\\s*Only\\)|Top\\s*Up|Recharge|Curated\\s*Bundles|Gift\\s*Center|Mind\\s*Shard\\s*Exchange|Philosophy\\s*Shop"
                       }
                     }
                   },
                   {
-                    "sub_name": "redline_gacha_btns",
+                    "sub_name": "paid_stone_exchange_modal",
+                    "recognition": {
+                      "type": "OCR",
+                      "param": {
+                        "roi": [
+                          300,
+                          160,
+                          680,
+                          390
+                        ],
+                        "expected": "(?i)(?:spend|use|exchange|insufficient|purchase).{0,16}Philosopher.?s\\s*Stone|Philosopher.?s\\s*Stone.{0,16}(?:exchange|purchase|top\\s*up)"
+                      }
+                    }
+                  },
+                  {
+                    "sub_name": "gacha_top_header",
+                    "recognition": {
+                      "type": "OCR",
+                      "param": {
+                        "roi": [
+                          20,
+                          15,
+                          140,
+                          55
+                        ],
+                        "expected": "(?i)Revelation"
+                      }
+                    }
+                  },
+                  {
+                    "sub_name": "gacha_pull_buttons",
                     "recognition": {
                       "type": "OCR",
                       "param": {

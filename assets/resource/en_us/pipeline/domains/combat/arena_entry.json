@@ -963,6 +963,12 @@
     "recognition": {
       "type": "OCR",
       "param": {
+        "roi": [
+          355,
+          190,
+          765,
+          360
+        ],
         "expected": "(?i)Experimentum\\s*Ignis|Experimentum\\s*Glaciei|Experimentum\\s*Fulminis|Experimentum\\s*Gravitatis|Experimentum\\s*Radiationis|Experimentum\\s*Albi"
       }
     }
@@ -971,6 +977,12 @@
     "recognition": {
       "type": "OCR",
       "param": {
+        "roi": [
+          355,
+          190,
+          765,
+          80
+        ],
         "expected": "(?i)Wolf\\s*King.?s\\s*Hunt|Superintendence|Rebels.?\\s*Turmoil|Stonefall\\s*Artillery"
       }
     }
@@ -979,6 +991,12 @@
     "recognition": {
       "type": "OCR",
       "param": {
+        "roi": [
+          355,
+          190,
+          765,
+          405
+        ],
         "expected": "(?i)Go"
       }
     }
@@ -1127,6 +1145,12 @@
     "recognition": {
       "type": "OCR",
       "param": {
+        "roi": [
+          440,
+          338,
+          400,
+          76
+        ],
         "expected": "(?i)Reactor\\s*Crystal|Philosopher.?s\\s*Stone|Alchemical\\s*Transmutation|¥|￥|\\$"
       }
     },
@@ -1295,6 +1319,12 @@
     "recognition": {
       "type": "OCR",
       "param": {
+        "roi": [
+          430,
+          480,
+          200,
+          60
+        ],
         "expected": "(?i)Forfeit\\s*Rewards?"
       }
     },
@@ -1312,6 +1342,12 @@
             "recognition": {
               "type": "OCR",
               "param": {
+                "roi": [
+                  470,
+                  325,
+                  340,
+                  50
+                ],
                 "expected": "(?i)Forfeit.*Reward|exit.*Gauntlet|Are\\s*you\\s*sure"
               }
             }
@@ -1321,6 +1357,12 @@
             "recognition": {
               "type": "OCR",
               "param": {
+                "roi": [
+                  700,
+                  400,
+                  90,
+                  50
+                ],
                 "expected": "(?i)^Confirm$|^OK$"
               }
             }
@@ -1337,6 +1379,12 @@
     "recognition": {
       "type": "OCR",
       "param": {
+        "roi": [
+          430,
+          480,
+          200,
+          60
+        ],
         "expected": "(?i)Forfeit\\s*Rewards?"
       }
     },
@@ -1354,6 +1402,12 @@
             "recognition": {
               "type": "OCR",
               "param": {
+                "roi": [
+                  470,
+                  325,
+                  340,
+                  50
+                ],
                 "expected": "(?i)Forfeit.*Reward|exit.*Gauntlet|Are\\s*you\\s*sure"
               }
             }
@@ -1363,6 +1417,12 @@
             "recognition": {
               "type": "OCR",
               "param": {
+                "roi": [
+                  700,
+                  400,
+                  90,
+                  50
+                ],
                 "expected": "(?i)^Confirm$|^OK$"
               }
             }
@@ -1418,6 +1478,12 @@
     "recognition": {
       "type": "OCR",
       "param": {
+        "roi": [
+          675,
+          485,
+          160,
+          48
+        ],
         "expected": "(?i)Claim\\s*Rewards?"
       }
     },
@@ -1435,6 +1501,12 @@
             "recognition": {
               "type": "OCR",
               "param": {
+                "roi": [
+                  310,
+                  120,
+                  660,
+                  140
+                ],
                 "expected": "(?i)Gauntlet\\s*Complete"
               }
             }
@@ -1444,6 +1516,12 @@
             "recognition": {
               "type": "OCR",
               "param": {
+                "roi": [
+                  700,
+                  635,
+                  220,
+                  48
+                ],
                 "expected": "(?i)Try\\s*Again"
               }
             }
@@ -1456,6 +1534,12 @@
     "recognition": {
       "type": "OCR",
       "param": {
+        "roi": [
+          360,
+          635,
+          220,
+          48
+        ],
         "expected": "(?i)Exit\\s*Gauntlet"
       }
     },
@@ -1553,6 +1637,12 @@
     "recognition": {
       "type": "OCR",
       "param": {
+        "roi": [
+          1000,
+          635,
+          160,
+          42
+        ],
         "expected": "(?i)Fast\\s*Travel"
       }
     },
@@ -1564,6 +1654,12 @@
     "recognition": {
       "type": "OCR",
       "param": {
+        "roi": [
+          1020,
+          635,
+          180,
+          42
+        ],
         "expected": "(?i)Enter\\s*Gauntlet"
       }
     },
@@ -1575,6 +1671,12 @@
     "recognition": {
       "type": "OCR",
       "param": {
+        "roi": [
+          1120,
+          665,
+          155,
+          45
+        ],
         "expected": "(?i)Function\\s*Wheel"
       }
     }
@@ -1583,6 +1685,12 @@
     "recognition": {
       "type": "OCR",
       "param": {
+        "roi": [
+          1120,
+          665,
+          155,
+          45
+        ],
         "expected": "(?i)Function\\s*Wheel"
       }
     }
@@ -1591,6 +1699,12 @@
     "recognition": {
       "type": "OCR",
       "param": {
+        "roi": [
+          980,
+          420,
+          130,
+          50
+        ],
         "expected": "(?i)Unstuck"
       }
     },
@@ -1608,6 +1722,12 @@
             "recognition": {
               "type": "OCR",
               "param": {
+                "roi": [
+                  560,
+                  388,
+                  340,
+                  42
+                ],
                 "expected": "(?i)Start\\s*Gauntlet|Start\\s*Trial"
               }
             }
@@ -1617,6 +1737,12 @@
             "recognition": {
               "type": "OCR",
               "param": {
+                "roi": [
+                  560,
+                  328,
+                  340,
+                  60
+                ],
                 "expected": "(?i)Claim\\s*Rewards?"
               }
             }
@@ -1626,6 +1752,12 @@
             "recognition": {
               "type": "OCR",
               "param": {
+                "roi": [
+                  600,
+                  330,
+                  50,
+                  36
+                ],
                 "expected": "F"
               }
             }
@@ -1648,6 +1780,12 @@
             "recognition": {
               "type": "OCR",
               "param": {
+                "roi": [
+                  560,
+                  388,
+                  340,
+                  42
+                ],
                 "expected": "(?i)Start\\s*Gauntlet|Start\\s*Trial"
               }
             }
@@ -1657,6 +1795,12 @@
             "recognition": {
               "type": "OCR",
               "param": {
+                "roi": [
+                  560,
+                  328,
+                  340,
+                  60
+                ],
                 "expected": "(?i)Claim\\s*Rewards?"
               }
             }
@@ -1666,6 +1810,12 @@
             "recognition": {
               "type": "OCR",
               "param": {
+                "roi": [
+                  600,
+                  378,
+                  50,
+                  40
+                ],
                 "expected": "F"
               }
             }
@@ -1676,14 +1826,6 @@
     },
     "focus": {
       "Node.Action.Succeeded": "Pressed [F] on Start Gauntlet after scrolling"
-    }
-  },
-  "CombatStamina_RewardIfNoStartPrompt": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "expected": "(?i)Start\\s*Gauntlet|Start\\s*Trial"
-      }
     }
   },
   "CombatStamina_LeftoverRewardInteract": {
@@ -1702,6 +1844,12 @@
                     "recognition": {
                       "type": "OCR",
                       "param": {
+                        "roi": [
+                          1120,
+                          665,
+                          155,
+                          45
+                        ],
                         "expected": "(?i)Function\\s*Wheel"
                       }
                     }
@@ -1711,6 +1859,12 @@
                     "recognition": {
                       "type": "OCR",
                       "param": {
+                        "roi": [
+                          20,
+                          155,
+                          220,
+                          50
+                        ],
                         "expected": "(?i)Gauntlet\\s*Complete"
                       }
                     }
@@ -1724,6 +1878,12 @@
             "recognition": {
               "type": "OCR",
               "param": {
+                "roi": [
+                  560,
+                  320,
+                  340,
+                  100
+                ],
                 "expected": "(?i)Claim\\s*Rewards?"
               }
             }
@@ -1739,6 +1899,12 @@
     "recognition": {
       "type": "OCR",
       "param": {
+        "roi": [
+          560,
+          328,
+          340,
+          60
+        ],
         "expected": "(?i)Start\\s*Gauntlet|Start\\s*Trial"
       }
     },
@@ -1750,6 +1916,12 @@
     "recognition": {
       "type": "OCR",
       "param": {
+        "roi": [
+          1020,
+          635,
+          180,
+          42
+        ],
         "expected": "(?i)Enter\\s*Gauntlet"
       }
     },
@@ -1761,6 +1933,12 @@
     "recognition": {
       "type": "OCR",
       "param": {
+        "roi": [
+          1010,
+          632,
+          210,
+          48
+        ],
         "expected": "(?i)Start\\s*Battle|Start\\s*Combat"
       }
     },
@@ -1920,6 +2098,12 @@
     "recognition": {
       "type": "OCR",
       "param": {
+        "roi": [
+          20,
+          155,
+          220,
+          50
+        ],
         "expected": "(?i)Gauntlet\\s*Complete|Trial\\s*Complete"
       }
     },
@@ -2013,6 +2197,12 @@
     "recognition": {
       "type": "OCR",
       "param": {
+        "roi": [
+          675,
+          485,
+          160,
+          48
+        ],
         "expected": "(?i)Claim\\s*Rewards?"
       }
     },
@@ -2085,6 +2275,12 @@
     "recognition": {
       "type": "OCR",
       "param": {
+        "roi": [
+          700,
+          635,
+          220,
+          48
+        ],
         "expected": "(?i)Try\\s*Again"
       }
     },
@@ -2096,6 +2292,12 @@
     "recognition": {
       "type": "OCR",
       "param": {
+        "roi": [
+          360,
+          635,
+          220,
+          48
+        ],
         "expected": "(?i)Exit\\s*Gauntlet"
       }
     },
@@ -2118,6 +2320,12 @@
             "recognition": {
               "type": "OCR",
               "param": {
+                "roi": [
+                  30,
+                  510,
+                  280,
+                  175
+                ],
                 "expected": "(?i)^Continue$|^Resume$"
               }
             }
@@ -2127,6 +2335,12 @@
             "recognition": {
               "type": "OCR",
               "param": {
+                "roi": [
+                  30,
+                  510,
+                  280,
+                  175
+                ],
                 "expected": "(?i)Exit\\s*Battle|Leave\\s*Battle"
               }
             }
@@ -2140,6 +2354,12 @@
     "recognition": {
       "type": "OCR",
       "param": {
+        "roi": [
+          20,
+          155,
+          220,
+          50
+        ],
         "expected": "(?i)Defeat\\s*all\\s*enemies"
       }
     }
@@ -2148,6 +2368,12 @@
     "recognition": {
       "type": "OCR",
       "param": {
+        "roi": [
+          1120,
+          665,
+          155,
+          45
+        ],
         "expected": "(?i)Function\\s*Wheel"
       }
     }
@@ -2156,7 +2382,21 @@
     "recognition": {
       "type": "OCR",
       "param": {
+        "roi": [
+          20,
+          120,
+          1240,
+          140
+        ],
         "expected": "(?i)Gauntlet\\s*Complete|Gauntlet\\s*Succeeded|Trial\\s*Complete|Victory"
+      }
+    }
+  },
+  "CombatStamina_RewardIfNoStartPrompt": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Start\\s*Gauntlet|Start\\s*Trial"
       }
     }
   }

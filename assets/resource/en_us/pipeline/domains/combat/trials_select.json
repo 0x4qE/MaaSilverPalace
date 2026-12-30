@@ -24,14 +24,8 @@
     }
   },
   "CombatStamina_PrepareCombatSettings": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "expected": "(?i)Detective.?s\\s*Gauntlets"
-      }
-    },
     "focus": {
-      "Node.Action.Starting": "Configuring combat mode and assists before entering Gauntlet"
+      "Node.Action.Starting": "Configuring combat mode and assists after arriving at the Gauntlet"
     }
   },
   "CombatStamina_RestoreCombatSettings": {

@@ -236,6 +236,12 @@
             },
             "CombatStamina_CatMajorCaseReview": {
               "enabled": true
+            },
+            "CombatStamina_EnsureCamera": {
+              "next": ["CombatStamina_PrepareWeeklySettings"]
+            },
+            "CombatStamina_StageAutoDefault": {
+              "next": ["CombatStamina_WaitWeeklyEntry"]
             }
           }
         }
