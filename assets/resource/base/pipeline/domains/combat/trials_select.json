@@ -96,7 +96,7 @@
     "rate_limit": 0,
     "next": [
       "CombatStamina_SkipInsufficient",
-      "CombatStamina_SelectCategory"
+      "CombatStamina_PrepareCombatSettings"
     ],
     "focus": {
       "Node.PipelineNode.Succeeded": "已进入「待办事项 -> 历练」界面"
@@ -130,6 +130,60 @@
           "toast"
         ]
       }
+    }
+  },
+  "CombatStamina_PrepareCombatSettings": {
+    "desc": "精力预检通过后、前往副本前开启游戏战斗辅助，二次确认后再返回历练界面",
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          55,
+          18,
+          120,
+          50
+        ],
+        "expected": "历练"
+      }
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "Arena_PrepareSettings"
+      }
+    },
+    "post_delay": 0,
+    "rate_limit": 0,
+    "next": [
+      "CombatStamina_SelectCategory"
+    ],
+    "on_error": [
+      "CombatStamina_ReturnWorld"
+    ],
+    "focus": {
+      "Node.Action.Starting": "正在设置进战前的战斗模式与辅助功能"
+    }
+  },
+  "CombatStamina_RestoreCombatSettings": {
+    "desc": "历练结束回到大世界后还原进战前的游戏设置；副本内「功能轮盘」仍在时不还原，避免误开战斗暂停",
+    "recognition": {
+      "type": "Custom",
+      "param": {
+        "custom_recognition": "CombatStamina_CanRestoreSettings"
+      }
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "Arena_RestoreSettings"
+      }
+    },
+    "post_delay": 0,
+    "rate_limit": 0,
+    "focus": {
+      "Node.PipelineNode.Succeeded": "已返回大世界并还原进战前设置"
     }
   },
   "CombatStamina_SelectCategory": {
@@ -380,6 +434,8 @@
     },
     "timeout": 25000,
     "next": [
+      "CombatStamina_RestoreCombatSettings",
+      "CombatStamina_ClaimAbandonConfirm",
       "[JumpBack]CombatStamina_PauseConfirmExit",
       "CombatStamina_Exit",
       "Interface_Scene_MainWorld"

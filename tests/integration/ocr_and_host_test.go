@@ -153,7 +153,8 @@ func TestHostCustomComponentsPreflightSinkAndPretask(t *testing.T) {
 
 	recos, acts := rt.RegisteredComponentNames()
 	for _, wantReco := range []string{
-		"GiftAccomplices_InspectSlot", "GiftAccomplices_MatchCharacter", "CombatStamina_CheckBudget",
+		"InSceneInterruptGate", "GiftAccomplices_InspectSlot", "GiftAccomplices_MatchCharacter", "CombatStamina_CheckBudget",
+		"CombatStamina_CanRestoreSettings",
 		"RunBounties_SelectNode", "RunHilbert_CheckQuota",
 	} {
 		if !slices.Contains(recos, wantReco) {
@@ -166,7 +167,7 @@ func TestHostCustomComponentsPreflightSinkAndPretask(t *testing.T) {
 		}
 	}
 	for _, wantAct := range []string{
-		"Arena_CombatKernel", "Arena_RewardHoming",
+		"Arena_CombatKernel", "Arena_PrepareSettings", "Arena_RestoreSettings", "Arena_RewardHoming",
 		"RunBounties_WalkToBoard", "RunBounties_NavigateAndFight", "RunBounties_ObserveClues",
 		"RunHilbert_Init", "RunHilbert_NavigateRoom", "RunHilbert_SelectCard", "RunHilbert_CombatKernel",
 		"Coffeehouse_MatchLoop", "SGNavigationAction", "SGCardAction", "SGShopAction",
@@ -362,7 +363,20 @@ func TestInterfaceR5RoutineOptionsAndRedlineSafety(t *testing.T) {
 		"CombatStamina_PostCombatLoop",
 		"CombatStamina_CombatNode",
 		"CombatStamina_RewardHomingNode",
+		"CombatStamina_CloseEscMenu",
+		"CombatStamina_RestoreCombatSettings",
 		"CombatStamina_ClaimModal",
+		"CombatStamina_ClaimAbandon",
+		"CombatStamina_ClaimAbandonConfirm",
+		"CombatStamina_LeftoverClaimModal",
+		"CombatStamina_LeftoverClaim1x",
+		"CombatStamina_LeftoverClaim2x",
+		"CombatStamina_LeftoverClaimConfirm",
+		"CombatStamina_LeftoverVictoryScreen",
+		"CombatStamina_LeftoverExit",
+		"CombatStamina_LeftoverClaimAbandon",
+		"CombatStamina_LeftoverClaimAbandonConfirm",
+		"CombatStamina_LeftoverRewardInteract",
 		"CombatStamina_Claim1x",
 		"CombatStamina_Claim2x",
 		"CombatStamina_VictoryScreen",

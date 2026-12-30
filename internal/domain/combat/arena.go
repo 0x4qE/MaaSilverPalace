@@ -46,6 +46,15 @@ type RunParams struct {
 	WeeklyAttemptsRemaining   *int     `json:"weekly_attempts_remaining,omitempty"`
 }
 
+// WantsSimplifiedGameMode 判断进战前是否要把游戏操作模式切到简化模式。
+// 经典轮切选项只覆写 combat_mode，simplified_combat 仍可能保持默认 true，因此经典模式优先。
+func (p RunParams) WantsSimplifiedGameMode() bool {
+	if p.CombatMode == string(c3.CombatModeClassicRotation) {
+		return false
+	}
+	return p.SimplifiedCombat
+}
+
 func DefaultRunParams(safety config.SafetyConfig) RunParams {
 	return RunParams{
 		Enabled:               true,
@@ -180,6 +189,9 @@ func runArenaCombatKernel(sess *platform.Session, eng *vision.Engine, kernel *c3
 		IncludeUltimate: p.IncludeUltimate,
 		SilverCue:       cue,
 		Diag:            diag,
+		DetectPause: func(frame *image.RGBA) (func() error, bool) {
+			return detectArenaPause(sess, eng, frame)
+		},
 		CheckTerminal: func(frame *image.RGBA, _ int) (c3.CombatOutcome, bool) {
 			return CheckArenaTerminal(eng, frame, arenaUI)
 		},
@@ -190,76 +202,6 @@ func runArenaCombatKernel(sess *platform.Session, eng *vision.Engine, kernel *c3
 	}
 	span.End(resLabel)
 	return out, err
-}
-
-func maybeDetectSquad(eng *vision.Engine, img *image.RGBA, matcher *vision.AvatarMatcher, reg *ProfileRegistry, lay c3.Layout, arenaUI ArenaUISpec, p *RunParams, squadRoles *[]c3.SquadSlotRole, mainDPSCharID *string) {
-	if matcher == nil {
-		return
-	}
-	if !hasAnyTermAt(eng, img, arenaUI.ROIs["world_hud"], contract.AnchorRight, arenaUI.Keywords("world_idle")) &&
-		!hasAnyTermAt(eng, img, arenaUI.ROIs["combat_hud"], contract.AnchorRight, arenaUI.Keywords("combat_active")) {
-		return
-	}
-	matches := c3.ScanSquadWheel(img, matcher, lay)
-	var prios map[string]int
-	if reg != nil {
-		prios = reg.CarryPriorities()
-	}
-	plan := c3.AnalyzeSquad(matches, prios)
-	if p.MainDPSSlot <= 0 && plan.MainDPSSlot >= 1 && plan.MainDPSSlot <= 4 {
-		p.MainDPSSlot = plan.MainDPSSlot
-	}
-	if p.MainDPSSlot >= 1 && p.MainDPSSlot <= 4 && matches[p.MainDPSSlot-1].Hit {
-		*mainDPSCharID = matches[p.MainDPSSlot-1].CharID
-	} else if plan.MainDPSCharID != "" {
-		*mainDPSCharID = plan.MainDPSCharID
-	}
-	var slots4 [4]string
-	hitCnt := 0
-	for i, m := range matches {
-		if i < 4 && m.Hit && m.CharID != "" {
-			slots4[i] = m.CharID
-			hitCnt++
-		}
-	}
-	if eng != nil && eng.Session() != nil && eng.Session().Paths().UserDataDir != "" {
-		store := platform.NewLocalStateStore(eng.Session().Paths().UserDataDir)
-		if hitCnt == 4 {
-			_ = store.SetConfirmedTeam(slots4, p.MainDPSSlot)
-		} else if st, lErr := store.Load(); lErr == nil && st.ConfirmedTeam.Slots[0] != "" {
-			slots4 = st.ConfirmedTeam.Slots
-			hitCnt = 4
-		}
-	}
-	if len(*squadRoles) == 0 && reg != nil {
-		ids := make([]string, 0, 4)
-		for _, id := range slots4 {
-			if id != "" {
-				ids = append(ids, id)
-			}
-		}
-		if len(ids) > 0 {
-			*squadRoles = reg.BuildSquadRoles(ids)
-			if p.LowHPSwapSlot <= 0 {
-				p.LowHPSwapSlot = FirstSustainSlot(*squadRoles)
-			}
-		}
-	}
-}
-
-func isClaimRewardsModal(eng *vision.Engine, img *image.RGBA, arenaUI ArenaUISpec) bool {
-	if !hasAnyTerm(eng, img, arenaUI.ROIs["settlement_actions"], arenaUI.Keywords("claim_rewards")) {
-		return false
-	}
-	if hasAnyTerm(eng, img, arenaUI.ROIs["interact_prompt"], arenaUI.Keywords("reward_beacon_interact")) {
-		return false
-	}
-	if txt, err := eng.OCRText(img, contract.RectFromArray(arenaUI.ROIs["reward_modal_stamina"]), contract.AnchorRight, false); err == nil {
-		if _, _, hasModalStam := ParseStaminaCounter(txt); hasModalStam {
-			return true
-		}
-	}
-	return hasAnyTerm(eng, img, arenaUI.ROIs["settlement_actions"], arenaUI.Keywords("claim_exclude"))
 }
 
 func hasAnyTerm(eng *vision.Engine, img *image.RGBA, roi [4]int, terms []string) bool {
@@ -287,7 +229,7 @@ func runRewardBookHomingOnce(sess *platform.Session, _ *vision.Engine, homing *c
 		FloatingROI:             contract.Rect{},
 		StepHoldMs:              360,
 		MaxSteps:                42,
-		MaxConsecutiveMisses:    12,
+		MaxConsecutiveMisses:    18,
 		RequireGoldRing:         false,
 		SearchYawOnMiss:         true,
 		DisableVault:            true,
@@ -306,10 +248,15 @@ type ArenaCombatKernelAction struct {
 	sgLockNorth     bool
 	sgSimplified    bool
 	sgCombatMode    string
+	settings        *ArenaSettings
 }
 
 func NewArenaCombatKernelAction(cfg config.Snapshot, paths platform.Paths, diag *platform.DiagStream, bus *platform.InputBus) *ArenaCombatKernelAction {
 	return &ArenaCombatKernelAction{cfg: cfg, paths: paths, diag: diag, bus: bus}
+}
+
+func (a *ArenaCombatKernelAction) BindSettings(settings *ArenaSettings) {
+	a.settings = settings
 }
 
 var _ maa.CustomActionRunner = (*ArenaCombatKernelAction)(nil)
@@ -355,29 +302,29 @@ func (a *ArenaCombatKernelAction) Run(ctx *maa.Context, arg *maa.CustomActionArg
 		frame = captured
 	}
 
-	var sg *ariadne.SettingsGuard
-	var snap ariadne.SettingsSnapshot
-	sgApplied := false
-	if params.UseSettingsGuard && frame != nil &&
-		!a.isSettingsGuardRecentlyVerified(time.Now(), params.MinimapLockNorth, params.SimplifiedCombat, params.CombatMode) &&
+	simplified := params.WantsSimplifiedGameMode()
+	alreadyPrepared := a.settings != nil && a.settings.Active()
+	if params.UseSettingsGuard && !alreadyPrepared && frame != nil &&
+		!a.isSettingsGuardRecentlyVerified(time.Now(), params.MinimapLockNorth, simplified, params.CombatMode) &&
 		hasAnyTermAt(eng, frame, arenaUI.ROIs["world_hud"], contract.AnchorRight, arenaUI.Keywords("world_idle")) {
-		sg, _ = ariadne.NewSettingsGuard()
+		sg, _ := ariadne.NewSettingsGuard()
 		if sg != nil {
-			snap, _ = sg.Apply(eng, a.bus, params.MinimapLockNorth, params.SimplifiedCombat, params.CombatMode)
-			sgApplied = true
+			snap, applyErr := sg.Apply(eng, a.bus, params.MinimapLockNorth, simplified, params.CombatMode)
+			if a.settings != nil {
+				a.settings.Remember(sg, snap, params)
+			}
+			if applyErr != nil {
+				a.diag.Emit("combat", "settings_prepare_failed", map[string]any{"err": applyErr.Error()})
+				return false
+			}
 			if snap.Captured && !snap.MinimapChanged && !snap.CombatChanged && len(snap.AssistsWereOff) == 0 {
-				a.markSettingsGuardVerified(time.Now(), params.MinimapLockNorth, params.SimplifiedCombat, params.CombatMode)
+				a.markSettingsGuardVerified(time.Now(), params.MinimapLockNorth, simplified, params.CombatMode)
 			}
 			if refreshed, capErr := sess.Capture(); capErr == nil {
 				frame = refreshed
 			}
 		}
 	}
-	defer func() {
-		if sgApplied && params.RestoreSettingsOnExit && sg != nil {
-			sg.Restore(eng, a.bus, snap, params.MinimapLockNorth, params.SimplifiedCombat)
-		}
-	}()
 
 	lay := c3.ResolveLayout(sess)
 	act := c3.NewActuators(a.bus, sess.Config().C3, lay)
@@ -463,9 +410,27 @@ func (a *ArenaRewardHomingAction) Run(ctx *maa.Context, arg *maa.CustomActionArg
 				span.End("interacted_direct", map[string]any{"attempt": attempt})
 				return true
 			}
+			if detectEscMenu(eng, img) {
+				if !closeEscMenu(a.bus, sess) {
+					span.End("esc_menu_close_failed", map[string]any{"attempt": attempt})
+					return false
+				}
+				a.diag.Emit("combat", "reward_homing_closed_menu", map[string]any{"attempt": attempt})
+				continue
+			}
 		}
 		homed, hErr := runRewardBookHomingOnce(sess, eng, homing, arenaUI)
 		if hErr != nil {
+			if sess.Stopping() {
+				span.End("stopped")
+				return false
+			}
+			if img, cErr := sess.Capture(); cErr == nil && detectEscMenu(eng, img) {
+				if closeEscMenu(a.bus, sess) {
+					a.diag.Emit("combat", "reward_homing_closed_menu", map[string]any{"attempt": attempt, "after_error": true})
+					continue
+				}
+			}
 			span.End("error", map[string]any{"attempt": attempt})
 			return false
 		}

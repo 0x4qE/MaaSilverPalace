@@ -75,16 +75,23 @@ func NewRuntime(explicitInstallDir, explicitUserDir string) (*Runtime, error) {
 
 func (rt *Runtime) buildComponentRegistry() {
 	rt.recognitions = map[string]maa.CustomRecognitionRunner{
-		"InSceneInterruptGate":           ariadne.NewInterruptGateRecognition(rt.Cfg, rt.Paths, rt.Diag),
-		"GiftAccomplices_InspectSlot":    gifting.NewInspectSlotRecognition(rt.Cfg, rt.Paths, rt.Diag),
-		"GiftAccomplices_MatchCharacter": gifting.NewMatchCharRecognition(rt.Cfg, rt.Paths, rt.Diag),
-		"CombatStamina_CheckBudget":      combat.NewCheckBudgetRecognition(rt.Cfg, rt.Paths, rt.Diag, rt.staminaTracker),
-		"RunBounties_SelectNode":         bounties.NewSelectNodeRecognition(rt.Cfg, rt.Paths, rt.Diag, rt.bountyTracker),
-		"RunHilbert_CheckQuota":          hilbert.NewCheckQuotaRecognition(rt.Cfg, rt.Paths, rt.Diag, rt.hilbertTracker),
+		"InSceneInterruptGate":             ariadne.NewInterruptGateRecognition(rt.Cfg, rt.Paths, rt.Diag),
+		"GiftAccomplices_InspectSlot":      gifting.NewInspectSlotRecognition(rt.Cfg, rt.Paths, rt.Diag),
+		"GiftAccomplices_MatchCharacter":   gifting.NewMatchCharRecognition(rt.Cfg, rt.Paths, rt.Diag),
+		"CombatStamina_CheckBudget":        combat.NewCheckBudgetRecognition(rt.Cfg, rt.Paths, rt.Diag, rt.staminaTracker),
+		"CombatStamina_CanRestoreSettings": combat.NewCanRestoreSettingsRecognition(rt.Cfg, rt.Paths, rt.Diag),
+		"RunBounties_SelectNode":           bounties.NewSelectNodeRecognition(rt.Cfg, rt.Paths, rt.Diag, rt.bountyTracker),
+		"RunHilbert_CheckQuota":            hilbert.NewCheckQuotaRecognition(rt.Cfg, rt.Paths, rt.Diag, rt.hilbertTracker),
 	}
+	arenaSettings := combat.NewArenaSettings(rt.Cfg, rt.Paths, rt.Diag, rt.Bus)
+	prepareArenaSettings, restoreArenaSettings := arenaSettings.Actions()
+	arenaKernel := combat.NewArenaCombatKernelAction(rt.Cfg, rt.Paths, rt.Diag, rt.Bus)
+	arenaKernel.BindSettings(arenaSettings)
 	rt.actions = map[string]maa.CustomActionRunner{
 		"CloseGame_CloseDesktop":       &CloseGameAction{cfg: rt.Cfg, paths: rt.Paths, diag: rt.Diag},
-		"Arena_CombatKernel":           combat.NewArenaCombatKernelAction(rt.Cfg, rt.Paths, rt.Diag, rt.Bus),
+		"Arena_PrepareSettings":        prepareArenaSettings,
+		"Arena_RestoreSettings":        restoreArenaSettings,
+		"Arena_CombatKernel":           arenaKernel,
 		"Arena_ClaimSettled":           &combat.ClaimSettledAction{Tracker: rt.staminaTracker},
 		"Arena_RewardHoming":           combat.NewArenaRewardHomingAction(rt.Cfg, rt.Paths, rt.Diag, rt.Bus),
 		"RunBounties_ExecuteNode":      bounties.NewBountyNodeAction(rt.Cfg, rt.Paths, rt.Diag, rt.bountyTracker),

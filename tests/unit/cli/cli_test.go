@@ -65,7 +65,7 @@ func TestCLIJSONEnvelopeExitCodesAndRedlines(t *testing.T) {
 			args:     []string{"game", "observe", "--channel", "bilibili_cn", "--json"},
 			wantExit: contract.ExitOK,
 			wantJSON: true,
-			wantSub:  "bilibili_cn",
+			wantSub:  `"command": "game.observe"`,
 		},
 		{
 			name:     "combat_list_24_stages_json",
@@ -474,6 +474,61 @@ func TestDailyInspectReflectsInterfaceJSONMetadata(t *testing.T) {
 	for _, unverified := range []string{"PublishNewspaper", "ClaimMilestones"} {
 		if tk, ok := byName[unverified]; !ok || tk.DefaultEnabled {
 			t.Fatalf("%s must report default_enabled=false from assets/tasks/%s.json, got %+v", unverified, unverified, tk)
+		}
+	}
+}
+
+func TestGameObserveReportsRunningGlobalClient(t *testing.T) {
+	userDir := t.TempDir()
+	t.Setenv("PI_USER_DATA_DIR", userDir)
+
+	observe := func(channel string) map[string]any {
+		t.Helper()
+		var outBuf, errBuf bytes.Buffer
+		code := cli.Execute([]string{"game", "observe", "--channel", channel, "--json"}, &outBuf, &errBuf)
+		if code != contract.ExitOK {
+			t.Fatalf("game observe --channel %s exit = %d\nstdout=%s\nstderr=%s", channel, code, outBuf.String(), errBuf.String())
+		}
+		var parsed map[string]any
+		if err := json.Unmarshal(outBuf.Bytes(), &parsed); err != nil {
+			t.Fatalf("invalid JSON envelope: %v\nraw=%s", err, outBuf.String())
+		}
+		data, _ := parsed["data"].(map[string]any)
+		if data == nil {
+			t.Fatalf("game observe --channel %s missing data: %s", channel, outBuf.String())
+		}
+		return data
+	}
+
+	global := observe("global")
+	running, _ := global["running"].(bool)
+	channel, _ := global["channel"].(string)
+	exe, _ := global["executable_path"].(string)
+	if !running {
+		if channel != "global" {
+			t.Fatalf("国际服客户端未运行时，观察结果渠道 = %q，期望 global", channel)
+		}
+		return
+	}
+
+	exeLow := strings.ToLower(exe)
+	if !strings.Contains(exeLow, "global") {
+		t.Skip("当前运行中的客户端不是国际服，跳过国际服窗口识别断言")
+	}
+	if channel != "global" {
+		t.Fatalf("运行中的国际服客户端被识别为 %q，路径 %s", channel, exe)
+	}
+	if sdk, _ := global["has_bilibili_sdk"].(bool); sdk {
+		t.Fatal("国际服客户端不应带有 B 服 SDK 标记")
+	}
+
+	for _, requested := range []string{"bilibili_cn", "official_cn", "auto"} {
+		got := observe(requested)
+		if gotChannel, _ := got["channel"].(string); gotChannel != "global" {
+			t.Fatalf("国际服客户端运行时，--channel %s 观察结果渠道 = %q，期望 global", requested, gotChannel)
+		}
+		if gotRunning, _ := got["running"].(bool); !gotRunning {
+			t.Fatalf("国际服客户端运行时，--channel %s 应报告 running=true", requested)
 		}
 	}
 }

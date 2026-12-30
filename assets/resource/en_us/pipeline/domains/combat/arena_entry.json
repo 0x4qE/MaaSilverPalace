@@ -1302,6 +1302,167 @@
       "Node.Action.Succeeded": "Clicked Forfeit Rewards; exiting Gauntlet back to world"
     }
   },
+  "CombatStamina_ClaimAbandonConfirm": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "abandon_confirm_text",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "expected": "(?i)Forfeit.*Reward|exit.*Gauntlet|Are\\s*you\\s*sure"
+              }
+            }
+          },
+          {
+            "sub_name": "abandon_confirm_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "expected": "(?i)^Confirm$|^OK$"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Confirmed forfeiting rewards and exiting the current Gauntlet"
+    }
+  },
+  "CombatStamina_LeftoverClaimAbandon": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Forfeit\\s*Rewards?"
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Clicked Forfeit Rewards on leftover claim dialog; waiting for confirmation"
+    }
+  },
+  "CombatStamina_LeftoverClaimAbandonConfirm": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "abandon_confirm_text",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "expected": "(?i)Forfeit.*Reward|exit.*Gauntlet|Are\\s*you\\s*sure"
+              }
+            }
+          },
+          {
+            "sub_name": "abandon_confirm_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "expected": "(?i)^Confirm$|^OK$"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Confirmed leftover reward forfeit; re-entering Gauntlet"
+    }
+  },
+  "CombatStamina_LeftoverClaimModal": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "claim_modal_header",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  280,
+                  175,
+                  450,
+                  85
+                ],
+                "expected": "(?i)Claim\\s*Rewards?|spend\\s*Vitality\\s*to\\s*claim"
+              }
+            }
+          },
+          {
+            "sub_name": "claim_abandon_btn",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [
+                  430,
+                  480,
+                  200,
+                  60
+                ],
+                "expected": "(?i)Forfeit\\s*Rewards?"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "CombatStamina_LeftoverClaimConfirm": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Claim\\s*Rewards?"
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Claimed leftover rewards; waiting to settle and re-enter Gauntlet"
+    }
+  },
+  "CombatStamina_LeftoverVictoryScreen": {
+    "recognition": {
+      "type": "Or",
+      "param": {
+        "any_of": [
+          {
+            "sub_name": "victory_banner",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "expected": "(?i)Gauntlet\\s*Complete"
+              }
+            }
+          },
+          {
+            "sub_name": "retry_button",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "expected": "(?i)Try\\s*Again"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "CombatStamina_LeftoverExit": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Exit\\s*Gauntlet"
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Settled leftover rewards and exited Gauntlet; re-entering to start combat"
+    }
+  },
   "CombatStamina_NoStaminaPromptCancel": {
     "recognition": {
       "type": "And",
@@ -1424,6 +1585,154 @@
       "param": {
         "expected": "(?i)Function\\s*Wheel"
       }
+    }
+  },
+  "CombatStamina_CloseEscMenu": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Unstuck"
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Closed leftover ESC menu after reward homing failure"
+    }
+  },
+  "CombatStamina_StartInteract_SelectWhenRewardListed": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "start_trial_prompt_lower",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "expected": "(?i)Start\\s*Gauntlet|Start\\s*Trial"
+              }
+            }
+          },
+          {
+            "sub_name": "reward_prompt_upper",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "expected": "(?i)Claim\\s*Rewards?"
+              }
+            }
+          },
+          {
+            "sub_name": "f_key_on_reward_row",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "expected": "F"
+              }
+            }
+          }
+        ],
+        "box_index": 0
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Claim Rewards was on the upper row; scrolled to Start Gauntlet"
+    }
+  },
+  "CombatStamina_StartInteract_AfterScroll": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "start_trial_prompt_lower",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "expected": "(?i)Start\\s*Gauntlet|Start\\s*Trial"
+              }
+            }
+          },
+          {
+            "sub_name": "reward_prompt_upper",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "expected": "(?i)Claim\\s*Rewards?"
+              }
+            }
+          },
+          {
+            "sub_name": "f_key_on_start_row",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "expected": "F"
+              }
+            }
+          }
+        ],
+        "box_index": 0
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Pressed [F] on Start Gauntlet after scrolling"
+    }
+  },
+  "CombatStamina_RewardIfNoStartPrompt": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Start\\s*Gauntlet|Start\\s*Trial"
+      }
+    }
+  },
+  "CombatStamina_LeftoverRewardInteract": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "in_world_hud",
+            "recognition": {
+              "type": "Or",
+              "param": {
+                "any_of": [
+                  {
+                    "sub_name": "world_hud_tab",
+                    "recognition": {
+                      "type": "OCR",
+                      "param": {
+                        "expected": "(?i)Function\\s*Wheel"
+                      }
+                    }
+                  },
+                  {
+                    "sub_name": "weekly_completed_hud",
+                    "recognition": {
+                      "type": "OCR",
+                      "param": {
+                        "expected": "(?i)Gauntlet\\s*Complete"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "sub_name": "reward_f_prompt",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "expected": "(?i)Claim\\s*Rewards?"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "focus": {
+      "Node.Action.Succeeded": "Found leftover Claim Rewards before combat; pressed F to open the claim dialog"
     }
   },
   "CombatStamina_StartInteract": {
@@ -1792,6 +2101,55 @@
     },
     "focus": {
       "Node.Action.Succeeded": "Clicked Exit Gauntlet; returning to world"
+    }
+  },
+  "CombatStamina_FailedCombatLoop": {
+    "focus": {
+      "Node.Action.Starting": "Combat did not finish; exiting battle and restoring settings"
+    }
+  },
+  "CombatStamina_FailedCombat_ExitPause": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "sub_name": "pause_continue",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "expected": "(?i)^Continue$|^Resume$"
+              }
+            }
+          },
+          {
+            "sub_name": "pause_exit",
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "expected": "(?i)Exit\\s*Battle|Leave\\s*Battle"
+              }
+            }
+          }
+        ],
+        "box_index": 1
+      }
+    }
+  },
+  "CombatStamina_FailedCombat_OpenPause": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Defeat\\s*all\\s*enemies"
+      }
+    }
+  },
+  "CombatStamina_FailedCombat_World": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": "(?i)Function\\s*Wheel"
+      }
     }
   },
   "Arena_BossCompleteBanner": {
